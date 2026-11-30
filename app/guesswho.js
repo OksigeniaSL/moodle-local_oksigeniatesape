@@ -346,7 +346,7 @@
       }
       run.say = {kind: 'good', html: esc(t('app_guesswho_looked', out.map(function(id) {
         return card(id).label;
-      }).join(' · '))) + (run.up.length === 1 ? ' ' + esc(t('app_guesswho_onlyone')) : '')};
+      }).join(', '))) + (run.up.length === 1 ? ' ' + esc(t('app_guesswho_onlyone')) : '')};
       update();
       return true;
     }

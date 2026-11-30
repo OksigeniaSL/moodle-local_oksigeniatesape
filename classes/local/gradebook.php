@@ -116,7 +116,7 @@ final class gradebook {
             'courseid' => $courseid,
             'categoryid' => self::category($courseid, $mission)->id,
             'itemtype' => 'manual',
-            'itemname' => $objective . ' · ' . $name,
+            'itemname' => $objective . ': ' . $name,
             'idnumber' => $idnumber,
             'gradetype' => GRADE_TYPE_SCALE,
             'scaleid' => $scale->id,
@@ -133,8 +133,11 @@ final class gradebook {
      * @return \grade_category
      */
     private static function category(int $courseid, \stdClass $mission): \grade_category {
-        $name = 'Tesapé · ' . missions::text($mission->data['title'] ?? $mission->code, (string) $mission->skin);
-        $category = \grade_category::fetch(['courseid' => $courseid, 'fullname' => $name]);
+        $title = missions::text($mission->data['title'] ?? $mission->code, (string) $mission->skin);
+        $name = 'Tesapé: ' . $title;
+        // Up to 0.251 the name went with a middle dot: a category made then is still the one of the mission.
+        $category = \grade_category::fetch(['courseid' => $courseid, 'fullname' => $name]) ?:
+            \grade_category::fetch(['courseid' => $courseid, 'fullname' => 'Tesapé · ' . $title]);
         if ($category) {
             return $category;
         }

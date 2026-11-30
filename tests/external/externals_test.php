@@ -135,13 +135,13 @@ final class externals_test extends \advanced_testcase {
         $this->assertEquals('Leo', $leo['name']);
         // Leo sees his own reason, until when, and what pauses the game in his class.
         $world = $this->call('get_world', $w->leo, [$w->course->id]);
-        $this->assertEquals('Playing for another · Needs a break', $world['character']['member']['statusreason']);
+        $this->assertEquals('Playing for another: Needs a break', $world['character']['member']['statusreason']);
         $this->assertEqualsWithDelta(time() + 3 * DAYSECS, $world['character']['member']['pausedto'], 60);
         $this->assertSame(['Laughing at a classmate', 'Playing for another'], $world['pauses']);
         // The teacher too.
         $class = $this->call('get_class', $w->teacher, [$w->course->id]);
         $leo = array_values(array_filter($class['students'], fn($s) => $s['userid'] == $w->leo->id))[0];
-        $this->assertEquals('Playing for another · Needs a break', $leo['character']['member']['statusreason']);
+        $this->assertEquals('Playing for another: Needs a break', $leo['character']['member']['statusreason']);
         // When its time is up, the pause ends by itself.
         $this->assertSame(1, engine::wake(time() + 3 * DAYSECS + 1));
         $this->assertSame('active', $this->call('get_world', $w->leo, [$w->course->id])['character']['member']['status']);

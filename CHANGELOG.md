@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+- Lines that put several data together say them as a sentence (with commas, «and» or a colon) or
+  set each datum on its own with a space between, instead of joining them with middle dots: on the
+  map, the class screen, the teacher panel, the printed sheets, the report and the family sheet.
+- Cards and quotes no longer carry a thick stripe on one side: cards have their whole edge thin, and
+  quotes are told by their italics. Small labels are not set in spaced capitals, and blocks fade in
+  instead of rising.
+- The marks beside each share in the competencies grid read as a score, 3 / 1 / 0, as in the report.
+- The music, light and leave buttons draw their icons instead of using text symbols.
+- Names the plugin makes in Moodle use a colon: «Tesapé: Los seres vivos» for the grade category, the
+  framework and the scale, and «SV-01: …» for grade items and competencies. A course whose grade
+  category was made before keeps it.
+- The living things mission, version 102: the genus labels of the surnames key read «Panthera: onca
+  y leo» and «Lynx: pardinus y lynx». The climb mission, version 2: the tally of the nest says
+  «5 seres vivos y 1 nudo».
+
 ## 0.251.1 (2026-11-24)
 
 - The sheets of a figure with several pages, and the gestures with a dot or a number in their name,

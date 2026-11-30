@@ -181,7 +181,7 @@
       '" hidden>' + esc(t('teach_ws_easysave')) + '</button></div><p class="help-soft" data-easysaid aria-live="polite"></p>' :
       '') + sc.easy.map(function(f) {
         return '<label class="ws-field' + (f.changed ? ' changed' : '') + '" data-field="' + esc(f.path) + '"><span>' +
-          esc(t('teach_ws_moment', moments[f.node] || 1) + ' · ' + t('teach_ws_k_' + f.kind)) + '</span><small>' +
+          esc(t('teach_ws_moment', moments[f.node] || 1)) + T.SEP + esc(t('teach_ws_k_' + f.kind)) + '</span><small>' +
           esc(f.source) + '</small><textarea rows="' + Math.min(8, Math.max(2, Math.ceil(f.source.length / 75))) +
           '" maxlength="' + f.max + '" data-scene="' + esc(sc.code) + '" ' +
           'data-path="' + esc(f.path) + '">' + esc(f.text) + '</textarea></label>';
@@ -189,7 +189,7 @@
   }
 
   function stepName(sc) {
-    return sc.quest ? t('app_quests') + ' · ' + t('teach_step_' + sc.step) : sc.step ? t('teach_step_' + sc.step) :
+    return sc.quest ? t('app_quests') + ': ' + t('teach_step_' + sc.step) : sc.step ? t('teach_step_' + sc.step) :
       t('teach_ws_everybody');
   }
 
@@ -342,7 +342,7 @@
       '</span><select data-qobjective><option value="">' + esc(t('teach_ws_q_none')) + '</option>' +
       d.objectives.map(function(o) {
         return '<option value="' + esc(o.code) + '"' + (o.code === q.objective ? ' selected' : '') + '>' +
-          esc(o.code + ' · ' + o.name) + '</option>';
+          esc(o.code + ': ' + o.name) + '</option>';
       }).join('') + '</select></label></div><label class="ws-field"><span>' + esc(t('teach_ws_q_text')) +
       '</span><textarea rows="2" data-qtext>' + esc(q.text) + '</textarea></label>' + options.map(function(o, n) {
         return '<label class="ws-field' + (n ? '' : ' right') + '"><span>' + esc(t(n ? 'teach_ws_q_other' : 'teach_ws_q_right')) +
@@ -712,7 +712,7 @@
             return x.id === c.chapterid;
           })[0] : null;
           return '<option value="' + c.id + '"' + (c.id === ch.challengeid ? ' selected' : '') + '>' + esc(c.name +
-            (other ? ' · ' + t('teach_ws_challenge_elsewhere', other.name) : '')) + '</option>';
+            (other ? ', ' + t('teach_ws_challenge_elsewhere', other.name) : '')) + '</option>';
         }).join('') + '</select><small>' + esc(t('teach_ws_challenge_help')) + '</small></label>' +
         ch.fields.map(function(f) {
           return fieldHtml(MISSION, f);

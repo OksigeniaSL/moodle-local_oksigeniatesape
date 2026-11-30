@@ -58,7 +58,7 @@ final class competencies_test extends \advanced_testcase {
         $w = $this->make_class();
         $framework = competency_framework::get_record(['idnumber' => 'tesape-seres-vivos']);
         $this->assertNotFalse($framework);
-        $this->assertSame('Tesapé · Los seres vivos', $framework->get('shortname'));
+        $this->assertSame('Tesapé: Los seres vivos', $framework->get('shortname'));
         $this->assertCount(12, competency::get_records(['competencyframeworkid' => $framework->get('id')]));
         $levels = array_values($framework->get_scale()->load_items());
         $this->assertSame(['Empezando', 'En camino', 'Lo consigue', 'Lo domina'], $levels);
@@ -75,7 +75,7 @@ final class competencies_test extends \advanced_testcase {
         // Made again (a first try that stopped half way): the scale already there is used, not a second one.
         $framework->delete();
         competencies::framework(missions::get($w->course->id));
-        $this->assertSame(1, $GLOBALS['DB']->count_records('scale', ['name' => 'Tesapé · Escala de dominio']));
+        $this->assertSame(1, $GLOBALS['DB']->count_records('scale', ['name' => 'Tesapé: Escala de dominio']));
     }
 
     public function test_a_scene_leaves_evidence_and_the_teacher_rates(): void {

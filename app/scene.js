@@ -942,7 +942,7 @@
         return t('app_needsrole', T.roleName(world.family, req.teamrole, 'm'));
       }
       if (req.any) {
-        return req.any.map(missing).join(' · ');
+        return req.any.map(missing).join(', ');
       }
       return '';
     }
@@ -2780,7 +2780,7 @@
           if (picked) {
             picked.textContent = selected.map(function(x) {
               return tx(pick(x).label);
-            }).join(' · ');
+            }).join(', ');
           }
           if (standing && n.lineup === run.node) {
             alive('mark', selected.slice());
@@ -3494,7 +3494,7 @@
       }).map(function(o) {
         return tx(o.label);
       });
-      c.recall = said.length ? t('app_justify_about', said.join(' · ')) : '';
+      c.recall = said.length ? t('app_justify_about', said.join(', ')) : '';
       return c;
     }
 

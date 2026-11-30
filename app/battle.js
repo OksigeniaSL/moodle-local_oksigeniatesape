@@ -368,7 +368,7 @@
       '<small class="candles-left">' + T.icon('lantern') + ' ' + esc(t('board_turn_candles', {lit: live.candles,
       all: live.maxcandles})) + '</small>' : '') + '</div>' + (T.fx && !live.outcome && T.fx.musicAllowed() ?
       '<button type="button" class="btn btn-soft icon-btn battle-music" data-music aria-pressed="' + T.fx.musicOn() +
-      '" aria-label="' + esc(t('board_music')) + '" title="' + esc(t('board_music')) + '">♪</button>' : '') + '</div>';
+      '" aria-label="' + esc(t('board_music')) + '" title="' + esc(t('board_music')) + '">' + T.icon('music') + '</button>' : '') + '</div>';
   }
 
   /**
@@ -666,7 +666,7 @@
     var options = q.options.map(function(o, i) {
       return '<button type="button" class="battle-option' + (live.mine === i ? ' mine' : '') + '" data-answer="' + i + '"' +
         (live.mine >= 0 || !live.open ? ' disabled' : '') + '><b>' + LETTERS[i] + '</b><span>' + esc(o) +
-        (live.revealed ? ' · ' + esc(t('board_scene_optvotes', tally[i] || 0)) : '') + '</span></button>';
+        (live.revealed ? T.SEP + esc(t('board_scene_optvotes', tally[i] || 0)) : '') + '</span></button>';
     }).join('');
     var note = live.revealed ? t('app_vote_closed') : live.mine >= 0 ? t('app_vote_sent') : '';
     return '<p class="battle-q">' + esc(q.text) + '</p><div class="battle-options">' + options + '</div>' +

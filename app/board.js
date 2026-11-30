@@ -810,7 +810,7 @@
     var buttons = '';
     if (n.phase === 'lobby') {
       main = '<p class="lead">' + esc(t('board_nest_lobby', n.team)) + '</p><p><b>' + esc(t('board_untangle_joined',
-        n.joined.length)) + '</b>' + (n.joined.length ? ' · ' + esc(n.joined.join(', ')) : '') + '</p>';
+        n.joined.length)) + '</b>' + (n.joined.length ? T.SEP + esc(n.joined.join(', ')) : '') + '</p>';
       buttons = '<button class="btn btn-main" data-ngo' + (n.joined.length ? '' : ' disabled') + '>' +
         esc(t('board_untangle_go')) + '</button><button class="btn btn-soft" data-nfinish>' + esc(t('board_untangle_cancel')) +
         '</button>';
@@ -1053,7 +1053,7 @@
         lanterns: x.lanterns[0] + '/' + x.lanterns[1], stains: x.stains, tasks: x.tasks[0] + '/' + x.tasks[1],
         weaker: x.weaker})) + (x.untangled && x.untangled[1] ? ' ' + esc(t('board_expedition_untangled', {loose: x.untangled[0],
         strands: x.untangled[1]})) : '') + '</small>' + (x.known && x.known.length ? '<p class="expedition-known"><b>' +
-      esc(t('board_expedition_known', x.known.join(' · '))) + '</b> ' + esc(t('board_expedition_known_help')) + '</p>' : '') +
+      esc(t('board_expedition_known', x.known.join(', '))) + '</b> ' + esc(t('board_expedition_known_help')) + '</p>' : '') +
       '</div>';
   }
 
@@ -1250,7 +1250,7 @@
         esc(t('board_battle_cancel')) + '</button>' : '');
     } else if (l.stage === 'intent' || l.stage === 'prep') {
       // By turns: the Embrollo lets a knot go, says what it claims and which team it goes for; the roles get ready.
-      main = '<p class="battle-qround">' + esc((l.rehearsal ? t('board_battle_rehearsal_tag') + ' · ' : '') + t(l.stage ? 'board_turn_round' : 'board_battle_round', l)) + '</p><div class="knot-call"><p class="knot-name">' +
+      main = '<p class="battle-qround">' + (l.rehearsal ? esc(t('board_battle_rehearsal_tag')) + T.SEP : '') + esc(t(l.stage ? 'board_turn_round' : 'board_battle_round', l)) + '</p><div class="knot-call"><p class="knot-name">' +
         esc(l.knot.name) + '</p>' + (l.knot.known ? '<p class="knot-known">' + esc(t('board_turn_known')) + '</p>' : '') +
         '<p class="knot-claim">«' + esc(l.knot.claim.replace(/^«|»$/g, '')) + '»</p>' + intentLine(l) + '</div>' +
         (l.stage === 'prep' ? '<p class="battle-count" data-stageleft="board_turn_prep" aria-live="off">' +
@@ -1261,7 +1261,7 @@
       var playing = aloudTurns(l) && !l.revealed && (l.lanes.filter(function(x) {
         return x.teamid === state.playing && x.play && !x.played;
       })[0] || null);
-      main = '<p class="battle-qround">' + esc(t('board_turn_round', l)) + (l.stage === 'strike' ? ' · ' +
+      main = '<p class="battle-qround">' + esc(t('board_turn_round', l)) + (l.stage === 'strike' ? T.SEP +
         esc(t('board_turn_strike', l.knot.name)) : '') + '</p>' + (playing ? boardLane(l, playing) : '');
       // The lane of each team goes in its card, under its name: each team, a column with its heroes, its knot and what it
       // says, so that the whole turn fits in the screen of a class.
@@ -1292,7 +1292,7 @@
       }
     } else {
       var q = l.question;
-      main = '<p class="battle-qround">' + esc((l.rehearsal ? t('board_battle_rehearsal_tag') + ' · ' : '') + t(l.stage ? 'board_turn_round' : 'board_battle_round', l)) + (l.stage === 'strike' ? ' · ' +
+      main = '<p class="battle-qround">' + (l.rehearsal ? esc(t('board_battle_rehearsal_tag')) + T.SEP : '') + esc(t(l.stage ? 'board_turn_round' : 'board_battle_round', l)) + (l.stage === 'strike' ? T.SEP +
         esc(t('board_turn_strike', l.knot.name)) : '') + '</p><p class="battle-q">' + esc(q.text) +
         '</p><ol class="battle-board-options">' + q.options.map(function(o, i) {
           return '<li class="' + (l.revealed && q.correct === i ? 'right' : '') + '"><b>' + LETTERS[i] + '</b>' + esc(o) + '</li>';
@@ -1350,7 +1350,7 @@
         (shielded ? '<span class="team-shield" aria-hidden="true">' + T.icon('shield') + '</span>' : '') + '<b>' + esc(team.name) +
         '</b>' + ((l.dizzy || []).indexOf(team.id) >= 0 && !l.outcome ? '<span class="tag dizzy-tag">' +
         esc(t('board_team_dizzy')) + '</span>' : '') + '<small>' + (l.mode === 'phones' ?
-        esc(t('board_battle_joined', team.joined)) + ' · ' : '') + esc(t('board_battle_teamright', team.right)) + '</small>' +
+        esc(t('board_battle_joined', team.joined)) + T.SEP : '') + esc(t('board_battle_teamright', team.right)) + '</small>' +
         (team.tactic && l.maxcandles && !l.outcome ? '<span class="tag tactic-tag ' + esc(team.tactic) + '">' +
         esc(t('app_tactic_' + team.tactic)) + '</span>' : '') + speaker + (inCard[team.id] || '') + marks + say + '</div>';
     }).join('');
@@ -1372,7 +1372,7 @@
       (tower ? ' style="--tower:url(\'' + esc(tower) + '\')"' : '') + '><div class="battle-fit"><header class="board-top">' +
       T.emblem() +
       '<div><b>' + esc(cfg.coursename) + '</b><small>' +
-      esc(t(l.final ? 'board_battle_final' : 'board_battle')) + (l.phase > 1 && !l.outcome ? ' · ' +
+      esc(t(l.final ? 'board_battle_final' : 'board_battle')) + (l.phase > 1 && !l.outcome ? T.SEP +
       esc(t('board_battle_phase')) : '') + '</small></div><div class="board-tools">' + musicButton() + lightButton() +
       fullButton() + '</div></header>' +
       '<div class="battle-stage"><div class="battle-boss' +
@@ -1459,11 +1459,11 @@
   function tokenLines(l) {
     return (l.tokens || []).map(function(k) {
       return '<p class="battle-token-used">' + esc(k.target ? t('board_token_' + k.kind + '_on', k) :
-        t('board_token_' + k.kind, k.team || '')) + (k.place ? ' · ' + esc(t('board_token_trail_place', k.place)) : '') +
-        (k.next ? ' · ' + esc(t('board_token_trail_next', k)) : '') + '</p>';
+        t('board_token_' + k.kind, k.team || '')) + (k.place ? T.SEP + esc(t('board_token_trail_place', k.place)) : '') +
+        (k.next ? T.SEP + esc(t('board_token_trail_next', k)) : '') + '</p>';
     }).join('') + (l.combos || []).map(function(c) {
       // A double technique: two verbs of a team in the same turn.
-      return '<p class="battle-combo">' + esc(t('board_combo', {team: c.team, name: t('app_combo_' + c.code)})) + ' · ' +
+      return '<p class="battle-combo">' + esc(t('board_combo', {team: c.team, name: t('app_combo_' + c.code)})) + T.SEP +
         esc(t('app_combo_' + c.code + '_what')) + '</p>';
     }).join('');
   }
@@ -1512,7 +1512,7 @@
     var team = l.teams.filter(function(x) {
       return x.id === lane.teamid;
     })[0] || {};
-    return '<div class="board-lane"><p class="lead"><b>' + esc(lane.team) + '</b>' + (team.speaker ? ' · ' +
+    return '<div class="board-lane"><p class="lead"><b>' + esc(lane.team) + '</b>' + (team.speaker ? T.SEP +
       esc(t('board_battle_speaker', team.speaker)) : '') + '</p><div class="lane-play" data-boardlane></div>' +
       '<button class="btn btn-soft" data-boardback>' + esc(t('board_lane_back')) + '</button></div>';
   }
@@ -2342,7 +2342,7 @@
       return '';
     }
     return '<button class="btn btn-soft" type="button" data-music aria-pressed="' + T.fx.musicOn() + '" title="' +
-      esc(t('board_music_help')) + '">♪ ' + esc(t('board_music')) + '</button>';
+      esc(t('board_music_help')) + '">' + T.icon('music') + ' ' + esc(t('board_music')) + '</button>';
   }
 
   function switchMusic() {
@@ -2353,7 +2353,7 @@
   function lightButton() {
     var day = T.theme() === 'day';
     return '<button class="btn btn-soft" type="button" data-light title="' + esc(t('board_light_help')) + '">' +
-      (day ? '☾ ' : '☀ ') + esc(t(day ? 'board_dark' : 'board_light')) + '</button>';
+      T.icon(day ? 'moon' : 'sun') + ' ' + esc(t(day ? 'board_dark' : 'board_light')) + '</button>';
   }
 
   function switchLight() {
@@ -2445,8 +2445,8 @@
         return s.chapter === ch.code && s.kind !== 'page';
       });
       return '<g class="place' + (ch.lit ? ' mine lit' : '') + (back ? ' flicker' : '') + (foggy ? ' foggy' : '') + '" data-art="' +
-        esc(ch.art || ch.code) + '" aria-label="' + esc(ch.name + (foggy ? ' · ' + t('board_fog_place') : '') +
-        (teams.length ? ' · ' + teams.map(function(x) {
+        esc(ch.art || ch.code) + '" aria-label="' + esc(ch.name + (foggy ? ', ' + t('board_fog_place') : '') +
+        (teams.length ? ', ' + teams.map(function(x) {
           return x.team;
         }).join(', ') : '')) + '">' + here.map(function(p, k) {
           return T.photoSticker(p, ch.x, ch.y, i, k);
@@ -2625,7 +2625,7 @@
     var list = state.board.expeditions || [];
     return list.length ? '<p class="help-soft board-past">' + esc(t('app_expeditions')) + ': ' + list.map(function(x) {
       return esc(x.title) + ' (' + esc(t('app_expedition_lit', {lit: x.lit, total: x.total})) + ')';
-    }).join(' · ') + '</p>' : '';
+    }).join(', ') + '</p>' : '';
   }
 
   /* ---------- The event of the day ---------- */
@@ -2655,7 +2655,7 @@
     }
     var award = can('award');
     var sessions = d.sessions.map(function(x) {
-      return '<li><b>' + esc(t('board_today_session', x.n)) + '</b>' + (x.minutes ? ' · ' + esc(t('app_minutes', x.minutes)) :
+      return '<li><b>' + esc(t('board_today_session', x.n)) + '</b>' + (x.minutes ? T.SEP + esc(t('app_minutes', x.minutes)) :
         '') + '<p>' + esc(x.do) + '</p>' + (x.materials ? '<small>' + esc(t('board_today_materials', x.materials)) +
         '</small>' : '') + (award && x.sceneid ? '<div class="actions board-small"><button class="btn btn-soft" ' +
         'data-playscene="' + x.sceneid + '">' + esc(t('board_today_scene', x.scene)) + '</button></div>' : '') +
@@ -2897,7 +2897,7 @@
               ' disabled') + '>' + esc(i.name) + '</button>';
           }).join('') + '</span></li>';
       }
-      return '<li class="item" style="flex-wrap:wrap"><span class="grow"><b>' + esc(team.name) + ' · ' +
+      return '<li class="item" style="flex-wrap:wrap"><span class="grow"><b>' + esc(team.name) + T.SEP +
         esc(t('board_lend_to', chosen.name)) + '</b></span><span class="pills">' + state.cls.teams.filter(function(other) {
           return other.id !== team.id;
         }).map(function(other) {
@@ -3231,7 +3231,7 @@
       var c = s.character;
       return '<div class="sheet-page diploma"><div class="diploma-frame"><p class="diploma-kicker">Tesapé</p><h1>' +
         esc(t('board_diploma')) + '</h1><span class="face">' + portrait(s) + '</span><h2>' + esc(s.fullname) + '</h2><p>' +
-        esc(T.roleName(fam, c.role, c.nameform)) + ' · ' + esc(t('app_level')) + ' ' + c.level + '</p><p class="lead">' +
+        esc(T.roleName(fam, c.role, c.nameform)) + T.SEP + esc(t('app_level')) + ' ' + c.level + '</p><p class="lead">' +
         esc(m ? t('board_diploma_for', m.title) : t('board_diploma_course', cfg.coursename)) + '</p><div class="diploma-foot">' +
         '<span>' + esc(cfg.coursename) + '<br>' + esc(date) + '</span><span class="diploma-sign">' + esc(t('board_diploma_sign')) +
         '</span></div></div></div>';
@@ -3268,14 +3268,14 @@
       }
       return '<div class="sheet-page hero-sheet"><div class="hero-top"><span class="face">' + portrait(s) + '</span><div>' +
         '<p class="diploma-kicker">Tesapé</p><h1>' + esc(s.fullname) + '</h1><p class="lead">' +
-        esc(T.roleName(fam, c.role, c.nameform)) + ' · ' + esc(t('app_level')) + ' ' + c.level + (team ? ' · ' +
+        esc(T.roleName(fam, c.role, c.nameform)) + T.SEP + esc(t('app_level')) + ' ' + c.level + (team ? T.SEP +
         esc(team.name) : '') + '</p><p><b>' + esc(t('board_hero_does')) + ':</b> ' + esc(t('app_role_does_' + c.role)) +
         '</p></div></div>' + (c.creature ? '<div class="hero-pet"><span class="pet-art">' +
         T.creature(c.creature, c.creaturestage) + '</span><p><b>' + esc(t('board_hero_creature')) + ':</b> ' + esc(pet) +
         '</p></div>' : '') + '<div class="hero-boxes"><p><b>' + esc(t('app_energy')) + '</b> ' + boxes(10) + '</p><p><b>' +
         esc(t('board_hero_breath')) + '</b> ' + boxes(5) + '</p></div><div class="hero-write"><p><b>' +
         esc(t('board_hero_talents')) + '</b></p>' + lines(3) + '<p><b>' + esc(t('board_hero_items')) + '</b></p>' + lines(2) +
-        '</div><p class="sheet-foot">Tesapé · ' + esc(cfg.coursename) + '</p></div>';
+        '</div><p class="sheet-foot">Tesapé' + T.SEP + esc(cfg.coursename) + '</p></div>';
     }).join('');
   }
 
@@ -3316,7 +3316,7 @@
           members.map(function(s) {
             return '<div><span class="face">' + portrait(s) + '</span><b>' + esc(s.firstname) + '</b><small>' +
               esc(T.roleName(fam, s.character.role, s.character.nameform)) + '</small></div>';
-          }).join('') + '</div><p class="sheet-foot">Tesapé · ' + esc(cfg.coursename) + '</p></div>';
+          }).join('') + '</div><p class="sheet-foot">Tesapé' + T.SEP + esc(cfg.coursename) + '</p></div>';
       }).join('');
     } else if (state.print === 'diplomas') {
       pages = diplomas(fam);
@@ -3332,8 +3332,8 @@
         pages += '<div class="sheet-page char-sheets">' + chars.slice(i, i + 6).map(function(s) {
           var c = s.character;
           return '<div class="char-card"><span class="face">' + portrait(s) + '</span><div><b>' + esc(s.fullname) + '</b>' +
-            '<small>' + esc(T.roleName(fam, c.role, c.nameform)) + ' · ' + esc(t('app_level')) + ' ' + c.level + '</small>' +
-            '<small>' + esc(t('app_saber')) + ' ' + c.saber + ' · ' + esc(t('app_gems')) + ' ' + c.gems + '</small></div></div>';
+            '<small>' + esc(T.roleName(fam, c.role, c.nameform)) + T.SEP + esc(t('app_level')) + ' ' + c.level + '</small>' +
+            '<small>' + esc(t('app_saber')) + ' ' + c.saber + T.SEP + esc(t('app_gems')) + ' ' + c.gems + '</small></div></div>';
         }).join('') + '</div>';
       }
     }

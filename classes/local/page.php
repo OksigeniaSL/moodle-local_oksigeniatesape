@@ -124,7 +124,7 @@ final class page {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="' . themes::bar($theme, $config['art']) . '">
 <meta name="robots" content="noindex">
-<title>' . s($config['coursename']) . ' · Tesapé</title>
+<title>' . s($config['coursename']) . ' | Tesapé</title>
 <link rel="icon" href="' . $base . 'favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" href="' . $base . 'favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="' . $base . 'apple-touch-icon.png">

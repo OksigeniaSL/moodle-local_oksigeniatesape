@@ -174,7 +174,7 @@ final class homepack {
             $html = '<p>' . $str('none') . '</p>';
         } else {
             $html = '<h1 style="font-size:18pt">' . $str('title', $pack['place']) . '</h1><p style="color:#555">' .
-                s(format_string($course->fullname)) . ' · ' . s($pack['name']) . '</p><p>' . $str('help') . '</p>' .
+                s(format_string($course->fullname)) . ': ' . s($pack['name']) . '</p><p>' . $str('help') . '</p>' .
                 ($pack['intro'] !== '' ? '<p><i>' . s($pack['intro']) . '</i></p>' : '');
             foreach ($pack['scenes'] as $i => $scene) {
                 $html .= '<h2 style="font-size:14pt;color:#2b4a63">' . ($i + 1) . '. ' . s($scene['title']) . '</h2>' .
@@ -185,7 +185,7 @@ final class homepack {
                 foreach ($scene['decisions'] as $d) {
                     $html .= '<p><b>' . s($d['prompt']) . '</b></p>';
                     if ($d['kind'] === 'sort') {
-                        $html .= '<p style="font-size:9pt">' . $str('sort', implode(' · ', $d['groups'])) . '</p><table ' .
+                        $html .= '<p style="font-size:9pt">' . $str('sort', implode(', ', $d['groups'])) . '</p><table ' .
                             'cellpadding="4">' . implode('', array_map(fn($item) => '<tr><td width="45%">' . s($item) .
                             '</td><td width="55%">______________________</td></tr>', $d['items'])) . '</table>';
                     } else if ($d['kind'] === 'order') {

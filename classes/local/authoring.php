@@ -522,7 +522,7 @@ final class authoring {
             'objectives' => $objectives,
             'framework' => [
                 'idnumber' => 'tesape-' . $code,
-                'name' => 'Tesapé · ' . $draft['title'],
+                'name' => 'Tesapé: ' . $draft['title'],
                 'description' => $draft['subtitle'] !== '' ? $draft['subtitle'] : $draft['title'],
                 'scale' => $pilot['framework']['scale'] ?? [],
                 'competencies' => [['idnumber' => 'tesape-' . $code . '-all', 'name' => $draft['title'],

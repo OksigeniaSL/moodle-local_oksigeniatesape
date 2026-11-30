@@ -213,6 +213,12 @@ body.tesape {
   white-space: nowrap;
 }
 
+/* Data on one line (T.SEP): each in its own piece, with this room between them instead of a middle dot. */
+.sep {
+  display: inline-block;
+  width: .8em;
+}
+
 /* Stars: a few drawn by CSS, no images. */
 .sky {
   position: fixed;
@@ -888,7 +894,7 @@ body.tesape {
   display: grid;
   padding: 8px 12px;
   border-radius: 12px;
-  border-left: 4px solid var(--lantern);
+  border: 1px solid rgba(var(--lantern-rgb), .45);
   background: rgba(255, 200, 87, .1);
 }
 
@@ -1487,7 +1493,6 @@ body.stage-open {
 .friend-said {
   margin: 6px 0 0;
   padding-left: 10px;
-  border-left: 3px solid var(--lantern);
   font-style: italic;
 }
 
@@ -1789,7 +1794,7 @@ body.still .path-traveler {
 }
 
 .task-parts li.mine {
-  border-left: 4px solid var(--lantern);
+  box-shadow: inset 0 0 0 2px var(--lantern);
 }
 
 .task-parts li.done {
@@ -1810,7 +1815,7 @@ body.still .path-traveler {
 .piece {
   padding: 10px 14px;
   border-radius: 12px;
-  border-left: 4px solid var(--lantern);
+  border: 1px solid rgba(var(--lantern-rgb), .45);
   background: rgba(255, 200, 87, .1);
 }
 
@@ -1856,7 +1861,7 @@ body.still .path-traveler {
 .pieces.folded .piece[open] {
   flex: 0 0 100%;
   border-radius: 12px;
-  border-left: 4px solid var(--lantern);
+  border: 1px solid rgba(var(--lantern-rgb), .45);
 }
 
 .pieces.folded summary {
@@ -2161,7 +2166,8 @@ body.still .team-huddle {
 
 .first-warn {
   max-width: 560px;
-  border-left: 4px solid var(--lantern);
+  border: 1px solid rgba(var(--lantern-rgb), .55);
+  border-radius: 12px;
   padding: 8px 12px;
   text-align: left;
 }
@@ -2442,9 +2448,9 @@ body.still .team-huddle {
 .note {
   margin-top: 8px;
   padding: 8px 12px;
-  border-left: 3px solid var(--accent);
+  border: 1px solid rgba(var(--lantern-rgb), .35);
   background: rgba(var(--lantern-rgb), .08);
-  border-radius: 0 8px 8px 0;
+  border-radius: 8px;
   font-size: 15px;
 }
 
@@ -2654,12 +2660,10 @@ body.still .team-huddle {
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
   }
 
   to {
     opacity: 1;
-    transform: none;
   }
 }
 
@@ -2952,7 +2956,6 @@ body.still .team-huddle {
   fill: var(--lantern);
   font-family: var(--f-title);
   font-size: 14px;
-  letter-spacing: .04em;
 }
 
 @keyframes today-turn {
@@ -3345,7 +3348,6 @@ body.in-scene {
 .scene-nature {
   margin: 0 0 6px;
   padding-left: 12px;
-  border-left: 3px solid rgba(var(--lantern-rgb), .7);
   font-style: italic;
 }
 
@@ -3406,7 +3408,7 @@ body.in-scene {
   margin: 12px 0;
   padding: 12px 14px;
   border-radius: 14px;
-  border-left: 5px solid;
+  border: 1.5px solid;
   background: rgba(var(--hi), .06);
   animation: rise .25s ease both;
 }
@@ -4928,9 +4930,7 @@ body.in-battle .badge-moment {
   margin: 0;
   color: #8a6a1c;
   font-family: var(--f-title);
-  font-size: 16pt;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+  font-size: 18pt;
 }
 
 .diploma h1 {
@@ -5074,7 +5074,6 @@ body.in-battle .badge-moment {
 .substitute-sheet blockquote {
   margin: 4px 0 6px;
   padding-left: 10px;
-  border-left: 3px solid #bbb;
   font-style: italic;
 }
 
@@ -5470,8 +5469,8 @@ body.adapt-still .nudge {
 .letter {
   margin: 12px 0;
   padding: 12px 14px;
-  border-left: 3px solid #b48cff;
-  border-radius: 0 12px 12px 0;
+  border: 1px solid rgba(180, 140, 255, .45);
+  border-radius: 12px;
   background: rgba(180, 140, 255, .1);
   font-style: italic;
 }
@@ -6803,7 +6802,7 @@ details.whatif summary {
 @keyframes loot-in {
   from {
     opacity: 0;
-    transform: translateY(10px) scale(.9);
+    transform: scale(.8);
   }
 }
 
@@ -8479,7 +8478,6 @@ body.adapt-colours .errors-text .fixed ins {
 .stop-tale {
   margin: 8px 0 0;
   padding-left: 12px;
-  border-left: 3px solid var(--lantern);
 }
 
 .stop-tale small {
@@ -9620,7 +9618,7 @@ body.adapt-colours .errors-text .fixed ins {
 /* What a retry ending left in pencil, over the question when coming back. */
 .keep-note {
   background: var(--parchment-2);
-  border-left: 4px solid var(--ink-soft);
+  border: 1px dashed var(--ink-soft);
 }
 
 /* Leaving a scene with decisions made: asked first, in the scene. */
@@ -10051,9 +10049,17 @@ body.adapt-still .mission-grid .chapter {
 .scene-still svg,
 .scene-close svg,
 .read-card svg,
-.hud .sound svg {
+.hud .sound svg,
+.hud .exit > summary svg {
   width: 22px;
   height: 22px;
+}
+
+/* The music and the light of the class screen: a drawn icon before the word. */
+.board-tools .btn svg {
+  width: 20px;
+  height: 20px;
+  vertical-align: -4px;
 }
 
 /* «Your next step»: one card, one big button. */
@@ -10943,7 +10949,6 @@ body.adapt-still .mission-grid .chapter.as-sheet {
 .teaser {
   margin: 10px 0 0;
   padding-left: 12px;
-  border-left: 3px solid var(--lantern);
   color: var(--text-soft);
   font-style: italic;
 }
@@ -11570,9 +11575,8 @@ body.battle-live .battle-board .team-heroes {
 
 .night-scene small {
   color: var(--lilac-text, #e1d8ff);
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  font-size: .78em;
+  font-weight: 700;
+  font-size: .85em;
 }
 
 .night-scene p {
@@ -12442,7 +12446,8 @@ body.battle-live .battle-board .team-heroes {
 .session-say {
   margin: 6px 0;
   padding: 8px 12px;
-  border-inline-start: 3px solid var(--lilac);
+  border: 1px solid rgba(185, 166, 255, .4);
+  border-radius: 10px;
   background: rgba(185, 166, 255, .08);
   font-style: italic;
 }
@@ -14943,7 +14948,6 @@ body.still .pet-me.patted .creature {
 @keyframes tesape-rise {
   from {
     opacity: 0;
-    transform: translateY(12px);
   }
 }
 

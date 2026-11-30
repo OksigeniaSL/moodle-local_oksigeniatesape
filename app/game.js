@@ -504,7 +504,7 @@
         return '<button type="button" class="talent-card" data-ascent="' + role + '"><span class="ascent-hero" ' +
           'aria-hidden="true">' + T.avatar({role: role, nameform: c.nameform, lineage: c.lineage, look: c.appearance,
           stage: c.stage, family: family}) + '</span><b>' + esc(T.roleName(family, role, c.nameform)) + '</b><small>' +
-          esc(t('app_role_does_' + role)) + (role === c.role ? ' · ' + esc(t('app_ascent_yours')) : '') + '</small></button>';
+          esc(t('app_role_does_' + role)) + (role === c.role ? T.SEP + esc(t('app_ascent_yours')) : '') + '</small></button>';
       }).join('') + '</div>', 'tesape-ascent-title', then);
     var later = layer.querySelector('[data-close]');
     later.textContent = t('app_talent_later');
@@ -1178,7 +1178,7 @@
     }
     return '<div class="team-library"><span class="team-shelf" aria-hidden="true">' + shelf + '</span><span class="grow"><b>' +
       esc(t(l.books === 1 ? 'app_library_team_one' : 'app_library_team', l.books)) + '</b><small>' + esc(l.banner ? t('app_library_banner_done') :
-      t('app_library_banner', {books: l.books, need: 3})) + '</small>' + (l.titles.length ? '<small>' + esc(l.titles.join(' · ')) +
+      t('app_library_banner', {books: l.books, need: 3})) + '</small>' + (l.titles.length ? '<small>' + esc(l.titles.join(', ')) +
       '</small>' : '') + '</span></div>';
   }
 
@@ -1372,12 +1372,12 @@
       // Its name starts with what it shows (the name of the character), and says where it goes.
       '<header class="hud"><button class="me" data-tab="me"><span class="face">' + avatarOf(c, '', true) +
       '</span><span class="who"><b>' + esc(myName()) + '</b> <small>' + esc(title(c)) + '</small></span><span class="sr-only">' +
-      ' · ' + esc(t('app_tab_me')) + '</span></button><button type="button" class="ring" data-tab="me" style="--p:' + pct + '" title="' + esc(t('app_level')) +
-      ' ' + c.level + '"><b>' + c.level + '</b><span class="sr-only"> · ' + esc(t('app_level')) + ' · ' + esc(t('app_tab_me')) +
+      ', ' + esc(t('app_tab_me')) + '</span></button><button type="button" class="ring" data-tab="me" style="--p:' + pct + '" title="' + esc(t('app_level')) +
+      ' ' + c.level + '"><b>' + c.level + '</b><span class="sr-only">, ' + esc(t('app_level')) + ', ' + esc(t('app_tab_me')) +
       '</span></button>' + (T.fx && !w.quiet && !T.adapted.quiet ? volumeMenu() : '') + (T.fx && w.devicemusic === 2 && T.fx.musicAllowed() ? '<button type="button" class="sound" ' +
       'data-music aria-pressed="' + T.fx.musicOn() + '" aria-label="' + esc(t('board_music')) + '" title="' +
-      esc(t('board_music')) + '">♪</button>' : '') + '<details class="exit"><summary aria-label="' + esc(t('app_leave')) + '" title="' +
-      esc(t('app_leave')) + '">⎋</summary><div class="exit-menu">' +
+      esc(t('board_music')) + '">' + T.icon('music') + '</button>' : '') + '<details class="exit"><summary aria-label="' + esc(t('app_leave')) + '" title="' +
+      esc(t('app_leave')) + '">' + T.icon('exit') + '</summary><div class="exit-menu">' +
       // A course that goes straight into the game has no page of its own to go back to: only the dashboard.
       (/\/my\/?$/.test(cfg.courseurl) ? '' : '<a href="' + esc(cfg.courseurl) + '">' + esc(t('app_exit')) + '</a>') +
       '<a href="' + esc(cfg.wwwroot + '/my/') + '">' + esc(t('app_exit_my')) + '</a>' + savedNote() +
@@ -1385,7 +1385,7 @@
       res('saber', c.saber, t('app_saber')) + res('gems', c.gems, t('app_gems')) +
       // The creature goes with the hero also up here; touching it, «Me».
       (c.creature ? '<button type="button" class="r pet' + moodClass() + '" data-tab="me" title="' + esc(creatureName(c)) + '">' +
-      T.creature(c.creature, c.creaturestage) + '<span class="sr-only">' + esc(creatureName(c)) + ' · ' + esc(t('app_tab_me')) +
+      T.creature(c.creature, c.creaturestage) + '<span class="sr-only">' + esc(creatureName(c)) + ', ' + esc(t('app_tab_me')) +
       '</span></button>' : '') + '</div></header>' +
       '<nav class="tabs" aria-label="Tesapé">' + TABS.map(function(tab) {
         // What is waiting glows; how many, only for who listens.
@@ -2956,8 +2956,8 @@
         var far = m.character && m.character.member && m.character.member.remote;
         var worn = healer && m.character && m.character.member && m.character.member.status === 'fallen';
         return '<label class="chip' + (far ? ' off' : '') + '"><input type="checkbox" value="' + m.userid + '"' +
-          (far ? ' disabled' : '') + '> ' + esc(m.name) + (far ? ' · ' + esc(t('app_team_far')) : '') +
-          (worn ? ' · ' + esc(t('app_team_rescue')) : '') + '</label>';
+          (far ? ' disabled' : '') + '> ' + esc(m.name) + (far ? T.SEP + esc(t('app_team_far')) : '') +
+          (worn ? T.SEP + esc(t('app_team_rescue')) : '') + '</label>';
       }).join('') + '</div><div class="actions"><button class="btn btn-soft" type="button" data-cancel>' +
       esc(t('app_cancel')) + '</button><button class="btn btn-main" type="submit" disabled>' + esc(t('app_team_start')) +
       '</button></div><div class="huddle-offer"><p class="help-soft">' + esc(t('app_huddle_tablets_help')) + '</p>' +
@@ -3144,7 +3144,7 @@
     };
     var scenes = ch.scenes.map(function(sc) {
       return '<li class="item with-actions"><span class="grow"><b>' + esc(sc.title) + done(sc) + '</b><small>' +
-        (sc.mode === 'team' ? esc(t('app_team_meant')) : '') + (sc.done && sc.better ? (sc.mode === 'team' ? ' · ' : '') +
+        (sc.mode === 'team' ? esc(t('app_team_meant')) : '') + (sc.done && sc.better ? (sc.mode === 'team' ? T.SEP : '') +
         esc(t('app_status_better')) : '') + '</small></span>' +
         // In a past expedition, the free expedition: played alone, for pleasure.
         '<span class="item-actions">' + (past ? '' : together(sc)) + '<button class="btn ' + (!past && isNext('scene', sc.id) ?
@@ -3174,7 +3174,7 @@
       return q.after !== 'lost';
     }).map(function(q) {
       return '<li class="item"><span class="grow"><b>' + esc(q.title) + done(q) + '</b><small>' + esc(t('app_quest_step_' +
-        (q.step === 4 ? 4 : 3))) + (q.done && q.better ? ' · ' + esc(t('app_status_better')) : '') + '</small></span>' +
+        (q.step === 4 ? 4 : 3))) + (q.done && q.better ? T.SEP + esc(t('app_status_better')) : '') + '</small></span>' +
         '<button class="btn btn-soft" data-scene="' + q.id + '">' + esc(q.done ? t('app_playagain') : t('app_play')) +
         '</button></li>';
     }).join('');
@@ -3365,7 +3365,7 @@
       rewards.push(t('app_teamwork'));
     }
     return '<li class="item"><span class="mini-icon"><img src="' + esc(a.icon) + '" alt="" width="24" height="24"></span>' +
-      '<span class="grow"><b>' + esc(a.name) + '</b><small>' + esc(rewards.join(' · ')) + '</small></span>' +
+      '<span class="grow"><b>' + esc(a.name) + '</b><small>' + rewards.map(esc).join(T.SEP) + '</small></span>' +
       done(a) + '<button class="btn ' +
       (a.done ? 'btn-soft' : 'btn-main') + '" data-activity="' + a.cmid + '">' + esc(t('app_open')) + '</button></li>';
   }
@@ -3471,7 +3471,7 @@
     return '<section class="card expeditions-card" style="margin-top:16px"><h2>' + esc(t('app_expeditions')) + '</h2>' +
       '<ul class="list">' + list.map(function(x) {
         return '<li class="item"><span class="mini-icon">' + T.icon('lantern') + '</span><span class="grow"><b>' +
-          esc(x.title) + '</b><small>' + esc(t('app_expedition_lit', {lit: x.lit, total: x.total})) + ' · ' +
+          esc(x.title) + '</b><small>' + esc(t('app_expedition_lit', {lit: x.lit, total: x.total})) + T.SEP +
           esc(t('app_expedition_mine', {mine: x.mine, pages: x.pages})) + '</small></span><button class="btn btn-soft" ' +
           'data-visit="' + x.id + '">' + esc(t('app_expedition_visit')) + '</button></li>';
       }).join('') + '</ul></section>';
@@ -3950,7 +3950,7 @@
         var face = T.embrollo(b.outcome === 'won' ? 0.2 : 1);
         return '<li class="item"><span class="battle-mini">' + face + '</span><span class="grow"><b>' +
           esc(t(b.outcome === 'won' ? 'app_far_battle_won' : 'app_far_battle_lost')) + '</b><small>' + esc(day(b.time)) +
-          (b.lantern ? ' · ' + esc(t('app_far_battle_lantern', b.lantern)) : '') + '</small></span></li>';
+          (b.lantern ? T.SEP + esc(t('app_far_battle_lantern', b.lantern)) : '') + '</small></span></li>';
       }).join('') + '</ul><div class="actions" style="justify-content:flex-start"><button class="btn btn-soft" ' +
       'data-battlesseen>' + esc(t('app_far_battles_ok')) + '</button></div></section>';
   }
@@ -3988,8 +3988,8 @@
             m && m.remote && !mate.me ? '<span class="tag">' + esc(t('app_team_far')) + '</span>' : '';
           return '<li class="item"><span class="face">' + (c ? avatarOf(c, '', true) : '') + '</span><span class="grow"><b>' +
             esc(mate.name) + (mate.me ? ' (' + esc(t('app_you')) + ')' : '') + '</b><small>' +
-            (c ? esc(T.roleName(fam, c.role, c.nameform)) + ' · ' + esc(rank(c)) + ' · ' + esc(t('app_level')) + ' ' + c.level +
-            (c.creature ? ' · ' + esc(t('app_with_creature', creatureName(c))) : '') : esc(t('app_nocharacter'))) +
+            (c ? esc(T.roleName(fam, c.role, c.nameform)) + T.SEP + esc(rank(c)) + T.SEP + esc(t('app_level')) + ' ' + c.level +
+            (c.creature ? T.SEP + esc(t('app_with_creature', creatureName(c))) : '') : esc(t('app_nocharacter'))) +
             '</small>' + (!mate.me && m && m.status === 'fallen' && w.character && w.character.role === 'healer' ?
             '<small class="help-soft">' + esc(t('app_rescue_how')) + '</small>' : '') + '</span>' +
             (c && c.creature ? '<span class="team-creature" aria-hidden="true">' +
@@ -4076,7 +4076,7 @@
       cost[c.kind] = c.cost;
     });
     var open = r.open.map(function(o) {
-      return '<li class="item"><span class="grow">' + esc(o.mine ? t('app_reserve_' + o.kind, cost[o.kind]) + ' · ' +
+      return '<li class="item"><span class="grow">' + esc(o.mine ? t('app_reserve_' + o.kind, cost[o.kind]) + '. ' +
         t('app_reserve_waiting') : t('app_reserve_asks_' + o.kind, o.by)) + '</span>' + (o.mine ?
         '<button type="button" class="btn btn-soft" data-reserve="cancel" data-spend="' + o.id + '">' +
         esc(t('app_reserve_cancel')) + '</button>' : '<button type="button" class="btn btn-main" data-reserve="confirm" ' +
@@ -4161,7 +4161,7 @@
     }).join('');
     var requests = w.powerrequests.map(function(r) {
       return '<li class="item"><span class="grow"><b>' + esc(r.name) + '</b><small>' + (r.target ? esc(t('app_power_for',
-        r.target)) + ' · ' : '') + esc(when(r.time)) + '</small></span><span class="tag ' + ({pending: 'todo',
+        r.target)) + T.SEP : '') + esc(when(r.time)) + '</small></span><span class="tag ' + ({pending: 'todo',
         approved: 'done', used: 'done', rejected: 'notyet'}[r.status] || 'todo') + '">' + esc(t('app_power_' + r.status)) +
         '</span></li>';
     }).join('');
@@ -4342,7 +4342,7 @@
       rewards.push(t(ch.gems === 1 ? 'app_encounter_gem' : 'app_encounter_gems', ch.gems));
     }
     return '<li class="item" style="align-items:flex-start"><span class="grow"><b>' + esc(ch.name) + '</b><small>' +
-      esc(rewards.join(' · ')) + (ch.teamwork ? ' · ' + esc(t('app_teamwork')) : '') + '</small>' +
+      rewards.map(esc).join(T.SEP) + (ch.teamwork ? T.SEP + esc(t('app_teamwork')) : '') + '</small>' +
       (ch.description ? '<div style="margin-top:6px;font-size:15px">' + ch.description + '</div>' : '') +
       (ch.note ? '<div class="note"><b>' + esc(t('app_teachersays')) + ':</b> ' + esc(ch.note) + '</div>' : '') +
       partsHtml(ch) + '</span>' + listen() + (status === 'done' ? done({done: true}) : '<span class="tag ' + status + '">' +
@@ -4441,13 +4441,11 @@
       var cls = e.undone ? 'off' : e.amount >= 0 ? 'up' : 'down';
       var amount = e.resource === 'item' ? '' : (e.amount > 0 ? '+' : '') + e.amount;
       var reason = cfg.strings['app_reason_' + e.reason] ? t('app_reason_' + e.reason) : e.reason;
-      // A touch with a reason says why: «Checked before claiming · From your teacher».
-      if (e.note) {
-        reason = e.note + ' · ' + reason;
-      }
+      // A touch with a reason says why: «Checked before claiming», then «From your teacher».
+      var why = (e.note ? esc(e.note) + T.SEP : '') + esc(reason);
       return '<li class="item"><span style="width:22px;height:22px;flex:none">' + T.icon(e.resource === 'item' ? 'gems' :
-        e.resource) + '</span><span class="grow">' + esc(reason) + '<small>' + esc(when(e.time)) +
-        (e.capped ? ' · ' + esc(t('app_capped', e.capped)) : '') + '</small></span><span class="amount ' + cls + '">' +
+        e.resource) + '</span><span class="grow">' + why + '<small>' + esc(when(e.time)) +
+        (e.capped ? T.SEP + esc(t('app_capped', e.capped)) : '') + '</small></span><span class="amount ' + cls + '">' +
         esc(amount) + '</span></li>';
     }).join('') + '</ul>';
   }
@@ -4596,7 +4594,7 @@
       esc(T.creatureMark(c.creature)) + '</small>' : '') + petCare(c) + '</div>' : '';
     var unlock = nextUnlock(c);
     return '<section class="card sheet"><div class="sheet-art">' + avatarOf(c, title(c)) + creature + '</div><div class="stats"><h2>' + esc(myName()) +
-      '</h2><p style="color:var(--text-soft)">' + esc(rank(c)) + ' · ' + esc(title(c)) + '</p>' + natureHtml(c) + traits(c) +
+      '</h2><p style="color:var(--text-soft)">' + esc(rank(c)) + T.SEP + esc(title(c)) + '</p>' + natureHtml(c) + traits(c) +
       talentsHtml(c) + skillsHtml(c) +
       '<div class="stat"><span>' + esc(t('app_level')) + '</span><b>' + c.level + '</b></div>' +
       '<div class="meter level" style="margin:6px 0 4px"><i style="width:' + pct + '%"></i></div><small style="color:' +
@@ -4661,7 +4659,7 @@
       '</h2><div class="home-nest' + (nest ? ' art' : '') + '">' + (nest ? '<img class="home-back" src="' + esc(nest) +
       '" alt="">' : '') + '<span class="home-creature pet-zzz">' + T.creature(c.creature, c.creaturestage) +
       '<i>z</i><i>z</i></span>' + (front ? '<img class="home-front" src="' + esc(front) + '" alt="">' : '') + '</div>' +
-      '<p class="help-soft">' + esc(t('app_home_sleeps', name)) + (things.length ? ' ' + esc(things.join(' · ')) : '') +
+      '<p class="help-soft">' + esc(t('app_home_sleeps', name)) + (things.length ? ' ' + esc(things.join(', ')) : '') +
       '</p>' + (items.length ? '<div class="home-shelf" aria-label="' + esc(t('app_items')) + '">' + items.map(function(i) {
         var art = T.artUrl(['item.' + i.code]);
         return '<span class="home-thing" title="' + esc(i.name) + '">' + (art ? '<img src="' + esc(art) + '" alt="">' :
@@ -5312,7 +5310,7 @@
       esc(t('app_ideas_send')) + '</button></div>' + (ideas.length ? '<ul class="list" style="margin-top:12px">' +
       ideas.map(function(i) {
         return '<li class="item"><span class="grow">' + esc(i.message) + '<small>' + esc(when(i.time)) +
-          (i.anonymous ? ' · ' + esc(t('app_ideas_noname')) : '') + '</small></span><span class="tag ' +
+          (i.anonymous ? T.SEP + esc(t('app_ideas_noname')) : '') + '</small></span><span class="tag ' +
           (i.status === 'read' ? 'done' : 'todo') + '">' + esc(t('app_ideas_' + i.status)) + '</span></li>';
       }).join('') + '</ul>' : '') + '</section>';
   }

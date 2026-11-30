@@ -131,7 +131,7 @@ final class games {
         $course = get_course(self::course($key));
         $name = format_string($course->fullname, true, ['context' => self::context($key)]);
         $game = self::get($key);
-        return $game ? $name . ' · ' . format_string($game->name) : $name;
+        return $game ? $name . ', ' . format_string($game->name) : $name;
     }
 
     /**

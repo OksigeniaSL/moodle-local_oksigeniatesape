@@ -91,6 +91,10 @@
    * @param {*} s
    * @return {string}
    */
+  // Data on one line, each in its own piece: the room between them is a gap of the stylesheet, not a middle dot. The
+  // comma is only for screen readers.
+  T.SEP = '<span class="sep"><span class="sr-only">, </span></span>';
+
   T.esc = function(s) {
     return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c) {
       return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
@@ -1166,7 +1170,7 @@
     var icon = '<svg viewBox="0 0 20 20" width="' + (mark ? 30 : 18) + '" height="' + (mark ? 30 : 18) + '" aria-hidden="true">' +
       (sky.light === 'night' ? '<path d="M12 3a7 7 0 1 0 6 10.5A6 6 0 0 1 12 3Z" fill="#dfe8ff"/>' : '<circle cx="10" cy="10" ' +
       'r="5" fill="' + {dawn: '#ffc58a', day: '#ffd34d', dusk: '#ff8a3d'}[sky.light] + '"/>') + '</svg>';
-    var label = T.esc(T.t('app_sky_' + sky.season) + ' · ' + T.t('app_sky_' + sky.light));
+    var label = T.esc(T.t('app_sky_' + sky.season) + ', ' + T.t('app_sky_' + sky.light));
     var say = text ? '<p class="sky-say" hidden><b class="sky-when">' + label + '</b>' + T.esc(text) + '</p>' : '';
     if (mark) {
       return '<button type="button" class="landmark-btn sky-mark sky-' + sky.light + '" data-sky aria-expanded="false" ' +
@@ -1806,7 +1810,9 @@
         '19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" ' +
         'stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
       moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" fill="none" stroke="currentColor" ' +
-        'stroke-width="2" stroke-linejoin="round"/>'
+        'stroke-width="2" stroke-linejoin="round"/>',
+      music: '<path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>' +
+        '<circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="17.5" cy="16" r="2.5" fill="currentColor"/>'
     }[name] || '';
     return '<svg viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
   };
@@ -1998,7 +2004,7 @@
         o.setAttribute('aria-pressed', String(o === btn));
       });
       read.innerHTML = '<h3>' + T.esc(b.name) + '</h3><p class="museum-group"><small>' +
-        T.esc(shelf.group || T.t('app_museum_nogroup')) + (b.chain ? ' · ' + T.esc(T.t('app_museum_chain', b.chain)) : '') +
+        T.esc(shelf.group || T.t('app_museum_nogroup')) + (b.chain ? T.SEP + T.esc(T.t('app_museum_chain', b.chain)) : '') +
         '</small></p>' + (b.looks ? '<p>' + T.esc(b.looks) + '</p>' : '') + (b.lives ? '<p><small>' +
         T.esc(T.t('app_museum_lives', b.lives)) + '</small></p>' : '');
       // Under the shelf of the book, where the eyes are.

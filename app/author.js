@@ -548,7 +548,7 @@
       box.innerHTML = '<h2>' + esc(t('teach_au_card')) + '</h2><p style="color:var(--text-soft)">' +
         esc(t('teach_au_card_help')) + '</p>' + (list.length ? '<ul class="list">' + list.map(function(d) {
           return '<li class="item"><span class="grow"><b>' + esc(d.title || t('teach_au_untitled')) + '</b><small>' +
-            esc(d.version ? t('teach_au_version', d.version) + (d.current ? ' · ' + t('teach_au_current') : '') :
+            esc(d.version ? t('teach_au_version', d.version) + (d.current ? ', ' + t('teach_au_current') : '') :
               t('teach_au_draft')) + '</small></span>' + btn('open', t('teach_au_edit'), ' data-code="' + esc(d.code) + '"',
             true) + btn('duplicate', t('teach_au_duplicate'), ' data-code="' + esc(d.code) + '"') +
             (d.version ? '<a class="btn btn-soft" href="' + esc(cfg.wwwroot + '/local/oksigeniatesape/author_export.php?id=' +

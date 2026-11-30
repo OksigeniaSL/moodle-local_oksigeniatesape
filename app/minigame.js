@@ -353,7 +353,7 @@
      */
     m.coming = function(labels) {
       var seen = labels.slice(0, m.game.ahead || 1);
-      return seen.length ? t('app_passive_coming', seen.join(' · ')) : '';
+      return seen.length ? t('app_passive_coming', seen.join(', ')) : '';
     };
 
     /**

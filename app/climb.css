@@ -47,7 +47,7 @@ body.climb { overflow: hidden; }
 .pl-subtitulo { display: inline-flex; flex-direction: column; gap: 2px; padding: 10px 18px 12px; border-radius: 16px;
   background: rgba(var(--deep-rgb), .9); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); text-align: center; }
 .pl-subtitulo:empty { display: none; }
-.pl-subtitulo small { font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.pl-subtitulo small { font-size: .9rem; font-weight: 700; }
 .pl-subtitulo span { font-size: 1.22rem; font-weight: 500; line-height: 1.35; color: var(--text); }
 .pl-subtitulo[data-quien="druida"] small { color: var(--leaf-text); }
 .pl-subtitulo[data-quien="embrollo"] small { color: var(--lilac-text); }
@@ -512,7 +512,7 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
    that beats as the seed did, and the trail of its smell going out towards the creature. Nothing written. */
 .pl-biblioteca { position: fixed; inset: 0; background: #0b1724 center / cover no-repeat; filter: brightness(.5) saturate(.8);
   animation: pl-sube 1.6s ease both; transition: filter 1.2s ease, opacity .9s ease; }
-@keyframes pl-sube { from { transform: translateY(8%) scale(1.06); opacity: 0; } }
+@keyframes pl-sube { from { transform: scale(1.08); opacity: 0; } }
 .pl-biblioteca.pl-huele { filter: brightness(.68) saturate(.9); }
 .pl-biblioteca.pl-sale { opacity: 0; }
 .pl-pan { position: absolute; left: 50%; bottom: 22%; width: clamp(90px, 14vh, 160px); transform: translateX(-50%);

@@ -35,11 +35,11 @@
    "bins": [
     {
      "id": "panthera",
-     "label": "Panthera: onca · leo"
+     "label": "Panthera: onca y leo"
     },
     {
      "id": "lynx",
-     "label": "Lynx: pardinus · lynx"
+     "label": "Lynx: pardinus y lynx"
     },
     {
      "id": "hydrochoerus",

@@ -106,7 +106,7 @@ final class set_status extends external_api {
                     throw new \invalid_parameter_exception('A pause goes with one of the reasons of the course');
                 }
                 $note = trim($params['reason']);
-                $why = $agreed[$params['criterion']] . ($note !== '' ? ' · ' . $note : '');
+                $why = $agreed[$params['criterion']] . ($note !== '' ? ': ' . $note : '');
                 $now = time();
                 $days = max(1, min(regions::PAUSE_DAYS, $params['days']));
                 $member = engine::pause($member, $why, (int) $USER->id, $now, $now + $days * DAYSECS);

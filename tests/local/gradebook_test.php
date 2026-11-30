@@ -81,8 +81,8 @@ final class gradebook_test extends \advanced_testcase {
         $this->assertSame(3.0, $this->grade($w, 'SV-01'));
         $item = \grade_item::fetch(['courseid' => $w->course->id, 'idnumber' => 'tesape_livingthings_SV-01']);
         $this->assertEquals(GRADE_TYPE_SCALE, $item->gradetype);
-        $this->assertSame('Tesapé · Escala de dominio', $DB->get_field('scale', 'name', ['id' => $item->scaleid]));
-        $this->assertSame('Tesapé · Los seres vivos', \grade_category::fetch(['id' => $item->categoryid])->fullname);
+        $this->assertSame('Tesapé: Escala de dominio', $DB->get_field('scale', 'name', ['id' => $item->scaleid]));
+        $this->assertSame('Tesapé: Los seres vivos', \grade_category::fetch(['id' => $item->categoryid])->fullname);
         // A new rating goes as it is given.
         competencies::rate($w->course->id, $w->student->id, 'SV-02', 2);
         $this->assertSame(2.0, $this->grade($w, 'SV-02'));

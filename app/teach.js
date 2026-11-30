@@ -216,7 +216,7 @@
     var pending = queued().length;
     app.innerHTML = '<div class="sky"></div><div class="world">' +
       '<header class="hud"><div class="me"><span class="face emblem-face">' + T.emblem() + '</span><span class="who">' +
-      '<b>' + esc(cfg.coursename) + '</b><small>' + esc(t('teach_title')) + (pending ? ' · ' + esc(t('teach_pending',
+      '<b>' + esc(cfg.coursename) + '</b><small>' + esc(t('teach_title')) + (pending ? T.SEP + esc(t('teach_pending',
       pending)) : '') + '</small></span></div><div class="hud-actions"><button class="btn btn-soft icon-btn" type="button" ' +
       // Its name, hidden, before the ideas not read yet: the button reads «Buzón de ideas 2», as it shows.
       'data-tab="ideas"' + (state.tab === 'ideas' ? ' aria-current="page"' : '') + '><span class="sr-only">' +
@@ -365,7 +365,7 @@
       });
     };
     if (campaign) {
-      box.innerHTML = '<p><b>' + esc(campaign.name) + '</b> · ' + esc(t('teach_campaign_code')) + ' <code class="campaign-code">' +
+      box.innerHTML = '<p><b>' + esc(campaign.name) + '</b>' + T.SEP + esc(t('teach_campaign_code')) + ' <code class="campaign-code">' +
         esc(campaign.code) + '</code></p><p class="help-soft">' + esc(t('teach_campaign_give')) + '</p><ul class="list">' +
         campaign.regions.map(function(c) {
           return '<li class="item"><span class="grow">' + esc(c.name) + '</span><small>' +
@@ -420,7 +420,7 @@
         var here = g.key === cfg.courseid;
         return '<li class="item"><span class="grow"><b>' + esc(g.name || t('teach_games_main')) + '</b><small>' +
           esc(g.group ? t('teach_games_group', {group: g.groupname, n: g.students}) : t('teach_games_rest', g.students)) +
-          (g.enabled ? '' : ' · ' + esc(t('teach_games_off'))) + '</small></span>' + (here ? '<span class="tag">' +
+          (g.enabled ? '' : T.SEP + esc(t('teach_games_off'))) + '</small></span>' + (here ? '<span class="tag">' +
           esc(t('teach_games_here')) + '</span>' : '<a class="btn btn-soft" href="' + esc(cfg.wwwroot +
           '/local/oksigeniatesape/teach.php?id=' + g.key) + '">' + esc(t('teach_games_open')) + '</a>') + (g.key < 0 ?
           '<button type="button" class="btn btn-soft" data-closegame="' + g.key + '" data-name="' + esc(g.name) + '">' +
@@ -709,7 +709,7 @@
         esc(t('teach_family_' + f)) + '<br><small style="color:var(--text-soft)">' +
         esc(T.ROLES.map(function(r) {
           return T.roleName(f, r, 'm');
-        }).join(' · ')) + '</small></button>';
+        }).join(', ')) + '</small></button>';
     }).join('');
   }
 
@@ -794,8 +794,8 @@
       '') + '" data-student="' + s.userid + '" tabindex="0"><input type="checkbox" aria-label="' + esc(s.fullname) + '" ' +
       (sel ? 'checked' : '') + ' data-check="' + s.userid + '" style="width:22px;height:22px;flex:none">' +
       faces(s) + '<span class="grow"><b>' + esc(s.fullname) +
-      '</b><small>' + (c ? esc(T.roleName(fam, c.role, c.nameform)) + ' · ' + esc(t('app_level')) + ' ' + c.level +
-      (c.nickname ? ' · «' + esc(c.nickname) + '»' : '') : '') + '</small></span>' + badge(s) +
+      '</b><small>' + (c ? esc(T.roleName(fam, c.role, c.nameform)) + T.SEP + esc(t('app_level')) + ' ' + c.level +
+      (c.nickname ? T.SEP + '«' + esc(c.nickname) + '»' : '') : '') + '</small></span>' + badge(s) +
       (m && state.showres ? '<span class="bars" aria-hidden="true"><span class="meter energy"><i style="width:' +
       Math.round(100 * m.energy / state.data.energymax) + '%"></i></span><span class="meter breath"><i style="width:' +
       Math.round(100 * m.breath / state.data.breathmax) + '%"></i></span></span>' : '') + '</li>';
@@ -814,7 +814,7 @@
       return '';
     }
     var sessions = today.sessions.map(function(x) {
-      return '<li><b>' + esc(t('board_today_session', x.n)) + '</b>' + (x.minutes ? ' · ' + esc(t('app_minutes', x.minutes)) :
+      return '<li><b>' + esc(t('board_today_session', x.n)) + '</b>' + (x.minutes ? T.SEP + esc(t('app_minutes', x.minutes)) :
         '') + '<p>' + esc(x.do) + '</p>' + (x.materials ? '<small>' + esc(t('board_today_materials', x.materials)) +
         '</small>' : '') + (x.scene ? '<small>' + esc(t('teach_today_scene', x.scene)) + '</small>' : '') + '</li>';
     }).join('');
@@ -857,7 +857,7 @@
         '<button class="btn btn-soft" type="button" data-inboxnames>' + esc(t('teach_inbox_names_all', waiting.length)) +
         '</button>' : '', waiting.map(function(x) {
           var key = x.userid + ':' + x.what;
-          return '<li class="item"><span class="grow"><b>' + esc(x.name) + '</b><small>' + esc(names[x.userid] || '') + ' · ' +
+          return '<li class="item"><span class="grow"><b>' + esc(x.name) + '</b><small>' + esc(names[x.userid] || '') + T.SEP +
             esc(t('teach_name_' + x.what)) + '</small></span>' + (marks ? '<span class="row-actions"><button class="chip" ' +
             'type="button" data-inboxname="' + key + ':1">' + esc(t('teach_name_ok')) + '</button><button class="chip" ' +
             'type="button" data-inboxname="' + key + ':0">' + esc(t('teach_name_no')) + '</button></span>' : '') + '</li>';
@@ -888,7 +888,7 @@
     var tangles = (d.tangles || {}).pending || [];
     if (tangles.length && marks) {
       groups.push(group(t('teach_inbox_tangles', tangles.length), t('teach_tangles_help'), '', tangles.map(function(x) {
-        return '<li class="item tangle-item"><span class="grow"><b>«' + esc(x.claim) + '»</b><small>' + esc(x.team) + ' · ' +
+        return '<li class="item tangle-item"><span class="grow"><b>«' + esc(x.claim) + '»</b><small>' + esc(x.team) + T.SEP +
           esc(x.author) + '</small>' + tangleLines(x) + '</span><span class="row-actions"><button class="chip" type="button" ' +
           'data-inboxtangle="' + x.id + ':approve">' + esc(t('teach_tangle_ok')) + '</button><button class="chip" ' +
           'type="button" data-inboxtangle="' + x.id + ':reject">' + esc(t('teach_tangle_no')) + '</button></span></li>';
@@ -900,7 +900,7 @@
         'type="button" data-inboxpowers>' + esc(t('teach_inbox_powers_all', queue.length)) + '</button>' : '',
         queue.map(function(q) {
           return '<li class="item"><span class="grow"><b>' + esc(q.fullname) + '</b><small>' + esc(q.power) + (q.target ?
-            ' → ' + esc(q.target) : '') + ' · ' + esc(t('teach_power_cost', q.cost)) + ' · ' + esc(when(q.time)) +
+            ' → ' + esc(q.target) : '') + T.SEP + esc(t('teach_power_cost', q.cost)) + T.SEP + esc(when(q.time)) +
             '</small></span><span class="row-actions"><button class="chip" type="button" data-inboxpower="' + q.id +
             ':1">' + esc(t('teach_power_yes')) + '</button><button class="chip" type="button" data-inboxpower="' + q.id +
             ':0">' + esc(t('teach_power_no')) + '</button></span></li>';
@@ -913,7 +913,7 @@
     d.students.forEach(function(s) {
       (s.teamplays || []).forEach(function(p) {
         if (p.time * 1000 >= day.getTime()) {
-          plays.push('<li class="item"><span class="grow"><b>' + esc(s.fullname) + '</b><small>' + esc(p.scene) + ' · ' +
+          plays.push('<li class="item"><span class="grow"><b>' + esc(s.fullname) + '</b><small>' + esc(p.scene) + T.SEP +
             esc(t('teach_teamplay_by', {by: p.by || '—', time: when(p.time)})) + '</small></span><button class="chip" ' +
             'type="button" data-inboxundo="' + p.id + '">' + esc(t('teach_teamplay_undo')) + '</button></li>');
         }
@@ -1340,7 +1340,7 @@
       }).filter(function(x) {
         return x && does.indexOf(x.toLowerCase()) < 0;
       });
-      return said.length ? '<small class="sub-screen">' + esc(t('teach_sub_onscreen', said.join(' · '))) + '</small>' : '';
+      return said.length ? '<small class="sub-screen">' + esc(t('teach_sub_onscreen', said.join(', '))) + '</small>' : '';
     };
     var substitute = function(v) {
       var d = state.data;
@@ -1367,7 +1367,7 @@
       layer.innerHTML = '<div class="printout"><div class="actions no-print"><button class="btn btn-main" data-doprint>' +
         esc(t('board_print_go')) + '</button><button class="btn btn-soft" data-printback>' + esc(t('board_print_back')) +
         '</button></div><div class="sheet-page substitute-sheet"><p class="kicker">' + esc(t('teach_sub_kicker',
-        cfg.coursename)) + '</p><h1>' + esc(name(v)) + '</h1><p class="lead">' + esc(v.title) + ' · ' +
+        cfg.coursename)) + '</p><h1>' + esc(name(v)) + '</h1><p class="lead">' + esc(v.title) + T.SEP +
         esc(t('teach_session_minutes', v.minutes)) + '</p><p>' + esc(t('teach_sub_screen')) + ' <b>' +
         esc(cfg.wwwroot + '/local/oksigeniatesape/board.php?id=' + cfg.courseid) + '</b></p>' +
         list(t('teach_session_before'), v.before.map(function(b) {
@@ -1419,7 +1419,7 @@
         var ready = v.ready && v.ready.length ? '<div class="session-ready"><span>' + esc(t('teach_session_ready',
           v.ready.join(', '))) + '</span><button type="button" class="btn btn-main" data-slight>' +
           esc(t('teach_session_act_light')) + '</button></div>' : '';
-        box.innerHTML = '<div class="kicker">' + esc(t('teach_session_now')) + ' · <span data-sclock>' +
+        box.innerHTML = '<div class="kicker">' + esc(t('teach_session_now')) + T.SEP + '<span data-sclock>' +
           esc(t('teach_session_clock', mins)) + '</span></div><h2>' + esc(name(v)) + '</h2><p class="lead">' + esc(v.title) +
           '</p>' + ready + review(v) + steps(v, true) + sheetExtras(v) + phases(v) + '<div class="actions" ' +
           'style="justify-content:flex-start">' + (v.shown ? '<button type="button" class="btn btn-soft" data-sshow="">' +
@@ -1433,8 +1433,8 @@
           'class="btn btn-soft" data-sshow="tangle">' + esc(t('teach_session_act_tangle')) + '</button>') + '<button type="button" class="btn btn-main" data-sclose>' +
           esc(t('teach_session_close')) + '</button></div>' + subButton();
       } else {
-        box.innerHTML = '<div class="kicker">' + esc(t('teach_session_next')) + (v.optional ? ' · ' +
-          esc(t('teach_session_optional')) : '') + '</div><h2>' + esc(name(v)) + '</h2><p class="lead">' + esc(v.title) + ' · ' +
+        box.innerHTML = '<div class="kicker">' + esc(t('teach_session_next')) + (v.optional ? T.SEP +
+          esc(t('teach_session_optional')) : '') + '</div><h2>' + esc(name(v)) + '</h2><p class="lead">' + esc(v.title) + T.SEP +
           esc(t('teach_session_minutes', v.minutes)) + '</p>' + review(v) + folded(t('teach_session_before'), v.before.length ?
           '<ul>' + v.before.map(function(b) {
             return '<li>' + esc(b) + '</li>';
@@ -1448,8 +1448,8 @@
       return can('award') ? '<details class="session-fold"><summary>' + esc(t('teach_session_other')) + '</summary><ul ' +
         'class="list">' + s.list.map(function(x) {
           return '<li class="item"><span class="grow"><b>' + esc(x.chapter === 'entrada' ? t('teach_session_entry') :
-            t('teach_session_name', x)) + '</b><small>' + esc(x.title) + (x.done ? ' · ' + esc(t('teach_session_done')) : '') +
-            (x.optional ? ' · ' + esc(t('teach_session_optional')) : '') + '</small></span><button type="button" ' +
+            t('teach_session_name', x)) + '</b><small>' + esc(x.title) + (x.done ? T.SEP + esc(t('teach_session_done')) : '') +
+            (x.optional ? T.SEP + esc(t('teach_session_optional')) : '') + '</small></span><button type="button" ' +
             'class="btn btn-soft" data-sstart="' + x.chapter + ':' + x.number + '">' + esc(t('teach_session_start')) +
             '</button></li>';
         }).join('') + '</ul></details>' : '';
@@ -1597,8 +1597,8 @@
       } else {
         // The same buttons as the class screen at each moment: while the Embrollo speaks and the roles get ready, only
         // to end it; while it is played, to show the answer; once resolved, the next one.
-        line = t(l.stage ? 'board_turn_round' : 'board_battle_round', l) + (l.maxcandles ? ' · ' +
-          t('board_turn_candles', {lit: l.candles, all: l.maxcandles}) + ' · ' + t('board_turn_threads') + ': ' + l.hp +
+        line = t(l.stage ? 'board_turn_round' : 'board_battle_round', l) + (l.maxcandles ? '. ' +
+          t('board_turn_candles', {lit: l.candles, all: l.maxcandles}) + '. ' + t('board_turn_threads') + ': ' + l.hp +
           ' / ' + l.maxhp : '');
         var going = l.round < l.total && (!l.maxcandles || (l.candles > 0 && l.hp > 0));
         // By turns aloud, once the answers are out, the turn waits for the marks of the teacher.
@@ -1606,7 +1606,7 @@
           l.revealed ? (going ? [['next', l.stage ? 'board_turn_nextnow' : 'board_battle_next']] : []) : [['reveal',
           'board_battle_reveal']]).concat([['pause', 'board_battle_pause'], ['finish', 'board_battle_finish']]);
         if (l.paused) {
-          line = t('board_battle_paused') + ' · ' + line;
+          line = t('board_battle_paused') + ' ' + line;
           buttons = [['resume', 'board_battle_resume'], ['finish', 'board_battle_finish']];
         }
       }
@@ -2065,7 +2065,7 @@
             }
           });
           var none = ids.length - (r.students || []).length;
-          T.toast(esc(t('teach_adapt_done', (r.students || []).length)) + (none ? ' · ' + esc(t('teach_adapt_nochar', none)) :
+          T.toast(esc(t('teach_adapt_done', (r.students || []).length)) + (none ? T.SEP + esc(t('teach_adapt_nochar', none)) :
             ''));
         }).catch(function(e) {
           b.disabled = false;
@@ -2110,7 +2110,7 @@
         return r.status === 'given';
       }).length;
       var other = results.length - given;
-      T.toast(esc(t('teach_given', given)) + (other ? ' · ' + esc(t('teach_notgiven', other)) : ''), given === 0);
+      T.toast(esc(t('teach_given', given)) + (other ? T.SEP + esc(t('teach_notgiven', other)) : ''), given === 0);
       // What changed, drawn at once from the answer: the class is not read again.
       results.forEach(function(r) {
         var s = studentOf(r.userid);
@@ -2236,7 +2236,7 @@
       return;
     }
     html += '<p style="color:var(--text-soft)">' + esc(T.roleName(fam, c.role, c.nameform)) + ' ' +
-      esc(T.hasLineages(fam) ? T.lineageName(c.lineage, c.nameform) : '') + (c.nickname ? ' · «' + esc(c.nickname) + '»' :
+      esc(T.hasLineages(fam) ? T.lineageName(c.lineage, c.nameform) : '') + (c.nickname ? T.SEP + '«' + esc(c.nickname) + '»' :
       '') + '</p>' + stat('app_level', c.level) + stat('app_saber', c.saber) + stat('app_renown', m ? m.renown : 0) +
       stat('app_gems', c.gems) + (m ? stat('app_energy', m.energy + ' / ' + state.data.energymax) +
       stat('app_breath', m.breath + ' / ' + state.data.breathmax) : '');
@@ -2523,7 +2523,7 @@
     return '<h3 style="margin-top:16px">' + esc(t('teach_teamplays')) + '</h3><p class="help-soft">' +
       esc(t('teach_teamplays_help')) + '</p><ul class="list">' + list.map(function(p) {
         return '<li class="item"><span class="grow"><b>' + esc(p.scene) + '</b><small>' + esc(t('teach_teamplay_by',
-          {by: p.by || '—', time: when(p.time)})) + (p.decisions ? ' · ' + esc(t('teach_teamplay_decided',
+          {by: p.by || '—', time: when(p.time)})) + (p.decisions ? T.SEP + esc(t('teach_teamplay_decided',
           {decided: p.decided, decisions: p.decisions})) : '') + '</small></span>' + (can('undo') ? '<button class="btn btn-soft" ' +
           'data-undoteamplay="' + p.id + '">' + esc(t('teach_teamplay_undo')) + '</button>' : '') + '</li>';
       }).join('') + '</ul>';
@@ -2555,8 +2555,8 @@
     var request = function(q, pending) {
       var note = q.code === 'revive' && pending ? '<small class="note">' + esc(t('teach_power_revive')) + '</small>' : '';
       return '<li class="item" style="flex-wrap:wrap"><span class="mini-icon">' + T.icon('power') + '</span><span class="grow">' +
-        '<b>' + esc(q.fullname) + '</b><small>' + esc(q.power) + (q.target ? ' → ' + esc(q.target) : '') + ' · ' +
-        esc(t('teach_power_cost', q.cost)) + ' · ' + esc(when(q.time)) + '</small>' + note +
+        '<b>' + esc(q.fullname) + '</b><small>' + esc(q.power) + (q.target ? ' → ' + esc(q.target) : '') + T.SEP +
+        esc(t('teach_power_cost', q.cost)) + T.SEP + esc(when(q.time)) + '</small>' + note +
         '</span>' + (pending ? '<span class="pills"><button class="btn btn-main" data-decide="' + q.id + '" data-yes="1">' +
         esc(t('teach_power_yes')) + '</button><button class="btn btn-soft" data-decide="' + q.id + '" data-yes="0">' +
         esc(t('teach_power_no')) + '</button></span>' : '<span class="tag ' + (q.status === 'rejected' ? 'notyet' : 'done') +
@@ -2783,11 +2783,11 @@
     var editable = can('manageregion');
     var mapping = c.objectives.map(function(o) {
       var options = '<option value="0">' + esc(t('teach_comp_none')) + '</option>' + c.options.map(function(x) {
-        return '<option value="' + x.id + '"' + (x.id === o.competencyid ? ' selected' : '') + '>' + esc(x.framework + ' · ' +
+        return '<option value="' + x.id + '"' + (x.id === o.competencyid ? ' selected' : '') + '>' + esc(x.framework + ': ' +
           x.name) + '</option>';
       }).join('');
       return '<li class="item"><span class="grow"><b>' + esc(o.code) + '</b><small>' + esc(o.name) + '</small></span>' +
-        '<select data-compobj="' + esc(o.code) + '" aria-label="' + esc(o.code + ' · ' + o.name) + '"' + (editable ? '' :
+        '<select data-compobj="' + esc(o.code) + '" aria-label="' + esc(o.code + ': ' + o.name) + '"' + (editable ? '' :
         ' disabled') + '>' + options + '</select></li>';
     }).join('');
     // The suggestions of a student not rated yet: what «Confirm» sends.
@@ -2812,17 +2812,18 @@
         if (!o.competencyid) {
           return '<td class="comp-none">—</td>';
         }
-        var levels = '<option value="0"' + (cell.rating ? '' : ' selected') + ' disabled>·</option>' +
+        var levels = '<option value="0"' + (cell.rating ? '' : ' selected') + ' disabled>—</option>' +
           o.levels.map(function(level, n) {
             return '<option value="' + (n + 1) + '"' + (cell.rating === n + 1 ? ' selected' : '') + '>' + esc(level) +
               '</option>';
           }).join('');
-        // How the answers came, beside the share: alone at the first try · with help · after the consequence.
+        // How the answers came, beside the share: alone at the first try, with help and after the consequence, as a
+        // score is written (3 / 1 / 0).
         var marks = cell.percent < 0 ? '' : '<span class="comp-marks" title="' + esc(t('teach_comp_marks', cell)) + '">' +
-          '<span aria-hidden="true">' + cell.first + ' · ' + cell.helped + ' · ' + cell.after + (cell.twice ? ' · ' +
+          '<span aria-hidden="true">' + [cell.first, cell.helped, cell.after].join(' / ') + (cell.twice ? ' / ' +
           cell.twice + '✗' : '') + '</span><span class="sr-only">' + esc(t('teach_comp_marks', cell)) + '</span></span>';
         return '<td><small>' + (cell.percent < 0 ? '—' : cell.percent + ' %') + '</small>' + marks + '<select data-rate="' +
-          st.userid + ':' + esc(o.code) + '" aria-label="' + esc(st.fullname + ' · ' + o.code) + '">' + levels +
+          st.userid + ':' + esc(o.code) + '" aria-label="' + esc(st.fullname + ', ' + o.code) + '">' + levels +
           '</select>' + (cell.suggested && !cell.rating ? '<small class="comp-suggested">' + esc(t('teach_comp_suggested',
           o.levels[cell.suggested - 1] || cell.suggested)) + '</small>' : '') + '</td>';
       }).join('') + (all.length ? '<td>' + (mine.length ? '<button type="button" class="chip" data-confirmrow="' +
@@ -2939,7 +2940,7 @@
         });
       });
       html = '<section class="card"><div class="kicker">' + esc(t('teach_mission_installed')) + '</div><h2>' +
-        esc(m.installed.title) + '</h2>' + (pkg ? '<p style="color:var(--text-soft)">' + esc(pkg.subtitle) + ' · ' +
+        esc(m.installed.title) + '</h2>' + (pkg ? '<p style="color:var(--text-soft)">' + esc(pkg.subtitle) + T.SEP +
         esc(t('teach_mission_ages', pkg.ages)) + '</p>' + rights(pkg) + (can('manageregion') ? packageForm(pkg, m.installed) :
         '') : '') +
         '</section>' + workshopCard(m.installed) + authorCard() + reportCard() + nextClass() + games() + results() +
@@ -3100,7 +3101,7 @@
   function packageCard(p) {
     return '<section class="card" style="margin-top:16px"><div class="kicker">' + esc(t('teach_mission_ages', p.ages)) +
       '</div><h2>' + esc(p.title) + '</h2><p>' + esc(p.subtitle) + '</p><p style="color:var(--text-soft)">' +
-      esc(t('teach_mission_size', p.chapters + ' · ' + p.scenes)) + (p.lang !== cfg.lang.slice(0, 2) ? ' · ' +
+      esc(t('teach_mission_size', {chapters: p.chapters, scenes: p.scenes})) + (p.lang !== cfg.lang.slice(0, 2) ? T.SEP +
       esc(t('teach_mission_lang', p.lang)) : '') + '</p>' + rights(p) + (can('manageregion') ? packageForm(p, null) : '') +
       '</section>';
   }
@@ -3200,7 +3201,7 @@
     }
     return '<section class="card" style="margin-top:16px"><h2>' + esc(t('teach_games')) + '</h2>' + r.games.map(function(g) {
       return '<div class="item" style="display:block"><b>' + esc(g.title) + '</b><small style="display:block;color:' +
-        'var(--text-soft)">' + esc(t('teach_game_stats', g.players + ' · ' + g.won + ' · ' + g.tries)) + '</small>' +
+        'var(--text-soft)">' + esc(t('teach_game_stats', {players: g.players, won: g.won, tries: g.tries})) + '</small>' +
         (g.confusions.length ? '<div class="note"><b>' + esc(t('teach_confusions')) + '</b><br>' + g.confusions.map(
           function(c) {
             return esc(c.text) + ' (' + c.count + ')';
@@ -3238,10 +3239,10 @@
               return '<div class="note"><b>' + esc(t('teach_dilemma')) + '</b><br><small>' + esc(d.question) + '</small><br>' +
                 d.options.map(function(o) {
                   return esc(o.text) + ' (' + o.count + ')';
-                }).join(' · ') + '</div>';
+                }).join(', ') + '</div>';
             }).join('');
             return '<div class="item" style="display:block"><b>' + esc(sc.title) + '</b><small style="display:block;color:' +
-              'var(--text-soft)">' + esc(t('teach_scene_stats', sc.players + ' · ' + sc.done + ' · ' + sc.attempts)) +
+              'var(--text-soft)">' + esc(t('teach_scene_stats', {players: sc.players, done: sc.done, attempts: sc.attempts})) +
               '</small>' + (sc.attempts ? objectives + confusions + dilemmas :
               '<small style="display:block;color:var(--text-soft)">' +
               esc(t('teach_results_none')) + '</small>') + '</div>';
@@ -3364,7 +3365,7 @@
     return '<section class="card" style="margin-top:16px" data-tanglecard><h2>' + esc(t('teach_tangles')) + '</h2><p ' +
       'style="color:var(--text-soft)">' + esc(t('teach_tangles_about')) + '</p>' + (list.length ? '<ul class="list">' +
       list.map(function(x) {
-        return '<li class="item tangle-item"><span class="grow"><b>«' + esc(x.claim) + '»</b><small>' + esc(x.team) + ' · ' +
+        return '<li class="item tangle-item"><span class="grow"><b>«' + esc(x.claim) + '»</b><small>' + esc(x.team) + T.SEP +
           esc(t('teach_tangle_count', {tried: x.tried, undone: x.undone})) + '</small>' + tangleLines(x) + '</span>' +
           (x.inbattle ? '<span class="tag done">' + esc(t('teach_tangle_inbattle')) + '</span>' : can('manageregion') ?
           '<button type="button" class="chip" data-tanglebattle="' + x.id + '">' + esc(t('teach_tangle_battle')) +
@@ -3384,13 +3385,13 @@
       }).length;
       return '<li><div class="item" data-open="' + ch.id + '" style="cursor:pointer" tabindex="0" role="button">' +
         '<span class="grow"><b>' + esc(ch.name) +
-        '</b><small>' + rewards(ch) + (ch.teamwork ? ' · ' + esc(t('teach_teamwork')) : '') + '</small></span>' +
+        '</b><small>' + rewards(ch) + (ch.teamwork ? T.SEP + esc(t('teach_teamwork')) : '') + '</small></span>' +
         '<span class="tag done">' + done + ' / ' + d.students.length + '</span></div></li>';
     }).join('');
     var acts = d.activities.map(function(a) {
       return '<li class="item act"><span class="mini-icon"><img src="' + esc(a.icon) + '" alt="" ' +
         'width="24" height="24"></span><span class="grow"><b>' + esc(a.name) + '</b><small>' + rewards(a) +
-        (a.teamwork ? ' · ' + esc(t('teach_teamwork')) : '') + (a.tracked ? '' : ' · ' + esc(t('teach_act_notracking'))) +
+        (a.teamwork ? T.SEP + esc(t('teach_teamwork')) : '') + (a.tracked ? '' : T.SEP + esc(t('teach_act_notracking'))) +
         '</small></span><span class="row-actions"><span class="tag done" title="' + esc(t('teach_act_done')) + '">' +
         a.done + ' / ' + d.students.length + '</span>' + (can('manageregion') ? '<a class="chip" href="' + esc(a.url) + '">' +
         esc(t('teach_edit')) + '</a>' : '') + '</span></li>';
@@ -3512,7 +3513,7 @@
           return x.id;
         }).join(',') + '">' + esc(t('teach_pacts_allkept')) + '</button>' : '') + '</h3><ul class="list">' + mine.map(function(x) {
         return '<li class="item"><span class="grow"><b>' + esc(names[x.userid] || '') + '</b><small>' + esc(x.text) +
-          (x.chapter ? ' · ' + esc(t('teach_pact_from', x.chapter)) : '') + '</small></span>' + (marks ?
+          (x.chapter ? T.SEP + esc(t('teach_pact_from', x.chapter)) : '') + '</small></span>' + (marks ?
           '<span class="row-actions"><button class="chip" type="button" data-pactmark="' + x.id + ':kept" aria-pressed="' +
           (x.status === 'kept') + '">' + esc(t('teach_pact_kept')) + '</button><button class="chip" type="button" ' +
           'data-pactmark="' + x.id + ':broken" aria-pressed="' + (x.status === 'broken') + '">' +
@@ -3534,7 +3535,7 @@
     if (ch.gems) {
       r.push(t(ch.gems === 1 ? 'app_encounter_gem' : 'app_encounter_gems', ch.gems));
     }
-    return esc(r.join(' · '));
+    return r.map(esc).join(T.SEP);
   }
 
   function challengeForm(ch) {
@@ -3722,7 +3723,7 @@
     var el = content('<section class="card"><button class="btn btn-soft" data-back>← ' + esc(t('app_back')) + '</button>' +
       '<div class="section-title" style="margin-top:12px"><h2>' + esc(ch.name) + '</h2>' + (can('manageregion') ?
       '<button class="btn btn-soft" data-edit>' + esc(t('teach_edit')) + '</button>' : '') + '</div><p>' + rewards(ch) +
-      (ch.teamwork ? ' · ' + esc(t('teach_teamwork')) : '') + '</p>' + (ch.description ? '<p style="color:' +
+      (ch.teamwork ? T.SEP + esc(t('teach_teamwork')) : '') + '</p>' + (ch.description ? '<p style="color:' +
       'var(--text-soft)">' + esc(ch.description) + '</p>' : '') + body + '</section><div id="form"></div>');
     el.querySelector('[data-back]').onclick = function() {
       state.challenge = 0;
@@ -3816,13 +3817,13 @@
       var cls = e.undone ? 'off' : e.amount >= 0 ? 'up' : 'down';
       var reason = cfg.strings['app_reason_' + e.reason] ? t('app_reason_' + e.reason) : e.reason;
       if (e.note) {
-        reason = e.note + ' · ' + reason;
+        reason = e.note + '. ' + reason;
       }
       return '<li class="item"><span style="width:22px;height:22px;flex:none">' + T.icon(e.resource === 'item' ? 'gems' :
         e.resource) + '</span><span class="grow"><b>' + esc(e.fullname) + '</b><small>' + esc(reason) +
-        (e.actor ? ' · ' + esc(e.actor) : '') + ' · ' + esc(T.date(new Date(e.time * 1000), {day: 'numeric', month: 'short',
+        (e.actor ? T.SEP + esc(e.actor) : '') + T.SEP + esc(T.date(new Date(e.time * 1000), {day: 'numeric', month: 'short',
           hour: '2-digit', minute: '2-digit'})) +
-        (e.capped ? ' · ' + esc(t('app_capped', e.capped)) : '') + '</small></span><span class="amount ' + cls + '">' +
+        (e.capped ? T.SEP + esc(t('app_capped', e.capped)) : '') + '</small></span><span class="amount ' + cls + '">' +
         (e.resource === 'item' ? '' : (e.amount > 0 ? '+' : '') + e.amount) + '</span>' + (can('undo') && !e.undone &&
         e.reason !== 'undo' ? '<button class="chip" data-undo="' + e.id + '">' + esc(t('teach_undo')) + '</button>' : '') +
         '</li>';
@@ -3986,7 +3987,7 @@
     var groupings = '<select name="groupingid"' + (editable ? '' : ' disabled') + '><option value="0">' +
       esc(t('teach_allgroups')) + '</option>' + state.data.groupings.map(function(g) {
         return '<option value="' + g.id + '"' + (r.groupingid === g.id ? ' selected' : '') + '>' + esc(g.name) +
-          (g.classtools ? ' · Classtools' : '') + '</option>';
+          (g.classtools ? ', Classtools' : '') + '</option>';
       }).join('') + '</select>';
     // The days of the game (caps, event of the day, energy and breath) start at midnight in this time zone.
     var zones = ['99', 'Europe/Madrid', 'Atlantic/Canary', 'America/Asuncion', 'America/Argentina/Buenos_Aires',

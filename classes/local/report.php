@@ -74,10 +74,10 @@ final class report {
             }
         }
         $how = get_string('report_pdf_how', 'local_oksigeniatesape');
-        $html = '<h1>' . s(get_string('teach_report', 'local_oksigeniatesape')) . ' · ' . s(format_string($course->fullname)) .
-            '</h1><p>' . s(userdate(time(), get_string('strftimedate', 'langconfig'))) . ($mission ? ' · ' .
+        $html = '<h1>' . s(get_string('teach_report', 'local_oksigeniatesape')) . ': ' . s(format_string($course->fullname)) .
+            '</h1><p>' . s(userdate(time(), get_string('strftimedate', 'langconfig'))) . ($mission ? ', ' .
             s(missions::text($mission->data['title'] ?? $mission->code, $mission->skin)) : '') . '</p><p style="font-size:8pt">' .
-            s(get_string('report_pdf_legend', 'local_oksigeniatesape')) . ' ' . s($how) . '<br>' . implode(' · ', $legend) .
+            s(get_string('report_pdf_legend', 'local_oksigeniatesape')) . ' ' . s($how) . '<br>' . implode('; ', $legend) .
             '</p>' .
             '<table border="1" cellpadding="3" style="font-size:8pt"><thead><tr style="background-color:#e8edf2;font-weight:bold">';
         // Names and teams wider; numbers narrow, sharing what is left.
@@ -157,8 +157,8 @@ final class report {
             foreach ($objectives as $code => $o) {
                 if (array_key_exists('objective:' . $code, $row) && $o['total'] > 0) {
                     $row['objective:' . $code] = (int) round(100 * $o['ok'] / $o['total']);
-                    $row['how:' . $code] = $o['first'] . ' · ' . $o['helped'] . ' · ' . $o['after'] .
-                        ($o['twice'] ? ' · ✗' . $o['twice'] : '');
+                    $row['how:' . $code] = $o['first'] . ' / ' . $o['helped'] . ' / ' . $o['after'] .
+                        ($o['twice'] ? ' / ✗' . $o['twice'] : '');
                 }
             }
             $done = $mission ? $DB->get_fieldset_select(

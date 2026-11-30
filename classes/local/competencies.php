@@ -119,7 +119,7 @@ final class competencies {
             $description .= '</ul>';
         }
         $competency = new competency(0, (object) [
-            'shortname' => (isset($info['objective']) ? $info['objective'] . ' · ' : '') . $info['name'],
+            'shortname' => (isset($info['objective']) ? $info['objective'] . ': ' : '') . $info['name'],
             'idnumber' => $info['idnumber'],
             'description' => $description,
             'descriptionformat' => FORMAT_HTML,

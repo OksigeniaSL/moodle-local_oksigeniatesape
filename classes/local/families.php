@@ -177,14 +177,14 @@ final class families {
         $str = fn(string $key, $a = null) => s(get_string('family_' . $key, 'local_oksigeniatesape', $a));
         $h2 = fn(string $key) => '<h2 style="font-size:13pt;color:#2b4a63">' . $str($key) . '</h2>';
         $list = fn(array $items) => '<ul>' . implode('', array_map(fn($i) => '<li>' . $i . '</li>', $items)) . '</ul>';
-        $html = '<h1 style="font-size:18pt">' . $str('title', $s['name']) . '</h1><p style="color:#555">' . s($course) . ' · ' .
-            s($s['mission']) . ' · ' . s($date) . '</p><p>' . $str('what') . '</p>';
+        $html = '<h1 style="font-size:18pt">' . $str('title', $s['name']) . '</h1><p style="color:#555">' . s($course) . ', ' .
+            s($s['mission']) . ', ' . s($date) . '</p><p>' . $str('what') . '</p>';
         if ($s['hero'] !== '' || $s['nature'] !== '') {
             $html .= '<p>' . ($s['hero'] !== '' ? $str('hero', $s['hero']) . ' ' : '') .
                 ($s['nature'] !== '' ? $str('nature', $s['nature']) : '') . '</p>';
         }
-        $html .= $h2('places') . $list(array_map(fn($p) => s($p['name']) . ($p['lit'] ? ' · ' . $str('lit') : ($p['now'] ?
-            ' · <i>' . $str('now') . '</i>' : '')), $s['places']));
+        $html .= $h2('places') . $list(array_map(fn($p) => s($p['name']) . ($p['lit'] ? ', ' . $str('lit') : ($p['now'] ?
+            ', <i>' . $str('now') . '</i>' : '')), $s['places']));
         if ($s['learning']) {
             $html .= $h2('learning') . $list(array_map(fn($l) => s($l['name']) . ': <b>' . s($l['how']) . '</b>', $s['learning']));
         }

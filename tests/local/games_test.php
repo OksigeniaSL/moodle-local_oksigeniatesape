@@ -70,7 +70,7 @@ final class games_test extends \advanced_testcase {
         $this->assertSame($c, games::key($c, (int) $a[0]->id));
         $this->assertEqualsCanonicalizing(array_column($a, 'id'), array_keys(view::students($c)));
         $this->assertEqualsCanonicalizing(array_column($b, 'id'), array_keys(view::students($key)));
-        $this->assertStringEndsWith(' · 5.º B', games::name($key));
+        $this->assertStringEndsWith(', 5.º B', games::name($key));
         // The same group cannot have two; groups free for one more: 5th A only.
         try {
             games::create($c, (int) $groupb->id);

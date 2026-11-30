@@ -71,7 +71,7 @@ final class report_test extends \advanced_testcase {
         // Beside the share, how the answers came: Leo got three of five alone at the first try.
         $how = array_search('how:SV-01', array_keys($columns), true);
         $this->assertSame($objective + 1, $how);
-        $this->assertStringStartsWith('3 · 0 · ', $byname['Leo'][$how]);
+        $this->assertStringStartsWith('3 / 0 / ', $byname['Leo'][$how]);
         $this->assertSame(1, $byname['Leo'][array_search('scenes', array_keys($columns), true)]);
         // Who has not made a character yet has a row with their name and nothing else.
         $this->assertSame('', $byname['Eva'][$objective]);

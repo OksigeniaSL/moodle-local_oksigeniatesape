@@ -78,7 +78,7 @@ final class moodlebank {
                 $banks[$cat->contextid] = $banks[$cat->contextid] ?? $context->get_context_name(false, true);
             }
             $name = format_string($cat->name, true, ['context' => $context]);
-            $out[] = ['id' => (int) $cat->id, 'name' => isset($banks[$cat->contextid]) ? $banks[$cat->contextid] . ' · ' . $name :
+            $out[] = ['id' => (int) $cat->id, 'name' => isset($banks[$cat->contextid]) ? $banks[$cat->contextid] . ': ' . $name :
                 $name, 'count' => count(self::rows((int) $cat->id))];
         }
         return $out;

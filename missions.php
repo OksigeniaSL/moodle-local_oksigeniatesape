@@ -58,7 +58,7 @@ foreach (missions::packages() as $code => $mission) {
         s(missions::text($mission['title'] ?? $code, $skin)),
         s($code),
         (int) ($mission['version'] ?? 1),
-        implode(' · ', array_filter([
+        implode('; ', array_filter([
             get_string('missions_licence_' . $licence, 'local_oksigeniatesape'),
             implode(' ' . get_string('teach_mission_or', 'local_oksigeniatesape') . ' ', array_map(
                 fn($r) => $r['url'] ? html_writer::link($r['url'], s($r['name'])) : s($r['name']),
@@ -69,7 +69,7 @@ foreach (missions::packages() as $code => $mission) {
         $change ? s(get_string(
             'missions_kind_' . clean_param($change['kind'] ?? 'improvement', PARAM_ALPHA),
             'local_oksigeniatesape'
-        ) . ' · ' . ($change['text'] ?? '')) : '',
+        ) . ': ' . ($change['text'] ?? '')) : '',
     ];
 }
 
