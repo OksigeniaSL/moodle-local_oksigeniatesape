@@ -522,3 +522,6 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
 .pl-estela { position: absolute; left: calc(50% - clamp(190px, 30vh, 340px)); bottom: 26%; width: clamp(180px, 28vh, 320px);
   opacity: 0; transform: scaleX(-1); transition: opacity 1.2s ease; }
 .pl-huele .pl-estela { opacity: 1; }
+/* The druid of the first minute in live 3D: a layer of the engine over the painting, under the seed and the hand. */
+.op-vivo { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.op-vivo canvas { display: block; }

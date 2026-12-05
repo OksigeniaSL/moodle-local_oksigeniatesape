@@ -440,6 +440,179 @@
   }
 
   /**
+   * The druid of the first minute in live 3D, where the packs bring her model and the seed's and the device can move
+   * them: she comes in with the seed on her arm (`walk.seed`) and holds it out (`offer`); at its `release` the seed
+   * leaves her hands, and the page takes it over from that point of the screen. Null where she cannot (no model, less
+   * movement, a device without WebGL, a model that does not come in eight seconds): then her drawing, as before.
+   *
+   * @param {HTMLElement} stage The clearing of the first minute.
+   * @param {Object} cl Its painting: size, druid (where she stands, at her feet) and druidTall.
+   * @return {Promise} enter() and offer() (each a promise; offer gives the point of the screen where the seed leaves
+   *   her hands, in pixels of the page), state() and close(); or null.
+   */
+  function liveDruid(stage, cl) {
+    var rig = cl.druid && !still && T.stage && T.cast && T.stage.available() && T.puppet ?
+      T.puppet.find('figure.druida-mayor', 'speaker') : null;
+    var seedRig = rig && rig.model ? T.puppet.find('creature.seed', 'creature') : null;
+    if (!rig || !rig.model || !seedRig || !seedRig.model) {
+      return Promise.resolve(null);
+    }
+    var holder = document.createElement('div');
+    holder.className = 'op-vivo';
+    holder.setAttribute('aria-hidden', 'true');
+    stage.appendChild(holder);
+    // The scene counts in pixels of the device, as the stage draws it.
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var S = null;
+    var handle = null;
+    var who = null;
+    var seed = null;
+    var phase = 'loading';
+    var closed = false;
+    var spot = function() {
+      var size = cl.size || [1440, 810];
+      var k = Math.max(window.innerWidth / size[0], window.innerHeight / size[1]);
+      return {x: ((window.innerWidth - size[0] * k) / 2 + cl.druid[0] * k) * dpr,
+        y: ((window.innerHeight - size[1] * k) / 2 + cl.druid[1] * k) * dpr, tall: (cl.druidTall || 170) * k * dpr,
+        px: k * dpr, bottom: window.innerHeight * dpr};
+    };
+    var close = function() {
+      closed = true;
+      if (handle) {
+        handle.close();
+      }
+      holder.remove();
+    };
+    var clip = function(name, key, fallback) {
+      var v = ((who.puppet.info || {})[name] || {})[key];
+      return typeof v === 'number' ? v : fallback;
+    };
+    var api = {
+      // From the bottom edge, where who plays is, up to her place, with the seed on her arm: on the way nothing of the
+      // painting is in front of her (she comes up between the stone and the nest), and she grows smaller as she goes.
+      enter: function() {
+        var at = spot();
+        who.x = at.x + 70 * at.px;
+        who.y = at.bottom + 90 * at.px;
+        who.facing = -1;
+        who.sprite.setVisible(true);
+        who.walkClip = 'walk.seed';
+        who.moving = true;
+        phase = 'walking';
+        // At her pace: the metres per second of her steps, in units of the scene.
+        var speed = (clip('walk.seed', 'speed', 0) || clip('walk', 'speed', 0) || 1) * who.puppet.perMetre();
+        var ms = Math.max(1200, Math.min(3600, Math.hypot(at.x - who.x, at.y - who.y) / Math.max(speed, 1) * 1000));
+        return new Promise(function(done) {
+          S.tweens.add({targets: who, x: at.x, y: at.y, duration: ms, ease: 'Linear', onComplete: function() {
+            who.moving = false;
+            who.walkClip = null;
+            // Turned to the middle, where the seed goes.
+            who.facing = 1;
+            phase = 'here';
+            done();
+          }});
+        });
+      },
+      // She plants her staff, takes the seed in both hands, bends and holds it out; at its release it leaves her.
+      offer: function() {
+        phase = 'offering';
+        who.puppet.play('offer', true);
+        return new Promise(function(done) {
+          setTimeout(function() {
+            if (closed) {
+              done(null);
+              return;
+            }
+            var p = who.puppet.letGo(seed);
+            seed.container.setVisible(false);
+            phase = 'given';
+            done(p ? {x: p.x / dpr, y: p.y / dpr} : null);
+          }, clip('offer', 'release', 2.9) * 1000);
+        });
+      },
+      // For the tests of the browser.
+      state: function() {
+        return {phase: phase, clip: who && who.puppet ? who.puppet.clipName : '', holding: !!(seed && seed.heldBy)};
+      },
+      close: close
+    };
+    return new Promise(function(resolve) {
+      var give = function(v) {
+        if (resolve) {
+          var r = resolve;
+          resolve = null;
+          if (!v) {
+            close();
+          }
+          r(v);
+        }
+      };
+      // A model that does not come in eight seconds: her drawing.
+      setTimeout(function() {
+        give(null);
+      }, 8000);
+      T.stage.backdrop(holder, {
+        preload: function() {
+          T.puppet.load(this, 'puppet.druid', rig);
+          T.puppet.load(this, 'puppet.seed', seedRig);
+        },
+        create: function() {
+          S = this;
+          var puppet = T.puppet.make(S, 'puppet.druid', false);
+          seed = T.puppet.make(S, 'puppet.seed', false);
+          if (!puppet || !seed || !T.model.is(puppet) || !T.model.is(seed)) {
+            give(null);
+            return;
+          }
+          var at = spot();
+          puppet.container.setVisible(false);
+          who = {x: at.x, y: at.y, sprite: puppet.container, puppet: puppet, shadow: S.add.ellipse(0, 0, 10, 10, 0x0b1a10,
+            0.32), base: at.tall / (puppet.container.height || 896), walk: 0, moving: false, facing: 1, lift: 0, tilt: 0,
+            pose: null};
+          // Both models, with her two gestures and her bone to hold: then the seed on her arm.
+          var tries = 0;
+          var ready = function() {
+            if (!resolve || closed) {
+              return;
+            }
+            if (puppet.root && seed.root) {
+              if (!puppet.clips['walk.seed'] || !puppet.clips.offer || !puppet.hold(seed)) {
+                give(null);
+                return;
+              }
+              seed.play('idle', true);
+              phase = 'ready';
+              give(api);
+              return;
+            }
+            if (++tries < 40) {
+              setTimeout(ready, 200);
+            }
+          };
+          ready();
+        },
+        update: function(time, delta) {
+          if (!who || closed) {
+            return;
+          }
+          var dt = Math.min(delta, 50) / 1000;
+          // Nearer the bottom edge, nearer who plays: a little bigger.
+          var at = spot();
+          T.cast.move(S, who, 1 + Math.max(0, who.y - at.y) / (7 * at.tall), time, dt, 8, false);
+          seed.draw(dt);
+        }
+      }, {fit: true, clear: true}).then(function(made) {
+        handle = made;
+        if (closed) {
+          made.close();
+        }
+      }, function() {
+        give(null);
+      });
+    });
+  }
+
+  /**
    * Puts an element over a box of the painting of the clearing, as it covers the screen.
    *
    * @param {HTMLElement} el
@@ -557,18 +730,44 @@
       stage.className = 'op-claro';
       stage.style.backgroundImage = 'url("' + (T.artUrl(['scene.claro-abierto']) || '') + '")';
       app.appendChild(stage);
-      var druid = figure(stage, 'op-druida', 'figure.druida-mayor');
       var cl = state.climb.clearing || {};
-      if (cl.druid) {
-        // Where she stands in the Nest, as tall.
-        onClearing(druid, cl.druid, cl.druidTall || 170);
-      }
-      return wait(400).then(function() {
-        druid.classList.add('op-dentro');
-        T.fx.sound('near');
-        return wait(1600);
+      var druid = null;
+      var live = null;
+      return liveDruid(stage, cl).then(function(made) {
+        live = made;
+        state.liveDruid = made;
+        if (!live) {
+          druid = figure(stage, 'op-druida', 'figure.druida-mayor');
+          if (cl.druid) {
+            // Where she stands in the Nest, as tall.
+            onClearing(druid, cl.druid, cl.druidTall || 170);
+          }
+        }
+        return wait(400);
       }).then(function() {
+        T.fx.sound('near');
+        if (live) {
+          // She walks in with the seed and holds it out: the seed leaves her hands for the middle of the screen.
+          return live.enter().then(function() {
+            return live.offer();
+          });
+        }
+        druid.classList.add('op-dentro');
+        return wait(1600);
+      }).then(function(from) {
         var seed = figure(stage, 'op-semilla', 'creature.seed', 'button', t('app_climb_seed'));
+        if (from) {
+          // From her hands to where it is touched, growing on the way.
+          seed.style.transition = 'none';
+          seed.style.left = from.x + 'px';
+          seed.style.top = from.y + 'px';
+          seed.style.width = 'max(40px, 5vh)';
+          void seed.offsetWidth;
+          seed.style.transition = '';
+          seed.style.left = '';
+          seed.style.top = '';
+          seed.style.width = '';
+        }
         var hand = document.createElement('i');
         hand.className = 'op-mano';
         hand.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 44c-6-3-11-10-12-16-1-3 2-5 4-3l4 4V9a3 3 0 0 1 6 0v12' +
@@ -585,9 +784,15 @@
           return wait(900);
         }).then(function() {
           seed.classList.add('op-abajo');
-          druid.classList.add('op-fuera');
+          if (druid) {
+            druid.classList.add('op-fuera');
+          }
           return chain(beat(4).say);
         }).then(function() {
+          if (live) {
+            live.close();
+            state.liveDruid = null;
+          }
           stage.remove();
           return way(seed);
         });

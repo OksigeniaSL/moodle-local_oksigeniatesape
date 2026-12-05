@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.253.0 (2026-12-05)
+
+- The first minute of the climb: where the device can draw live 3D, the druid comes up from the bottom edge with the
+  seed on her arm and holds it out, and the seed leaves her hands for the middle of the screen, where it is touched.
+  Elsewhere, and with less movement, her drawing as before.
+
 ## 0.252.0 (2026-12-05)
 
 - «Sugerencias» in the header of the teacher panel, instead of the form that sent text to Oksigenia:
