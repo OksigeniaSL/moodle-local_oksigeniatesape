@@ -368,6 +368,8 @@
       'stroke-width="3" fill="none"/><path d="M50 24 Q60 10 70 14 Q60 22 50 24Z" fill="#7cc67f"/></svg>';
     // While a play is being saved there is no way out: closed then, the map would show it as not played.
     var saving = false;
+    // What the moment shows now, to draw it again over the place alive when the student leaves the list.
+    var shown = '';
     // A team session: the scene runs here, and the hand chooses on its own tablet; who is in it now.
     var huddle = null;
     var huddleIds = [];
@@ -480,10 +482,26 @@
      *
      * @return {boolean}
      */
+    /**
+     * Whether, played as a list because the student chose it on this device, the scene could go back to its place or to
+     * the place alive: the device moves and draws, and the moment is not the end.
+     *
+     * @return {boolean}
+     */
+    function walkable() {
+      var at = sc && run && sc.nodes[run.node];
+      return !layer.classList.contains('live') && !saving && !opts.preview && !cm && !opts.huddle &&
+        !(opts.team && opts.team.length) && !!T.stage && T.stage.asList() && T.stage.could() &&
+        !(at && at.type === 'ending') && (!!(T.adventure && sc && sc.adventure && !opts.noadventure) ||
+        !!(T.sceneWorld && T.sceneWorld.can));
+    }
+
     function decided() {
       var at = sc && run && sc.nodes[run.node];
+      // What the student chose: an answer, a thing placed, a step, a spot, a gift; in the Nest, the search and the duel,
+      // a thing left or untangled, a trail opened, a name said, a line touched. Looking, hints and sniffing are free.
       var made = run && run.events.some(function(e) {
-        return e.pick || e.item || e.step;
+        return e.pick || e.item || e.step || e.spot || e.give || e.leave || e.untangle || e.clue || e.guess || e.touch;
       });
       return !!(made && at && at.type !== 'ending');
     }
@@ -620,8 +638,11 @@
       if (reads) {
         window.speechSynthesis.cancel();
       }
+      shown = html;
       var page = '<div class="scene"><div class="scene-top"><span class="scene-title">' + esc(sc ? sc.title : '') +
-        '</span>' + (layer.classList.contains('live') ? '<button class="btn btn-soft scene-still" type="button" data-still ' +
+        '</span>' + (walkable() ? '<button class="btn btn-soft scene-walk" type="button" data-walk>' + T.icon('world') +
+        '<span>' + esc(t('app_stage_walk')) + '</span></button>' : '') +
+        (layer.classList.contains('live') ? '<button class="btn btn-soft scene-still" type="button" data-still ' +
         'aria-label="' + esc(t('app_stage_list')) + '" title="' + esc(t('app_stage_list')) + '">' + T.icon('log') + '</button>' :
         '') + (reads ? '<button class="btn btn-soft scene-read" type="button" ' +
         'data-read aria-label="' + esc(t('app_read_aloud')) + '" title="' + esc(t('app_read_aloud')) + '">' +
@@ -638,6 +659,33 @@
         layer.insertAdjacentHTML('beforeend', page);
       } else {
         layer.innerHTML = page;
+      }
+      var walk = layer.querySelector('[data-walk]');
+      if (walk) {
+        // Back from the list to the place: in its place the scene starts again, so it asks if something was done.
+        walk.onclick = function() {
+          var go = function() {
+            T.stage.setList(false);
+            if (adventurable()) {
+              unliven();
+              toldInPlace = null;
+              arrivedAt = null;
+              adventuring();
+            } else {
+              liven();
+              show(shown);
+            }
+          };
+          if (!decided()) {
+            go();
+            return;
+          }
+          T.ask({text: t('app_stage_walk_ask'), yes: t('app_stage_walk'), no: t('app_stage_walk_stay')}).then(function(ok) {
+            if (ok) {
+              go();
+            }
+          });
+        };
       }
       var still = layer.querySelector('[data-still]');
       if (still) {

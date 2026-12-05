@@ -6924,6 +6924,42 @@ body.still .loot li {
   margin-left: 0;
 }
 
+/* Back from the list to the place: its drawing and its words, before the other buttons of the top. */
+.scene-walk {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* On a narrow phone, the title and the way back each on one line: the button a little tighter. */
+@media (max-width: 480px) {
+  .scene-walk {
+    gap: 5px;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .scene-top:has(.scene-walk) {
+    gap: 6px;
+  }
+
+  .scene-top:has(.scene-walk) .scene-title {
+    white-space: nowrap;
+  }
+}
+
+.scene-walk svg {
+  width: 22px;
+  height: 22px;
+}
+
+.scene-walk + .scene-read,
+.scene-walk + .scene-still {
+  margin-left: 0;
+}
+
 /* Reading aloud in the cards of the game: at the top right of the card, or by the mark of an item. */
 .card > .read-card,
 .badge-card > .read-card {

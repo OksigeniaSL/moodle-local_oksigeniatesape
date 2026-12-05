@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.255.1 (2026-12-05)
+
+- The line of light of the climb follows the middle of the painted path all the way to the tower: it cut the bend
+  after the fourth lantern across the grass (missions `subida` v4 and `subidaen` v2). Its points are evenly spaced, so
+  the Embrollo rolls up at an even pace.
+- From the list back to the place: a scene played as a list because the student chose it on this device brings
+  «Jugar andando» at its top, where the device can play it in its place or with the place alive. In its place the
+  scene starts again, so with something already done in the list it asks first. The device forgets the list.
+- What counts as decided in a scene, so that leaving it or going back to its place asks first, includes now the things
+  left or untangled in the Nest, the trails and names of a search, the lines of a duel, the spots and the gifts.
+
 ## 0.255.0 (2026-12-05)
 
 - The climb sample in English: the mission `subidaen` («The climb to the tower»), the same three scenes, first minute,

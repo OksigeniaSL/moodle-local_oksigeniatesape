@@ -80,6 +80,15 @@
     },
 
     /**
+     * Whether this device could play the moments with movement, if the student had not chosen the list.
+     *
+     * @return {boolean}
+     */
+    could: function() {
+      return T.moves() && webgl();
+    },
+
+    /**
      * Whether the student chose to play the moments as a list on this device.
      *
      * @return {boolean}
