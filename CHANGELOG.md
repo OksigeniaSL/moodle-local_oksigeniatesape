@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.255.0 (2026-12-05)
+
+- The climb sample in English: the mission `subidaen` («The climb to the tower»), the same three scenes, first minute,
+  lantern, camp and postcard as `subida`, line by line, for a course in English. Its voices come in their own art pack.
+- The postcard of the climb takes the question of the druid and the name of each thing in any language: the heading is
+  the last sentence of her line, and each surprise may bring its `name`.
+- What a voice that is not seen says in a place goes between the quotation marks of the language (“…” in English).
+
 ## 0.254.0 (2026-12-05)
 
 - The climb sample (mission `subida` v3): the sage and the scout, in both figures, play in live 3D like the healer and

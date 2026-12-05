@@ -1,0 +1,335 @@
+{
+ "id": "L1-algo",
+ "mission": "subidaen",
+ "chapter": "claro",
+ "title": "Something's moving",
+ "step": 0,
+ "objectives": [
+  "SV-07"
+ ],
+ "minutes": 4,
+ "start": "algo",
+ "nodes": {
+  "algo": {
+   "type": "hunt",
+   "objective": "SV-07",
+   "image": "scene.claro-abierto",
+   "answer": "caracol",
+   "art": "being.caracol",
+   "sight": "The newborn creature stares at a bush that moves, with its head up: it cannot sniff yet, because it learns it with the lantern",
+   "stage": "The bush; three trails on the ground, closed and in a row towards it (a leaf with round holes, a dry white lid on a stone and a shiny trail that goes into the bush); below, the four names, unlit until the first trail is open",
+   "goal": "Who's hiding in that bush?",
+   "say": {
+    "start": [
+     "druida-mayor",
+     "Who's hiding in that bush?"
+    ],
+    "bet": [
+     "druida-mayor",
+     "The fewer trails you need, the more your find will shine."
+    ],
+    "first_miss": [
+     "druida-mayor",
+     "It's moved to another bush. Find it!"
+    ]
+   },
+   "clues": [
+    {
+     "id": "r1-sage",
+     "requires": {
+      "role": "sage"
+     },
+     "sight": "The leaf, with scrape marks",
+     "art": "thing.rastro.hoja.raspada",
+     "text": [
+      "caracol",
+      "I scrape leaves with a tongue full of tiny teeth."
+     ]
+    },
+    {
+     "id": "r1-healer",
+     "requires": {
+      "role": "healer"
+     },
+     "sight": "Next to the leaf, a little hole with tiny eggs",
+     "art": "thing.rastro.hoja.huevos",
+     "text": [
+      "caracol",
+      "I lay my eggs in a little hole in damp soil."
+     ]
+    },
+    {
+     "id": "r1-scout",
+     "requires": {
+      "role": "scout"
+     },
+     "sight": "The wet soil under the leaf, as after rain",
+     "art": "thing.rastro.hoja.tierra",
+     "text": [
+      "caracol",
+      "I come out after it rains; the sun dries me out."
+     ]
+    },
+    {
+     "id": "r1-protector",
+     "requires": {
+      "role": "protector"
+     },
+     "sight": "Slime on the edge of the leaf",
+     "art": "thing.rastro.hoja.baba",
+     "text": [
+      "caracol",
+      "I leave a shiny, sticky trail wherever I go."
+     ]
+    },
+    {
+     "id": "r2",
+     "sight": "The dry white lid",
+     "art": "thing.rastro.tapa",
+     "text": [
+      "caracol",
+      "When it's very hot, I close my door with a lid."
+     ]
+    },
+    {
+     "id": "r3",
+     "sight": "The shiny trail and, among the leaves, a spiral shadow",
+     "art": "thing.rastro.baba.espiral",
+     "text": [
+      "caracol",
+      "I carry my house on my back, rolled up in a spiral."
+     ]
+    }
+   ],
+   "names": [
+    {
+     "id": "almeja",
+     "label": "the clam",
+     "ask": [
+      "heroe",
+      "Are you the clam?"
+     ],
+     "reply": [
+      "caracol",
+      "A clam? But I'm in the grass!"
+     ]
+    },
+    {
+     "id": "pulpo",
+     "label": "the octopus",
+     "ask": [
+      "heroe",
+      "Are you the octopus?"
+     ],
+     "reply": [
+      "caracol",
+      "An octopus in the clearing? Not even in my dreams!"
+     ]
+    },
+    {
+     "id": "babosa",
+     "label": "the slug",
+     "ask": [
+      "heroe",
+      "Are you the slug?"
+     ],
+     "reply": [
+      "caracol",
+      "Close! We're cousins, but it's not me."
+     ]
+    },
+    {
+     "id": "caracol",
+     "label": "the snail",
+     "ask": [
+      "heroe",
+      "Are you the snail?"
+     ]
+    }
+   ],
+   "miss": "The name is crossed out, the being runs off to another bush with a rustle of leaves and the shine goes out",
+   "found": [
+    [
+     "caracol",
+     "You found me!"
+    ],
+    [
+     "caracol",
+     "My eyes are on the tips of my tentacles."
+    ]
+   ],
+   "shine": {
+    "golden": [
+     "druida-mayor",
+     "With just one trail! Look how it shines."
+    ],
+    "clear": [
+     "druida-mayor",
+     "At the first try! Look how it shines."
+    ],
+    "none": [
+     "druida-mayor",
+     "Found, but with no shine this time."
+    ]
+   },
+   "next": "fin"
+  },
+  "fin": {
+   "type": "ending",
+   "outcome": "success"
+  }
+ },
+ "code": "L1-algo",
+ "adventure": {
+  "place": "claro-abierto",
+  "title": "Something's moving",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    470
+   ],
+   [
+    620,
+    468
+   ],
+   [
+    1060,
+    450
+   ],
+   [
+    1440,
+    470
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   982,
+   772
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    360,
+    528
+   ],
+   "tall": 170,
+   "face": 1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.dwarf.{form}.3",
+   "healer": "storyheroes.healer.dwarf.{form}.3",
+   "scout": "storyheroes.scout.dwarf.{form}.3",
+   "protector": "storyheroes.protector.dwarf.{form}.3"
+  },
+  "cast": {
+   "lombriz": "lombriz",
+   "seta": "seta",
+   "musgo": "musgo",
+   "bellota": "bellota",
+   "rana": "rana",
+   "cristal": "cristal",
+   "pluma": "pluma",
+   "burbuja": "burbuja",
+   "caracol": "caracol",
+   "moho": "moho"
+  },
+  "nodes": {
+   "algo": {
+    "play": "hunt",
+    "goal": "Who's hiding in that bush?",
+    "bushes": {
+     "derecha": {
+      "at": [
+       1372,
+       502
+      ],
+      "box": [
+       1287,
+       428,
+       1440,
+       588
+      ],
+      "trails": [
+       [
+        1275,
+        630
+       ],
+       [
+        1185,
+        668
+       ],
+       [
+        1095,
+        705
+       ]
+      ],
+      "layer": {
+       "key": "scene.claro-abierto.mata.derecha",
+       "at": [
+        1277,
+        414
+       ],
+       "pivot": [
+        1362,
+        593
+       ]
+      }
+     },
+     "izquierda": {
+      "at": [
+       108,
+       522
+      ],
+      "box": [
+       8,
+       453,
+       213,
+       590
+      ],
+      "trails": [
+       [
+        240,
+        668
+       ],
+       [
+        333,
+        708
+       ],
+       [
+        426,
+        747
+       ]
+      ],
+      "layer": {
+       "key": "scene.claro-abierto.mata.izquierda",
+       "at": [
+        0,
+        441
+       ],
+       "pivot": [
+        107,
+        595
+       ]
+      }
+     }
+    },
+    "first": "derecha",
+    "closed": "thing.rastro.cerrado",
+    "trailTall": 72
+   }
+  }
+ }
+}

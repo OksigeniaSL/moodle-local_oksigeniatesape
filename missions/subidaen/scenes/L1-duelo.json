@@ -1,0 +1,363 @@
+{
+ "id": "L1-duelo",
+ "mission": "subidaen",
+ "chapter": "claro",
+ "title": "The duel",
+ "step": 0,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 3,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "objective": "SV-01",
+   "image": "scene.claro-abierto",
+   "lose": 2,
+   "sight": "The lantern of the clearing, on its post at the foot of the path, starts to shine by itself with the life of the nest, and the Embrollo rolls down to stop it, with the druid's notebook held in its threads",
+   "goal": "Touch the lies",
+   "ribbon": {
+    "threads": 3,
+    "knots": 2
+   },
+   "shuffle": true,
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "Stop right there! This lantern is not lighting up."
+     ],
+     [
+      "embrollo",
+      "I've changed a few little words in the druid's notebook."
+     ],
+     [
+      "druida-mayor",
+      "Touch the lies."
+     ],
+     [
+      "embrollo",
+      "If you touch something true, I'll tie a knot."
+     ],
+     [
+      "embrollo",
+      "With two, I'll tangle up your lantern!"
+     ]
+    ],
+    "waiting": [
+     "embrollo",
+     "Well?"
+    ],
+    "lie": [
+     [
+      "embrollo",
+      "Ow, my thread! That one had turned out so nice…"
+     ],
+     [
+      "embrollo",
+      "Another one? But I wrote it with my best ink!"
+     ]
+    ],
+    "truth": [
+     [
+      "embrollo",
+      "That one was true! A knot for your lantern."
+     ],
+     [
+      "druida-mayor",
+      "That was true."
+     ]
+    ],
+    "won": [
+     [
+      "embrollo",
+      "I'm coming apart! This isn't over!"
+     ],
+     [
+      "druida-mayor",
+      "It's run away up the tower!"
+     ],
+     [
+      "heroe",
+      "We did it!"
+     ],
+     [
+      "druida-mayor",
+      "The rest is written correctly."
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "Two knots! Your lantern is tangled!"
+     ],
+     [
+      "druida-mayor",
+      "That was true too."
+     ],
+     [
+      "druida-mayor",
+      "It lights up all the same, even with its knots."
+     ]
+    ],
+    "aided": [
+     "druida-mayor",
+     "That was true."
+    ]
+   },
+   "lines": [
+    {
+     "id": "f1",
+     "text": [
+      "embrollo",
+      "The earthworm has no eyes, but it notices light and moves away from it."
+     ],
+     "lie": false,
+     "function": "relation",
+     "rematch": {
+      "sniff": "lombriz",
+      "sight": "it smells the earthworm of the nest: alive; it does nothing"
+     }
+    },
+    {
+     "id": "f2",
+     "text": [
+      "embrollo",
+      "The mushroom feeds on air."
+     ],
+     "lie": true,
+     "function": "nutrition",
+     "changed": [
+      "on air"
+     ],
+     "truth": [
+      "druida-mayor",
+      "The mushroom feeds on bits of old leaves and wood."
+     ]
+    },
+    {
+     "id": "f3",
+     "text": [
+      "embrollo",
+      "The frog catches insects with its tongue to feed."
+     ],
+     "lie": false,
+     "function": "nutrition",
+     "rematch": {
+      "sniff": "rana",
+      "sight": "it smells the frog of the nest: alive; it does nothing"
+     }
+    },
+    {
+     "id": "f4",
+     "text": [
+      "embrollo",
+      "The acorn is dead: nothing will ever grow from it."
+     ],
+     "lie": true,
+     "function": "reproduction",
+     "changed": [
+      "dead",
+      "nothing will ever grow from it"
+     ],
+     "truth": [
+      "druida-mayor",
+      "The acorn is asleep: with water and warmth, a tree will grow."
+     ],
+     "rematch": {
+      "sniff": "bellota",
+      "growl": true,
+      "sight": "it smells the acorn of the nest, alive, and growls at the line"
+     }
+    },
+    {
+     "id": "f5",
+     "text": [
+      "embrollo",
+      "Plants don't notice light."
+     ],
+     "lie": true,
+     "function": "relation",
+     "changed": [
+      "don't notice"
+     ],
+     "truth": [
+      "druida-mayor",
+      "Plants notice light: their stems grow towards it."
+     ]
+    },
+    {
+     "id": "f6",
+     "text": [
+      "embrollo",
+      "The ant hatches from an egg that the queen laid."
+     ],
+     "lie": false,
+     "function": "reproduction"
+    }
+   ],
+   "won": "gana",
+   "lost": "linterna"
+  },
+  "linterna": {
+   "type": "story",
+   "lantern": "knots",
+   "sight": "The light of the nest climbs the post and the lantern of the clearing lights up with its two knots in sight",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "image": "scene.claro-abierto",
+   "goal": "Touch the lies",
+   "sight": "The creature smells whoever each line names, if it is in the nest, and growls at the line that calls dead something that smells alive",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "A rematch? Now your creature is helping you."
+     ],
+     [
+      "embrollo",
+      "Again? Bah! I'll read what's left."
+     ]
+    ],
+    "won": [
+     [
+      "embrollo",
+      "I'm coming apart! This isn't over!"
+     ],
+     [
+      "druida-mayor",
+      "It's run away up the tower!"
+     ],
+     [
+      "druida-mayor",
+      "And your lantern has no knots."
+     ]
+    ]
+   },
+   "laugh": "Touching that truth only makes the Embrollo laugh, with no knot",
+   "won": "gana"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "sight": "It runs off up the path, frayed, dropping things that shine: they are its gems, which are counted at the lantern",
+   "effects": [
+    {
+     "gems": 5
+    }
+   ]
+  }
+ },
+ "code": "L1-duelo",
+ "adventure": {
+  "place": "claro-abierto",
+  "title": "The duel",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    470
+   ],
+   [
+    620,
+    468
+   ],
+   [
+    1060,
+    450
+   ],
+   [
+    1440,
+    470
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   982,
+   772
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    360,
+    528
+   ],
+   "tall": 170,
+   "face": 1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.dwarf.{form}.3",
+   "healer": "storyheroes.healer.dwarf.{form}.3",
+   "scout": "storyheroes.scout.dwarf.{form}.3",
+   "protector": "storyheroes.protector.dwarf.{form}.3"
+  },
+  "cast": {
+   "lombriz": "lombriz",
+   "seta": "seta",
+   "musgo": "musgo",
+   "bellota": "bellota",
+   "rana": "rana",
+   "cristal": "cristal",
+   "pluma": "pluma",
+   "burbuja": "burbuja",
+   "caracol": "caracol",
+   "moho": "moho"
+  },
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Touch the lies",
+    "lantern": {
+     "farol": [
+      1166,
+      452
+     ],
+     "pie_del_poste": [
+      1233,
+      555
+     ],
+     "capa": "luz-linterna.png"
+    },
+    "path": [
+     1050,
+     432
+    ]
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "Touch the lies",
+    "lantern": {
+     "farol": [
+      1166,
+      452
+     ],
+     "pie_del_poste": [
+      1233,
+      555
+     ],
+     "capa": "luz-linterna.png"
+    },
+    "path": [
+     1050,
+     432
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,741 @@
+{
+ "id": "L1-nido",
+ "mission": "subidaen",
+ "chapter": "claro",
+ "title": "The Nest",
+ "step": 0,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 5,
+ "start": "nido",
+ "nodes": {
+  "nido": {
+   "type": "nest",
+   "objective": "SV-01",
+   "image": "scene.claro-abierto",
+   "probes": 4,
+   "sight": "The nest of twigs in the middle, with the seed inside and five gaps around it; to one side, a flat stone with three gaps; the eight things, each in its place in the clearing",
+   "goal": "Wake up your seed",
+   "ribbon": {
+    "gaps": 5,
+    "dots": 4
+   },
+   "say": {
+    "start": [
+     "druida-mayor",
+     "Wake up your seed. Bring things close to it and see what it does."
+    ],
+    "first_touch": [
+     "druida-mayor",
+     "Try it with the seed, or put each thing in its place."
+    ],
+    "first_probe": [
+     "druida-mayor",
+     "It can only take four tries."
+    ],
+    "no_probes": [
+     "druida-mayor",
+     "It has no strength left for more tries."
+    ],
+    "first_leave": [
+     "druida-mayor",
+     "Five fit beside it. Everything else goes to one side."
+    ],
+    "knot": [
+     [
+      "embrollo",
+      "A knot for my ball of threads!"
+     ],
+     [
+      "embrollo",
+      "Another one! I'm so good at this!"
+     ],
+     [
+      "embrollo",
+      "Hee hee! It's all getting tangled!"
+     ]
+    ],
+    "first_knot": [
+     "druida-mayor",
+     "Don't worry: you can come back later and undo it."
+    ],
+    "undone": [
+     "embrollo",
+     "Bah! I'll tie another one."
+    ],
+    "opened": [
+     [
+      "druida-mayor",
+      "All five are alive."
+     ],
+     [
+      "druida-mayor",
+      "They feed, they notice what happens around them, and they reproduce."
+     ],
+     [
+      "heroe",
+      "Hello!"
+     ]
+    ],
+    "missing": [
+     "druida-mayor",
+     "One is missing. Look at what's tangled."
+    ],
+    "no_knot": [
+     "embrollo",
+     "Not a single knot! How annoying."
+    ],
+    "idle": {
+     "after": 40,
+     "sight": "The seed leans towards a thing that has not been looked at"
+    },
+    "compare": {
+     "after": 40,
+     "knots": 2,
+     "pairs": [
+      {
+       "alive": "lombriz",
+       "not": "cristal",
+       "line": [
+        "druida-mayor",
+        "The earthworm curls up when you touch it. And the crystal?"
+       ]
+      },
+      {
+       "alive": "rana",
+       "not": "burbuja",
+       "line": [
+        "druida-mayor",
+        "The frog breathes. And the bubble?"
+       ]
+      },
+      {
+       "alive": "musgo",
+       "not": "pluma",
+       "line": [
+        "druida-mayor",
+        "New moss grows from moss. And from the feather?"
+       ]
+      }
+     ]
+    },
+    "aided": [
+     "druida-mayor",
+     "Almost. Look at it again."
+    ]
+   },
+   "items": [
+    {
+     "id": "lombriz",
+     "label": "The earthworm",
+     "alive": true,
+     "art": "being.lombriz",
+     "where": "Under a stone, wriggling",
+     "probe": [
+      "druida-mayor",
+      "It's beating!"
+     ],
+     "looks": {
+      "sage": [
+       "lombriz",
+       "Inside me there's soil and bits of leaves I've swallowed."
+      ],
+      "healer": [
+       "lombriz",
+       "I breathe through my skin; that's why I always keep it damp."
+      ],
+      "scout": [
+       "lombriz",
+       "I come from a tunnel I dug under the stone."
+      ],
+      "protector": [
+       "lombriz",
+       "I'm soft and cool; at the slightest touch, I curl up."
+      ]
+     },
+     "wrong": [
+      "lombriz",
+      "I eat leaves and dig tunnels! What more do you want?"
+     ],
+     "why": [
+      "lombriz",
+      "I feed on bits of old leaves. I curl up if you touch me. I lay eggs."
+     ]
+    },
+    {
+     "id": "seta",
+     "label": "The mushroom",
+     "alive": true,
+     "art": "being.seta",
+     "where": "Next to a fallen log",
+     "probe": [
+      "druida-mayor",
+      "No leaves, and it makes the seed beat?"
+     ],
+     "looks": {
+      "sage": [
+       "seta",
+       "Almost all of my body is a very fine web, inside the log."
+      ],
+      "healer": [
+       "seta",
+       "I let out very fine spores; a new fungus can grow from each one."
+      ],
+      "scout": [
+       "seta",
+       "I grow out of the fallen log, and I feed on its wood."
+      ],
+      "protector": [
+       "seta",
+       "I'm soft and cool, and I smell of damp earth."
+      ]
+     },
+     "wrong": [
+      "seta",
+      "I have no leaves, but I eat old wood!"
+     ],
+     "why": [
+      "seta",
+      "I'm the part of a fungus that peeks out. I feed on leftovers. New fungi grow from my spores."
+     ]
+    },
+    {
+     "id": "musgo",
+     "label": "The moss",
+     "alive": true,
+     "art": "being.musgo",
+     "where": "On a damp stone, in the shade",
+     "probe": [
+      "druida-mayor",
+      "So small, and the seed beats next to it."
+     ],
+     "looks": {
+      "sage": [
+       "musgo",
+       "I'm made of tiny little leaves, green like a tree's."
+      ],
+      "healer": [
+       "musgo",
+       "With no flowers and no seeds, new moss grows from me."
+      ],
+      "scout": [
+       "musgo",
+       "I come from the damp stone, where I grew in the shade."
+      ],
+      "protector": [
+       "musgo",
+       "Dry, I crackle like paper; wet, I'm soft and green again."
+      ]
+     },
+     "wrong": [
+      "musgo",
+      "Small, yes, but I grow and make new moss!"
+     ],
+     "why": [
+      "musgo",
+      "I'm a small plant. I make my food with light. I reproduce with spores."
+     ]
+    },
+    {
+     "id": "bellota",
+     "label": "The acorn",
+     "alive": true,
+     "art": "being.bellota",
+     "where": "Next to the oak at the edge of the clearing",
+     "probe": [
+      "druida-mayor",
+      "A little pebble that makes the seed beat?"
+     ],
+     "looks": {
+      "sage": [
+       "bellota",
+       "Inside my shell I keep a tiny plant and its food."
+      ],
+      "healer": [
+       "bellota",
+       "I breathe so slowly that it seems I'm not breathing."
+      ],
+      "scout": [
+       "bellota",
+       "I fell from the big oak; another one will grow from me."
+      ],
+      "protector": [
+       "bellota",
+       "Hard and still like a stone, but with water I swell up."
+      ]
+     },
+     "wrong": [
+      "bellota",
+      "Asleep, not dead! Give me water and you'll see."
+     ],
+     "why": [
+      "bellota",
+      "I look dead, but inside me a tiny plant is sleeping with its food. With water and warmth, it wakes up and sprouts."
+     ]
+    },
+    {
+     "id": "rana",
+     "label": "The frog",
+     "alive": true,
+     "art": "being.rana",
+     "where": "Under a leaf, by the pond; it only blinks",
+     "probe": [
+      "druida-mayor",
+      "It doesn't even move, and the seed beats next to it."
+     ],
+     "looks": {
+      "sage": [
+       "rana",
+       "I have bones inside, and thin, damp skin."
+      ],
+      "healer": [
+       "rana",
+       "I'm keeping still, but my throat goes up and down all the time."
+      ],
+      "scout": [
+       "rana",
+       "I come from the pond; I was a tadpole there."
+      ],
+      "protector": [
+       "rana",
+       "Cool and slippery; if you touch me, I jump."
+      ]
+     },
+     "wrong": [
+      "rana",
+      "Still, yes! Waiting for a mosquito to fly by!"
+     ],
+     "why": [
+      "rana",
+      "Keeping still doesn't mean having no life. I breathe, I catch insects to feed, and I lay eggs in the water."
+     ]
+    },
+    {
+     "id": "cristal",
+     "label": "The crystal",
+     "alive": false,
+     "art": "thing.cristal",
+     "where": "On a damp rock, shining",
+     "probe": [
+      "druida-mayor",
+      "It grows, but it leaves the seed cold."
+     ],
+     "looks": {
+      "sage": [
+       "cristal",
+       "I grow because tiny bits stick to my outside."
+      ],
+      "healer": [
+       "cristal",
+       "Other smaller crystals keep appearing next to me."
+      ],
+      "scout": [
+       "cristal",
+       "I come from the damp rock, where I grow little by little."
+      ],
+      "protector": [
+       "cristal",
+       "I'm hard and cold, with flat faces and sharp edges."
+      ]
+     },
+     "wrong": [
+      "cristal",
+      "I grow, but on the outside, like a snowball!"
+     ],
+     "why": [
+      "cristal",
+      "I grow because tiny bits stick to my outside. I don't feed, I don't notice anything, and I have no young."
+     ]
+    },
+    {
+     "id": "pluma",
+     "label": "The feather",
+     "alive": false,
+     "art": "thing.pluma",
+     "where": "In the grass, swaying in the breeze",
+     "probe": [
+      "druida-mayor",
+      "It comes from a bird, and it leaves the seed cold."
+     ],
+     "looks": {
+      "sage": [
+       "pluma",
+       "I'm made of the same stuff as your nails."
+      ],
+      "healer": [
+       "pluma",
+       "I was born in a bird's skin, like your hair."
+      ],
+      "scout": [
+       "pluma",
+       "I come from a bird that flies over the clearing."
+      ],
+      "protector": [
+       "pluma",
+       "I'm soft and light; one puff and I fly away."
+      ]
+     },
+     "wrong": [
+      "pluma",
+      "The bird is flying around somewhere; I'm only its feather!"
+     ],
+     "why": [
+      "pluma",
+      "A living bird made me. On my own, I don't feed and I have no young. I come from a living thing, but I'm not one."
+     ]
+    },
+    {
+     "id": "burbuja",
+     "label": "The bubble",
+     "alive": false,
+     "art": "thing.burbuja",
+     "where": "It floats over the grass; the Embrollo blew it as it went by, at second 5",
+     "probe": [
+      "druida-mayor",
+      "It moves and shines, and nothing."
+     ],
+     "looks": {
+      "sage": [
+       "burbuja",
+       "I'm a very thin layer of water and soap, with air inside."
+      ],
+      "healer": [
+       "burbuja",
+       "I'm born from a breath; inside I carry the air of whoever blew me."
+      ],
+      "scout": [
+       "burbuja",
+       "The Embrollo blew me, to confuse you."
+      ],
+      "protector": [
+       "burbuja",
+       "I float and shine, but if you touch me... pop!"
+      ]
+     },
+     "wrong": [
+      "burbuja",
+      "I shine a lot, but inside I only have air!"
+     ],
+     "why": [
+      "burbuja",
+      "I'm water and soap with air inside. I float because the air carries me, and I shine in the light. Moving and shining is not being alive."
+     ],
+     "pop": true
+    }
+   ],
+   "next": "abierta"
+  },
+  "abierta": {
+   "type": "ending",
+   "outcome": "success",
+   "sight": "The five beat at once and the seed opens in the nest: the creature is born, the same for everyone, and sneezes",
+   "ribbon": {
+    "knots": "5 living things and 1 knot",
+    "clean": "no knots"
+   },
+   "pending": "The creature tugs at its thread: undoing it is optional, and the path shows the place with knots left"
+  }
+ },
+ "code": "L1-nido",
+ "adventure": {
+  "place": "claro-abierto",
+  "title": "The Nest",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    470
+   ],
+   [
+    620,
+    468
+   ],
+   [
+    1060,
+    450
+   ],
+   [
+    1440,
+    470
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   982,
+   772
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    360,
+    528
+   ],
+   "tall": 170,
+   "face": 1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.dwarf.{form}.3",
+   "healer": "storyheroes.healer.dwarf.{form}.3",
+   "scout": "storyheroes.scout.dwarf.{form}.3",
+   "protector": "storyheroes.protector.dwarf.{form}.3"
+  },
+  "cast": {
+   "lombriz": "lombriz",
+   "seta": "seta",
+   "musgo": "musgo",
+   "bellota": "bellota",
+   "rana": "rana",
+   "cristal": "cristal",
+   "pluma": "pluma",
+   "burbuja": "burbuja",
+   "caracol": "caracol",
+   "moho": "moho"
+  },
+  "nodes": {
+   "nido": {
+    "play": "nest",
+    "goal": "Wake up your seed",
+    "hatch": true,
+    "bring": true,
+    "spots": {
+     "seed": [
+      717,
+      630
+     ],
+     "aside": [
+      280,
+      588
+     ]
+    },
+    "ring": [
+     [
+      502,
+      645
+     ],
+     [
+      578,
+      732
+     ],
+     [
+      717,
+      758
+     ],
+     [
+      856,
+      732
+     ],
+     [
+      932,
+      645
+     ]
+    ],
+    "wait": {
+     "lombriz": [
+      495,
+      518
+     ],
+     "seta": [
+      585,
+      502
+     ],
+     "musgo": [
+      675,
+      492
+     ],
+     "bellota": [
+      765,
+      488
+     ],
+     "rana": [
+      855,
+      488
+     ],
+     "cristal": [
+      945,
+      492
+     ],
+     "pluma": [
+      1035,
+      502
+     ],
+     "burbuja": [
+      1125,
+      518
+     ]
+    },
+    "pictures": {
+     "lombriz": "being.lombriz",
+     "seta": "being.seta",
+     "musgo": "being.musgo",
+     "bellota": "being.bellota",
+     "rana": "being.rana",
+     "cristal": "thing.cristal",
+     "pluma": "thing.pluma",
+     "burbuja": "thing.burbuja"
+    },
+    "tall": {
+     "lombriz": 120,
+     "seta": 120,
+     "musgo": 120,
+     "bellota": 120,
+     "rana": 120,
+     "cristal": 120,
+     "pluma": 120,
+     "burbuja": 120
+    },
+    "seedTall": 90,
+    "verbs": {
+     "sage": {
+      "lombriz": [
+       "lombriz",
+       "Inside me there's soil and bits of leaves I've swallowed."
+      ],
+      "seta": [
+       "seta",
+       "Almost all of my body is a very fine web, inside the log."
+      ],
+      "musgo": [
+       "musgo",
+       "I'm made of tiny little leaves, green like a tree's."
+      ],
+      "bellota": [
+       "bellota",
+       "Inside my shell I keep a tiny plant and its food."
+      ],
+      "rana": [
+       "rana",
+       "I have bones inside, and thin, damp skin."
+      ],
+      "cristal": [
+       "cristal",
+       "I grow because tiny bits stick to my outside."
+      ],
+      "pluma": [
+       "pluma",
+       "I'm made of the same stuff as your nails."
+      ],
+      "burbuja": [
+       "burbuja",
+       "I'm a very thin layer of water and soap, with air inside."
+      ]
+     },
+     "healer": {
+      "lombriz": [
+       "lombriz",
+       "I breathe through my skin; that's why I always keep it damp."
+      ],
+      "seta": [
+       "seta",
+       "I let out very fine spores; a new fungus can grow from each one."
+      ],
+      "musgo": [
+       "musgo",
+       "With no flowers and no seeds, new moss grows from me."
+      ],
+      "bellota": [
+       "bellota",
+       "I breathe so slowly that it seems I'm not breathing."
+      ],
+      "rana": [
+       "rana",
+       "I'm keeping still, but my throat goes up and down all the time."
+      ],
+      "cristal": [
+       "cristal",
+       "Other smaller crystals keep appearing next to me."
+      ],
+      "pluma": [
+       "pluma",
+       "I was born in a bird's skin, like your hair."
+      ],
+      "burbuja": [
+       "burbuja",
+       "I'm born from a breath; inside I carry the air of whoever blew me."
+      ]
+     },
+     "scout": {
+      "lombriz": [
+       "lombriz",
+       "I come from a tunnel I dug under the stone."
+      ],
+      "seta": [
+       "seta",
+       "I grow out of the fallen log, and I feed on its wood."
+      ],
+      "musgo": [
+       "musgo",
+       "I come from the damp stone, where I grew in the shade."
+      ],
+      "bellota": [
+       "bellota",
+       "I fell from the big oak; another one will grow from me."
+      ],
+      "rana": [
+       "rana",
+       "I come from the pond; I was a tadpole there."
+      ],
+      "cristal": [
+       "cristal",
+       "I come from the damp rock, where I grow little by little."
+      ],
+      "pluma": [
+       "pluma",
+       "I come from a bird that flies over the clearing."
+      ],
+      "burbuja": [
+       "burbuja",
+       "The Embrollo blew me, to confuse you."
+      ]
+     },
+     "protector": {
+      "lombriz": [
+       "lombriz",
+       "I'm soft and cool; at the slightest touch, I curl up."
+      ],
+      "seta": [
+       "seta",
+       "I'm soft and cool, and I smell of damp earth."
+      ],
+      "musgo": [
+       "musgo",
+       "Dry, I crackle like paper; wet, I'm soft and green again."
+      ],
+      "bellota": [
+       "bellota",
+       "Hard and still like a stone, but with water I swell up."
+      ],
+      "rana": [
+       "rana",
+       "Cool and slippery; if you touch me, I jump."
+      ],
+      "cristal": [
+       "cristal",
+       "I'm hard and cold, with flat faces and sharp edges."
+      ],
+      "pluma": [
+       "pluma",
+       "I'm soft and light; one puff and I fly away."
+      ],
+      "burbuja": [
+       "burbuja",
+       "I float and shine, but if you touch me... pop!"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

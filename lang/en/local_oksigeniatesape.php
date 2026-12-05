@@ -1112,6 +1112,7 @@ $string['app_stage_here'] = 'Here! There is something here!';
 $string['app_stage_hideout'] = 'Something is back there… I am not taking my eyes off it.';
 $string['app_stage_keep'] = 'Keep looking';
 $string['app_stage_list'] = 'See as a list';
+$string['app_stage_quoted'] = '“{$a}”';
 $string['app_stage_smell'] = 'I smelled something! Something mysterious!';
 $string['app_stage_waits'] = 'Come, come! Something shines here.';
 $string['app_stage_walk'] = 'Play walking';

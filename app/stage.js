@@ -311,8 +311,9 @@
           }
           speaking = true;
           box.hidden = !layer.querySelector('[data-panel]').hidden;
-          box.innerHTML = '<span class="stage-who">' + esc(line.who) + '</span>' + (line.quoted ? '<em>«' + esc(line.text) +
-            '»</em>' : '<span>' + esc(line.text) + '</span>');
+          // Said by a voice that is not seen: between the quotation marks of the language.
+          box.innerHTML = '<span class="stage-who">' + esc(line.who) + '</span>' + (line.quoted ? '<em>' +
+            esc(t('app_stage_quoted', line.text)) + '</em>' : '<span>' + esc(line.text) + '</span>');
           timer = setTimeout(next, Math.max(2200, line.text.length * 55));
         };
         var leave = function() {

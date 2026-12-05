@@ -1,0 +1,781 @@
+{
+ "code": "subidaen",
+ "version": 1,
+ "format": 1,
+ "title": "The climb to the tower",
+ "licence": "free",
+ "rights": "CC-BY-SA-4.0 OR GPL-3.0-or-later",
+ "publisher": "Oksigenia SL",
+ "publisher_id": "oksigenia",
+ "edition": 1,
+ "lang": "en",
+ "languages": [
+  "en"
+ ],
+ "ages": "9–11",
+ "skins": {
+  "valley": "The valley"
+ },
+ "variants": {
+  "en": "International"
+ },
+ "objectives": {
+  "SV-01": "Tell living things from non-living things",
+  "SV-07": "Work like a scientist"
+ },
+ "speakers": {
+  "druida-mayor": {
+   "valley": "The druid"
+  },
+  "embrollo": {
+   "valley": "The Embrollo"
+  },
+  "caracol": {
+   "valley": "The snail"
+  },
+  "moho": {
+   "valley": "The mould"
+  }
+ },
+ "chapters": [
+  {
+   "code": "claro",
+   "name": "The clearing"
+  }
+ ],
+ "items": {},
+ "climb": {
+  "valley": {
+   "place": [
+    445,
+    905
+   ],
+   "steps": {
+    "L1-nido": [
+     352,
+     912
+    ],
+    "L1-algo": [
+     478,
+     950
+    ],
+    "L1-duelo": [
+     624,
+     974
+    ]
+   },
+   "camp": [
+    735,
+    930
+   ],
+   "next": [
+    1075,
+    735
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "lanterns": [
+    [
+     601,
+     889
+    ],
+    [
+     977,
+     812
+    ],
+    [
+     745,
+     643
+    ],
+    [
+     1169,
+     529
+    ],
+    [
+     927,
+     397
+    ],
+    [
+     1382,
+     322
+    ]
+   ],
+   "path": [
+    [
+     463,
+     969
+    ],
+    [
+     483,
+     967
+    ],
+    [
+     503,
+     965
+    ],
+    [
+     524,
+     962
+    ],
+    [
+     547,
+     957
+    ],
+    [
+     569,
+     950
+    ],
+    [
+     590,
+     941
+    ],
+    [
+     609,
+     933
+    ],
+    [
+     629,
+     925
+    ],
+    [
+     648,
+     918
+    ],
+    [
+     667,
+     911
+    ],
+    [
+     687,
+     905
+    ],
+    [
+     707,
+     901
+    ],
+    [
+     728,
+     898
+    ],
+    [
+     749,
+     896
+    ],
+    [
+     769,
+     893
+    ],
+    [
+     789,
+     891
+    ],
+    [
+     810,
+     888
+    ],
+    [
+     833,
+     884
+    ],
+    [
+     858,
+     880
+    ],
+    [
+     883,
+     872
+    ],
+    [
+     908,
+     856
+    ],
+    [
+     926,
+     833
+    ],
+    [
+     926,
+     824
+    ],
+    [
+     911,
+     791
+    ],
+    [
+     884,
+     774
+    ],
+    [
+     844,
+     761
+    ],
+    [
+     799,
+     749
+    ],
+    [
+     754,
+     731
+    ],
+    [
+     714,
+     709
+    ],
+    [
+     694,
+     689
+    ],
+    [
+     707,
+     662
+    ],
+    [
+     719,
+     657
+    ],
+    [
+     737,
+     651
+    ],
+    [
+     754,
+     647
+    ],
+    [
+     773,
+     643
+    ],
+    [
+     793,
+     639
+    ],
+    [
+     814,
+     635
+    ],
+    [
+     832,
+     631
+    ],
+    [
+     852,
+     629
+    ],
+    [
+     875,
+     625
+    ],
+    [
+     898,
+     622
+    ],
+    [
+     917,
+     619
+    ],
+    [
+     936,
+     616
+    ],
+    [
+     955,
+     613
+    ],
+    [
+     975,
+     610
+    ],
+    [
+     995,
+     607
+    ],
+    [
+     1016,
+     603
+    ],
+    [
+     1039,
+     598
+    ],
+    [
+     1063,
+     592
+    ],
+    [
+     1088,
+     583
+    ],
+    [
+     1109,
+     571
+    ],
+    [
+     1124,
+     555
+    ],
+    [
+     1129,
+     540
+    ],
+    [
+     1123,
+     528
+    ],
+    [
+     1110,
+     513
+    ],
+    [
+     1090,
+     489
+    ],
+    [
+     1069,
+     466
+    ],
+    [
+     1056,
+     455
+    ],
+    [
+     1040,
+     448
+    ],
+    [
+     1016,
+     443
+    ],
+    [
+     994,
+     440
+    ],
+    [
+     990,
+     436
+    ],
+    [
+     1008,
+     428
+    ],
+    [
+     1034,
+     420
+    ],
+    [
+     1054,
+     416
+    ],
+    [
+     1074,
+     415
+    ],
+    [
+     1097,
+     414
+    ],
+    [
+     1120,
+     410
+    ],
+    [
+     1141,
+     404
+    ],
+    [
+     1161,
+     397
+    ],
+    [
+     1182,
+     391
+    ],
+    [
+     1203,
+     386
+    ],
+    [
+     1224,
+     383
+    ],
+    [
+     1244,
+     381
+    ],
+    [
+     1264,
+     378
+    ],
+    [
+     1283,
+     373
+    ],
+    [
+     1304,
+     364
+    ],
+    [
+     1324,
+     354
+    ],
+    [
+     1344,
+     343
+    ],
+    [
+     1365,
+     328
+    ]
+   ],
+   "beacon": [
+    1342,
+    152
+   ],
+   "door": [
+    1347,
+    325
+   ],
+   "lit": [
+    [
+     162,
+     640,
+     776,
+     1007
+    ],
+    [
+     820,
+     605,
+     1294,
+     899
+    ],
+    [
+     0,
+     395,
+     935,
+     733
+    ],
+    [
+     1048,
+     413,
+     1567,
+     640
+    ],
+    [
+     388,
+     316,
+     1060,
+     485
+    ],
+    [
+     1289,
+     294,
+     1416,
+     393
+    ]
+   ]
+  },
+  "opening": [
+   {
+    "at": 0,
+    "sight": "The valley in the half-light, the tower lit at the top and a single big button",
+    "button": "Enter the valley",
+    "touch": "Touch 1: «Enter the valley». The valley fills the screen and the sounds of dusk begin"
+   },
+   {
+    "at": 5,
+    "sight": "The Embrollo, a ball of threads with eyes, rolls across the clearing and up the path; as it passes, the six lanterns go out one by one and the light of the tower gets tangled. On its way it blows a bubble, which stays floating",
+    "say": [
+     [
+      "embrollo",
+      "I'm the Embrollo, and I've tangled everything up!"
+     ],
+     [
+      "embrollo",
+      "Let's see who can tell who's who now."
+     ]
+    ],
+    "sound": "A short laugh and a «poof» for each lantern"
+   },
+   {
+    "at": 12,
+    "sight": "The druid comes in, with a staff that gives a small light",
+    "sound": "Steps on leaves"
+   },
+   {
+    "at": 15,
+    "sight": "The druid crouches and holds out a seed that beats: it is the only thing that shines. A drawn hand points at it",
+    "say": [
+     [
+      "druida-mayor",
+      "Take it."
+     ]
+    ],
+    "sound": "A soft heartbeat",
+    "touch": "Touch 2: the seed beats harder and its light grows"
+   },
+   {
+    "at": 22,
+    "sight": "The seed comes down to the bottom edge, as if it were in the hands of whoever plays",
+    "say": [
+     [
+      "druida-mayor",
+      "It's yours. Someone is sleeping inside."
+     ]
+    ]
+   },
+   {
+    "at": 30,
+    "sight": "A line of light draws the path from the clearing to the tower, with six lanterns out",
+    "counter": "Your path: 0 of 6",
+    "say": [
+     [
+      "druida-mayor",
+      "This is your path. Light the six lanterns and climb up to the tower."
+     ]
+    ],
+    "sound": "A note that rises with the line",
+    "touch": "Nothing; if a lantern is touched, it shakes"
+   },
+   {
+    "at": 36,
+    "sight": "The Embrollo peeks out at the top of the tower",
+    "say": [
+     [
+      "embrollo",
+      "I'll be waiting for you at the top!"
+     ]
+    ]
+   },
+   {
+    "at": 40,
+    "sight": "Four heroes in the clearing, each with the object of their look in sight",
+    "say": [
+     [
+      "druida-mayor",
+      "Who are you?"
+     ]
+    ],
+    "touch": "Touch 3: a hero. It makes its gesture and says its line"
+   },
+   {
+    "at": 43,
+    "sight": "The hero touched, close up",
+    "say": {
+     "sage": [
+      "heroe",
+      "I look up close."
+     ],
+     "healer": [
+      "heroe",
+      "I listen."
+     ],
+     "scout": [
+      "heroe",
+      "I follow trails."
+     ],
+     "protector": [
+      "heroe",
+      "I'm not afraid to touch."
+     ]
+    },
+    "touch": "Touch 4: another hero (all four can be heard). Touch 5: the one chosen, again: it steps forward and the others move aside"
+   },
+   {
+    "at": 55,
+    "sight": "Beside it, its two figures, with the same clothes and the same object: a boy and a girl",
+    "sound": "A short chord",
+    "touch": "Touch 6: a figure, which gets the seed in its hands"
+   },
+   {
+    "at": 62,
+    "sight": "In the middle of the clearing, a nest of twigs; to one side, a flat stone; the eight things, spread around the clearing; the druid, next to the nest",
+    "sound": "Steps",
+    "touch": "Touch 7: the nest. The hero walks to it and leaves the seed inside"
+   },
+   {
+    "at": 72,
+    "scene": "L1-nido"
+   }
+  ],
+  "lantern": {
+   "sight": "The light of the nest climbs the post and the lantern of the clearing lights up, clean or with the knots of the duel. The light comes down to the creature: it grows a little, without changing stage or saying its light name, and wrinkles its nose",
+   "say": [
+    [
+     "druida-mayor",
+     "Your creature can already sniff out living things, even if it doesn't look like it."
+    ]
+   ],
+   "verb": "sniff",
+   "sniff": [
+    {
+     "at": "bellota",
+     "does": "a happy gesture"
+    },
+    {
+     "at": "cristal",
+     "does": "a sneeze"
+    }
+   ],
+   "button": "nose",
+   "counter": "Your path: 1 of 6"
+  },
+  "gems": {
+   "sight": "What the Embrollo dropped, the light of the lantern and the shine of the find fly to a bag and are counted",
+   "say": [
+    [
+     "druida-mayor",
+     "These are gems, and they're yours."
+    ]
+   ],
+   "from": {
+    "lantern": 5,
+    "duel": 5,
+    "find": [
+     0,
+     1,
+     2
+    ]
+   }
+  },
+  "camp": {
+   "sight": "On the path, next to the clearing, a small tent with its fire appears: the camp",
+   "say": {
+    "arrive": [
+     "druida-mayor",
+     "This is your camp."
+    ],
+    "paints": [
+     "druida-mayor",
+     "Each paint costs ten gems."
+    ],
+    "painted": [
+     "heroe",
+     "That looks great on you!"
+    ]
+   },
+   "paint": {
+    "price": 10,
+    "items": [
+     "paint-gold",
+     "paint-night",
+     "paint-snow",
+     "paint-ember",
+     "paint-moss",
+     "paint-coral"
+    ]
+   },
+   "name": {
+    "ask": [
+     "druida-mayor",
+     "What will you call it?"
+    ],
+    "default": "your creature"
+   },
+   "sniff": "A happy gesture at what is alive and a sneeze at the rest"
+  },
+  "postcard": {
+   "say": [
+    [
+     "druida-mayor",
+     "This one is for home. What surprised you the most?"
+    ]
+   ],
+   "image": "The creature, with its paint, sniffing the thing chosen; behind, the lantern of the clearing lit and, high up, the tower; in a corner, the hero. A postcard frame and a stamp with the lantern",
+   "text": [
+    "Today my creature was born!",
+    "To wake it up, I found out which things are alive.",
+    "What surprised me the most: {sorpresa}.",
+    "It can already sniff out living things. Ask me to show you how."
+   ],
+   "named": "Today {nombre}, my creature, was born!",
+   "surprises": {
+    "lombriz": {
+     "art": "being.lombriz",
+     "name": "earthworm",
+     "text": "the earthworm, which breathes through its skin"
+    },
+    "seta": {
+     "art": "being.seta",
+     "name": "mushroom",
+     "text": "the mushroom, which lives almost all hidden inside the log"
+    },
+    "musgo": {
+     "art": "being.musgo",
+     "name": "moss",
+     "text": "the moss, which is a tiny plant"
+    },
+    "bellota": {
+     "art": "being.bellota",
+     "name": "acorn",
+     "text": "the acorn, which looked like a stone and is alive"
+    },
+    "rana": {
+     "art": "being.rana",
+     "name": "frog",
+     "text": "the frog, which kept still and is alive"
+    },
+    "cristal": {
+     "art": "thing.cristal",
+     "name": "crystal",
+     "text": "the crystal, which grows and is not alive"
+    },
+    "pluma": {
+     "art": "thing.pluma",
+     "name": "feather",
+     "text": "the feather, which comes from a bird and is not alive"
+    },
+    "burbuja": {
+     "art": "thing.burbuja",
+     "name": "bubble",
+     "text": "the bubble, which moves and is not alive"
+    },
+    "caracol": {
+     "art": "being.caracol",
+     "name": "snail",
+     "text": "the snail, which has its eyes on its tentacles"
+    }
+   }
+  },
+  "next": {
+   "counter": "Your path: 1 of 6",
+   "sight": "The lantern of the clearing lit (with its knots, if any) and, up the path, the next place, dark. The creature lifts its nose towards it",
+   "library": {
+    "sight": "The picture goes up the path and into a dim room with shelves full of books. On a table, a forgotten slice of bread, with green and white fluff. Nothing moves. A trail of smell, which can be seen, goes from the bread to the creature's nose, and the bread beats as the seed did",
+    "say": [
+     [
+      "moho",
+      "Can you smell me? Nobody else knows I'm alive."
+     ]
+    ],
+    "then": "The picture goes back to the path"
+   },
+   "touch": {
+    "sight": "The next place shines a little and can be touched, but nobody invites to do it",
+    "say": [
+     [
+      "embrollo",
+      "I'm still tangling that one! Come back another day."
+     ]
+    ]
+   }
+  },
+  "clearing": {
+   "size": [
+    1440,
+    810
+   ],
+   "nest": [
+    540,
+    543,
+    888,
+    714
+   ],
+   "druid": [
+    360,
+    528
+   ],
+   "druidTall": 170
+  }
+ }
+}

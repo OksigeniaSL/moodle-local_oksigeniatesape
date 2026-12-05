@@ -1329,7 +1329,9 @@
     var main = document.createElement('main');
     main.className = 'pl-postal';
     var ask = (card.say || [])[0] || [];
-    main.innerHTML = '<section class="pl-elegir"><h1>' + esc(ask[1] ? ask[1].replace(/^[^¿]*(?=¿)/, '') : '') +
+    // The heading is the question of the druid: its last sentence, in any language.
+    var question = ((ask[1] || '').match(/[^.!?]*\?\s*$/) || [ask[1] || ''])[0].trim();
+    main.innerHTML = '<section class="pl-elegir"><h1>' + esc(question) +
       '</h1><div class="pl-rejilla"></div></section><section class="pl-hecha" hidden><canvas role="img"></canvas>' +
       '<div class="pl-acciones"><a class="btn btn-main pl-guardar" download="' + esc(t('app_climb_postcard_file')) +
       '" href="#">' + esc(t('app_climb_postcard_save')) + '</a><button type="button" class="btn pl-otra">' +
@@ -1343,8 +1345,9 @@
       b.type = 'button';
       b.className = 'pl-eleccion';
       b.dataset.id = id;
+      // Its name, as the mission gives it; else the start of its line, without the article.
       b.innerHTML = '<img src="' + esc(T.artUrl([surprises[id].art]) || '') + '" alt=""><span>' +
-        esc(surprises[id].text.split(',')[0].replace(/^(el|la|los|las) /, '')) + '</span>';
+        esc(surprises[id].name || surprises[id].text.split(',')[0].replace(/^(el|la|los|las|the) /i, '')) + '</span>';
       b.onclick = function() {
         note('surprise', id);
         draw(id);
