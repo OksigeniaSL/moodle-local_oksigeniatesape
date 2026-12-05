@@ -1216,5 +1216,44 @@ function xmldb_local_oksigeniatesape_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026112100, 'local', 'oksigeniatesape');
     }
 
+    if ($oldversion < 2026120500) {
+        // «Sugerencias» and «No entiendo algo», the common pieces of the tools of Oksigenia: their tables.
+        if (!$dbman->table_exists('local_oksigeniatesape_proposal')) {
+            $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_oksigeniatesape_proposal');
+        }
+        $table = new xmldb_table('local_oksigeniatesape_proposal');
+        // Since Marandu 0.76.0, what each mark rounds; since 0.77.0, the piece of a doubt and its answer.
+        $fields = [
+            new xmldb_field('anchors', XMLDB_TYPE_TEXT, null, null, null, null, null, 'marks'),
+            new xmldb_field('piece', XMLDB_TYPE_CHAR, '255', null, null, null, null, 'anchors'),
+            new xmldb_field('noteid', XMLDB_TYPE_INTEGER, '10', null, null, null, null, 'piece'),
+        ];
+        foreach ($fields as $field) {
+            if (!$dbman->field_exists($table, $field)) {
+                $dbman->add_field($table, $field);
+            }
+        }
+        foreach (['local_oksigeniatesape_note', 'local_oksigeniatesape_help'] as $name) {
+            if (!$dbman->table_exists($name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', $name);
+            }
+        }
+        // Since Marandu 0.80.0, the scope of each: a centre of a site that several share (README, «Ámbitos»).
+        $scopes = [
+            'local_oksigeniatesape_proposal' => 'noteid',
+            'local_oksigeniatesape_note' => 'timemissed',
+            'local_oksigeniatesape_help' => 'timemodified',
+        ];
+        foreach ($scopes as $name => $after) {
+            $field = new xmldb_field('scope', XMLDB_TYPE_CHAR, '100', null, null, null, null, $after);
+            if (!$dbman->field_exists(new xmldb_table($name), $field)) {
+                $dbman->add_field(new xmldb_table($name), $field);
+            }
+        }
+        // The old form of suggestions to Oksigenia gives way to them: its setting goes.
+        unset_config('suggestions', 'local_oksigeniatesape');
+        upgrade_plugin_savepoint(true, 2026120500, 'local', 'oksigeniatesape');
+    }
+
     return true;
 }

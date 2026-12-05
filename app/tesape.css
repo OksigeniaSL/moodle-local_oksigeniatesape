@@ -4160,6 +4160,55 @@ body.in-scene {
   }
 }
 
+/*
+ * «Sugerencias» and «No entiendo algo», the common piece of the tools of Oksigenia: in the header, a button like the
+ * others, its word for the screen reader and in its title; its sheet and its notes, in the colours of the valley.
+ */
+.hud .sg-boton {
+  height: auto;
+  margin-right: 0;
+  color: inherit;
+}
+
+.hud .sg-boton span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.hud .sg-boton svg {
+  width: 22px;
+  height: 22px;
+  color: currentColor;
+}
+
+.tesape .sg-boton,
+.tesape .sg-capa,
+.tesape .sg-recibe,
+.tesape .sg-avisos,
+.tesape .sg-captura,
+.tesape .sg-notas {
+  --sg-paper: var(--night-2);
+  --sg-ink: var(--text);
+  --sg-ink2: var(--text-soft);
+  --sg-line: var(--line);
+  --sg-soft: var(--mist);
+  --sg-accent: var(--accent);
+  --sg-accent-ink: var(--on-lantern);
+}
+
+[data-theme="day"] .tesape .sg-boton,
+[data-theme="day"] .tesape .sg-capa,
+[data-theme="day"] .tesape .sg-recibe,
+[data-theme="day"] .tesape .sg-avisos,
+[data-theme="day"] .tesape .sg-captura,
+[data-theme="day"] .tesape .sg-notas {
+  --sg-accent-ink: #ffffff;
+}
+
 /* Images of an art pack, where the client would draw its own. */
 img.avatar,
 img.creature {

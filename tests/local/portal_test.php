@@ -34,9 +34,9 @@ final class portal_test extends \advanced_testcase {
         $course = $gen->create_course();
         $teacher = $gen->create_and_enrol($course, 'editingteacher');
         $student = $gen->create_and_enrol($course, 'student');
-        // The game off: the teacher sees how to turn it on; the student, nothing.
+        // The game off: no cover for anybody (teachers turn it on from the course bar).
         $this->setUser($teacher);
-        $this->assertStringContainsString(get_string('portal_turnon', 'local_oksigeniatesape'), portal::cover($course));
+        $this->assertSame('', portal::cover($course));
         $this->setUser($student);
         $this->assertSame('', portal::cover($course));
         // On, with the mission: the students go straight into the valley; the big door, if the teacher wants it.

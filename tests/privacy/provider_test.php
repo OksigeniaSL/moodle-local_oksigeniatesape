@@ -149,6 +149,65 @@ final class provider_test extends provider_testcase {
         }
         // The plan for the next class goes through the AI subsystem.
         $this->assertContains('core_ai', $tables);
+        // «Sugerencias» and «No entiendo algo», and what goes to Oksigenia.
+        foreach (['proposal', 'note', 'help'] as $table) {
+            $this->assertContains(self::T . $table, $tables);
+        }
+        $this->assertContains('proposalreceiver', $tables);
+    }
+
+    public function test_suggestions_live_in_the_system_context(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $teacher = $this->getDataGenerator()->create_user();
+        $keeper = $this->getDataGenerator()->create_user();
+        $system = \context_system::instance();
+        $now = time();
+        $id = $DB->insert_record(self::T . 'proposal', [
+            'userid' => $teacher->id,
+            'component' => 'local_oksigeniatesape',
+            'screen' => 'Panel del docente: Clase',
+            'body' => 'Una idea',
+            'status' => 'done',
+            'doneby' => $keeper->id,
+            'kind' => 'idea',
+            'marks' => 0,
+            'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+        $noteid = $DB->insert_record(self::T . 'note', [
+            'component' => 'local_oksigeniatesape',
+            'piece' => 'teach.ideas',
+            'label' => 'Buzón de ideas',
+            'pagepath' => '/local/oksigeniatesape/teach.php',
+            'kind' => 'answer',
+            'body' => 'Las ideas de tus alumnos.',
+            'questions' => json_encode([['text' => '¿Qué llega aquí?', 'userid' => (int) $teacher->id]]),
+            'public' => 1,
+            'adopted' => 0,
+            'userid' => $keeper->id,
+            'timecreated' => $now,
+            'timemodified' => $now,
+        ]);
+        $contexts = fn($user) => array_map('intval', provider::get_contexts_for_userid($user->id)->get_contextids());
+        $this->assertContains((int) $system->id, $contexts($teacher));
+        $this->assertContains((int) $system->id, $contexts($keeper));
+        $userlist = new userlist($system, 'local_oksigeniatesape');
+        provider::get_users_in_context($userlist);
+        $this->assertEqualsCanonicalizing([(int) $teacher->id, (int) $keeper->id], array_map('intval', $userlist->get_userids()));
+        // Exported: what they proposed, and the doubt they asked with its answer.
+        provider::export_user_data(new approved_contextlist($teacher, 'local_oksigeniatesape', [$system->id]));
+        $path = [get_string('pluginname', 'local_oksigeniatesape'), get_string('proposals:title', 'local_oksigeniatesape')];
+        $data = writer::with_context($system)->get_data($path);
+        $this->assertSame('Una idea', $data->proposals[0]['text']);
+        $this->assertSame('¿Qué llega aquí?', $data->doubts[0]['question']);
+        // Deleted: their suggestion goes; the answer stays for the centre, without their question.
+        provider::delete_data_for_user(new approved_contextlist($teacher, 'local_oksigeniatesape', [$system->id]));
+        $this->assertFalse($DB->record_exists(self::T . 'proposal', ['id' => $id]));
+        $this->assertSame([], json_decode($DB->get_field(self::T . 'note', 'questions', ['id' => $noteid]), true));
+        // Whoever answered: the note stays, without who.
+        provider::delete_data_for_users(new approved_userlist($system, 'local_oksigeniatesape', [$keeper->id]));
+        $this->assertNull($DB->get_field(self::T . 'note', 'userid', ['id' => $noteid]));
     }
 
     public function test_contexts_for_userid(): void {

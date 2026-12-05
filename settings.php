@@ -50,13 +50,6 @@ if ($hassiteconfig) {
             \local_oksigeniatesape\local\leaving::KEEP_DAYS,
             PARAM_INT
         ));
-        // Suggestions of teachers and administrators to Oksigenia: off unless the administration turns them on.
-        $settings->add(new admin_setting_configcheckbox(
-            'local_oksigeniatesape/suggestions',
-            get_string('settings_suggestions', 'local_oksigeniatesape'),
-            get_string('settings_suggestions_desc', 'local_oksigeniatesape'),
-            0
-        ));
         // A newer version of a mission: offered to each teacher, so it never changes in the middle of a place; or at once.
         $settings->add(new admin_setting_configselect(
             'local_oksigeniatesape/missionupdates',

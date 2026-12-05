@@ -175,14 +175,51 @@ function local_oksigeniatesape_coursemodule_edit_post_actions($data, $course) {
  * @return bool False when there is nothing to serve.
  */
 function local_oksigeniatesape_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    global $USER;
     if ($context->contextlevel == CONTEXT_COURSE && $filearea === \local_oksigeniatesape\local\photos::FILEAREA) {
         // A photo of the classroom: only to who may see it.
         require_login($course, false);
         return \local_oksigeniatesape\local\photos::serve($context, $args, $options);
+    }
+    if ($context->contextlevel == CONTEXT_SYSTEM && $filearea === \local_oksigeniatesape\local\proposals::AREA) {
+        // The picture of a suggestion: only to whoever reads them.
+        require_login();
+        if (!\local_oksigeniatesape\local\proposals::can_read_id((int) $USER->id, (int) ($args[0] ?? 0))) {
+            return false;
+        }
+        $itemid = (int) array_shift($args);
+        $file = get_file_storage()->get_file(
+            $context->id,
+            'local_oksigeniatesape',
+            $filearea,
+            $itemid,
+            '/',
+            (string) array_pop($args)
+        );
+        if (!$file || $file->is_directory()) {
+            return false;
+        }
+        send_stored_file($file, 0, 0, $forcedownload, ['cacheability' => 'private'] + $options);
     }
     if ($context->contextlevel != CONTEXT_SYSTEM || $filearea !== art::FILEAREA) {
         return false;
     }
     require_login(null, false);
     return art::serve($args, $options);
+}
+
+/**
+ * «No entiendo algo»: the help of each piece of the panel that has a name (its data-oks-anchor), where there is one.
+ * The questions of the teachers will say which pieces still need theirs.
+ *
+ * @return array The name of each piece to its help: titulo and cadena, a string of this plugin.
+ */
+function local_oksigeniatesape_oks_ayudas(): array {
+    $help = fn(string $title, string $text) => ['titulo' => get_string($title, 'local_oksigeniatesape'), 'cadena' => $text];
+    return [
+        'teach.ideas' => $help('teach_tab_ideas', 'teach_ideas_help'),
+        'teach.tab.powers' => $help('teach_tab_powers', 'teach_power_help'),
+        'teach.tab.competencies' => $help('teach_tab_competencies', 'teach_comp_help'),
+        'teach.tab.challenges' => $help('teach_tab_challenges', 'teach_challenges_help'),
+    ];
 }

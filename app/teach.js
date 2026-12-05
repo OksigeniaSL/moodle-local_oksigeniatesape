@@ -186,9 +186,9 @@
    */
   function lightButton() {
     var day = T.theme() === 'day';
-    return '<button class="btn btn-soft icon-btn" type="button" data-light aria-label="' + esc(t(day ? 'teach_dark' :
-      'teach_light')) + '" title="' + esc(t(day ? 'teach_dark' : 'teach_light')) + '">' + T.icon(day ? 'moon' : 'sun') +
-      '</button>';
+    var label = esc(t(day ? 'teach_dark' : 'teach_light'));
+    return '<button class="btn btn-soft icon-btn" type="button" data-light data-oks-anchor="teach.light" aria-label="' +
+      label + '" title="' + label + '">' + T.icon(day ? 'moon' : 'sun') + '</button>';
   }
 
   function bindLight() {
@@ -219,28 +219,37 @@
       '<b>' + esc(cfg.coursename) + '</b><small>' + esc(t('teach_title')) + (pending ? T.SEP + esc(t('teach_pending',
       pending)) : '') + '</small></span></div><div class="hud-actions"><button class="btn btn-soft icon-btn" type="button" ' +
       // Its name, hidden, before the ideas not read yet: the button reads «Buzón de ideas 2», as it shows.
-      'data-tab="ideas"' + (state.tab === 'ideas' ? ' aria-current="page"' : '') + '><span class="sr-only">' +
+      'data-tab="ideas" data-oks-anchor="teach.ideas"' + (state.tab === 'ideas' ? ' aria-current="page"' : '') +
+      '><span class="sr-only">' +
       esc(t('teach_tab_ideas')) + ' </span>' + T.icon('idea') + (d.ideasunread ? '<span class="badge">' + d.ideasunread +
       '</span>' : '') + '</button>' +
-      (can('runclassscreen') ? '<a class="btn btn-soft icon-btn" href="' +
+      (can('runclassscreen') ? '<a class="btn btn-soft icon-btn" data-oks-anchor="teach.board" href="' +
       esc(cfg.wwwroot + '/local/oksigeniatesape/board.php?id=' + cfg.courseid) + '" aria-label="' + esc(t('teach_board')) +
       '" title="' + esc(t('teach_board')) + '">' + T.icon('world') + '</a>' : '') +
-      '<button class="btn btn-soft icon-btn" type="button" data-how aria-label="' + esc(t('teach_how')) + '" title="' +
-      esc(t('teach_how')) + '">?</button>' + lightButton() + '<button class="btn btn-soft icon-btn" type="button" ' +
-      'data-tab="settings" aria-label="' +
+      // «Sugerencias» and «No entiendo algo»: ideas, what does not work and doubts, from the server for who may propose.
+      (cfg.proposal || '') +
+      '<button class="btn btn-soft icon-btn" type="button" data-how data-oks-anchor="teach.how" aria-label="' +
+      esc(t('teach_how')) + '" title="' + esc(t('teach_how')) + '">?</button>' + lightButton() +
+      '<button class="btn btn-soft icon-btn" type="button" data-tab="settings" data-oks-anchor="teach.settings" aria-label="' +
       esc(t('teach_tab_settings')) + '" title="' + esc(t('teach_tab_settings')) +
       '"' + (state.tab === 'settings' ? ' aria-current="page"' : '') + '>' + T.icon('settings') + '</button><a class="btn ' +
-      'btn-soft exit" href="' + esc(cfg.courseurl) + '" aria-label="' + esc(t('app_exit')) + '">' + T.icon('exit') +
-      '<span>' + esc(t('app_exit')) + '</span></a></div></header>' + gameSwitch() + '<nav class="tabs" ' +
+      'btn-soft exit" data-oks-anchor="teach.exit" href="' + esc(cfg.courseurl) + '" aria-label="' + esc(t('app_exit')) +
+      '">' + T.icon('exit') + '<span>' + esc(t('app_exit')) + '</span></a></div></header>' + gameSwitch() + '<nav class="tabs" ' +
       'aria-label="Tesapé">' + TABS.map(function(tab) {
         var count = tab === 'powers' ? d.powerspending : tab === 'challenges' ? d.pactspending : 0;
         var badge = count ? '<span class="badge">' + count + '</span>' : '';
-        return '<button type="button" data-tab="' + tab + '"' + (state.tab === tab ? ' aria-current="page"' : '') + '>' +
+        return '<button type="button" data-tab="' + tab + '" data-oks-anchor="teach.tab.' + tab + '"' +
+          (state.tab === tab ? ' aria-current="page"' : '') + '>' +
           T.icon({class: 'team', powers: 'power', mission: 'world', competencies: 'saber', challenges: 'challenges',
             log: 'log'}[tab]) + badge +
           '<span>' + esc(t('teach_tab_' + tab)) + '</span></button>';
       }).join('') + '</nav><main class="content" id="content"></main></div>';
     bindLight();
+    // What goes with a suggestion: the panel and the tab it was seen in.
+    var proposal = app.querySelector('.hud .sg-boton');
+    if (proposal) {
+      proposal.dataset.screen = t('teach_title') + ': ' + t('teach_tab_' + state.tab);
+    }
     app.querySelector('[data-how]').onclick = howItWorks;
     // The first time a teacher opens the panel of a course, how it works in two minutes: once the first week is done,
     // not over its steps.
@@ -2708,34 +2717,7 @@
           esc(t('teach_ideas_read')) + '</button>' : '<span class="tag done">' + esc(t('app_ideas_read')) + '</span>') +
           '<button class="chip" data-idea="' + i.id + '" data-action="delete">' + esc(t('teach_delete')) + '</button>' +
           '</span></li>';
-      }).join('') + '</ul>' : '<p class="empty">' + esc(t('teach_ideas_none')) + '</p>') + '</section>' +
-      // The ideas of the teacher for Oksigenia, where the site has suggestions on: they go from the server.
-      (cfg.suggest ? '<section class="card suggest"><h2>' + esc(t('teach_suggest_title')) + '</h2><p style="color:' +
-      'var(--text-soft)">' + esc(t('teach_suggest_help')) + '</p><label style="display:block;margin-bottom:12px">' +
-      '<span class="sr-only">' + esc(t('teach_suggest_title')) + '</span><textarea data-suggest-text rows="4" ' +
-      'maxlength="3500"></textarea></label>' + field('email', t('teach_suggest_email'), '<input type="email" ' +
-      'data-suggest-email autocomplete="email">') + '<div class="actions"><button class="btn btn-main" data-suggest>' +
-      esc(t('teach_suggest_send')) + '</button></div></section>' : ''));
-    var send = el.querySelector('[data-suggest]');
-    if (send) {
-      send.onclick = function() {
-        var text = el.querySelector('[data-suggest-text]').value.trim();
-        if (!text) {
-          el.querySelector('[data-suggest-text]').focus();
-          return;
-        }
-        send.disabled = true;
-        T.api('send_suggestion', {courseid: cfg.courseid, text: text, email: el.querySelector('[data-suggest-email]').value})
-          .then(function() {
-            el.querySelector('[data-suggest-text]').value = '';
-            T.toast(esc(t('teach_suggest_sent')));
-          }).catch(function(e) {
-            T.toast(esc(e.message), true);
-          }).then(function() {
-            send.disabled = false;
-          });
-      };
-    }
+      }).join('') + '</ul>' : '<p class="empty">' + esc(t('teach_ideas_none')) + '</p>') + '</section>');
     el.querySelectorAll('[data-idea]').forEach(function(b) {
       b.onclick = function() {
         if (b.dataset.action === 'delete' && !T.asked(b, {text: t('teach_ideas_delete'), yes: t('teach_ideas_delete_yes'), no: t('teach_ideas_delete_no')})) {

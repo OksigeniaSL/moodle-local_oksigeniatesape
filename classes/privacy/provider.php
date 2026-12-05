@@ -32,6 +32,8 @@ use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use local_oksigeniatesape\local\games;
+use local_oksigeniatesape\local\notes;
+use local_oksigeniatesape\local\proposals;
 
 /**
  * The character lives in the student's user context (it is theirs on the whole site); what happens in a course lives
@@ -103,13 +105,32 @@ class provider implements
         // The plan for the next class goes to the AI of the site with counts and the content of the mission only; the
         // AI subsystem keeps who asked for it.
         $collection->add_subsystem_link('core_ai', [], 'privacy:metadata:core_ai');
-        // A suggestion of a teacher or an administrator to Oksigenia, only if the site has them on; nothing is kept here.
-        $collection->add_external_location_link('oksigeniasuggestions', [
-            'text' => 'privacy:metadata:oksigeniasuggestions:text',
-            'role' => 'privacy:metadata:oksigeniasuggestions:role',
-            'lang' => 'privacy:metadata:oksigeniasuggestions:lang',
-            'email' => 'privacy:metadata:oksigeniasuggestions:email',
-        ], 'privacy:metadata:oksigeniasuggestions');
+        // «Sugerencias» and «No entiendo algo»: what someone proposed or asked, the notes on the pieces of a screen, and
+        // what goes to Oksigenia when a suggestion is about the tool (without the name or the mail of the person).
+        $collection->add_database_table(proposals::TABLE, [
+            'userid' => 'privacy:metadata:proposal:userid',
+            'body' => 'privacy:metadata:proposal:body',
+            'pageurl' => 'privacy:metadata:proposal:pageurl',
+            'doneby' => 'privacy:metadata:proposal:doneby',
+            'browser' => 'privacy:metadata:proposal:browser',
+            'anchors' => 'privacy:metadata:proposal:anchors',
+            'timecreated' => 'privacy:metadata:proposal:timecreated',
+        ], 'privacy:metadata:proposal');
+        $collection->add_database_table(notes::TABLE, [
+            'userid' => 'privacy:metadata:note:userid',
+            'body' => 'privacy:metadata:note:body',
+            'questions' => 'privacy:metadata:note:questions',
+        ], 'privacy:metadata:note');
+        $collection->add_database_table(notes::HELP, [
+            'userid' => 'privacy:metadata:help:userid',
+            'body' => 'privacy:metadata:help:body',
+        ], 'privacy:metadata:help');
+        $collection->add_external_location_link('proposalreceiver', [
+            'body' => 'privacy:metadata:proposalreceiver:body',
+            'pageurl' => 'privacy:metadata:proposalreceiver:pageurl',
+            'browser' => 'privacy:metadata:proposalreceiver:browser',
+            'image' => 'privacy:metadata:proposalreceiver:image',
+        ], 'privacy:metadata:proposalreceiver');
         return $collection;
     }
 
@@ -121,7 +142,17 @@ class provider implements
      * @return contextlist
      */
     public static function get_contexts_for_userid(int $userid): contextlist {
+        global $DB;
         $contextlist = new contextlist();
+        // What they proposed, closed, pinned or asked lives in the system context.
+        if (
+            $DB->record_exists_select(proposals::TABLE, 'userid = ? OR doneby = ?', [$userid, $userid])
+            || $DB->record_exists(notes::TABLE, ['userid' => $userid])
+            || $DB->record_exists(notes::HELP, ['userid' => $userid])
+            || $DB->record_exists_select(notes::TABLE, $DB->sql_like('questions', '?'), ['%"userid":' . $userid . '}%'])
+        ) {
+            $contextlist->add_system_context();
+        }
         $contextlist->add_from_sql(
             'SELECT ctx.id
                FROM {context} ctx
@@ -216,6 +247,16 @@ class provider implements
             );
             return;
         }
+        if ($context->contextlevel == CONTEXT_SYSTEM) {
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {' . proposals::TABLE . '}', []);
+            $userlist->add_from_sql('doneby', 'SELECT doneby FROM {' . proposals::TABLE . '} WHERE doneby > 0', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {' . notes::TABLE . '} WHERE userid > 0', []);
+            $userlist->add_from_sql('userid', 'SELECT userid FROM {' . notes::HELP . '} WHERE userid > 0', []);
+            foreach ($DB->get_fieldset_select(notes::TABLE, 'questions', 'questions IS NOT NULL') as $questions) {
+                $userlist->add_users(array_map(fn($q) => (int) ($q['userid'] ?? 0), (array) json_decode((string) $questions, true)));
+            }
+            return;
+        }
         if ($context->contextlevel != CONTEXT_COURSE) {
             return;
         }
@@ -281,6 +322,9 @@ class provider implements
         $userid = $contextlist->get_user()->id;
         $char = $DB->get_record(self::T . 'char', ['userid' => $userid]);
         foreach ($contextlist->get_contexts() as $context) {
+            if ($context->contextlevel == CONTEXT_SYSTEM) {
+                self::export_proposals($context, (int) $userid);
+            }
             if ($context->contextlevel == CONTEXT_COURSE) {
                 // What they did as a teacher, with or without a character of their own, in each game of the course.
                 foreach (games::keys((int) $context->instanceid) as $key) {
@@ -327,6 +371,42 @@ class provider implements
                 }
                 self::$game = 0;
             }
+        }
+    }
+
+    /**
+     * What someone proposed with «Sugerencias», with its picture, and the notes they pinned or the doubts they asked.
+     *
+     * @param \context $context The system context.
+     * @param int $userid
+     */
+    private static function export_proposals(\context $context, int $userid): void {
+        global $DB;
+        $proposed = $DB->get_records(proposals::TABLE, ['userid' => $userid], 'id');
+        $pinned = $DB->get_records(notes::TABLE, ['userid' => $userid], 'id');
+        $asked = [];
+        foreach ($DB->get_records_select(notes::TABLE, 'questions IS NOT NULL', null, 'id') as $note) {
+            foreach ((array) json_decode((string) $note->questions, true) as $question) {
+                if ((int) ($question['userid'] ?? 0) === $userid) {
+                    $asked[] = ['piece' => (string) $note->label, 'question' => (string) ($question['text'] ?? ''),
+                        'answer' => (string) $note->body];
+                }
+            }
+        }
+        if (!$proposed && !$pinned && !$asked) {
+            return;
+        }
+        $path = [get_string('pluginname', 'local_oksigeniatesape'), get_string('proposals:title', 'local_oksigeniatesape')];
+        writer::with_context($context)->export_data($path, (object) [
+            'proposals' => array_values(array_map(fn($one) => ['tool' => $one->component, 'screen' => (string) $one->screen,
+                'url' => (string) $one->pageurl, 'text' => $one->body, 'status' => $one->status,
+                'time' => transform::datetime($one->timecreated)], $proposed)),
+            'notes' => array_values(array_map(fn($one) => ['tool' => $one->component, 'piece' => (string) $one->label,
+                'text' => $one->body, 'time' => transform::datetime($one->timecreated)], $pinned)),
+            'doubts' => $asked,
+        ]);
+        foreach ($proposed as $one) {
+            writer::with_context($context)->export_area_files($path, 'local_oksigeniatesape', proposals::AREA, (int) $one->id);
         }
     }
 
@@ -746,6 +826,11 @@ class provider implements
             foreach (games::keys((int) $context->instanceid) as $key) {
                 self::delete_in_course($key, null);
             }
+        } else if ($context->contextlevel == CONTEXT_SYSTEM) {
+            get_file_storage()->delete_area_files($context->id, 'local_oksigeniatesape', proposals::AREA);
+            $DB->delete_records(proposals::TABLE);
+            $DB->delete_records(notes::TABLE);
+            $DB->delete_records(notes::HELP);
         }
     }
 
@@ -787,6 +872,12 @@ class provider implements
                 if ($charid) {
                     self::delete_character((int) $charid);
                 }
+            }
+            return;
+        }
+        if ($context->contextlevel == CONTEXT_SYSTEM) {
+            foreach ($userids as $userid) {
+                self::delete_proposals($userid);
             }
             return;
         }
@@ -906,6 +997,36 @@ class provider implements
         $DB->set_field(self::T . 'powerreq', 'decidedby', 0, ['decidedby' => $userid]);
         $DB->set_field(self::T . 'photo', 'reviewedby', 0, ['reviewedby' => $userid]);
         $DB->set_field(self::T . 'tangle', 'reviewedby', 0, ['reviewedby' => $userid]);
+        self::delete_proposals($userid);
+    }
+
+    /**
+     * Someone's suggestions go, with their pictures; those they closed stay, without who closed them. The notes they
+     * pinned or answered stay for the centre, without who; their questions leave the notes.
+     *
+     * @param int $userid
+     */
+    private static function delete_proposals(int $userid): void {
+        global $DB;
+        foreach ($DB->get_fieldset_select(proposals::TABLE, 'id', 'userid = ?', [$userid]) as $proposalid) {
+            get_file_storage()->delete_area_files(
+                \context_system::instance()->id,
+                'local_oksigeniatesape',
+                proposals::AREA,
+                (int) $proposalid
+            );
+        }
+        $DB->delete_records(proposals::TABLE, ['userid' => $userid]);
+        $DB->set_field(proposals::TABLE, 'doneby', null, ['doneby' => $userid]);
+        $DB->set_field(notes::TABLE, 'userid', null, ['userid' => $userid]);
+        $DB->set_field(notes::HELP, 'userid', null, ['userid' => $userid]);
+        foreach ($DB->get_records_select(notes::TABLE, 'questions IS NOT NULL') as $note) {
+            $questions = (array) json_decode((string) $note->questions, true);
+            $kept = array_values(array_filter($questions, fn($q) => (int) ($q['userid'] ?? 0) !== $userid));
+            if (count($kept) !== count($questions)) {
+                $DB->set_field(notes::TABLE, 'questions', json_encode($kept, JSON_UNESCAPED_UNICODE), ['id' => $note->id]);
+            }
+        }
     }
 
     /**

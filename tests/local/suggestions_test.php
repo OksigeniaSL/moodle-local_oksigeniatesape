@@ -17,49 +17,43 @@
 namespace local_oksigeniatesape\local;
 
 /**
- * Tests for the suggestions to Oksigenia: off by default, a few an hour for each person, and nothing without text.
+ * «Sugerencias» and «No entiendo algo» in the panel of the teacher.
  *
  * @package    local_oksigeniatesape
- * @category   test
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_oksigeniatesape\local\suggestions
+ * @covers     \local_oksigeniatesape\local\proposals
  */
-#[\PHPUnit\Framework\Attributes\CoversClass(suggestions::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(proposals::class)]
 final class suggestions_test extends \advanced_testcase {
-    public function test_off_by_default(): void {
+    public function test_the_button_is_for_whoever_may_propose(): void {
         $this->resetAfterTest();
-        $this->assertFalse(suggestions::enabled());
-        $this->expectException(\moodle_exception::class);
-        suggestions::send((int) $this->getDataGenerator()->create_user()->id, 'Una idea');
+        $this->setGuestUser();
+        $this->assertSame('', proposals::button('local_oksigeniatesape', 'Panel del docente'));
+        $this->setUser($this->getDataGenerator()->create_user());
+        $html = proposals::button('local_oksigeniatesape', 'Panel del docente', 'btn btn-soft icon-btn');
+        $this->assertStringContainsString('data-marandu-proposal="local_oksigeniatesape"', $html);
+        $this->assertStringContainsString('local_oksigeniatesape_proposal_send', $html);
+        $this->assertNotNull(proposals::assets());
     }
 
-    public function test_a_few_an_hour_and_a_right_email(): void {
-        $this->resetAfterTest();
-        set_config('suggestions', 1, 'local_oksigeniatesape');
-        $user = $this->getDataGenerator()->create_user();
-        $now = time();
-        for ($i = 0; $i < suggestions::PER_HOUR; $i++) {
-            // The receiver answers; nothing really goes out in a test.
-            \curl::mock_response('');
-            suggestions::send((int) $user->id, 'Una idea ' . $i, $i ? '' : 'docente@example.com', $now);
+    public function test_every_piece_with_help_is_on_the_panel_and_its_help_is_written(): void {
+        global $CFG;
+        require_once($CFG->dirroot . '/local/oksigeniatesape/lib.php');
+        $panel = file_get_contents($CFG->dirroot . '/local/oksigeniatesape/app/teach.js');
+        $strings = get_string_manager();
+        $help = local_oksigeniatesape_oks_ayudas();
+        $this->assertNotEmpty($help);
+        foreach ($help as $piece => $one) {
+            if (strpos($piece, 'teach.tab.') === 0) {
+                // The tabs are named one by one from the list of tabs.
+                $this->assertStringContainsString('data-oks-anchor="teach.tab.', $panel);
+                $this->assertMatchesRegularExpression("/var TABS = \\[[^\\]]*'" . substr($piece, 10) . "'/", $panel);
+            } else {
+                $this->assertStringContainsString('data-oks-anchor="' . $piece . '"', $panel);
+            }
+            $this->assertTrue($strings->string_exists($one['cadena'], 'local_oksigeniatesape'), $one['cadena']);
+            $this->assertNotSame('', $one['titulo']);
         }
-        try {
-            suggestions::send((int) $user->id, 'Una más', '', $now + 60);
-            $this->fail('More suggestions than allowed in an hour');
-        } catch (\moodle_exception $e) {
-            $this->assertSame('suggestbusy', $e->errorcode);
-        }
-        // An hour later, again.
-        \curl::mock_response('');
-        suggestions::send((int) $user->id, 'Otra hora', '', $now + HOURSECS + 1);
-        try {
-            suggestions::send((int) $this->getDataGenerator()->create_user()->id, 'Con correo', 'no es un correo', $now);
-            $this->fail('A wrong email went out');
-        } catch (\moodle_exception $e) {
-            $this->assertSame('suggestemail', $e->errorcode);
-        }
-        $this->expectException(\invalid_parameter_exception::class);
-        suggestions::send((int) $user->id, '<b></b>   ', '', $now + 2 * HOURSECS);
     }
 }

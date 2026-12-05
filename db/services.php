@@ -382,13 +382,6 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'local/oksigeniatesape:play',
     ],
-    'local_oksigeniatesape_send_suggestion' => [
-        'classname' => 'local_oksigeniatesape\\external\\send_suggestion',
-        'description' => 'Sends a suggestion of a teacher or an administrator to Oksigenia, when the site has them on.',
-        'type' => 'write',
-        'ajax' => true,
-        'capabilities' => 'local/oksigeniatesape:award',
-    ],
     'local_oksigeniatesape_get_powers' => [
         'classname' => 'local_oksigeniatesape\\external\\get_powers',
         'description' => 'The powers of the course and the requests of the students, for its teachers.',
@@ -678,5 +671,21 @@ $functions = [
         'type' => 'write',
         'ajax' => true,
         'capabilities' => 'local/oksigeniatesape:runclassscreen, local/oksigeniatesape:award',
+    ],
+    'local_oksigeniatesape_proposal_send' => [
+        'classname' => \local_oksigeniatesape\external\proposal_send::class,
+        'description' => 'A proposal of improvement of a tool, with the picture of its screen.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniatesape:propose',
+        'ajax' => true,
+        'loginrequired' => true,
+    ],
+    'local_oksigeniatesape_notes' => [
+        'classname' => \local_oksigeniatesape\external\notes::class,
+        'description' => '«No entiendo algo»: the notes on the pieces of a page, the help of a piece, and pinning notes.',
+        'type' => 'write',
+        'capabilities' => 'local/oksigeniatesape:propose',
+        'ajax' => true,
+        'loginrequired' => true,
     ],
 ];

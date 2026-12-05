@@ -115,10 +115,21 @@ final class page {
         $access = $app === 'board' ? '' : self::access();
         // The climb brings its own pieces over the colours of the game.
         $styles = $app === 'climb' ? '<link rel="stylesheet" href="' . $base . 'climb.css?v=' . $version . '">' . "\n" : '';
+        // «Sugerencias», the common piece of the tools, where the page carries its button: its sheet goes before the
+        // colours of the game, which dress it; its texts and its script, as files, at the end.
+        $proposal = ['css' => '', 'js' => ''];
+        $assets = !empty($config['proposal']) ? proposals::assets() : null;
+        if ($assets) {
+            $proposal['css'] = '<link rel="stylesheet" href="' . s($assets['css']) . '">' . "\n";
+            $proposal['js'] = '<script type="application/json" id="marandu-proposal">' . $assets['data'] . '</script>' . "\n" .
+                '<script src="' . s($assets['js']) . '" defer></script>' . "\n";
+        }
+        // The light as Bootstrap says it, for the common pieces of the tools that read it.
+        $light = $theme === 'day' ? 'light' : 'dark';
         @header('Content-Type: text/html; charset=utf-8');
         @header('X-Frame-Options: SAMEORIGIN');
         echo '<!DOCTYPE html>
-<html lang="' . s($config['lang']) . '" data-theme="' . $theme . '">
+<html lang="' . s($config['lang']) . '" data-theme="' . $theme . '" data-bs-theme="' . $light . '">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -129,13 +140,13 @@ final class page {
 <link rel="icon" href="' . $base . 'favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="' . $base . 'apple-touch-icon.png">
 <link rel="preload" href="' . $base . 'fonts/lexend-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="' . $base . 'tesape.css?v=' . $version . '">
+' . $proposal['css'] . '<link rel="stylesheet" href="' . $base . 'tesape.css?v=' . $version . '">
 ' . $styles . ($worldcolours ? '<style>' . $worldcolours . '</style>' . "\n" : '') . '</head>
 <body class="tesape">
 <div id="app" aria-live="polite"><noscript>' . $title . '</noscript></div>
 <script>window.TESAPE_CONFIG = ' . $json . ';</script>
 <script src="' . $base . 'core.js?v=' . $version . '"></script>
-' . $scripts . $access . '
+' . $scripts . $proposal['js'] . $access . '
 </body>
 </html>';
     }

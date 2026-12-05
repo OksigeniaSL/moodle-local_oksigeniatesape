@@ -111,6 +111,8 @@
     var root = document.documentElement;
     if (name === 'night' || name === 'day') {
       root.dataset.theme = name;
+      // The common pieces of the tools (the sheet of suggestions) read the light as Bootstrap says it.
+      root.dataset.bsTheme = name === 'day' ? 'light' : 'dark';
       var bar = document.querySelector('meta[name="theme-color"]');
       if (bar) {
         bar.content = getComputedStyle(root).getPropertyValue('--night').trim() || bar.content;

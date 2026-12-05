@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.252.0 (2026-12-05)
 
+- «Sugerencias» in the header of the teacher panel, instead of the form that sent text to Oksigenia:
+  an idea or something that does not work, marked on a picture of the screen, to the people of the
+  site who look after Tesapé, who answer and may pass it to Oksigenia. The setting that turned the
+  old form on goes.
+- «No entiendo algo», with the same button: whoever does not understand a piece of the panel rounds
+  it and gets its help, or asks; the answer may stay pinned there for everyone. The pieces of the
+  header and the tabs of the panel have their names, and the ideas box, powers, competencies and
+  challenges carry their help.
+- A course where Tesapé is not on no longer shows a cover on its page: teachers turn the game on
+  from «Tesapé» in the course bar.
 - Lines that put several data together say them as a sentence (with commas, «and» or a colon) or
   set each datum on its own with a space between, instead of joining them with middle dots: on the
   map, the class screen, the teacher panel, the printed sheets, the report and the family sheet.

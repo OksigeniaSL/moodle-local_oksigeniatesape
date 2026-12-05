@@ -38,8 +38,12 @@ foreach (['manageregion', 'award', 'approvepowers', 'pause', 'viewlog', 'undo', 
 }
 // The administration of the site, who can turn on what the game needs from it.
 $caps['siteconfig'] = has_capability('moodle/site:config', context_system::instance());
-// The form of suggestions to Oksigenia, only where the site has it on.
-$suggest = \local_oksigeniatesape\local\suggestions::enabled();
 // The games of the course: its own and those more, for groups of it.
 $games = \local_oksigeniatesape\local\games::menu((int) $course->id);
-\local_oksigeniatesape\local\page::output('teach', $course, ['caps' => $caps, 'suggest' => $suggest, 'games' => $games], $id);
+// «Sugerencias» and «No entiendo algo», in the header of the panel: ideas, what does not work and doubts.
+$proposal = \local_oksigeniatesape\local\proposals::button(
+    'local_oksigeniatesape',
+    get_string('teach_title', 'local_oksigeniatesape'),
+    'btn btn-soft icon-btn'
+);
+\local_oksigeniatesape\local\page::output('teach', $course, ['caps' => $caps, 'games' => $games, 'proposal' => $proposal], $id);

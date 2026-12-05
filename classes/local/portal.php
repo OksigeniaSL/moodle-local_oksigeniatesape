@@ -131,18 +131,18 @@ final class portal {
         // A student sees the game they play in: the course, or the game more of their group.
         $key = $role === 'student' ? games::key((int) $course->id, (int) $USER->id) : (int) $course->id;
         $region = regions::get($key);
-        $enabled = $region && $region->enabled;
-        if (!$role || ($role !== 'teacher' && !$enabled)) {
+        if (!$role || !$region || !$region->enabled) {
+            // The game off: nothing on the course page. Teachers turn it on from «Tesapé» in the course bar.
             return '';
         }
-        $mode = $region->portal ?? 'door';
+        $mode = $region->portal;
         if ($role === 'student' && in_array($mode, ['menu', 'direct'], true)) {
             return '';
         }
-        if ($role !== 'student' && $mode === 'menu' && $enabled) {
+        if ($role !== 'student' && $mode === 'menu') {
             return '';
         }
-        $mission = $enabled ? missions::get($key) : null;
+        $mission = missions::get($key);
         $data = self::data($course, $mission, $role, (int) $USER->id, $key);
         $big = $role === 'guest' ? $mode === 'door' : $mode !== 'card';
         $style = $data['image'] ? ' style="background-image:url(\'' . s($data['image']) . '\')"' : '';
@@ -175,12 +175,6 @@ final class portal {
         $board = new \moodle_url('/local/oksigeniatesape/board.php', ['id' => $key]);
         $view = ['kicker' => get_string('portal_kicker', 'local_oksigeniatesape'), 'title' => games::name($key),
             'line' => '', 'note' => '', 'image' => '', 'buttons' => []];
-        if (!regions::enabled($key)) {
-            // Only teachers see this: the game is not on yet in the course.
-            $view['line'] = get_string('portal_off', 'local_oksigeniatesape');
-            $view['buttons'][] = [$teach, get_string('portal_turnon', 'local_oksigeniatesape'), true];
-            return $view;
-        }
         if ($mission) {
             $view['title'] = missions::text($mission->data['title'] ?? $mission->code, $mission->skin);
             $chapter = pacts::chapter($mission);
