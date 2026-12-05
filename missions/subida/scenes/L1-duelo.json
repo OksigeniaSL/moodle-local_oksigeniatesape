@@ -302,7 +302,9 @@
    "coat": "fur"
   },
   "heroModels": {
+   "sage": "storyheroes.sage.dwarf.{form}.3",
    "healer": "storyheroes.healer.dwarf.{form}.3",
+   "scout": "storyheroes.scout.dwarf.{form}.3",
    "protector": "storyheroes.protector.dwarf.{form}.3"
   },
   "cast": {

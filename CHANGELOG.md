@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.254.0 (2026-12-05)
+
+- The climb sample (mission `subida` v3): the sage and the scout, in both figures, play in live 3D like the healer and
+  the protector, where the art pack brings their models; the seed comes to their hands in the first minute and they
+  carry it to the nest. Without their models, their drawing as before.
+- A model that brings a part hidden until asked (a staff, a notebook) is measured without it, so its height in metres
+  is that of its body.
+
 ## 0.253.0 (2026-12-05)
 
 - The first minute of the climb: where the device can draw live 3D, the druid comes up from the bottom edge with the

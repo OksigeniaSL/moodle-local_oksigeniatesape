@@ -500,7 +500,20 @@
         self.mouth = o;
       }
     });
+    // Its height without what it holds hidden (the staff of the sages, the Embrollo's notebook): taken out to measure.
+    var aside = [];
+    Object.keys(this.extras).forEach(function(k) {
+      var held = self.extras[k];
+      var o = held && typeof held === 'object' && held.nodo && held.oculto ? root.getObjectByName(clean(held.nodo)) : null;
+      if (o && o.parent) {
+        aside.push([o, o.parent]);
+        o.parent.remove(o);
+      }
+    });
     var box = new THREE.Box3().setFromObject(root);
+    aside.forEach(function(p) {
+      p[1].add(p[0]);
+    });
     this.metres = Math.max(0.01, box.max.y);
     // A small one who speaks (a bird) has to be seen: how many times its metres it stands in the place (FORMATO.md).
     this.presence = Number((gltf.scene && gltf.scene.userData && gltf.scene.userData.presence) || 1);
