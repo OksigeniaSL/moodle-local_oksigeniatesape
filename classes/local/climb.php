@@ -32,8 +32,6 @@ final class climb {
     /** @var int Gems of a lantern lit, the same for everybody. */
     private const LANTERN_GEMS = 5;
 
-    /** @var int Longest name of a creature. */
-    private const NAME_LENGTH = 24;
 
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
     private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute'];
@@ -114,7 +112,11 @@ final class climb {
             'sniff' => !empty($found['verb']['sniff']),
             'hero' => $char ? ['role' => $char->role, 'nameform' => $char->nameform, 'skin' => (string) ($look['skin'] ?? '')] : null,
             'gems' => $char ? (int) $char->gems : 0,
-            'creature' => ['name' => (string) ($traits['name'] ?? ''), 'paint' => (string) ($worn['paint'] ?? '')],
+            // The name: given, waiting for a teacher, the names offered (a creature that was born) and whether the
+            // course lets the student give their own.
+            'creature' => ['name' => (string) ($traits['name'] ?? ''), 'pending' => (string) ($traits['pending'] ?? ''),
+                'names' => $char && (int) $char->creaturestage > 0 ? names::creature_options($char) : [],
+                'own' => (int) (regions::get($courseid)->nicknames ?? 0) === 2, 'paint' => (string) ($worn['paint'] ?? '')],
             'paints' => $paints,
             // What was noted already (the client does not send it again).
             'marks' => array_values(array_map(fn($code) => strstr($code, '=', true), array_keys($found['mark'] ?? []))),
@@ -131,12 +133,15 @@ final class climb {
      * @return array The state.
      */
     public static function hero(int $courseid, int $userid, string $role, string $nameform): array {
+        global $DB;
         $char = characters::get($userid);
         if (!$char) {
             $char = characters::create($userid, $role, $nameform);
         } else {
-            // Chosen again: the role, where it may change now, and the figure.
-            if ($char->role !== $role && characters::can_change_role($char)) {
+            // Chosen again on the first minute: the role, before anything was played anywhere (afterwards, only the
+            // teacher or a promotion change it), and the figure.
+            $played = $DB->record_exists(self::T . 'found', ['charid' => $char->id, 'kind' => 'scene']);
+            if ($char->role !== $role && !$played && characters::can_change_role($char)) {
                 $char = characters::change_role($char, $role);
             }
             if ($char->nameform !== $nameform) {
@@ -169,44 +174,38 @@ final class climb {
         if (!scenes::chapter_done($char, (int) $member->step, $chapter)) {
             return self::state($courseid, $userid);
         }
-        $transaction = $DB->start_delegated_transaction();
-        if (!self::paid($char, $courseid, $chapter)) {
-            engine::gems($member, self::LANTERN_GEMS, 'lantern', 0, 0, (int) $chapter->id, $now);
-        }
-        $verb = (string) ($mission->data['climb']['lantern']['verb'] ?? '');
-        foreach (array_filter(['lantern' => $chapter->code, 'verb' => $verb]) as $kind => $code) {
-            $key = ['charid' => $char->id, 'missionid' => $mission->id, 'kind' => $kind, 'code' => $code];
-            if (!$DB->record_exists(self::T . 'found', $key)) {
-                $DB->insert_record(self::T . 'found', (object) ($key + ['courseid' => $courseid, 'timecreated' => $now]));
+        // Under the lock of the character, as the purchases: the gems of the lantern and a paint at once add up right.
+        engine::one_at_a_time((int) $char->id, function () use ($DB, $char, $courseid, $chapter, $member, $mission, $now) {
+            $transaction = $DB->start_delegated_transaction();
+            if (!self::paid($char, $courseid, $chapter)) {
+                engine::gems($member, self::LANTERN_GEMS, 'lantern', 0, 0, (int) $chapter->id, $now);
             }
-        }
-        $transaction->allow_commit();
+            $verb = (string) ($mission->data['climb']['lantern']['verb'] ?? '');
+            foreach (array_filter(['lantern' => $chapter->code, 'verb' => $verb]) as $kind => $code) {
+                $key = ['charid' => $char->id, 'missionid' => $mission->id, 'kind' => $kind, 'code' => $code];
+                if (!$DB->record_exists(self::T . 'found', $key)) {
+                    $DB->insert_record(self::T . 'found', (object) ($key + ['courseid' => $courseid, 'timecreated' => $now]));
+                }
+            }
+            $transaction->allow_commit();
+        });
         return self::state($courseid, $userid);
     }
 
     /**
-     * The student names their creature (with no name, it is «your creature»).
+     * The student names their creature, as anywhere in the game (names::choose): one of the names offered, which counts
+     * at once, or their own where the course allows it, which waits for a teacher. Only a creature that was born.
      *
      * @param int $courseid
      * @param int $userid
-     * @param string $name
+     * @param int $option Index in the names offered; -1 for their own name.
+     * @param string $own Their own name.
      * @return array The state.
      */
-    public static function name(int $courseid, int $userid, string $name): array {
-        global $DB;
-        $char = characters::get($userid);
-        if (!$char) {
-            throw new \moodle_exception('nocharacter', 'local_oksigeniatesape');
+    public static function name(int $courseid, int $userid, int $option, string $own = ''): array {
+        if ($option >= 0 || trim($own) !== '') {
+            names::choose($courseid, $userid, 'creature', $option, $own);
         }
-        $name = \core_text::substr(trim(preg_replace('/\s+/u', ' ', clean_param($name, PARAM_TEXT))), 0, self::NAME_LENGTH);
-        $traits = json_decode((string) ($char->creature ?? ''), true) ?: [];
-        if ($name === '') {
-            unset($traits['name']);
-        } else {
-            $traits['name'] = $name;
-        }
-        $DB->update_record(self::T . 'char', (object) ['id' => $char->id, 'creature' => json_encode($traits),
-            'timemodified' => time()]);
         return self::state($courseid, $userid);
     }
 

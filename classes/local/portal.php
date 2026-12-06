@@ -61,7 +61,10 @@ final class portal {
         // A course: the game of the student in it.
         $key = $courseid > 0 && !empty($USER->id) ? games::key($courseid, (int) $USER->id) : $courseid;
         $region = regions::get($key);
-        return $region && $region->enabled && self::role($key) === 'student' &&
+        // A teacher seeing the course as a student (Moodle's «Switch role to…») keeps the course page: that is where
+        // Moodle gives back their own role.
+        $switched = $courseid > 0 && is_role_switched(games::course($key));
+        return $region && $region->enabled && !$switched && self::role($key) === 'student' &&
             ($region->portal === 'direct' || self::from_lti(games::course($key), (int) $USER->id));
     }
 

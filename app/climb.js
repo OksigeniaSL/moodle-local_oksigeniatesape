@@ -35,6 +35,10 @@
   /** @var {Object} The world of the student, for the scenes played in their place (their hero and creature). */
   var world = {};
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** @var {number} Lines being said now: the end of a line that a new one cut does not clear the new subtitle. */
+  var speaking = 0;
+  /** @var {boolean} A scene is opening or open: a second touch on its stone does not open another one. */
+  var playing = false;
 
   var SVG = {
     lantern: '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" ' +
@@ -93,6 +97,61 @@
       return state;
     });
   }
+
+  /**
+   * A call that has to get through (the hero chosen on the first minute): if the network fails, it is said and tried
+   * again when the connection comes back, or in a few seconds; the minute goes on then.
+   *
+   * @param {string} name
+   * @param {Object} [args]
+   * @return {Promise}
+   */
+  function keep(name, args) {
+    return call(name, args).catch(function(e) {
+      failed(e);
+      return new Promise(function(again) {
+        var timer;
+        var go = function() {
+          window.removeEventListener('online', go);
+          clearTimeout(timer);
+          again();
+        };
+        timer = setTimeout(go, 6000);
+        window.addEventListener('online', go);
+      }).then(function() {
+        return keep(name, args);
+      });
+    });
+  }
+
+  /** @var {boolean} The plays kept on the device without a connection are being sent. */
+  var sendingPlays = false;
+
+  /**
+   * The plays of a scene kept on this device while there was no connection go by themselves, as in the game: when the
+   * page opens, when the connection comes back and every minute and a half while some wait.
+   */
+  function sendPlays() {
+    if (sendingPlays || !T.sendPlays || !T.waitingPlays || !T.waitingPlays().length) {
+      return;
+    }
+    sendingPlays = true;
+    T.sendPlays(function(title) {
+      T.toast(esc(t('app_offline_sent', title)));
+    }).then(function(count) {
+      sendingPlays = false;
+      if (count) {
+        // What the path knows is asked again: the scene is done now.
+        call('get_climb').catch(function() {
+          return null;
+        });
+      }
+    }, function() {
+      sendingPlays = false;
+    });
+  }
+  window.addEventListener('online', sendPlays);
+  setInterval(sendPlays, 90000);
 
   /**
    * Notes a measure of the script, once (the server keeps only the first): what, and its value.
@@ -162,6 +221,9 @@
    * @param {string} text
    */
   function subtitle(who, text) {
+    if (!text && speaking > 0) {
+      return;
+    }
     var place = document.querySelector('.pl-subtitulos');
     if (!place) {
       place = document.body.appendChild(document.createElement('div'));
@@ -188,11 +250,13 @@
         done();
         return;
       }
+      speaking++;
       subtitle(pair[0], pair[1]);
       var over = false;
       var end = function() {
         if (!over) {
           over = true;
+          speaking--;
           done();
         }
       };
@@ -375,6 +439,25 @@
       v.scene.classList.add('pl-dentro');
       enteredAt = Date.now();
       T.fx.ambient('night', 'claro');
+      // The voices of the first minute, asked for now, before the short sounds of the page: on the network of a
+      // classroom the first ones would come too late and not be said.
+      setTimeout(function() {
+        var ahead = [];
+        (state.climb.opening || []).forEach(function(b) {
+          var lines = Array.isArray(b.say) ? b.say : Object.keys(b.say || {}).map(function(k) {
+            return b.say[k];
+          });
+          lines.forEach(function(pair) {
+            var key = pair && pair[1] && pair[0] !== 'heroe' ? voiceOf(pair[0], pair[1]) : null;
+            if (key) {
+              ahead.push(key);
+            }
+          });
+        });
+        if (T.fx.preload) {
+          T.fx.preload(ahead);
+        }
+      }, 50);
       setTimeout(function() {
         place.remove();
         if (state.hero) {
@@ -435,6 +518,19 @@
       el.src = url;
       el.alt = '';
     }
+    // A picture that does not come (a busy server, a cut network) is asked for once more; if it still does not, it is
+    // not shown as a broken box: what it was for stays touchable, with its words for who listens.
+    var img = tag === 'button' ? el.querySelector('img') : el;
+    img.onerror = function() {
+      if (!img.dataset.again && url) {
+        img.dataset.again = '1';
+        setTimeout(function() {
+          img.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'again=1';
+        }, 1500);
+      } else {
+        img.style.visibility = 'hidden';
+      }
+    };
     host.appendChild(el);
     return el;
   }
@@ -501,7 +597,8 @@
         phase = 'walking';
         // At her pace: the metres per second of her steps, in units of the scene.
         var speed = (clip('walk.seed', 'speed', 0) || clip('walk', 'speed', 0) || 1) * who.puppet.perMetre();
-        var ms = Math.max(1200, Math.min(3600, Math.hypot(at.x - who.x, at.y - who.y) / Math.max(speed, 1) * 1000));
+        // Her own pace: a ceiling below it made her go faster than her steps (feet sliding).
+        var ms = Math.max(1200, Math.min(8000, Math.hypot(at.x - who.x, at.y - who.y) / Math.max(speed, 1) * 1000));
         return new Promise(function(done) {
           S.tweens.add({targets: who, x: at.x, y: at.y, duration: ms, ease: 'Linear', onComplete: function() {
             who.moving = false;
@@ -804,7 +901,7 @@
       app.appendChild(seed);
       var line = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       var m = master();
-      line.setAttribute('class', 'pl-sendero');
+      line.setAttribute('class', still ? 'pl-sendero quieto' : 'pl-sendero');
       line.setAttribute('viewBox', '0 0 ' + m[0] + ' ' + m[1]);
       line.setAttribute('preserveAspectRatio', 'none');
       line.innerHTML = '<path d="M' + pts.map(function(xy) {
@@ -895,7 +992,7 @@
             seed.classList.add('op-manos');
           }
         });
-        return call('climb_act', {action: 'hero', role: pick[0], nameform: pick[1]});
+        return keep('climb_act', {action: 'hero', role: pick[0], nameform: pick[1]});
       }).then(function() {
         sendWaiting();
         return wait(1200);
@@ -903,7 +1000,7 @@
         stage.remove();
         seed.remove();
         return nest();
-      });
+      }).catch(failed);
     };
 
     // Second 62: the Nest, in its place: the seed comes to the hands of the hero, who leaves it in the nest when the
@@ -988,14 +1085,51 @@
    * @param {Object} s
    */
   function play(s) {
+    if (playing) {
+      return;
+    }
+    playing = true;
     T.api('get_world', {courseid: cfg.courseid}).catch(function() {
       return null;
     }).then(function(w) {
-      world = w || world;
+      comfort(w);
       T.playScene({sceneid: s.id, world: world, bare: true, onclose: function() {
-        call('get_climb').then(path);
+        playing = false;
+        call('get_climb').then(path, failed);
       }});
+    }).catch(function(e) {
+      playing = false;
+      failed(e);
     });
+  }
+
+  /**
+   * What the student's world says of how they play, kept for the page: the adaptations their teacher set (bigger
+   * letters, no movement, quiet…) and the sound of the course.
+   *
+   * @param {Object|null} w The world (get_world), or null if it did not come.
+   */
+  function comfort(w) {
+    world = w || world;
+    var member = world.character && world.character.member;
+    T.adapt(member ? member.adapt : []);
+    if (T.adapted.still) {
+      still = true;
+    }
+    if (T.fx) {
+      T.fx.quiet(!!world.quiet || !!T.adapted.quiet);
+    }
+  }
+
+  /**
+   * Something did not come from the server (no network, a session that ended): said, and the page can go on.
+   *
+   * @param {Error} e
+   */
+  function failed(e) {
+    if (T.toast) {
+      T.toast(esc((e && e.message) || t('app_error')), true);
+    }
   }
 
   /**
@@ -1019,6 +1153,9 @@
     }).then(function() {
       return gems(before);
     }).then(function() {
+      path();
+    }, function(e) {
+      failed(e);
       path();
     });
   }
@@ -1137,9 +1274,10 @@
       'stroke-linejoin="round" aria-hidden="true"><path d="M12.5 4c0 6-2 10-4.5 13-2 2.6-.6 6 2.8 5.6"/><path d="M19.5 4c0 6 ' +
       '2 10 4.5 13 2 2.6.6 6-2.8 5.6"/><path d="M13.5 22c1.4 1.5 3.6 1.5 5 0"/><circle cx="12.3" cy="20.3" r="1.3" ' +
       'fill="currentColor" stroke="none"/><circle cx="19.7" cy="20.3" r="1.3" fill="currentColor" stroke="none"/></svg>';
-    var h = state.hero || {};
-    main.innerHTML = '<section class="pl-heroe" aria-label="' + esc(t('app_climb_hero')) + '"><img src="' +
-      esc(heroPicture()) + '" alt=""><p class="pl-heroe-titulo">' + esc(t('app_climb_hero')) + '</p>' +
+    // The hero, its figure and its skin: what changes when one is touched, drawn again alone (the camp stays).
+    var heroHtml = function() {
+      var h = state.hero || {};
+      return '<img src="' + esc(heroPicture()) + '" alt=""><p class="pl-heroe-titulo">' + esc(t('app_climb_hero')) + '</p>' +
       '<div class="pl-opciones">' + ['m', 'f'].map(function(form) {
         return '<button type="button" class="pl-op figura" data-form="' + form + '" aria-pressed="' + (h.nameform === form) +
           '" aria-label="' + esc(t('app_climb_figure_' + form)) + '"><img src="' + esc(heroPicture(form)) + '" alt=""></button>';
@@ -1150,7 +1288,10 @@
         return '<button type="button" class="pl-op piel" data-skin="' + esc(skin) + '" aria-pressed="' +
           (toneOf(h.skin) === tone[0]) + '" aria-label="' + esc(t('app_climb_skin_' + tone[0])) + '"><i style="background:' +
           esc(skin) + '"></i></button>';
-      }).join('') + '</div></section><section class="pl-criatura" aria-label="' + esc(t('app_climb_creature')) + '">' +
+      }).join('') + '</div>';
+    };
+    main.innerHTML = '<section class="pl-heroe" aria-label="' + esc(t('app_climb_hero')) + '">' + heroHtml() + '</section>' +
+      '<section class="pl-criatura" aria-label="' + esc(t('app_climb_creature')) + '">' +
       '<button type="button" class="pl-criatura-boton" aria-label="' + esc(t('app_climb_name_it')) + '"><img src="' +
       esc(T.artUrl(['creature.2.fur', 'creature.2']) || '') + '" alt=""></button><span class="pl-nombre"></span></section>' +
       '<section class="pl-pinturas" aria-label="' + esc(t('app_climb_paints')) + '"><div class="pl-estante">' +
@@ -1167,10 +1308,15 @@
     var naming = document.createElement('div');
     naming.className = 'pl-nombrar';
     naming.hidden = true;
-    naming.innerHTML = '<form><label for="pl-nombre-campo">' + esc(((says.name || {}).ask || [])[1] || '') + '</label>' +
-      '<input id="pl-nombre-campo" maxlength="24" autocomplete="off"><div class="botones"><button type="button" ' +
-      'class="btn btn-soft" data-cerrar>' + esc(t('app_climb_not_now')) + '</button><button class="btn btn-main">' +
-      esc(t('app_climb_give_it')) + '</button></div></form>';
+    // The names offered (one touch gives it), and the student's own where the course lets them: it waits for a
+    // teacher, as anywhere in the game.
+    naming.innerHTML = '<div class="pl-nombrar-caja" role="dialog" aria-labelledby="pl-nombrar-titulo"><p id="pl-nombrar-titulo">' +
+      esc(((says.name || {}).ask || [])[1] || '') + '</p><div class="pl-nombres"></div>' + (state.creature.own ?
+      '<form class="pl-propio"><input id="pl-nombre-campo" maxlength="20" autocomplete="off" aria-label="' +
+      esc(t('app_climb_name_own')) + '" placeholder="' + esc(t('app_climb_name_own')) + '"><button class="btn btn-main">' +
+      esc(t('app_climb_give_it')) + '</button></form><p class="pl-espera" hidden>' + esc(t('app_climb_name_waiting')) +
+      '</p>' : '') + '<div class="botones"><button type="button" class="btn btn-soft" data-cerrar>' +
+      esc(t('app_climb_not_now')) + '</button></div></div>';
     app.appendChild(naming);
     var creature = main.querySelector('.pl-criatura-boton img');
     var paintIt = main.querySelector('.pl-pintarla');
@@ -1185,7 +1331,14 @@
       var name = main.querySelector('.pl-nombre');
       name.textContent = state.creature.name || (says.name || {}).default || '';
       name.classList.toggle('puesto', !!state.creature.name);
-      creature.style.setProperty('--paint', (POTS[trying || state.creature.paint] || {}).filter || 'none');
+      var paint = (POTS[trying || state.creature.paint] || {}).filter || 'none';
+      if (creature.style.getPropertyValue('--paint') !== paint) {
+        creature.style.setProperty('--paint', paint);
+        // A shake, as if the paint went on: the creature answers.
+        creature.classList.remove('pl-sacude');
+        void creature.offsetWidth;
+        creature.classList.add('pl-sacude');
+      }
       main.querySelectorAll('.pl-bote').forEach(function(b) {
         b.setAttribute('aria-pressed', String(b.dataset.code === (trying || state.creature.paint)));
       });
@@ -1213,25 +1366,30 @@
         return say(says.say && says.say.painted);
       }).then(function() {
         subtitle('', '');
-      }).catch(function() {
+      }).catch(function(e) {
+        failed(e);
         paintIt.disabled = true;
       });
     };
-    // The hero: its figure and its skin, for free.
-    main.querySelectorAll('.pl-op.figura').forEach(function(b) {
-      b.onclick = function() {
-        call('climb_act', {action: 'hero', role: state.hero.role, nameform: b.dataset.form}).then(function() {
-          campsite();
-        });
+    // The hero: its figure and its skin, for free. Only the hero changes: the camp is not built again (nor its
+    // welcome said again).
+    var bindHero = function() {
+      var again = function() {
+        main.querySelector('.pl-heroe').innerHTML = heroHtml();
+        bindHero();
       };
-    });
-    main.querySelectorAll('.pl-op.piel').forEach(function(b) {
-      b.onclick = function() {
-        call('climb_act', {action: 'skin', skin: b.dataset.skin}).then(function() {
-          campsite();
-        });
-      };
-    });
+      main.querySelectorAll('.pl-op.figura').forEach(function(b) {
+        b.onclick = function() {
+          call('climb_act', {action: 'hero', role: state.hero.role, nameform: b.dataset.form}).then(again, failed);
+        };
+      });
+      main.querySelectorAll('.pl-op.piel').forEach(function(b) {
+        b.onclick = function() {
+          call('climb_act', {action: 'skin', skin: b.dataset.skin}).then(again, failed);
+        };
+      });
+    };
+    bindHero();
     // The things at the edge, and the creature's nose: it sniffs them one after another.
     var things = main.querySelector('.pl-cosas');
     var sniffed = (((state.climb.postcard || {}).surprises) || {});
@@ -1260,21 +1418,45 @@
       });
     };
     // The name, if the child wants one.
+    var given = function() {
+      naming.hidden = true;
+      show(false);
+      creature.classList.remove('pl-sacude');
+      void creature.offsetWidth;
+      creature.classList.add('pl-sacude');
+      T.fx.sound('chime');
+    };
     main.querySelector('.pl-criatura-boton').onclick = function() {
+      var list = naming.querySelector('.pl-nombres');
+      list.innerHTML = (state.creature.names || []).map(function(n, i) {
+        return '<button type="button" class="pl-nombre-op" data-i="' + i + '" aria-pressed="' + (n === state.creature.name) +
+          '">' + esc(n) + '</button>';
+      }).join('');
+      list.querySelectorAll('.pl-nombre-op').forEach(function(b) {
+        b.onclick = function() {
+          call('climb_act', {action: 'name', option: Number(b.dataset.i)}).then(given, failed);
+        };
+      });
       naming.hidden = false;
-      naming.querySelector('input').value = state.creature.name;
-      naming.querySelector('input').focus();
+      (list.querySelector('[aria-pressed="true"]') || list.querySelector('button') || naming.querySelector('[data-cerrar]')).focus();
       say((says.name || {}).ask).then(function() {
         subtitle('', '');
       });
     };
-    naming.querySelector('form').onsubmit = function(e) {
-      e.preventDefault();
-      naming.hidden = true;
-      call('climb_act', {action: 'name', name: naming.querySelector('input').value}).then(function() {
-        show(false);
-      });
-    };
+    var own = naming.querySelector('.pl-propio');
+    if (own) {
+      own.onsubmit = function(e) {
+        e.preventDefault();
+        call('climb_act', {action: 'name', option: -1, name: own.querySelector('input').value}).then(function() {
+          // It waits for a teacher: said, and the creature keeps the name it had until then.
+          naming.querySelector('.pl-espera').hidden = false;
+          setTimeout(function() {
+            naming.hidden = true;
+            naming.querySelector('.pl-espera').hidden = true;
+          }, 2600);
+        }, failed);
+      };
+    }
     naming.querySelector('[data-cerrar]').onclick = function() {
       naming.hidden = true;
     };
@@ -1319,6 +1501,12 @@
    * the adult to read. Closing it, the twenty seconds of the next place.
    */
   function postcard() {
+    // The room of the next place, coming while the postcard is made: it is there, not black, when the postcard closes.
+    [T.artUrl(['scene.biblioteca-estantes', 'scene.biblioteca']), T.artUrl(['thing.pan.moho'])].forEach(function(src) {
+      if (src) {
+        new Image().src = src;
+      }
+    });
     var card = state.climb.postcard || {};
     var surprises = card.surprises || {};
     app.innerHTML = '';
@@ -1598,8 +1786,26 @@
     postcard();
   }};
 
-  call('get_climb').then(function() {
+  /**
+   * The way back to the course (or to the dashboard, where the course goes straight into the game), always in sight
+   * over the path, the camp and the postcard; a scene, played on top, covers it.
+   */
+  function wayOut() {
+    var home = /\/my\/?$/.test(cfg.courseurl);
+    var a = document.createElement('a');
+    a.className = 'pl-salida';
+    a.href = cfg.courseurl;
+    a.innerHTML = T.icon('exit') + '<span>' + esc(t(home ? 'app_exit_my' : 'app_exit')) + '</span>';
+    document.body.appendChild(a);
+  }
+
+  Promise.all([call('get_climb'), T.api('get_world', {courseid: cfg.courseid}).catch(function() {
+    return null;
+  })]).then(function(got) {
+    comfort(got[1]);
+    wayOut();
     entrance();
+    sendPlays();
   }).catch(function(e) {
     app.innerHTML = '<p class="climb-error">' + esc((e && e.message) || t('app_error')) + '</p>';
   });

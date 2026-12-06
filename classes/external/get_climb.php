@@ -54,7 +54,22 @@ final class get_climb extends external_api {
         $context = \local_oksigeniatesape\local\games::require_enter($params['courseid']);
         self::validate_context($context);
         require_capability('local/oksigeniatesape:play', $context);
+        self::require_climb($params['courseid']);
         return self::pack(climb::state($params['courseid'], (int) $USER->id));
+    }
+
+    /**
+     * Stops a course where the game is off or that does not play a climb: nothing of the path is read or written there.
+     *
+     * @param int $courseid
+     */
+    public static function require_climb(int $courseid): void {
+        if (!\local_oksigeniatesape\local\regions::enabled($courseid)) {
+            throw new \moodle_exception('gameoff', 'local_oksigeniatesape');
+        }
+        if (!climb::mission($courseid)) {
+            throw new \moodle_exception('nomission', 'local_oksigeniatesape');
+        }
     }
 
     /**

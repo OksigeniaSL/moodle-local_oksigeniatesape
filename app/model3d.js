@@ -389,7 +389,24 @@
       scene.events.off('render', draw);
       scene.scale.off('resize', fit);
       window.removeEventListener('resize', fit);
+      // What this renderer put on the geometries, materials and textures it drew goes with it: they are shared with
+      // the copy of each model kept for the page, which would keep the renderer (and its context) alive. The kept copy
+      // is uploaded again the next time.
+      layer.scene.traverse(function(o) {
+        if (o.geometry) {
+          o.geometry.dispose();
+        }
+        [].concat(o.material || []).forEach(function(m) {
+          Object.keys(m).forEach(function(k) {
+            if (m[k] && m[k].isTexture) {
+              m[k].dispose();
+            }
+          });
+          m.dispose();
+        });
+      });
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
       scene.modelLayer = null;
     };
@@ -761,9 +778,10 @@
     if (!this.root || this.still) {
       return;
     }
-    // Walking, its steps at the pace it goes forward (speed of the gesture, in metres per second).
-    var walk = this.clipName === 'walk' && this.info.walk && this.info.walk.speed;
-    var rate = T.sheet.pace(this, dt, walk ? walk * this.perMetre() : 0);
+    // Walking (walk, walk.seed, carry.walk: any gesture that says its speed), its steps at the pace it goes forward
+    // (speed of the gesture, in metres per second): no feet sliding on the ground.
+    var gait = (this.info[this.clipName] || {}).speed;
+    var rate = T.sheet.pace(this, dt, gait ? gait * this.perMetre() : 0);
     if (this.current) {
       this.current.timeScale = rate;
     }
@@ -847,8 +865,28 @@
     var k = this.perMetre() * (this.stateScale || 1);
     this.root.position.set(c.x, -c.y, c.depth || 0);
     this.root.scale.set(k, k, k);
-    // Turned three quarters to the side it faces; what is seen from the front (the seed), straight.
-    this.root.rotation.set(0, (this.extras || {}).frente ? 0 : c.scaleX < 0 ? -YAW : YAW, 0);
+    // Turned three quarters to the side it faces; what is seen from the front (the seed), straight. While it walks it
+    // turns to where it goes (it faces +Z, the camera: going up the screen is going away), and back when it stops.
+    var front = !!(this.extras || {}).frente;
+    var want = front ? 0 : c.scaleX < 0 ? -YAW : YAW;
+    var was = this.went;
+    this.went = {x: c.x, y: c.y};
+    if (!front && was && /walk/.test(this.clipName || '')) {
+      var dx = c.x - was.x;
+      var dy = c.y - was.y;
+      if (dx * dx + dy * dy > 0.04) {
+        this.heading = Math.atan2(dx, dy);
+        this.headingAt = Date.now();
+      }
+      if (this.heading !== undefined && Date.now() - this.headingAt < 300) {
+        want = this.heading;
+      }
+    }
+    var yaw = this.yaw === undefined ? want : this.yaw;
+    // The shortest way round, a little each frame (at once without movement).
+    yaw += Math.atan2(Math.sin(want - yaw), Math.cos(want - yaw)) * (this.still ? 1 : 0.2);
+    this.yaw = yaw;
+    this.root.rotation.set(0, yaw, 0);
   };
 
   /**

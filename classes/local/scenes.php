@@ -783,7 +783,11 @@ final class scenes {
                 'counts' => json_encode($counts), 'timecreated' => $now]);
         }
         $rewarded = 0;
-        if (in_array($result['outcome'], ['success', 'partial'], true)) {
+        // A scene of a climb played with the whole class gives nobody anything: on the path each student plays it on
+        // their own tablet (where the creature is born and the evidence is theirs), so it is not marked done for them.
+        $climb = climb::mission($courseid);
+        $onpath = $climb && (int) $climb->id === (int) $scene->missionid;
+        if (!$onpath && in_array($result['outcome'], ['success', 'partial'], true)) {
             // A scene played well with the whole class: in infant school, the creature of the class grows.
             classcreature::grow($courseid, 'scene', $now);
             $transaction = $DB->start_delegated_transaction();
@@ -882,8 +886,10 @@ final class scenes {
             if (isset($effect['breath']) && self::found($char, $member, $mission, 'breath', $scene->code, $now)) {
                 engine::breath($member, (int) $effect['breath'], 'scene', 0, (int) $scene->id, $now);
             }
-            if (($effect['creature'] ?? '') === 'hatch' && empty($char->creature)) {
-                $char->creature = json_encode(self::creature($char));
+            if (($effect['creature'] ?? '') === 'hatch' && (int) ($char->creaturestage ?? 0) === 0) {
+                // Born once, at stage 0; a name given before it hatched (the camp of the climb) stays with it.
+                $given = array_intersect_key(json_decode((string) ($char->creature ?? ''), true) ?: [], ['name' => 1, 'pending' => 1]);
+                $char->creature = json_encode($given + self::creature($char));
                 $char->creaturestage = 1;
                 $DB->update_record(self::T . 'char', (object) ['id' => $char->id, 'creature' => $char->creature,
                     'creaturestage' => 1, 'timemodified' => $now]);

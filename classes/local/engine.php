@@ -213,7 +213,15 @@ final class engine {
         }
         $now = $now ?? time();
         $entry = self::record($member, 'gems', $amount, $reason, $actorid, $cmid, $refid, 0, $now);
-        $DB->update_record(self::T . 'char', (object) ['id' => $char->id, 'gems' => $char->gems + $amount, 'timemodified' => $now]);
+        // Added in the database itself: two requests at once (a purchase and a lantern) cannot both write the total
+        // they read. A spend that would leave it below zero undoes everything.
+        $DB->execute(
+            'UPDATE {' . self::T . 'char} SET gems = gems + :amount, timemodified = :now WHERE id = :id',
+            ['amount' => $amount, 'now' => $now, 'id' => $char->id]
+        );
+        if ($amount < 0 && (int) $DB->get_field(self::T . 'char', 'gems', ['id' => $char->id]) < 0) {
+            throw new \moodle_exception('notenoughgems', 'local_oksigeniatesape');
+        }
         $transaction->allow_commit();
         return $entry;
     }

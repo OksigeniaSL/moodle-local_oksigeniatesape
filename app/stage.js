@@ -26,11 +26,42 @@
    * @return {boolean}
    */
   function webgl() {
+    // Asked once: each canvas asked for a context keeps one alive, and browsers keep only a few.
+    if (webgl.can === undefined) {
+      try {
+        var canvas = document.createElement('canvas');
+        var gl = window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl'));
+        webgl.can = !!gl;
+        var lose = gl && gl.getExtension('WEBGL_lose_context');
+        if (lose) {
+          lose.loseContext();
+        }
+      } catch (e) {
+        webgl.can = false;
+      }
+    }
+    return webgl.can;
+  }
+
+  /**
+   * A game of the engine destroyed, and its WebGL context given back: destroying it does not, and browsers keep only a
+   * few contexts (each place left behind kept its own, with what it had drawn).
+   *
+   * @param {Object} g The game.
+   */
+  function loseGame(g) {
+    var gl = g && g.renderer && g.renderer.gl;
     try {
-      var canvas = document.createElement('canvas');
-      return !!(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')));
+      g.destroy(true);
     } catch (e) {
-      return false;
+      // Already gone.
+    }
+    var lose = gl && gl.getExtension && gl.getExtension('WEBGL_lose_context');
+    if (lose) {
+      // After the engine has let it go, in its next frame.
+      setTimeout(function() {
+        lose.loseContext();
+      }, 0);
     }
   }
 
@@ -194,11 +225,7 @@
           }
           closed = true;
           window.removeEventListener('resize', made.resize);
-          try {
-            made.game.destroy(true);
-          } catch (e) {
-            // Already gone.
-          }
+          loseGame(made.game);
         }};
       });
     },
@@ -283,11 +310,7 @@
             closed = true;
             clearTimeout(timer);
             window.removeEventListener('resize', resize);
-            try {
-              made.game.destroy(true);
-            } catch (e) {
-              // Already gone.
-            }
+            loseGame(made.game);
             layer.remove();
             document.body.classList.remove('stage-open');
             if (window.TesapeStage === moment) {

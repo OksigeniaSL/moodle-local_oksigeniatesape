@@ -42,11 +42,12 @@ final class climb_act extends external_api {
             'action' => new external_value(PARAM_ALPHA, 'hero, light, name, paint, skin or mark'),
             'role' => new external_value(PARAM_ALPHA, 'hero: protector, healer, sage or scout', VALUE_DEFAULT, ''),
             'nameform' => new external_value(PARAM_ALPHA, 'hero: m or f', VALUE_DEFAULT, ''),
-            'name' => new external_value(PARAM_TEXT, 'name: the name of the creature (empty: none)', VALUE_DEFAULT, ''),
+            'name' => new external_value(PARAM_TEXT, 'name: their own name for the creature', VALUE_DEFAULT, ''),
             'code' => new external_value(PARAM_ALPHANUMEXT, 'paint: a paint of the market (empty: none)', VALUE_DEFAULT, ''),
             'skin' => new external_value(PARAM_RAW_TRIMMED, 'skin: a skin of the game', VALUE_DEFAULT, ''),
             'mark' => new external_value(PARAM_ALPHA, 'mark: what is noted', VALUE_DEFAULT, ''),
             'value' => new external_value(PARAM_ALPHANUMEXT, 'mark: its value', VALUE_DEFAULT, ''),
+            'option' => new external_value(PARAM_INT, 'name: one of the names offered (-1: their own)', VALUE_DEFAULT, -1),
         ]);
     }
 
@@ -62,6 +63,7 @@ final class climb_act extends external_api {
      * @param string $skin
      * @param string $mark
      * @param string $value
+     * @param int $option
      * @return array The state, as get_climb returns it.
      */
     public static function execute(
@@ -73,15 +75,17 @@ final class climb_act extends external_api {
         string $code = '',
         string $skin = '',
         string $mark = '',
-        string $value = ''
+        string $value = '',
+        int $option = -1
     ): array {
         global $USER;
         $params = self::validate_parameters(self::execute_parameters(), ['courseid' => $courseid, 'action' => $action,
             'role' => $role, 'nameform' => $nameform, 'name' => $name, 'code' => $code, 'skin' => $skin,
-            'mark' => $mark, 'value' => $value]);
+            'mark' => $mark, 'value' => $value, 'option' => $option]);
         $context = \local_oksigeniatesape\local\games::require_enter($params['courseid']);
         self::validate_context($context);
         require_capability('local/oksigeniatesape:play', $context);
+        get_climb::require_climb($params['courseid']);
         $userid = (int) $USER->id;
         switch ($params['action']) {
             case 'hero':
@@ -91,7 +95,7 @@ final class climb_act extends external_api {
                 $state = climb::light($params['courseid'], $userid);
                 break;
             case 'name':
-                $state = climb::name($params['courseid'], $userid, $params['name']);
+                $state = climb::name($params['courseid'], $userid, $params['option'], $params['name']);
                 break;
             case 'paint':
                 $state = climb::paint($params['courseid'], $userid, $params['code']);

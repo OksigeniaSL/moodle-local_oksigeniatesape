@@ -429,6 +429,11 @@
   "abierta": {
    "type": "ending",
    "outcome": "success",
+   "effects": [
+    {
+     "creature": "hatch"
+    }
+   ],
    "sight": "Las cinco laten a la vez y la semilla se abre en el nido: nace la criatura, igual para todos, y estornuda",
    "ribbon": {
     "knots": "5 seres vivos y 1 nudo",

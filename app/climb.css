@@ -258,7 +258,9 @@ body.climb { overflow: hidden; }
 @keyframes op-senala { 50% { transform: translate(-8px, -8px); } }
 .op-fila { position: absolute; z-index: 1; left: 0; right: 0; bottom: 12%; display: flex; justify-content: center;
   align-items: flex-end; gap: clamp(8px, 3vw, 48px); padding: 0 12px; }
-.op-heroe { padding: 0; border: 0; background: none; cursor: pointer; height: clamp(160px, 44vh, 400px);
+/* As tall as the screen lets four of them stand side by side (a tablet held upright showed only two). */
+.op-heroe { padding: 0; border: 0; background: none; cursor: pointer;
+  height: min(clamp(160px, 44vh, 400px), calc((100vw - 24px - 3 * clamp(8px, 3vw, 48px)) / 4 * 896 / 768));
   aspect-ratio: 768 / 896;
   display: flex; align-items: flex-end; justify-content: center; border-radius: 24px;
   transition: transform .5s ease, opacity .5s ease, filter .5s ease; -webkit-tap-highlight-color: transparent; }
@@ -271,9 +273,10 @@ body.climb { overflow: hidden; }
   cursor: pointer; background: radial-gradient(ellipse, rgba(255, 220, 140, .5) 0%, rgba(255, 200, 87, .2) 45%,
   rgba(255, 200, 87, 0) 70%); mix-blend-mode: screen; animation: pl-respira 2s ease-in-out infinite; }
 .op-nido:focus-visible { outline: 3px solid var(--lantern); outline-offset: 4px; }
+/* A phone: two and two, under the counter, never one under another. */
 @media (max-width: 640px) {
   .op-fila { flex-wrap: wrap; bottom: 6%; gap: 4px 8px; }
-  .op-heroe { height: clamp(140px, 26vh, 240px); }
+  .op-heroe { height: min(clamp(120px, 24vh, 240px), calc((100vw - 40px) / 2 * 896 / 768)); }
 }
 
 /* --- The camp (script §5.3): the only place where the gems are seen and spent. Everything in sight: the hero (figure and
@@ -312,10 +315,13 @@ body.pl-en-campa .pl-bolsa.gasta b { animation: pl-gasta .6s ease; }
 /* the creature, in the middle, big; its name under it; its nose, to sniff */
 .pl-criatura { grid-column: 2; grid-row: 2; position: relative; display: flex; flex-direction: column; align-items: center;
   justify-content: flex-end; min-height: 0; }
+/* Its light and its shadow on the button, its paint alone on the picture, changed at once: a chain of filters that
+   changes length and fades (none → five functions) left pieces of the creature of before on the screen. */
 .pl-criatura-boton { flex: 1 1 auto; min-height: 0; border: 0; background: none; padding: 0; cursor: pointer; display: flex;
-  align-items: flex-end; justify-content: center; }
-.pl-criatura-boton img { max-height: 100%; max-width: 100%; object-fit: contain; filter: var(--paint, none) drop-shadow(0 0 3px rgba(255, 241, 189, .5))
-  drop-shadow(0 12px 16px rgba(0, 0, 0, .5)); transition: filter .5s ease; }
+  align-items: flex-end; justify-content: center; filter: drop-shadow(0 0 3px rgba(255, 241, 189, .5)) drop-shadow(0 12px 16px rgba(0, 0, 0, .5)); }
+.pl-criatura-boton img { max-height: 100%; max-width: 100%; object-fit: contain; filter: var(--paint, none); }
+.pl-criatura-boton img.pl-sacude { animation: pl-sacude .5s ease; }
+@keyframes pl-sacude { 30% { transform: scale(1.06, .94); } 60% { transform: scale(.97, 1.04); } }
 .pl-nombre { margin-top: 6px; padding: 6px 18px; border-radius: 999px; background: rgba(var(--night-rgb), .86);
   border: 2px dashed rgba(var(--lantern-rgb), .6); color: var(--lantern-text); font-family: var(--f-title); font-size: 1.3rem; }
 .pl-nombre.puesto { border-style: solid; }
@@ -356,8 +362,17 @@ body.pl-en-campa .pl-bolsa.gasta b { animation: pl-gasta .6s ease; }
 /* the name, asked by the druid: a field on a card over the camp, big enough for a child's fingers */
 .pl-nombrar { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; background: rgba(4, 10, 18, .55); }
 .pl-nombrar[hidden] { display: none; }
-.pl-nombrar form { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 22px; border: 2px solid var(--lantern);
-  background: rgba(var(--night-rgb), .96); width: min(92vw, 520px); }
+.pl-nombrar-caja { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 22px; border: 2px solid var(--lantern);
+  background: rgba(var(--night-rgb), .96); width: min(92vw, 560px); }
+.pl-nombrar-caja > p { margin: 0; font-family: var(--f-title); font-size: 1.4rem; color: var(--lantern-text); text-align: center; }
+.pl-nombres { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.pl-nombre-op { min-height: 60px; border-radius: 16px; border: 2px solid rgba(var(--lantern-rgb), .5); background: rgba(var(--hi), .06);
+  color: var(--text); font-family: var(--f-title); font-size: 1.35rem; cursor: pointer; }
+.pl-nombre-op[aria-pressed="true"] { border-color: var(--lantern); background: rgba(var(--lantern-rgb), .2); }
+.pl-nombre-op:focus-visible { outline: 4px solid var(--lantern); outline-offset: 2px; }
+.pl-propio { display: flex; gap: 10px; }
+.pl-propio input { flex: 1; min-width: 0; }
+.pl-espera { margin: 0; color: var(--lantern-text); text-align: center; }
 .pl-nombrar input { min-height: 60px; padding: 0 18px; border-radius: 14px; border: 2px solid rgba(var(--lantern-rgb), .6);
   background: rgba(var(--hi), .06); color: var(--text); font-family: var(--f-title); font-size: 1.6rem; }
 .pl-nombrar .botones { display: flex; gap: 10px; justify-content: flex-end; }
@@ -490,12 +505,13 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
 .pl-eleccion img { width: 76px; height: 76px; object-fit: contain; }
 .pl-falta { width: 70px; height: 70px; border-radius: 14px; border: 2px dashed rgba(156, 101, 12, .45); }
 .pl-hecha { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
-.pl-hecha canvas { display: block; width: min(100%, calc((100vh - 200px) * 1.6)); height: auto; max-height: calc(100vh - 190px); object-fit: contain; border-radius: 22px;
+/* As big as it fits with its buttons and the subtitles under: no scrolling at 1366 × 768 nor on a Chromebook. */
+.pl-hecha canvas { display: block; width: min(100%, calc((100vh - 250px) * 1.6)); height: auto; max-height: calc(100vh - 250px); object-fit: contain; border-radius: 22px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, .55); }
 .pl-acciones { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .pl-acciones .btn { min-height: 56px; font-size: 1.1rem; }
-.pl-otra { background: rgba(var(--night-rgb), .9); color: var(--text); border: 1px solid var(--line); }
-[data-theme="day"] .pl-otra { background: rgba(255, 255, 255, .95); }
+.pl-otra, .pl-cerrar { background: rgba(var(--night-rgb), .9); color: var(--text); border: 1px solid var(--line); }
+[data-theme="day"] .pl-otra, [data-theme="day"] .pl-cerrar { background: rgba(255, 255, 255, .95); color: #16304a; }
 @media (max-width: 700px) {
   .pl-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .pl-elegir { padding: 18px 14px 20px; }
@@ -510,10 +526,13 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
 
 /* --- The twenty seconds of the next place (script §5.5): a room of shelves in the half-dark, a slice of bread on a table
    that beats as the seed did, and the trail of its smell going out towards the creature. Nothing written. */
-.pl-biblioteca { position: fixed; inset: 0; background: #0b1724 center / cover no-repeat; filter: brightness(.5) saturate(.8);
-  animation: pl-sube 1.6s ease both; transition: filter 1.2s ease, opacity .9s ease; }
+.pl-biblioteca { position: fixed; inset: 0; background: #0b1724 center / cover no-repeat;
+  animation: pl-sube 1.6s ease both; transition: opacity .9s ease; }
 @keyframes pl-sube { from { transform: scale(1.08); opacity: 0; } }
-.pl-biblioteca.pl-huele { filter: brightness(.68) saturate(.9); }
+/* The half-dark is a veil over the room, not a filter on all of it: the bread and its trail keep their light. */
+.pl-biblioteca::before { content: ''; position: absolute; inset: 0; background: rgba(5, 10, 18, .48); transition: background 1.2s ease; }
+.pl-biblioteca.pl-huele::before { background: rgba(5, 10, 18, .3); }
+.pl-biblioteca > * { position: absolute; z-index: 1; }
 .pl-biblioteca.pl-sale { opacity: 0; }
 .pl-pan { position: absolute; left: 50%; bottom: 22%; width: clamp(90px, 14vh, 160px); transform: translateX(-50%);
   filter: drop-shadow(0 0 0 rgba(255, 220, 140, 0)); }
@@ -525,3 +544,26 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
 /* The druid of the first minute in live 3D: a layer of the engine over the painting, under the seed and the hand. */
 .op-vivo { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .op-vivo canvas { display: block; }
+
+/* The way back to the course, up on the right over the path, the camp and the postcard: a word with its sign. */
+.pl-salida { position: fixed; z-index: 22; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
+  display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 18px 0 14px; border: 2px solid rgba(var(--lantern-rgb), .7);
+  border-radius: 28px; background: rgba(var(--night-rgb), .88); color: var(--text); font-weight: 700; font-size: 1rem;
+  text-decoration: none; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+.tesape a.pl-salida, .pl-salida:hover, .pl-salida:focus { color: var(--text); text-decoration: none; }
+.pl-salida svg, .pl-salida .icon { width: 24px; height: 24px; flex: none; }
+.pl-salida:focus-visible { outline: 4px solid var(--lantern); outline-offset: 3px; }
+[data-theme="day"] .pl-salida { background: rgba(255, 255, 255, .94); color: #16304a; border-color: var(--lantern-deep); }
+[data-theme="day"] .tesape a.pl-salida { color: #16304a; }
+/* In the camp the bag of gems goes under it. */
+body.pl-en-campa .pl-bolsa { top: calc(max(14px, env(safe-area-inset-top)) + 70px); }
+@media (max-width: 480px) {
+  .pl-salida { padding: 0 14px; }
+  .pl-salida span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* The scrollbar, where there is one: thin and in the colours of the game, never the browser's. */
+html, .pl-postal, .pl-cosas { scrollbar-width: thin; scrollbar-color: rgba(var(--lantern-rgb), .75) rgba(var(--night-rgb), .5); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(var(--night-rgb), .5); }
+::-webkit-scrollbar-thumb { background: rgba(var(--lantern-rgb), .75); border-radius: 10px; border: 2px solid rgba(var(--night-rgb), .5); }

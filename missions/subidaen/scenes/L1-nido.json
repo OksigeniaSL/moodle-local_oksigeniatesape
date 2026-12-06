@@ -429,6 +429,11 @@
   "abierta": {
    "type": "ending",
    "outcome": "success",
+   "effects": [
+    {
+     "creature": "hatch"
+    }
+   ],
    "sight": "The five beat at once and the seed opens in the nest: the creature is born, the same for everyone, and sneezes",
    "ribbon": {
     "knots": "5 living things and 1 knot",

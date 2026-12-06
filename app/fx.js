@@ -489,7 +489,9 @@
     }
     var asked = Date.now();
     var play = function() {
-      if (Date.now() - asked > 2500) {
+      // A line that comes later than this is not said (it would sound out of its moment); on the network of a classroom
+      // the first ones take a while, so the wait is not short.
+      if (Date.now() - asked > 4500) {
         finish();
         return;
       }
@@ -933,6 +935,16 @@
       return true;
     },
     voice: voice,
+    /**
+     * Loads ahead the sounds of what is going to be said soon (the voices of a first minute), once the page may sound.
+     *
+     * @param {string[]} keys
+     */
+    preload: function(keys) {
+      (keys || []).forEach(function(k) {
+        loadSample(k);
+      });
+    },
     hush: hush,
     /** Whether someone is speaking now. */
     speaking: function() {

@@ -26,9 +26,11 @@ namespace local_oksigeniatesape\local;
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_oksigeniatesape\local\scenes
  * @covers     \local_oksigeniatesape\local\climb
+ * @covers     \local_oksigeniatesape\external\get_climb
  */
 #[\PHPUnit\Framework\Attributes\CoversClass(scenes::class)]
 #[\PHPUnit\Framework\Attributes\CoversClass(climb::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\local_oksigeniatesape\external\get_climb::class)]
 final class climb_test extends \advanced_testcase {
     /** @var string Prefix of the plugin tables. */
     private const T = 'local_oksigeniatesape_';
@@ -59,6 +61,8 @@ final class climb_test extends \advanced_testcase {
             $nest[] = ['n' => 'nido', 'leave' => $id, 'to' => 'aside'];
         }
         $this->assertSame('success', $play('L1-nido', $nest)['outcome']);
+        // The creature is born in the Nest.
+        $this->assertSame(1, (int) $DB->get_field(self::T . 'char', 'creaturestage', ['id' => $char->id]));
         // Someone hiding, found with one trail: the find shines.
         $hunt = $play('L1-algo', [['n' => 'algo', 'clue' => 'r1-sage'], ['n' => 'algo', 'guess' => 'caracol']]);
         $this->assertSame('success', $hunt['outcome']);
@@ -83,9 +87,23 @@ final class climb_test extends \advanced_testcase {
         $this->assertTrue($state['sniff']);
         $this->assertSame($before + 5, $state['gems']);
         $this->assertSame($before + 5, climb::light($course->id, $user->id)['gems']);
-        // The creature is named, or not.
-        $this->assertSame('Kapi', climb::name($course->id, $user->id, '  Kapi ')['creature']['name']);
-        $this->assertSame('', climb::name($course->id, $user->id, '')['creature']['name']);
+        // The creature is named with one of the names offered; an own name, only where the course allows it, and it
+        // waits for a teacher.
+        $offered = $state['creature']['names'];
+        $this->assertGreaterThanOrEqual(2, count($offered));
+        $this->assertFalse($state['creature']['own']);
+        $this->assertSame($offered[1], climb::name($course->id, $user->id, 1)['creature']['name']);
+        try {
+            climb::name($course->id, $user->id, -1, 'Kapi');
+            $this->fail('An own name where the course does not allow it');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('nonames', $e->errorcode);
+        }
+        regions::save($course->id, ['nicknames' => 2]);
+        $named = climb::name($course->id, $user->id, -1, 'Kapi');
+        $this->assertSame($offered[1], $named['creature']['name']);
+        $this->assertSame('Kapi', $named['creature']['pending']);
+        $this->assertTrue($named['creature']['own']);
         // At the camp: a paint bought with ten gems and worn; worn again later, it costs nothing.
         $state = climb::paint($course->id, $user->id, 'paint-ember');
         $this->assertSame('paint-ember', $state['creature']['paint']);
@@ -102,6 +120,7 @@ final class climb_test extends \advanced_testcase {
     }
 
     public function test_a_hero_is_chosen_on_the_path(): void {
+        global $DB;
         $this->resetAfterTest();
         $this->setAdminUser();
         $dg = $this->getDataGenerator();
@@ -117,5 +136,90 @@ final class climb_test extends \advanced_testcase {
         $this->assertSame('f', climb::hero($course->id, $user->id, 'scout', 'f')['hero']['nameform']);
         $this->assertFalse(climb::light($course->id, $user->id)['paid']);
         $this->assertNotNull(climb::mission($course->id));
+        // Once something was played, choosing again does not change the role.
+        $char = characters::get($user->id);
+        $DB->insert_record(self::T . 'found', (object) ['charid' => $char->id, 'courseid' => $course->id,
+            'missionid' => climb::mission($course->id)->id, 'kind' => 'scene', 'code' => 'L1-nido', 'timecreated' => time()]);
+        $this->assertSame('scout', climb::hero($course->id, $user->id, 'sage', 'f')['hero']['role']);
+    }
+
+    public function test_a_creature_named_before_it_hatched_is_born(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $dg = $this->getDataGenerator();
+        $course = $dg->create_course();
+        regions::save($course->id, ['enabled' => 1, 'weeklycap' => 0]);
+        $mission = missions::install($course->id, 'subida', 'valley', 'es');
+        $user = $dg->create_and_enrol($course, 'student');
+        $char = characters::create($user->id, 'healer', 'm');
+        engine::member($char, $course->id);
+        // As the camp of an older version left it: a name, and stage 0.
+        $DB->update_record(self::T . 'char', (object) ['id' => $char->id, 'creature' => json_encode(['name' => 'Lu']),
+            'creaturestage' => 0]);
+        $this->setUser($user);
+        $scene = (int) $DB->get_field(self::T . 'scene', 'id', ['missionid' => $mission->id, 'code' => 'L1-nido']);
+        $nest = [];
+        foreach (['lombriz', 'seta', 'musgo', 'bellota', 'rana'] as $id) {
+            $nest[] = ['n' => 'nido', 'leave' => $id, 'to' => 'seed'];
+        }
+        foreach (['cristal', 'pluma', 'burbuja'] as $id) {
+            $nest[] = ['n' => 'nido', 'leave' => $id, 'to' => 'aside'];
+        }
+        scenes::play($course->id, $user->id, $scene, $nest, null);
+        $char = characters::get($user->id);
+        $this->assertSame(1, (int) $char->creaturestage);
+        $traits = json_decode($char->creature, true);
+        $this->assertSame('Lu', $traits['name']);
+        $this->assertArrayHasKey('hue', $traits);
+    }
+
+    public function test_the_class_does_not_play_the_path_for_its_students(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $dg = $this->getDataGenerator();
+        $course = $dg->create_course();
+        regions::save($course->id, ['enabled' => 1, 'weeklycap' => 0]);
+        $mission = missions::install($course->id, 'subida', 'valley', 'es');
+        $user = $dg->create_and_enrol($course, 'student');
+        $char = characters::create($user->id, 'sage', 'f');
+        engine::member($char, $course->id);
+        $scene = (int) $DB->get_field(self::T . 'scene', 'id', ['missionid' => $mission->id, 'code' => 'L1-nido']);
+        $nest = [];
+        foreach (['lombriz', 'seta', 'musgo', 'bellota', 'rana'] as $id) {
+            $nest[] = ['n' => 'nido', 'leave' => $id, 'to' => 'seed'];
+        }
+        foreach (['cristal', 'pluma', 'burbuja'] as $id) {
+            $nest[] = ['n' => 'nido', 'leave' => $id, 'to' => 'aside'];
+        }
+        $result = scenes::play_class($course->id, $scene, $nest, null, []);
+        $this->assertSame('success', $result['outcome']);
+        $this->assertSame(0, $result['rewarded']);
+        $this->assertFalse($DB->record_exists(self::T . 'found', ['charid' => $char->id, 'kind' => 'scene']));
+        $this->assertSame(0, (int) $DB->get_field(self::T . 'char', 'creaturestage', ['id' => $char->id]));
+    }
+
+    public function test_the_climb_answers_only_where_it_is_played(): void {
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        regions::save($course->id, ['enabled' => 0, 'weeklycap' => 0]);
+        missions::install($course->id, 'subida', 'valley', 'es');
+        try {
+            \local_oksigeniatesape\external\get_climb::require_climb($course->id);
+            $this->fail('The game is off');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('gameoff', $e->errorcode);
+        }
+        $other = $this->getDataGenerator()->create_course();
+        regions::save($other->id, ['enabled' => 1, 'weeklycap' => 0]);
+        missions::install($other->id, 'livingthings', 'valley', 'es');
+        try {
+            \local_oksigeniatesape\external\get_climb::require_climb($other->id);
+            $this->fail('A course that does not play a climb');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('nomission', $e->errorcode);
+        }
     }
 }

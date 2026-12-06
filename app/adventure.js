@@ -884,14 +884,16 @@
         };
         var showMenu = function(b, untangle) {
           hideMenu();
-          var acts = untangle || st.probed >= probes ? ['seed', 'aside'] : ['probe', 'seed', 'aside'];
+          // The three, always in the same places: when no tries are left (or a knot is undone) the first one stays,
+          // off, so that the others do not move under the finger. All three look alike: none seems off when it is not.
+          var noProbe = untangle || st.probed >= probes;
           menu = document.createElement('div');
           menu.className = 'adventure-choices';
           menu.setAttribute('role', 'group');
           menu.setAttribute('aria-label', b.name);
-          menu.innerHTML = acts.map(function(a) {
-            return '<button type="button" class="btn ' + (a === 'probe' ? 'btn-soft' : 'btn-main') + '" data-act="' + a +
-              '">' + esc(t('app_adventure_nest_' + a)) + '</button>';
+          menu.innerHTML = ['probe', 'seed', 'aside'].map(function(a) {
+            return '<button type="button" class="btn btn-main" data-act="' + a + '"' + (a === 'probe' && noProbe ?
+              ' disabled' : '') + '>' + esc(t('app_adventure_nest_' + a)) + '</button>';
           }).join('');
           moment.layer.querySelector('.stage-ui').appendChild(menu);
           menu.querySelectorAll('[data-act]').forEach(function(btn) {
@@ -1241,11 +1243,16 @@
         // From the bottom edge of the screen to the hero's hands, as tall as it will be in them.
         fig.x = cam.worldView.centerX;
         fig.y = cam.worldView.bottom + 60;
+        fig.lift = 0;
         hero.pose = 'carry';
         holder.play('receive', true);
         var held = (seedModel.metres || 0.3) * holder.perMetre();
         var hands = holder.hands();
-        S.tweens.add({targets: fig, x: hands.x, y: hands.y + held * 0.45, duration: clip('receive', 'catch', 1) * 1000,
+        // Its ground stays just in front of the hero's feet and the height of the hands goes in its lift: what is in
+        // front is what stands lower on the screen, so a seed at the height of the hands went behind the body.
+        var front = hero.y + 6;
+        S.tweens.add({targets: fig, x: hands.x, y: front, lift: hands.y + held * 0.45 - front,
+          duration: clip('receive', 'catch', 1) * 1000,
           ease: 'Sine.easeOut', onUpdate: function(tw) {
             seedModel.tall = rest + (held - rest) * tw.progress;
           }, onComplete: function() {
@@ -1273,11 +1280,13 @@
                 setTimeout(function() {
                   var at = holder.letGo(seedModel);
                   if (at) {
+                    // Out of the hands in front of the hero, at their height; down into the nest.
                     fig.x = at.x;
-                    fig.y = at.y;
+                    fig.y = hero.y + 6;
+                    fig.lift = at.y - fig.y;
                   }
                   seedModel.tall = held;
-                  S.tweens.add({targets: fig, x: home.x, y: home.y, duration: 600, ease: 'Sine.easeInOut',
+                  S.tweens.add({targets: fig, x: home.x, y: home.y, lift: 0, duration: 600, ease: 'Sine.easeInOut',
                     onUpdate: function(tw) {
                       seedModel.tall = held + (rest - held) * tw.progress;
                     }, onComplete: function() {
@@ -1323,6 +1332,16 @@
         var shown = [];
         var names = null;
         var trailTall = how.trailTall || 72;
+        // Who hides has no name until found: the voice from the bush is «Who can it be?», not «The snail» (the name under
+        // its words told the answer).
+        var speakers = data.speakers || {};
+        data.hiddenNames = data.hiddenNames || {};
+        if (speakers[n.answer] && !data.hiddenNames[n.answer]) {
+          data.hiddenNames[n.answer] = speakers[n.answer];
+        }
+        if (data.hiddenNames[n.answer]) {
+          speakers[n.answer] = t('app_adventure_hidden');
+        }
         var closedKey = how.closed && S.textures.exists(how.closed) ? how.closed : null;
         // Each bush of the painting in its own layer, over it, to shake it on its foot; who hides goes behind it.
         var layers = {};
@@ -1498,6 +1517,9 @@
           });
         };
         var found = function() {
+          if (data.hiddenNames[n.answer]) {
+            speakers[n.answer] = data.hiddenNames[n.answer];
+          }
           if (names) {
             names.remove();
             names = null;
@@ -1865,8 +1887,10 @@
             mark(l, el);
             shrink();
             ribbon();
+            // The first lies caught have each their line; the last one goes straight to its flight (say.won), with
+            // no line of its own repeated.
             var said = lines.lie || [];
-            speak(said[Math.min(page.threads, said.length) - 1], function() {
+            speak(page.threads >= lies ? null : said[Math.min(page.threads, said.length) - 1], function() {
               speak(l.truth, function() {
                 if (page.threads >= lies) {
                   finish(true);

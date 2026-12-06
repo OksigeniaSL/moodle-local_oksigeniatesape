@@ -57,6 +57,13 @@ final class page {
         $context = \context_course::instance($course->id);
         $strings = [];
         $lang = current_language();
+        $mission = missions::get($game);
+        // The page of a climb speaks the language of its mission, where the site has it: a course in Spanish plays in
+        // Spanish even with the account in English, and its words do not mix with those of the mission.
+        $own = $app === 'climb' && $mission ? clean_param((string) ($mission->data['lang'] ?? ''), PARAM_LANG) : '';
+        if ($own !== '') {
+            $lang = $own;
+        }
         foreach (get_string_manager()->load_component_strings('local_oksigeniatesape', $lang) as $key => $text) {
             foreach (self::PREFIXES as $prefix) {
                 if (strpos($key, $prefix) === 0) {
@@ -66,7 +73,6 @@ final class page {
             }
         }
         // The story of the mission may tell some texts in its own way, when the game speaks its language.
-        $mission = missions::get($game);
         $told = $mission ? ($mission->data['texts'][(string) $mission->skin] ?? []) : [];
         if (is_array($told) && strpos($lang, (string) ($mission->data['lang'] ?? '')) === 0) {
             foreach ($told as $key => $text) {
@@ -100,7 +106,7 @@ final class page {
         $config['sky'] = ['zone' => $zone->getName(), 'south' => $where && $where['latitude'] < 0 && $where['latitude'] > -89];
         // Which page, and whether the tablets of the class take the small copy of the big images.
         $config['app'] = $app;
-        $config['lightart'] = $app === 'game' && $region && regions::rule($region, 'lightart') > 0;
+        $config['lightart'] = in_array($app, ['game', 'climb'], true) && $region && regions::rule($region, 'lightart') > 0;
         $worldcolours = themes::style($config['art']);
         $version = (int) get_config('local_oksigeniatesape', 'version');
         // The version, for what the client loads later (the engine of the moments that are played).

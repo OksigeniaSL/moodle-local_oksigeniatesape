@@ -4196,8 +4196,10 @@
       }
       // The same mark if it is sent again from here: it counts once.
       run.playid = run.playid || T.playId();
-      if (opts.bare && !cm) {
-        // Where the end was told in the place (the climb), it is kept quietly and the path comes back: no panel.
+      if (opts.bare && !cm && toldInPlace === n) {
+        // Where the end was told in the place (the climb), it is kept quietly and the path comes back: no panel. In the
+        // list, or with no movement, nothing told it: it goes on below and is said, with what it gives.
+        toldInPlace = null;
         saving = true;
         layer.classList.add('scene-bare');
         T.api('play_scene', {courseid: cfg.courseid, sceneid: data.id, events: JSON.stringify(run.events), start: run.from,

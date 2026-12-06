@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.256.0 (2026-12-06)
+
+- The climb has a way back to the course (or to the dashboard, where the course goes straight into the game), always
+  in sight over the path, the camp and the postcard.
+- The page of a climb speaks the language of its mission where the site has it: a course with the Spanish sample shows
+  the path in Spanish also to an account in English, without mixing the words of the page and those of the mission.
+- The creature is born in the Nest of the climb (missions `subida` v5 and `subidaen` v3), once, keeping a name given
+  before; a creature named before it hatched is born too when its scene says so.
+- The name of the creature at the camp goes through the same rules as anywhere in the game: one of the names offered,
+  or the student's own where the course allows it, which waits for a teacher.
+- A scene of a climb played with the whole class does not mark it done for the students: each one plays it on their
+  own device.
+- The actions of the climb answer only in a course where the game is on and plays a climb; choosing the hero again
+  changes the role only before anything was played.
+- Gems are added in the database itself, and the lantern of a place is paid under the lock of the character: a
+  purchase and a lantern at the same time add up right.
+- A teacher who sees the course as a student keeps the course page, where Moodle gives their own role back.
+- The climb follows the adaptations of the student (no movement, quiet…) and the sound of the course.
+- 3D figures turn to where they walk and back when they stop, and any walking gesture that says its speed keeps the
+  feet on the ground; the druid of the first minute walks at her own pace.
+- The seed stays in front of the hero when it comes to the hands and when it is left in the nest.
+- At the camp, changing the figure or the skin of the hero draws only the hero again: the welcome is not said again.
+  The paint of the creature changes at once, with a shake, without leaving the creature of before on the screen.
+- «Save the postcard» shows its letters on the gold of the button; «Go on» is readable with the day theme; the
+  postcard fits the screen with its buttons.
+- The twenty seconds of the next place: its room comes while the postcard is made and its half-dark is a veil over the
+  painting, so the bread and its trail keep their light.
+- In the duel the last lie caught goes straight to the flight of the Embrollo, without repeating a line.
+- A second touch on a stone of the path does not open the scene twice; what does not come from the server is said.
+- A scene of a climb played as a list, or with no movement, ends with its ending told, as anywhere in the game.
+- A new line does not lose its subtitle when the end of the line it cut arrives.
+- With no movement, the line of the path is drawn still.
+- The scrollbar, where there is one, is thin and in the colours of the game.
+- Each place that closes gives back its WebGL context and what its 3D layer drew (each one stayed in memory: about
+  230 MB of the graphics card per place opened); whether the device can draw with WebGL is asked once.
+- The light copy of the art (tablets with little memory, saving data, or a class whose teacher asks for it) comes also
+  on the path of a climb.
+- Upright, the four heroes of the first minute fit side by side on a tablet and two by two on a phone.
+- The voices of the first minute are asked for as soon as the valley is entered, and a voice may come a little later
+  and still be said: on the network of a classroom the first ones were left out.
+- Without a connection: the hero chosen on the first minute is tried again when it comes back, and the plays kept on
+  the device go by themselves from the path, as in the game.
+- A picture of the first minute that does not come is asked for again, and not shown as a broken box.
+- In the Nest the three choices under a thing stay in their places (the first one off when no tries are left) and
+  look alike; in a search, who hides speaks as «Who can it be?» until found.
+- «Suggestions» copied again from its source.
+
 ## 0.255.1 (2026-12-05)
 
 - The line of light of the climb follows the middle of the painted path all the way to the tower: it cut the bend

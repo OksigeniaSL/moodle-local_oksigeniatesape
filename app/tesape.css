@@ -193,6 +193,11 @@ body.tesape {
   color: var(--accent);
 }
 
+/* A link dressed as a button keeps the colour of its button (on the night the accent is the gold of .btn-main). */
+.tesape a.btn-main {
+  color: var(--on-lantern);
+}
+
 /* Without weight, so that the colours of the buttons win. */
 :where(.tesape) button {
   font: inherit;

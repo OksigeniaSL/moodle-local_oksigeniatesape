@@ -13,10 +13,10 @@
 
   /*
    * The small copy of the big images (half their size), in the game: for tablets with little memory or that ask to save
-   * data, and for a class whose teacher asked for it. Never on the class screen.
+   * data, and for a class whose teacher asked for it: in the game and on the path of a climb. Never on the class screen.
    */
   var memory = navigator.deviceMemory;
-  T.lightArt = cfg.app === 'game' && !!(cfg.lightart || (memory && memory <= 2) ||
+  T.lightArt = (cfg.app === 'game' || cfg.app === 'climb') && !!(cfg.lightart || (memory && memory <= 2) ||
     (navigator.connection && navigator.connection.saveData));
 
   // The art comes light (the address of each pack once, and the rest of each image): its addresses, whole again.
