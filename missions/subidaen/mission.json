@@ -1,6 +1,6 @@
 {
  "code": "subidaen",
- "version": 6,
+ "version": 7,
  "format": 1,
  "title": "The climb to the tower",
  "licence": "free",
@@ -52,21 +52,21 @@
    ],
    "steps": {
     "L1-nido": [
-     352,
-     912
+     470,
+     965
     ],
     "L1-algo": [
-     478,
-     950
+     601,
+     943
     ],
     "L1-duelo": [
-     624,
-     974
+     727,
+     898
     ]
    },
    "camp": [
-    735,
-    930
+    845,
+    940
    ],
    "next": [
     1075,

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.258.2 (2026-12-06)
+
+- The opening question and exclamation marks of the titles come from the next font: the font of the titles drew «¿»
+  facing the wrong way.
+- At the camp, the hero and the creature have a glow behind instead of a drop shadow: the shadow out of the picture's
+  box was not repainted when the picture changed, and pieces of the one before stayed on the screen.
+- The stones of the clearing stand on the painted path, one after another, and the camp beside it after them
+  (missions `subida` v9 and `subidaen` v7).
+
 ## 0.258.1 (2026-12-06)
 
 - A scene of the climb told in its place by the tally of its ribbon closes quietly again, back to the path: since

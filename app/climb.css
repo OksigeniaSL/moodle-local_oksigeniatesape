@@ -303,8 +303,9 @@ body.pl-en-campa .pl-bolsa.gasta b { animation: pl-gasta .6s ease; }
 
 /* the hero: figure and skin tone, for free */
 .pl-heroe { grid-column: 1; grid-row: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-height: 0; }
-.pl-heroe img { flex: 1 1 auto; min-height: 0; max-height: 100%; width: auto; object-fit: contain;
-  filter: drop-shadow(0 0 2px rgba(255, 241, 189, .6)) drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
+/* No drop-shadow on what changes at the camp (the hero, the creature): a shadow out of the picture's box was not
+   repainted when the picture changed, and pieces of the one before stayed on the screen. Their light is a glow behind. */
+.pl-heroe img { flex: 1 1 auto; min-height: 0; max-height: 100%; width: auto; object-fit: contain; }
 .pl-opciones { display: flex; gap: 10px; margin-top: 8px; }
 .pl-op { width: 56px; height: 56px; border-radius: 50%; border: 2px solid rgba(var(--hi), .3); background: rgba(var(--night-rgb), .8);
   color: var(--text); cursor: pointer; display: grid; place-items: center; padding: 0; }
@@ -318,7 +319,11 @@ body.pl-en-campa .pl-bolsa.gasta b { animation: pl-gasta .6s ease; }
 /* Its light and its shadow on the button, its paint alone on the picture, changed at once: a chain of filters that
    changes length and fades (none → five functions) left pieces of the creature of before on the screen. */
 .pl-criatura-boton { flex: 1 1 auto; min-height: 0; border: 0; background: none; padding: 0; cursor: pointer; display: flex;
-  align-items: flex-end; justify-content: center; filter: drop-shadow(0 0 3px rgba(255, 241, 189, .5)) drop-shadow(0 12px 16px rgba(0, 0, 0, .5)); }
+  align-items: flex-end; justify-content: center; position: relative; }
+.pl-heroe::before, .pl-criatura-boton::before { content: ''; position: absolute; left: 50%; bottom: 4%; width: 80%; height: 78%;
+  transform: translateX(-50%); pointer-events: none;
+  background: radial-gradient(ellipse at 50% 60%, rgba(255, 214, 140, .26) 0%, rgba(255, 214, 140, .08) 45%, rgba(255, 214, 140, 0) 70%); }
+.pl-heroe > *, .pl-criatura-boton > img { position: relative; }
 .pl-criatura-boton img { max-height: 100%; max-width: 100%; object-fit: contain; filter: var(--paint, none); }
 .pl-criatura-boton img.pl-sacude { animation: pl-sacude .5s ease; }
 @keyframes pl-sacude { 30% { transform: scale(1.06, .94); } 60% { transform: scale(.97, 1.04); } }
@@ -430,8 +435,7 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
 .pl-heroe::before { content: ''; position: absolute; left: 50%; bottom: 96px; width: 120%; height: 42%; transform: translateX(-50%);
   background: radial-gradient(ellipse at 50% 85%, rgba(255, 180, 80, .45) 0%, rgba(255, 170, 70, .16) 40%, rgba(255, 170, 70, 0) 70%);
   pointer-events: none; }
-.pl-heroe img { position: relative; filter: drop-shadow(0 0 2px rgba(255, 220, 150, .95)) drop-shadow(0 0 10px rgba(255, 190, 100, .45))
-  drop-shadow(0 10px 14px rgba(0, 0, 0, .5)) brightness(1.12); }
+.pl-heroe img { position: relative; filter: brightness(1.12); }
 .pl-heroe-titulo { margin: 10px 0 0; padding: 3px 14px; border-radius: 999px; background: rgba(var(--night-rgb), .86);
   color: var(--lantern-text); font-size: .9rem; font-weight: 700; }
 [data-theme="day"] .pl-heroe-titulo { background: rgba(255, 255, 255, .95); }
