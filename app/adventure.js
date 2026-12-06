@@ -1139,8 +1139,11 @@
                     }, 16000);
                   });
                 }
+                S.waitPet = true;
                 S.onTouchAt = function(x, y) {
-                  if (S.pet && Math.hypot(x - S.pet.x, y - S.pet.y) < 120) {
+                  // Anywhere on its body: its feet are at (x, y), its middle half its height above.
+                  var tall = S.pet && S.pet.sprite ? S.pet.sprite.displayHeight : 120;
+                  if (S.pet && Math.hypot(x - S.pet.x, y - (S.pet.y - tall / 2)) < Math.max(120, tall * 0.7)) {
                     clearTimeout(again);
                     if (!T.cast.act(S.pet, 'happy')) {
                       S.hop(S.pet);
@@ -1152,6 +1155,7 @@
                 btn.focus();
                 btn.onclick = function() {
                   clearTimeout(again);
+                  S.waitPet = false;
                   S.onTouchAt = null;
                   stay.remove();
                   go(n.next);
@@ -2169,7 +2173,8 @@
               pending = null;
               player.close();
               if (done) {
-                done(!!line, q.arrive || '');
+                // Told here: by a line of who lives here, or by the tally of the ribbon (the climb).
+                done(!!line || !!S.tally, q.arrive || '');
               }
             }, moment.still ? 10 : 750);
           }, Math.max(0, hold - (Date.now() - shownAt)));
@@ -3331,8 +3336,8 @@
 
         S.press = null;
         S.input.on('pointerdown', function(pointer) {
-          // The nest waiting for the seed the hero holds: only it is touched.
-          if (S.waitNest && S.onTouchAt) {
+          // The nest waiting for the seed the hero holds, or the creature just born waiting to be touched: only it.
+          if ((S.waitNest || S.waitPet) && S.onTouchAt) {
             S.onTouchAt(pointer.worldX, pointer.worldY);
             return;
           }

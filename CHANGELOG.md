@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.258.1 (2026-12-06)
+
+- A scene of the climb told in its place by the tally of its ribbon closes quietly again, back to the path: since
+  0.256.0 it opened the old panel of the ending (with the seed to touch three times and «Back to the map»).
+- The creature just born answers when it is touched anywhere on its body.
+
 ## 0.258.0 (2026-12-06)
 
 - The climb sample, more alive and better guided (missions `subida` v8 and `subidaen` v6; art packs `mission-subida` v9
