@@ -25,6 +25,8 @@ namespace local_oksigeniatesape\local;
  * - {"n": node, "item": item id, "bin": bin id} for each try to put an item of a classify in a group;
  * - {"n": node, "step": step id} for each step put in an order, or each place a path goes on to;
  * - {"n": node, "give": [item ids]} for each round of a tend (things given to a being, and «days go by»);
+ * - {"n": node, "smell": id}, {"n": node, "dare": id} or {"n": node, "gone": round id} in a rescue: the creature sniffs
+ *   one of the things of the round, the student says it is the living one, or the round went by (see rescue()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -114,6 +116,9 @@ final class scene_runner {
 
     /** @var array Duels with the Embrollo: node => won, threads (lies caught) and knots (truths touched). */
     private array $duels = [];
+
+    /** @var array Rescues: node => rescued (living beings set free), missed (wrong things dared), gone, smelt. */
+    private array $rescues = [];
 
     /** @var array Events not yet used. */
     private array $events = [];
@@ -365,6 +370,9 @@ final class scene_runner {
                 case 'duel':
                     $node = $this->duel($node, $n);
                     break;
+                case 'rescue':
+                    $node = $this->rescue($node, $n);
+                    break;
                 case 'ending':
                     if ($this->events) {
                         $this->fail('events left after the ending');
@@ -387,6 +395,7 @@ final class scene_runner {
                         'knots' => $this->knots,
                         'hunts' => $this->hunts,
                         'duels' => $this->duels,
+                        'rescues' => $this->rescues,
                     ];
                 default:
                     $this->fail('unknown type ' . $n['type']);
@@ -709,10 +718,11 @@ final class scene_runner {
      * and it waits apart. A knot is undone going back to the thing, hearing why and choosing its site again; if that is
      * wrong too, the site is crossed out and the thing goes by itself to the right one: undone all the same. With the
      * aids of the first steps, the first mistake is only a warning of the creature, and the thing goes back to its place.
-     * It ends with every living thing next to the seed; a knot on a thing that is not alive may stay.
+     * It ends with every living thing next to the seed; a knot on a thing that is not alive may stay. Where the first
+     * plays go by the hand (`guided`), their tries are given on top of the others, and are not counted as spent.
      *
      * @param string $node
-     * @param array $n items (id, alive, objective), probes (4), objective.
+     * @param array $n items (id, alive, objective), probes (4), guided (0), objective.
      */
     private function nest(string $node, array $n): void {
         $items = [];
@@ -720,6 +730,7 @@ final class scene_runner {
             $items[(string) $item['id']] = $item;
         }
         $probes = (int) ($n['probes'] ?? 4);
+        $guided = max(0, (int) ($n['guided'] ?? 0));
         $probed = 0;
         $placed = [];
         $tied = [];
@@ -747,7 +758,7 @@ final class scene_runner {
                 $this->fail('not a thing at hand in ' . $node);
             }
             if (isset($event['probe'])) {
-                if (++$probed > $probes) {
+                if (++$probed > $probes + $guided) {
                     $this->fail('no more tries in ' . $node);
                 }
                 continue;
@@ -776,7 +787,7 @@ final class scene_runner {
             }
         }
         $this->knots[$node] = ['tied' => array_keys($tied), 'undone' => array_keys($undone), 'crossed' => array_keys($crossed),
-            'probes' => $probed];
+            'probes' => max(0, $probed - $guided)];
     }
 
     /**
@@ -883,6 +894,86 @@ final class scene_runner {
         $knots = $of !== null && $won ? 0 : $knots;
         $this->duels[$node] = ['won' => $won, 'threads' => $threads, 'knots' => $knots, 'touched' => array_keys($touched)];
         return (string) ($won ? $n['won'] : $n['lost']);
+    }
+
+    /**
+     * The rescue of a place: in each round a living being keeps still, quiet with fear, among things with no life that
+     * move across the place. The creature may sniff any of them (it takes time, never a try), and the student dares to
+     * say which one is alive: right, it is set free and stays in the place (a flag of the mission, `<flag>.<id>`, for the
+     * rest of it); wrong, it hides. A round may also go by while the things cross (`gone`). A round whose being was set
+     * free in an earlier play is not played again: the ones left wait. With `win` set free, of all the rounds, it ends in
+     * `won`; with fewer, in `short`, which can be played again for those left. Nothing here gives gems.
+     *
+     * @param string $node
+     * @param array $n rounds (id, things with id and alive, one alive), win (most of them), flag, won, short, objective.
+     * @return string Next node.
+     */
+    private function rescue(string $node, array $n): string {
+        $prefix = (string) ($n['flag'] ?? 'rescued');
+        $rounds = array_values($n['rounds'] ?? []);
+        $win = max(1, (int) ($n['win'] ?? intdiv(count($rounds), 2) + 1));
+        $objective = $n['objective'] ?? null;
+        $free = 0;
+        $rescued = [];
+        $missed = [];
+        $gone = [];
+        $smelt = 0;
+        foreach ($rounds as $round) {
+            $things = [];
+            $alive = [];
+            foreach ($round['things'] ?? [] as $thing) {
+                $things[(string) $thing['id']] = !empty($thing['alive']);
+                if (!empty($thing['alive'])) {
+                    $alive[] = (string) $thing['id'];
+                }
+            }
+            if (count($alive) !== 1) {
+                $this->fail('a round of ' . $node . ' without one living being');
+            }
+            if (in_array($prefix . '.' . $alive[0], $this->flags, true)) {
+                // Set free in an earlier play: it lives in the place already.
+                $free++;
+                continue;
+            }
+            $helped = false;
+            while (true) {
+                $event = $this->take($node);
+                if (isset($event['smell'])) {
+                    if (!isset($things[(string) $event['smell']])) {
+                        $this->fail('nothing to sniff in ' . $node);
+                    }
+                    $smelt++;
+                    $helped = true;
+                    continue;
+                }
+                if (isset($event['gone'])) {
+                    if ((string) $event['gone'] !== (string) ($round['id'] ?? '')) {
+                        $this->fail('not the round of now in ' . $node);
+                    }
+                    $gone[] = $alive[0];
+                    break;
+                }
+                $id = (string) ($event['dare'] ?? '');
+                if (!isset($things[$id])) {
+                    $this->fail('not a thing of the round in ' . $node);
+                }
+                if ($things[$id]) {
+                    $rescued[] = $id;
+                    $free++;
+                    $this->points += 2;
+                    $this->tally($objective, true, $helped ? 'helped' : 'first');
+                    $this->effect(['flag' => $prefix . '.' . $id]);
+                } else {
+                    $missed[] = $id;
+                    $this->tally($objective, false);
+                }
+                break;
+            }
+        }
+        $won = $free >= $win;
+        $this->rescues[$node] = ['rescued' => $rescued, 'missed' => $missed, 'gone' => $gone, 'smelt' => $smelt,
+            'free' => $free, 'won' => $won];
+        return (string) ($won ? $n['won'] : ($n['short'] ?? $n['won']));
     }
 
     /**

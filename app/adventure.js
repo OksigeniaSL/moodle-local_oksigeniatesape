@@ -33,13 +33,15 @@
     protector: {icon: 'shield', who: 'hero'}
   };
   /** @var {Object} How each node type is played here. */
-  var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel']};
+  var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
+    rescue: ['freeing']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
       'criatura.estornudo'],
     hunt: ['hallazgo.dorado', 'hallazgo.claro'],
-    duel: ['nudo']
+    duel: ['nudo'],
+    freeing: ['criatura.estela', 'criatura.estornudo']
   };
 
   /**
@@ -450,6 +452,8 @@
               hunt(id, n, how, run, go);
             } else if (how.play === 'duel') {
               duel(id, n, how, run, go);
+            } else if (how.play === 'freeing') {
+              freeing(id, n, how, run, go);
             } else {
               route(id, n, how, run, go);
             }
@@ -741,6 +745,13 @@
        * edge; touched again, it says why and its site is chosen again. It ends when the living things are next to the
        * seed, and the seed opens. Every touch is a button too: dragging is never needed.
        *
+       * Where the place brings its destinations (`how.destinations`), the Nest is played with things in the hands: the
+       * things wait in their places of the clearing; touched, the hero goes, looks at it the way of their role, it says its
+       * trait and goes up to the hero's hands; then one of three destinations, always in the same place, is touched: the
+       * druid's staff («Does it beat?», with the lights left), the nest or the stone, their words agreeing with the thing.
+       * The first plays go by the hand (`n.guided`), with free lights; the first time a thing is tried or put in its site,
+       * it does its trick (its drawing changes and a flash comes out where its drawing says), and the druid tells it.
+       *
        * @param {string} id
        * @param {Object} n
        * @param {Object} how
@@ -760,6 +771,14 @@
         var st = {probed: 0, placed: {}, tied: {}, knots: 0, warned: false, looked: {}, said: {}, ring: 0, aside: 0};
         var EDGE = [[110, 770], [1330, 770], [1190, 792], [250, 792], [960, 796]];
         var menu = null;
+        // The Nest with things in the hands and three destinations (see above), and its plays by the hand.
+        var places = !!how.destinations;
+        var guide = {left: places ? n.guided || 0 : 0, want: null, lock: null, first: null};
+        var holding = null;
+        var tricked = {};
+        var dests = null;
+        var nudges = [];
+        var hole = point(q.start);
         // Who says a line of the scene: [who, text], who being a thing of the place, the hero or someone who speaks.
         var speak = function(pair, end) {
           if (pair && Array.isArray(pair[0])) {
@@ -929,6 +948,13 @@
           state.phase = 'explore';
           S.last = S.time.now;
           ribbon();
+          if (places) {
+            drawDests();
+            // Back to their place, at the front, out of the way of what is played.
+            if (S.hero && distance(S.hero, hole) > 40 && atSeed() < alive) {
+              S.walkTo(P.onGround(place, hole.x, hole.y), null);
+            }
+          }
         };
         // Put in its site: next to the seed, in a gap of the ring; aside, on the stone.
         var put = function(b, to, done) {
@@ -1011,6 +1037,24 @@
           };
           if (to === (it.alive ? 'seed' : 'aside')) {
             put(b, to, function() {
+              if (places) {
+                var told = function() {
+                  free();
+                  check();
+                  byTheHand(it);
+                };
+                if (!tricked[b.id] && it.trick) {
+                  // Put without trying it: its trick, now, and the druid tells it.
+                  if (it.alive) {
+                    seed('beat');
+                  }
+                  trick(b);
+                  speak(it.probe, told);
+                  return;
+                }
+                told();
+                return;
+              }
               once('first_leave', after);
             });
             return;
@@ -1022,6 +1066,12 @@
             // With the aids, the first mistake is only a warning: the thing stays where it was, with no knot.
             if (data.aided && !st.warned) {
               st.warned = true;
+              if (places) {
+                b.state = 'jump';
+                S.jump(b, b.home.x, b.home.y, null, function() {
+                  b.state = 'wait';
+                });
+              }
               speak(lines.aided, after);
               return;
             }
@@ -1069,6 +1119,15 @@
           }
           clearInterval(idle);
           hideMenu();
+          if (places) {
+            hush();
+            Object.keys(dests || {}).forEach(function(k) {
+              dests[k].remove();
+            });
+            dests = null;
+            S.onTick = null;
+            S.onNestPlace = null;
+          }
           state.phase = 'busy';
           S.mode = null;
           S.onTouch = null;
@@ -1190,6 +1249,10 @@
             return;
           }
           S.last = S.time.now;
+          if (places) {
+            touchThing(b);
+            return;
+          }
           var it = items[b.id];
           if (b.state === 'placed') {
             // The why, also for who does not fail: a thing already in its site says it again.
@@ -1225,7 +1288,7 @@
             clearInterval(idle);
             return;
           }
-          if (state.phase !== 'explore') {
+          if (state.phase !== 'explore' || holding || guide.left > 0) {
             return;
           }
           var still = S.time.now - S.last;
@@ -1261,9 +1324,546 @@
           S.last = S.time.now;
           ribbon();
           verbButton(false);
+          if (places) {
+            if (how.druid && S.speaker) {
+              stroll(S.speaker, point(how.druid), -1);
+            }
+            showDests();
+          }
           speak(lines.start);
         };
+        if (places) {
+          nestPlaces();
+        }
         bring(how, begin, 0, lines.carry);
+
+        /* The Nest with things in the hands: its destinations, the plays by the hand and the tricks. */
+
+        /** The plays by the hand, the guide and the tricks of the Nest with destinations. */
+        function nestPlaces() {
+          // What the hero holds goes in their hands: in front of them, at the height of their hands.
+          S.onTick = function() {
+            if (holding && holding.state === 'held') {
+              var h = handsAt();
+              S.size(holding, S.hero.y + 6, 0.8);
+              // Its middle in the hands, a little in front of the body.
+              holding.x = h.x + S.hero.facing * 12;
+              holding.y = S.hero.y + 6;
+              holding.lift = h.y + holding.sprite.displayHeight * 0.55 - holding.y;
+              holding.sprite.setPosition(holding.x, holding.y + holding.lift).setDepth(holding.y + 2);
+            }
+            placeDests();
+          };
+          // Touching the painting of the nest or of the stone, or the druid, is touching their destination.
+          S.onNestPlace = function(x, y) {
+            if (!holding) {
+              return false;
+            }
+            var hit = Object.keys(how.boxes || {}).filter(function(k) {
+              var bx = how.boxes[k];
+              return x > bx[0] && x < bx[2] && y > bx[1] - 30 && y < bx[3];
+            })[0];
+            if (!hit && S.speaker && Math.abs(x - S.speaker.x) < 70 && y < S.speaker.y + 10 &&
+                y > S.speaker.y - S.speaker.sprite.displayHeight - 40) {
+              hit = 'probe';
+            }
+            if (hit) {
+              destTouch(hit);
+              return true;
+            }
+            return false;
+          };
+        }
+
+        /** Where the hands of the hero are: those of their model, or in front of their chest. */
+        function handsAt() {
+          var p = S.hero.puppet;
+          var h = p && T.model && T.model.is(p) && p.root && p.hands ? p.hands() : null;
+          if (h) {
+            return {x: h.x, y: h.y};
+          }
+          return {x: S.hero.x + S.hero.facing * 34, y: S.hero.y - S.hero.sprite.displayHeight * 0.45};
+        }
+
+        /** The words of the destinations agree with the thing in the hands (with nothing, as the first one would). */
+        function genderOf(b) {
+          return b && (items[b.id] || {}).gender === 'm' ? 'm' : 'f';
+        }
+
+        /** The three destinations: a drawing and a word each, over their place, lit when they can be touched. */
+        function showDests() {
+          if (dests) {
+            return;
+          }
+          dests = {};
+          ['probe', 'seed', 'aside'].forEach(function(k) {
+            var el = document.createElement('button');
+            el.type = 'button';
+            el.className = 'adventure-destino';
+            el.dataset.dest = k;
+            el.onclick = function() {
+              destTouch(k);
+            };
+            moment.layer.querySelector('.stage-ui').appendChild(el);
+            dests[k] = el;
+          });
+          drawDests();
+          placeDests();
+        }
+
+        /** What each destination says now, and whether it is lit. */
+        function drawDests() {
+          if (!dests) {
+            return;
+          }
+          var g = genderOf(holding);
+          var all = how.destinations === true ? n.destinations || {} : how.destinations;
+          var left = Math.max(0, probes - st.probed);
+          Object.keys(dests).forEach(function(k) {
+            var label = (all[k] || {}).label;
+            label = label && typeof label === 'object' ? label[g] || label.f || '' : label || '';
+            var dots = '';
+            if (k === 'probe') {
+              for (var i = 0; i < probes; i++) {
+                dots += '<i class="' + (i < left ? 'on' : '') + '"></i>';
+              }
+              dots = '<span class="adventure-luces" aria-hidden="true">' + dots + '</span>';
+            }
+            var open = !!holding && state.phase === 'explore' && (!guide.lock || guide.lock === k) &&
+              !(k === 'probe' && holding.untangle);
+            var el = dests[k];
+            el.innerHTML = DEST_ICON[k] + '<span>' + esc(tx(label)) + '</span>' + dots;
+            el.classList.toggle('on', open);
+            el.setAttribute('aria-disabled', open ? 'false' : 'true');
+            el.setAttribute('aria-label', tx(label) + (k === 'probe' ? ' · ' + left : ''));
+          });
+        }
+
+        /** The destinations over their places, wherever the camera is. */
+        function placeDests() {
+          if (!dests || !S.game || !S.game.canvas) {
+            return;
+          }
+          var cam = S.cameras.main;
+          var r = S.game.canvas.getBoundingClientRect();
+          var k = r.width / S.game.canvas.width;
+          var at = {probe: [S.speaker ? S.speaker.x : how.labels.probe[0], how.labels.probe[1]], seed: how.labels.seed,
+            aside: how.labels.aside};
+          Object.keys(dests).forEach(function(d) {
+            var x = Math.round(r.left + (at[d][0] - cam.worldView.x) * cam.zoom * k);
+            var y = Math.round(r.top + (at[d][1] - cam.worldView.y) * cam.zoom * k);
+            var el = dests[d];
+            // On a narrow screen (a phone held upright) a destination out of sight stays at its edge, where it can be
+            // touched: what is there is still taken there.
+            var half = (el.offsetWidth || 120) / 2 + 8;
+            var far = x < r.left + half || x > r.right - half;
+            x = Math.max(r.left + half, Math.min(r.right - half, x));
+            y = Math.max(r.top + 130, Math.min(r.bottom - 95, y));
+            el.classList.toggle('lejos', far);
+            if (el.dataset.x !== String(x) || el.dataset.y !== String(y)) {
+              el.dataset.x = x;
+              el.dataset.y = y;
+              el.style.left = x + 'px';
+              el.style.top = y + 'px';
+            }
+          });
+        }
+
+        /** A destination that cannot be touched now says so with a little shake. */
+        function shake(k) {
+          var el = dests && dests[k];
+          if (el) {
+            el.classList.remove('tiembla');
+            void el.offsetWidth;
+            el.classList.add('tiembla');
+          }
+        }
+
+        /**
+         * The guide of the plays by the hand, in three steps: the hand after a while (at once, if asked), the order in
+         * other words after a while more, and the hand again, longer, on what is to be touched. Then it is quiet.
+         */
+        function nudge(where, again, now) {
+          hush();
+          var hand = function(ms) {
+            var p = where === 'probe' ? {x: S.speaker ? S.speaker.x : how.labels.probe[0], y: how.labels.probe[1] + 40} :
+              how.labels[where] ? point(how.labels[where]) : S.beings[where] ? {x: S.beings[where].x, y: S.beings[where].y -
+              S.beings[where].sprite.displayHeight * 0.6} : null;
+            if (p && S && S.handAt && !ended && state.phase === 'explore') {
+              S.handAt(p.x, p.y, ms);
+            }
+          };
+          nudges.push(setTimeout(function() {
+            hand(4500);
+          }, now ? 300 : 8000));
+          if (again) {
+            nudges.push(setTimeout(function() {
+              if (!ended && state.phase === 'explore') {
+                speak(again);
+              }
+            }, 16000));
+          }
+          nudges.push(setTimeout(function() {
+            hand(6000);
+          }, 24000));
+        }
+
+        /** The guide is quiet: something was done. */
+        function hush() {
+          nudges.forEach(clearTimeout);
+          nudges = [];
+        }
+
+        /**
+         * A thing touched: the hero goes, looks at it the way of their role, it says its trait (or, tangled, its trick
+         * again and why), and it goes up to the hero's hands.
+         *
+         * @param {Object} b
+         */
+        function touchThing(b) {
+          var it = items[b.id];
+          if (b === holding) {
+            return;
+          }
+          if (b.state === 'placed') {
+            speak(it.why);
+            return;
+          }
+          if (holding) {
+            // What is held is played first by the hand, or when its knot is being undone; else it goes back to its place.
+            if (guide.left > 0 || holding.untangle) {
+              shake(guide.lock || 'probe');
+              return;
+            }
+            putDown(holding);
+          }
+          if (guide.want && b.id !== guide.want) {
+            return;
+          }
+          hush();
+          state.phase = 'busy';
+          drawDests();
+          var tied = b.state === 'tied';
+          var look = (it.looks || {})[role];
+          S.look(b, role, function() {
+            if (look && !st.looked[b.id]) {
+              st.looked[b.id] = true;
+              run.events.push({n: id, verb: b.id});
+            }
+            if (tied) {
+              trick(b, true);
+            }
+            speak(tied ? it.why : look, function() {
+              pickUp(b, tied);
+              state.phase = 'explore';
+              S.last = S.time.now;
+              if (guide.left > 0) {
+                guide.want = null;
+                guide.lock = 'probe';
+                drawDests();
+                var ft = lines.first_touch || [];
+                if (!st.said.first_touch) {
+                  st.said.first_touch = true;
+                  speak(ft[0], function() {
+                    nudge('probe', ft[1]);
+                  });
+                } else {
+                  nudge('probe', ft[1], true);
+                }
+                return;
+              }
+              drawDests();
+            });
+          });
+        }
+
+        /** Up to the hero's hands. */
+        function pickUp(b, untangle) {
+          holding = b;
+          b.state = 'held';
+          b.untangle = !!untangle;
+          if (untangle) {
+            knotOff(b);
+          }
+          if (b.breath) {
+            b.breath.pause();
+          }
+          S.hero.pose = 'carry';
+          S.hero.walkClip = 'carry.walk';
+          sound('pick', 'tap');
+          // Back to their place at the front with it, where it is seen and the three destinations are far from them.
+          if (distance(S.hero, hole) > 40) {
+            S.walkTo(P.onGround(place, hole.x, hole.y), function() {
+              S.hero.facing = -1;
+            });
+          }
+        }
+
+        /** Out of the hands. */
+        function letGo() {
+          var b = holding;
+          holding = null;
+          S.hero.pose = null;
+          S.hero.walkClip = null;
+          if (b && b.breath) {
+            b.breath.resume();
+          }
+          return b;
+        }
+
+        /** Back to its place of the clearing, untouched. */
+        function putDown(b) {
+          letGo();
+          b.state = 'jump';
+          S.jump(b, b.home.x, b.home.y, null, function() {
+            b.state = 'wait';
+          });
+        }
+
+        /**
+         * A destination touched with a thing in the hands: the light of the staff asks the seed, or the thing is taken
+         * to the nest or to the stone.
+         *
+         * @param {string} k probe, seed or aside.
+         */
+        function destTouch(k) {
+          if (state.phase !== 'explore') {
+            return;
+          }
+          S.last = S.time.now;
+          if (!holding || (guide.lock && guide.lock !== k)) {
+            shake(k);
+            return;
+          }
+          var b = holding;
+          if (k === 'probe') {
+            if (b.untangle) {
+              shake(k);
+              return;
+            }
+            var spends = guide.left <= 0;
+            if (spends && st.probed >= probes) {
+              speak(lines.no_probes);
+              return;
+            }
+            lightUp(b, spends);
+            return;
+          }
+          hush();
+          state.phase = 'busy';
+          drawDests();
+          var spot = k === 'seed' ? how.spots.seed : how.spots.aside;
+          var side = S.hero.x < spot[0] ? -1 : 1;
+          // The hero takes it there, and it jumps from their hands.
+          S.walkTo(P.onGround(place, spot[0] + side * (k === 'seed' ? 230 : 150), spot[1] + 70), function() {
+            S.hero.facing = -side;
+            var untangle = b.untangle;
+            letGo();
+            b.untangle = false;
+            if (untangle) {
+              undo(b, k);
+            } else {
+              leave(b, k);
+            }
+          });
+        }
+
+        /**
+         * The light of the staff asks the seed: it flies to the thing in the hands and, through it, to the seed, which
+         * beats or stays cold; the thing does its trick the first time, and the druid tells it. By the hand, it is free,
+         * and the druid says where it goes.
+         *
+         * @param {Object} b
+         * @param {boolean} spends
+         */
+        function lightUp(b, spends) {
+          hush();
+          state.phase = 'busy';
+          if (spends) {
+            st.probed++;
+          }
+          run.events.push({n: id, probe: b.id});
+          ribbon();
+          drawDests();
+          var it = items[b.id];
+          var tip = S.speaker ? {x: S.speaker.x + (S.speaker.facing || 1) * 24, y: S.speaker.y -
+            S.speaker.sprite.displayHeight * 0.92} : point(how.labels.probe);
+          var mid = {x: b.sprite.x, y: b.sprite.y - b.sprite.displayHeight * 0.5};
+          var to = {x: S.seed ? S.seed.x : how.spots.seed[0], y: (S.seed ? S.seed.y : how.spots.seed[1]) - 30};
+          T.cast.act(S.speaker, 'point');
+          sound('look', 'chime');
+          glide(tip, mid, function() {
+            glide(mid, to, function() {
+              seed(it.alive ? 'beat' : 'cold');
+              trick(b);
+              speak(it.probe, function() {
+                if (guide.left > 0) {
+                  guide.lock = it.alive ? 'seed' : 'aside';
+                  state.phase = 'explore';
+                  drawDests();
+                  var said = ((lines.guided || {})[it.alive ? 'alive' : 'not'] || {})[genderOf(b)];
+                  speak(said, function() {
+                    nudge(guide.lock, null, true);
+                  });
+                  return;
+                }
+                state.phase = 'explore';
+                drawDests();
+              });
+            });
+          });
+        }
+
+        /** A little light that flies from a point to another. */
+        function glide(from, to, done) {
+          var glow = S.add.image(from.x, from.y, 'soft').setTint(0xffe9a8).setBlendMode('ADD').setScale(0.9)
+            .setDepth(4650);
+          S.tweens.add({targets: glow, x: to.x, y: to.y, duration: moment.still ? 1 : 480, ease: 'Sine.easeInOut',
+            onComplete: function() {
+              glow.destroy();
+              done();
+            }});
+        }
+
+        /**
+         * The trick of a thing, the first time it is tried or put in its site (or again, touched with its knot): its
+         * drawing changes, a flash comes out where its drawing says, and it may go back to its usual drawing after.
+         *
+         * @param {Object} b
+         * @param {boolean} [again]
+         */
+        function trick(b, again) {
+          var tk = (items[b.id] || {}).trick;
+          if (!tk || (tricked[b.id] && !again)) {
+            return;
+          }
+          tricked[b.id] = true;
+          var base = 'being.' + b.id;
+          var factor = b.state === 'held' ? 0.8 : 1;
+          var swap = function(key) {
+            if (key && S.textures.exists(key)) {
+              b.sprite.setTexture(key);
+              S.size(b, b.y, factor);
+            }
+          };
+          if (tk.shimmer) {
+            // Its colours turn: no drawing of its own.
+            var tints = [0xffd1f0, 0xc8f0ff, 0xfff1bd, 0xd7ffd0];
+            tints.forEach(function(c, i) {
+              S.time.delayedCall(moment.still ? 0 : i * 260, function() {
+                b.sprite.setTint(c);
+              });
+            });
+            S.time.delayedCall(moment.still ? 400 : 1300, function() {
+              b.sprite.clearTint();
+            });
+            S.sparks.explode(moment.still ? 2 : 6, b.sprite.x, b.sprite.y - b.sprite.displayHeight * 0.5);
+            return;
+          }
+          var flash = function() {
+            var fx = tk.flash || [0.5, 0.45];
+            var w = b.sprite.displayWidth;
+            var h = b.sprite.displayHeight;
+            var px = b.sprite.x - w * 0.5 + fx[0] * w;
+            var py = b.sprite.y - h + fx[1] * h;
+            var glow = S.add.image(px, py, 'soft').setTint(0xfff1bd).setBlendMode('ADD').setScale(0.3).setDepth(4700);
+            S.tweens.add({targets: glow, scale: 1.7, alpha: 0, duration: moment.still ? 1 : 750, onComplete: function() {
+              glow.destroy();
+            }});
+            S.sparks.explode(moment.still ? 2 : 9, px, py);
+          };
+          var main = function() {
+            swap(tk.art);
+            flash();
+            if (tk.back) {
+              S.time.delayedCall(moment.still ? 1800 : 2600, function() {
+                swap(base);
+              });
+            }
+          };
+          if (tk.before && S.textures.exists(tk.before) && !moment.still) {
+            swap(tk.before);
+            S.time.delayedCall(700, main);
+          } else {
+            main();
+          }
+        }
+
+        /**
+         * The plays by the hand, after a thing put in its site: the second, a thing of the other kind; then the child
+         * plays alone.
+         *
+         * @param {Object} it The thing just put.
+         */
+        function byTheHand(it) {
+          if (guide.left <= 0) {
+            return;
+          }
+          guide.left--;
+          guide.lock = null;
+          if (guide.left > 0) {
+            // A thing of the other kind, still to be played.
+            var next = (lines.guided || {}).next || {};
+            var want = Object.keys(next).filter(function(k) {
+              return items[k] && !!items[k].alive !== !!it.alive && !st.placed[k] && !st.tied[k];
+            })[0];
+            if (!want) {
+              guide.left = 0;
+            } else {
+              guide.want = want;
+              drawDests();
+              speak(next[want][0], function() {
+                nudge(want, next[want][1]);
+              });
+              return;
+            }
+          }
+          guide.want = null;
+          drawDests();
+          speak(lines.lights);
+        }
+      };
+
+      /** @var {Object} The drawings of the destinations of the Nest: the staff with its light, the beat and the frost. */
+      var DEST_ICON = {
+        probe: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 22 15 6" fill="none" stroke="currentColor" ' +
+          'stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="4.5" r="3.2" fill="#ffe08a"/></svg>',
+        seed: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13h5l2-5 3 10 3-8 2 3h5" fill="none" ' +
+          'stroke="#ff8fb3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        aside: '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#a9dcff" stroke-width="2" ' +
+          'stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/><path d="m9.5 3.5 2.5 2 2.5-2M9.5 ' +
+          '20.5l2.5-2 2.5 2"/></g></svg>'
+      };
+
+      /**
+       * A figure of the place walks to a point (who lives here going to her place): it faces where it goes, its feet
+       * keep step, and it faces as asked when it arrives.
+       *
+       * @param {Object} f
+       * @param {Object} to {x, y}
+       * @param {number} [face]
+       * @param {Function} [done]
+       */
+      var stroll = function(f, to, face, done) {
+        var d = distance(f, to);
+        if (d < 4 || moment.still) {
+          f.x = to.x;
+          f.y = to.y;
+          f.facing = face || f.facing;
+          if (done) {
+            done();
+          }
+          return;
+        }
+        f.facing = Math.sign(to.x - f.x) || f.facing;
+        f.moving = true;
+        S.tweens.add({targets: f, x: to.x, y: to.y, duration: d / 150 * 1000, ease: 'Linear', onComplete: function() {
+          f.moving = false;
+          f.facing = face || f.facing;
+          if (done) {
+            done();
+          }
+        }});
       };
 
       /**
@@ -1387,6 +1987,688 @@
             };
           }});
       };
+
+      /* ---------- The rescue of the place: what is alive keeps still, what moves is not ---------- */
+
+      /**
+       * The rescue of a place (the climb): the junk of the Embrollo crosses it, and among it a living being keeps still,
+       * quiet with fear. The child brings their creature to one of them, touching it or dragging the creature there: the
+       * living one notices it and flinches, a thing is only pushed. There, sniffing takes a few seconds while the rest goes
+       * on moving, and daring is at once. Right, the being is set free, does what it does and goes to its corner, where it
+       * stays; wrong, the thing shows what it is, the creature sneezes and the being hides; if the things leave, the round
+       * goes by and its being hides. With no time or with no movement, nothing leaves. Those set free in an earlier play are
+       * in their corners already, and their rounds are not played again.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var freeing = function(id, n, how, run, go) {
+        var lines = n.say || {};
+        var prefix = (n.flag || 'rescued') + '.';
+        var still = moment.still;
+        // With no time, or with no movement, what moves does not leave.
+        var slow = still || !!(T.adapted && T.adapted.notime);
+        var speed = (W + 260) / (n.cross || 10);
+        var smellFor = (n.smell || 3) * 1000;
+        var rounds = n.rounds || [];
+        var win = n.win || Math.floor(rounds.length / 2) + 1;
+        var aliveOf = function(r) {
+          return (r.things || []).filter(function(th) {
+            return th.alive;
+          })[0] || {};
+        };
+        // Each round: set free (now or before), hidden, or still to be played.
+        var done = rounds.map(function(r) {
+          return (run.flags || []).indexOf(prefix + aliveOf(r).id) >= 0 ? true : null;
+        });
+        var now = null;
+        var picked = null;
+        var dragging = false;
+        var sniffing = false;
+        var bar = null;
+        var nudges = [];
+        var said = {};
+        var g = function(th) {
+          return th && th.gender === 'm' ? 'm' : 'f';
+        };
+        var pair = function(byGender, th) {
+          return byGender && !Array.isArray(byGender) ? byGender[g(th)] || byGender.f : byGender;
+        };
+        var speak = function(p, end) {
+          if (p && Array.isArray(p[0])) {
+            // Several lines, one after another.
+            var rest = p.slice(1);
+            speak(p[0], function() {
+              speak(rest.length ? rest : null, end);
+            });
+            return;
+          }
+          if (!p || !p[1]) {
+            if (end) {
+              end();
+            }
+            return;
+          }
+          say(p[0] === 'heroe' ? 'hero' : p[0], p[1], end);
+        };
+        var hush = function() {
+          nudges.forEach(clearTimeout);
+          nudges = [];
+        };
+        var ribbon = function() {
+          goal(how.goal, done.map(function(d) {
+            return d === true;
+          }));
+        };
+
+        /** What the game draws where there is no drawing: a thread of the Embrollo, a stick, an empty snail shell. */
+        var drawn = function(th) {
+          var key = 'being.' + th.id;
+          if (S.textures.exists(key) || !th.draw) {
+            return;
+          }
+          var gr = S.add.graphics();
+          var w = 220;
+          var h = 90;
+          var i;
+          if (th.draw === 'thread') {
+            gr.lineStyle(9, 0x5b3fb8, 1);
+            gr.beginPath();
+            for (i = 0; i <= 40; i++) {
+              var x = 12 + i * 5;
+              var y = 45 + Math.sin(i / 3.2) * 22;
+              if (i) {
+                gr.lineTo(x, y);
+              } else {
+                gr.moveTo(x, y);
+              }
+            }
+            gr.strokePath();
+            gr.lineStyle(3, 0xb9a6ff, 1);
+            gr.strokePath();
+          } else if (th.draw === 'stick') {
+            w = 200;
+            h = 70;
+            gr.lineStyle(14, 0x6b4426, 1).lineBetween(12, 50, 188, 28);
+            gr.lineStyle(7, 0x6b4426, 1).lineBetween(120, 36, 150, 10);
+            gr.lineStyle(3, 0xa47a4f, 1).lineBetween(20, 46, 180, 26);
+            gr.fillStyle(0x4a2e18, 1).fillCircle(70, 42, 5).fillCircle(150, 32, 4);
+          } else {
+            w = 150;
+            h = 140;
+            gr.fillStyle(0xd9b98c, 1).fillCircle(74, 72, 62);
+            gr.lineStyle(7, 0x8a5a30, 1);
+            gr.beginPath();
+            for (i = 0; i <= 60; i++) {
+              var a = i / 60 * Math.PI * 4.2;
+              var r = 4 + i * 0.95;
+              var px = 74 + Math.cos(a) * r;
+              var py = 72 + Math.sin(a) * r;
+              if (i) {
+                gr.lineTo(px, py);
+              } else {
+                gr.moveTo(px, py);
+              }
+            }
+            gr.strokePath();
+            gr.fillStyle(0x3b2616, 1).fillEllipse(118, 112, 40, 26);
+          }
+          gr.generateTexture(key, w, h);
+          gr.destroy();
+        };
+
+        /** A thing of a round, in the place: still where it is, or ready to cross from its side. */
+        var make = function(th) {
+          drawn(th);
+          var at = th.at || [th.from === 'right' ? W + 90 : -90, th.lane || 640];
+          var wait = {};
+          var tall = {};
+          wait[th.id] = at;
+          tall[th.id] = th.alive ? 112 : th.draw === 'thread' ? 70 : 84;
+          var b = S.addBeing({id: th.id, label: th.label, art: th.art}, {wait: wait, tall: tall});
+          // Nothing of it moves by itself: the living one keeps still, quiet with fear.
+          if (b.breath) {
+            b.breath.stop();
+            b.breath = null;
+          }
+          S.size(b, b.y);
+          b.thing = th;
+          b.dir = th.from === 'right' ? -1 : 1;
+          b.lane = at[1];
+          b.phase = Math.random() * 6;
+          b.state = 'wait';
+          b.sprite.setAlpha(1).setVisible(true).setAngle(0);
+          if (th.web) {
+            // Its web, behind it.
+            var web = S.add.graphics().setDepth(b.y - 2);
+            var cx = b.x;
+            var cy = b.y - b.sprite.displayHeight * 0.5;
+            web.lineStyle(1.5, 0xf4f1e8, 0.55);
+            for (var k = 0; k < 8; k++) {
+              var ang = k / 8 * Math.PI * 2;
+              web.lineBetween(cx, cy, cx + Math.cos(ang) * 92, cy + Math.sin(ang) * 92);
+            }
+            [30, 52, 74, 92].forEach(function(rad) {
+              web.strokeCircle(cx, cy, rad);
+            });
+            b.web = web;
+          }
+          return b;
+        };
+
+        /** The creature goes where it is taken, and keeps at the side of the thing it was brought to. */
+        var chase = function(dt) {
+          var b = picked;
+          if (!b || dragging) {
+            return;
+          }
+          var side = S.pet.x < b.x ? -1 : 1;
+          var gx = b.x + side * (b.sprite.displayWidth * 0.5 + 46);
+          var gy = b.y + 10;
+          var gap = Math.hypot(gx - S.pet.x, gy - S.pet.y);
+          if (gap > 14 && !still) {
+            var d = Math.min(gap, 430 * dt);
+            S.pet.x += (gx - S.pet.x) / gap * d;
+            S.pet.y += (gy - S.pet.y) / gap * d;
+            S.pet.facing = Math.sign(gx - S.pet.x) || S.pet.facing;
+            S.pet.moving = true;
+            return;
+          }
+          S.pet.x = still ? gx : S.pet.x;
+          S.pet.y = still ? gy : S.pet.y;
+          S.pet.moving = false;
+          S.pet.facing = Math.sign(b.x - S.pet.x) || S.pet.facing;
+          if (!b.met) {
+            arrive(b);
+          }
+        };
+
+        /** Each frame: what moves crosses the place, and the creature follows the thing it was brought to. */
+        var tick = function(time, dt) {
+          if (!now) {
+            return;
+          }
+          now.movers.forEach(function(b) {
+            if (b.state !== 'wait') {
+              return;
+            }
+            var th = b.thing;
+            if (still && !now.hurry && now.moving) {
+              // With no movement: a step now and then, never sliding.
+              b.clock = (b.clock || 0) + dt;
+              if (b.clock > 1.2) {
+                b.clock = 0;
+                b.x += b.dir * 70;
+              }
+            } else if (now.moving) {
+              b.x += b.dir * speed * dt * (now.hurry ? 3 : 1);
+            }
+            if (slow && !now.hurry && ((b.x > W - 90 && b.dir > 0) || (b.x < 90 && b.dir < 0))) {
+              b.dir = -b.dir;
+            }
+            b.phase += dt;
+            var y = b.lane;
+            var angle = 0;
+            if (th.moves === 'roll') {
+              angle = still ? 0 : (b.x * 1.4) % 360;
+            } else if (th.moves === 'slide') {
+              y += still ? 0 : Math.sin(b.phase * 3) * 6;
+            } else if (th.moves === 'wiggle') {
+              y += still ? 0 : Math.sin(b.phase * 4) * 14;
+              angle = still ? 0 : Math.sin(b.phase * 5) * 12;
+            }
+            b.y = y;
+            S.size(b, b.lane);
+            b.sprite.setPosition(b.x, b.y + (b.lift || 0)).setAngle(angle).setDepth(b.y);
+            if (b.x < -150 || b.x > W + 150) {
+              b.state = 'out';
+              b.sprite.setVisible(false);
+              if (picked === b) {
+                picked = null;
+                hideBar();
+              }
+            }
+          });
+          chase(dt);
+          if (!now.over && now.moving && now.movers.every(function(b) {
+            return b.state === 'out';
+          })) {
+            wentBy();
+          }
+        };
+
+        /** The creature is next to a thing: the living one notices it and flinches; a thing is only pushed. */
+        var arrive = function(b) {
+          b.met = true;
+          if (b.thing.alive) {
+            var sx = b.sprite.scaleX;
+            var sy = b.sprite.scaleY;
+            S.tweens.add({targets: b.sprite, scaleX: sx * 1.08, scaleY: sy * 0.86, duration: still ? 1 : 110, yoyo: true,
+              repeat: 1, onComplete: function() {
+                b.sprite.setScale(sx, sy);
+              }});
+            sound('shiver', 'tap');
+          } else {
+            S.tweens.add({targets: b, lift: -18, duration: still ? 1 : 140, yoyo: true, ease: 'Sine.easeOut'});
+            if (!still) {
+              b.x += b.dir * 16;
+            }
+            sound('tap');
+          }
+          showBar(b);
+          if (!said.time) {
+            said.time = true;
+            speak(lines.time);
+          }
+        };
+
+        /** The two buttons, always in the same place: sniffing, or saying it is the living one. */
+        var showBar = function(b) {
+          hideBar();
+          var daring = pair((n.buttons || {}).dare, b.thing) || '';
+          bar = document.createElement('div');
+          bar.className = 'adventure-choices adventure-rescate';
+          bar.setAttribute('role', 'group');
+          bar.setAttribute('aria-label', b.name);
+          bar.innerHTML = '<button type="button" class="btn btn-main" data-act="smell">' + NOSE + '<span>' +
+            esc(tx((n.buttons || {}).smell || '')) + '</span></button><button type="button" class="btn btn-main" ' +
+            'data-act="dare">' + esc(tx(daring)) + '</button>';
+          moment.layer.querySelector('.stage-ui').appendChild(bar);
+          bar.querySelector('[data-act="smell"]').onclick = function() {
+            smell(b);
+          };
+          bar.querySelector('[data-act="dare"]').onclick = function() {
+            dare(b);
+          };
+          bar.querySelectorAll('button').forEach(function(btn) {
+            btn.disabled = sniffing;
+          });
+        };
+        var hideBar = function() {
+          if (bar) {
+            bar.remove();
+            bar = null;
+          }
+        };
+
+        /** The creature sniffs: it takes a while, and the rest goes on moving; then it says what it smelt. */
+        var smell = function(b) {
+          if (sniffing || !now || now.over || picked !== b) {
+            return;
+          }
+          sniffing = true;
+          hush();
+          run.events.push({n: id, smell: b.id});
+          (bar ? bar.querySelectorAll('button') : []).forEach(function(btn) {
+            btn.disabled = true;
+          });
+          if (!T.cast.act(S.pet, 'smell')) {
+            S.pet.pose = 'smell';
+          }
+          sound('rustle', 'tap');
+          S.time.delayedCall(still ? 400 : smellFor, function() {
+            sniffing = false;
+            S.pet.pose = null;
+            if (!now || now.over || picked !== b || b.state !== 'wait') {
+              return;
+            }
+            var smelt = lines.smelt || {};
+            if (b.thing.alive) {
+              T.cast.act(S.pet, 'happy');
+              S.fxPlay('criatura.estela', S.pet.x, S.pet.y - 50, 170, {depth: S.pet.y + 5});
+              b.sprite.setTint(0xffe7a3);
+              sound('joy', 'heart');
+              speak(pair(smelt.alive, b.thing));
+            } else {
+              if (T.cast.act(S.pet, 'sneeze')) {
+                sound('sneeze', '');
+              }
+              S.fxPlay('criatura.estornudo', S.pet.x + 40, S.pet.y - 40, 160, {depth: S.pet.y + 5});
+              b.sprite.setTint(0xc4e2ff);
+              speak(pair(smelt.not, b.thing));
+            }
+            if (bar) {
+              bar.querySelectorAll('button').forEach(function(btn) {
+                btn.disabled = false;
+              });
+            }
+          });
+        };
+
+        /** «It is alive!»: set free, or the thing shows what it is and the being hides. */
+        var dare = function(b) {
+          if (!now || now.over || picked !== b || b.state !== 'wait') {
+            return;
+          }
+          now.over = true;
+          now.hurry = true;
+          hush();
+          hideBar();
+          run.events.push({n: id, dare: b.id});
+          var th = b.thing;
+          picked = null;
+          if (th.alive) {
+            setFree(b, function() {
+              speak(th.say, function() {
+                closeRound(true);
+              });
+            });
+            return;
+          }
+          show(b);
+          if (T.cast.act(S.pet, 'sneeze')) {
+            sound('sneeze', '');
+          }
+          speak(th.say, function() {
+            hide(now.alive, function() {
+              closeRound(false);
+            });
+          });
+        };
+
+        /** The living being set free: it does what it does, and goes to its corner, where it stays. */
+        var setFree = function(b, then) {
+          var th = b.thing;
+          b.state = 'free';
+          b.sprite.clearTint();
+          S.cheer(true);
+          var toCorner = function() {
+            var c = th.corner || [b.x, b.y];
+            if (b.web) {
+              S.tweens.add({targets: b.web, alpha: 0, duration: still ? 1 : 600});
+            }
+            S.jump(b, c[0], c[1], null, function() {
+              b.state = 'home';
+              b.home = {x: c[0], y: c[1]};
+            });
+            then();
+          };
+          if (still) {
+            toCorner();
+            return;
+          }
+          var sx = b.sprite.scaleX;
+          var sy = b.sprite.scaleY;
+          if (th.free === 'unroll') {
+            // It unrolls: low, then up and out.
+            b.sprite.setScale(sx * 1.05, sy * 0.6);
+            S.tweens.add({targets: b.sprite, scaleX: sx, scaleY: sy * 1.2, duration: 650, ease: 'Back.easeOut',
+              yoyo: false, onComplete: function() {
+                S.tweens.add({targets: b.sprite, scaleY: sy, duration: 260, onComplete: toCorner});
+              }});
+            S.sparks.explode(8, b.x, b.y - b.sprite.displayHeight * 0.6);
+          } else if (th.free === 'open') {
+            S.tweens.add({targets: b.sprite, scaleX: sx * 1.25, scaleY: sy * 1.25, duration: 380, yoyo: true,
+              ease: 'Sine.easeOut', onComplete: toCorner});
+            S.hearts.explode(6, b.x, b.y - b.sprite.displayHeight * 0.7);
+          } else {
+            // It walks away: little steps.
+            S.tweens.add({targets: b, lift: -10, duration: 120, yoyo: true, repeat: 3, onComplete: toCorner});
+          }
+        };
+
+        /** A thing dared on shows what it is: it crumbles, falls, stops, comes loose or is seen empty. */
+        var show = function(b) {
+          var th = b.thing;
+          b.state = 'shown';
+          var fade = function(delay) {
+            S.tweens.add({targets: b.sprite, alpha: 0, delay: still ? 0 : delay, duration: still ? 1 : 500,
+              onComplete: function() {
+                b.sprite.setVisible(false);
+              }});
+          };
+          if (th.shows === 'crumble') {
+            S.dust.setDepth(b.y + 2);
+            S.dust.emitParticleAt(b.x, b.y - 20, still ? 3 : 14);
+            S.tweens.add({targets: b.sprite, scaleX: b.sprite.scaleX * 0.4, scaleY: b.sprite.scaleY * 0.2,
+              duration: still ? 1 : 600});
+            fade(300);
+          } else if (th.shows === 'fall') {
+            S.tweens.add({targets: b.sprite, y: b.sprite.y + 70, duration: still ? 1 : 500, ease: 'Quad.easeIn',
+              onComplete: function() {
+                S.splash.explode(still ? 3 : 12, b.sprite.x, b.sprite.y);
+              }});
+            fade(500);
+          } else if (th.shows === 'loose') {
+            S.tweens.add({targets: b.sprite, angle: 90, y: b.sprite.y + 24, duration: still ? 1 : 500});
+            fade(900);
+          } else {
+            // It stops, and lies there: it is only a thing.
+            b.sprite.setAngle(0);
+            fade(2200);
+          }
+        };
+
+        /** The being of the round hides: it shrinks into the grass. */
+        var hide = function(b, then) {
+          b.state = 'hid';
+          S.emote(b, '…');
+          S.tweens.add({targets: b.sprite, alpha: 0, scaleY: b.sprite.scaleY * 0.5, delay: still ? 0 : 500,
+            duration: still ? 1 : 700, onComplete: function() {
+              b.sprite.setVisible(false);
+              if (b.web) {
+                b.web.setVisible(false);
+              }
+            }});
+          speak(lines.hid, then);
+        };
+
+        /** The things left the place: the round goes by, and its being hides. */
+        var wentBy = function() {
+          now.over = true;
+          hush();
+          hideBar();
+          picked = null;
+          run.events.push({n: id, gone: now.round.id});
+          hide(now.alive, function() {
+            closeRound(false);
+          });
+        };
+
+        /** A round over: the next one, or the end. */
+        var closeRound = function(free) {
+          done[now.index] = free;
+          ribbon();
+          var old = now;
+          setTimeout(function() {
+            old.movers.concat([old.alive]).forEach(function(b) {
+              if (b.state !== 'home' && b.state !== 'free') {
+                b.sprite.setVisible(false);
+                b.state = 'out';
+                if (b.web) {
+                  b.web.setVisible(false);
+                }
+              }
+            });
+          }, still ? 0 : 1200);
+          var next = done.indexOf(null);
+          if (next < 0) {
+            setTimeout(finish, still ? 0 : 900);
+            return;
+          }
+          setTimeout(function() {
+            if (ended || gone || !moment) {
+              return;
+            }
+            speak(lines.round, function() {
+              start(next, true);
+            });
+          }, still ? 0 : 1300);
+        };
+
+        /** A round: its things come, and the living one keeps still among them. */
+        var start = function(i, moving) {
+          var r = rounds[i];
+          var things = (r.things || []).map(make);
+          now = {index: i, round: r, things: things, over: false, hurry: false, moving: !!moving,
+            alive: things.filter(function(b) {
+              return b.thing.alive;
+            })[0], movers: things.filter(function(b) {
+              return !b.thing.alive;
+            })};
+          picked = null;
+          S.touchable = ['wait'];
+          state.phase = 'explore';
+          S.last = S.time.now;
+          S.pet.mode = 'still';
+          if (moving) {
+            guideRound();
+          }
+        };
+
+        /** The guide, in three steps: a hand on the creature (it can be dragged), the order in other words, the hand again. */
+        var guideRound = function() {
+          hush();
+          nudges.push(setTimeout(function() {
+            if (now && !now.over && !picked && S.handAt) {
+              S.handAt(S.pet.x, S.pet.y - 60, 4500);
+            }
+          }, 8000));
+          nudges.push(setTimeout(function() {
+            if (now && !now.over && !picked) {
+              speak((lines.play || [])[1]);
+            }
+          }, 16000));
+          nudges.push(setTimeout(function() {
+            if (now && !now.over && !picked && S.handAt) {
+              S.handAt(S.pet.x, S.pet.y - 60, 6000);
+            }
+          }, 24000));
+        };
+
+        /** The end: those set free in their corners, what it counts, and on when the child says so. */
+        var finish = function() {
+          now = null;
+          hush();
+          S.onTick = null;
+          S.onPress = null;
+          S.onDrag = null;
+          S.onRelease = null;
+          S.mode = null;
+          state.phase = 'busy';
+          var free = done.filter(function(d) {
+            return d === true;
+          }).length;
+          var won = free >= win;
+          S.pet.mode = 'follow';
+          rounds.forEach(function(r, i) {
+            var b = S.beings[aliveOf(r).id];
+            if (done[i] === true && b) {
+              S.time.delayedCall(still ? 0 : i * 260, function() {
+                S.hop(b);
+                S.sparks.explode(still ? 2 : 6, b.x, b.y - 40);
+              });
+            }
+          });
+          if (won) {
+            S.cheer(true);
+          }
+          S.tally = {text: t('app_adventure_tally_rescue', {saved: free, of: rounds.length}), dots: free, knot: false};
+          speak(won ? lines.won : lines.short, function() {
+            var stay = document.createElement('div');
+            stay.className = 'adventure-choices adventure-seguir';
+            stay.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
+            moment.layer.querySelector('.stage-ui').appendChild(stay);
+            var btn = stay.querySelector('button');
+            btn.focus();
+            btn.onclick = function() {
+              stay.remove();
+              go(won ? n.won : n.short || n.won);
+            };
+          });
+        };
+
+        // Those set free before are in their corners already.
+        rounds.forEach(function(r, i) {
+          if (done[i] === true) {
+            var b = make(aliveOf(r));
+            var c = aliveOf(r).corner || [b.x, b.y];
+            b.x = c[0];
+            b.y = c[1];
+            b.home = {x: c[0], y: c[1]};
+            S.size(b, b.y);
+            b.sprite.setPosition(b.x, b.y).setDepth(b.y);
+            b.state = 'home';
+            if (b.web) {
+              b.web.setVisible(false);
+            }
+          }
+        });
+        S.spots = {};
+        S.touchable = ['wait'];
+        S.mode = {kind: 'freeing'};
+        S.onTick = tick;
+        // Touching a thing takes the creature there; the creature itself can be dragged to one.
+        S.onPress = function(x, y, b) {
+          if (!now || now.over) {
+            return;
+          }
+          if (b && now.things.indexOf(b) >= 0) {
+            if (b !== picked) {
+              hush();
+              picked = b;
+              b.met = false;
+              hideBar();
+            }
+            return;
+          }
+          if (Math.hypot(x - S.pet.x, y - (S.pet.y - 40)) < 80) {
+            dragging = true;
+            picked = null;
+            hideBar();
+            hush();
+          }
+        };
+        S.onDrag = function(x, y) {
+          if (!dragging) {
+            return;
+          }
+          S.pet.x = x;
+          S.pet.y = y + 30;
+          S.pet.moving = true;
+        };
+        S.onRelease = function(x, y) {
+          if (!dragging) {
+            return;
+          }
+          dragging = false;
+          S.pet.moving = false;
+          var b = S.beingAt(x, y) || S.beingAt(S.pet.x, S.pet.y - 40);
+          if (b && now && !now.over && now.things.indexOf(b) >= 0) {
+            picked = b;
+            b.met = false;
+          }
+        };
+        ribbon();
+        verbButton(false);
+        var first = done.indexOf(null);
+        if (first < 0) {
+          // Every being lives in the clearing already.
+          finish();
+          return;
+        }
+        state.phase = 'busy';
+        start(first, false);
+        state.phase = 'busy';
+        speak(lines.start, function() {
+          speak(lines.sense, function() {
+            speak((lines.play || [])[0], function() {
+              now.moving = true;
+              state.phase = 'explore';
+              S.last = S.time.now;
+              guideRound();
+            });
+          });
+        });
+      };
+
+      /** @var {string} The nose of the creature, on its button. */
+      var NOSE = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" ' +
+        'stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c-1 4-4 8-4 12a4 4 0 0 0 8 0c0-4-3-8-4-12z"/>' +
+        '<path d="M10 16.5h.01M14 16.5h.01"/></svg>';
 
       /* ---------- Someone hiding: trails, a bet and a name ---------- */
 
@@ -2299,6 +3581,21 @@
                   if (url && !L.textures.exists('being.' + it.id)) {
                     L.load.image('being.' + it.id, url);
                   }
+                  // The drawings of its trick (the Nest with destinations).
+                  [(it.trick || {}).art, (it.trick || {}).before].forEach(function(key) {
+                    if (key && T.artUrl([key]) && !L.textures.exists(key)) {
+                      L.load.image(key, T.artUrl([key]));
+                    }
+                  });
+                });
+                // The things of each round of a rescue.
+                (node.rounds || []).forEach(function(r) {
+                  (r.things || []).forEach(function(th) {
+                    var pic = th.art ? T.artUrl([th.art]) : '';
+                    if (pic && !L.textures.exists('being.' + th.id)) {
+                      L.load.image('being.' + th.id, pic);
+                    }
+                  });
                 });
                 // The trails of a search, closed and opened, and the bushes it hides in, each in its layer.
                 if (node.type === 'hunt') {
@@ -3342,12 +4639,23 @@
             return;
           }
           if (state.phase !== 'explore' || !S.mode) {
+            // A thing touched while something is said or done, in a game of the place, is kept a moment and taken when
+            // the place is free: a child taps the next thing while the druid is still speaking, and nothing happened.
+            if (S.mode && ['freeing', 'nest', 'hunt'].indexOf(S.mode.kind) >= 0) {
+              S.pendingTouch = {x: pointer.worldX, y: pointer.worldY, at: Date.now()};
+            }
             return;
           }
+          S.pendingTouch = null;
           S.last = S.time.now;
           var x = pointer.worldX;
           var y = pointer.worldY;
           var b = S.beingAt(x, y);
+          // The rescue: a thing touched takes the creature there; the creature itself can be dragged.
+          if (S.onPress && S.mode.kind === 'freeing') {
+            S.onPress(x, y, b);
+            return;
+          }
           // Where the place itself is touched (the trails of someone hiding), the play says what was touched.
           if (S.onTouchAt && S.mode.kind === 'hunt') {
             S.onTouchAt(x, y);
@@ -3357,7 +4665,7 @@
           if (S.onTouch && S.mode.kind === 'nest') {
             if (b) {
               S.onTouch(b);
-            } else {
+            } else if (!(S.onNestPlace && S.onNestPlace(x, y))) {
               S.walkTo(P.onGround(place, x, y), null);
             }
             return;
@@ -3377,7 +4685,30 @@
           }
           S.walkTo(P.onGround(place, x, y), null);
         });
+        // The touch kept while the place was busy, done as soon as it is free (within three seconds).
+        S.events.on('update', function() {
+          var pt = S.pendingTouch;
+          if (!pt || state.phase !== 'explore' || !S.mode) {
+            return;
+          }
+          S.pendingTouch = null;
+          if (Date.now() - pt.at > 3000) {
+            return;
+          }
+          S.last = S.time.now;
+          var hit = S.beingAt(pt.x, pt.y);
+          if (S.onPress && S.mode.kind === 'freeing' && hit) {
+            S.onPress(pt.x, pt.y, hit);
+          } else if (S.onTouchAt && S.mode.kind === 'hunt') {
+            S.onTouchAt(pt.x, pt.y);
+          } else if (S.onTouch && S.mode.kind === 'nest' && hit) {
+            S.onTouch(hit);
+          }
+        });
         S.input.on('pointermove', function(pointer) {
+          if (S.onDrag && pointer.isDown) {
+            S.onDrag(pointer.worldX, pointer.worldY);
+          }
           var p = S.press;
           if (!p || !pointer.isDown) {
             return;
@@ -3410,6 +4741,9 @@
           }
         });
         var release = function(pointer) {
+          if (S.onRelease) {
+            S.onRelease(pointer.worldX, pointer.worldY);
+          }
           var p = S.press;
           S.press = null;
           if (!p) {
@@ -3540,6 +4874,10 @@
           S.emotes.forEach(function(em) {
             em.bubble.setPosition(em.who.sprite.x, em.who.sprite.y - em.who.sprite.displayHeight - 30 - em.rise);
           });
+          // What a play moves by itself each frame (what is in the hands, what crosses the place).
+          if (S.onTick) {
+            S.onTick(time, dt);
+          }
           // The camera: if the place is wider than the screen, it follows what happens, softly.
           var cam = S.cameras.main;
           var view = cam.worldView;

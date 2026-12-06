@@ -29,8 +29,11 @@ final class climb {
     /** @var string Prefix of the plugin tables. */
     private const T = 'local_oksigeniatesape_';
 
-    /** @var int Gems of a lantern lit, the same for everybody. */
+    /** @var int Gems of a lantern lit, the same for everybody, where the mission does not say how many. */
     private const LANTERN_GEMS = 5;
+
+    /** @var int The most gems a lantern of a mission can give: the first paint of the camp. */
+    private const LANTERN_GEMS_MAX = 10;
 
 
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
@@ -178,7 +181,7 @@ final class climb {
         engine::one_at_a_time((int) $char->id, function () use ($DB, $char, $courseid, $chapter, $member, $mission, $now) {
             $transaction = $DB->start_delegated_transaction();
             if (!self::paid($char, $courseid, $chapter)) {
-                engine::gems($member, self::LANTERN_GEMS, 'lantern', 0, 0, (int) $chapter->id, $now);
+                engine::gems($member, self::lantern_gems($mission), 'lantern', 0, 0, (int) $chapter->id, $now);
             }
             $verb = (string) ($mission->data['climb']['lantern']['verb'] ?? '');
             foreach (array_filter(['lantern' => $chapter->code, 'verb' => $verb]) as $kind => $code) {
@@ -281,6 +284,18 @@ final class climb {
         $look['skin'] = $skin;
         characters::update_look($char, $look, $char->lineage ?? null);
         return self::state($courseid, $userid);
+    }
+
+    /**
+     * The gems a lantern lit gives: what the mission says (`climb.gems.from.lantern`), up to the first paint of the camp
+     * (a place with fewer plays gives them here, so that everybody can paint on the first day), or else the usual ones.
+     *
+     * @param \stdClass $mission
+     * @return int
+     */
+    public static function lantern_gems(\stdClass $mission): int {
+        $said = $mission->data['climb']['gems']['from']['lantern'] ?? null;
+        return is_numeric($said) ? max(0, min(self::LANTERN_GEMS_MAX, (int) $said)) : self::LANTERN_GEMS;
     }
 
     /**

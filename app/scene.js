@@ -1137,6 +1137,8 @@
         huntList(n);
       } else if (n.type === 'duel') {
         duelList(n);
+      } else if (n.type === 'rescue') {
+        rescueList(n);
       } else if (n.type === 'ending') {
         ending(n);
       }
@@ -1355,6 +1357,78 @@
         });
       };
       draw();
+    }
+
+    /**
+     * The rescue, as a list: one round after another, its three things, each with sniffing (the creature says what it
+     * smells) and «It is alive!». Right, the being is set free; wrong, it hides. Nothing leaves: no time. Those set free
+     * in an earlier play are not asked again. The same events as in the place.
+     *
+     * @param {Object} n
+     */
+    function rescueList(n) {
+      var prefix = (n.flag || 'rescued') + '.';
+      var rounds = n.rounds || [];
+      var win = n.win || Math.floor(rounds.length / 2) + 1;
+      var buttons = n.buttons || {};
+      var smelt = (n.say || {}).smelt || {};
+      var alive = function(r) {
+        return (r.things || []).filter(function(th) {
+          return th.alive;
+        })[0] || {};
+      };
+      var free = rounds.filter(function(r) {
+        return run.flags.indexOf(prefix + alive(r).id) >= 0;
+      }).length;
+      var left = rounds.filter(function(r) {
+        return run.flags.indexOf(prefix + alive(r).id) < 0;
+      });
+      var byGender = function(v, th) {
+        return v && !Array.isArray(v) && typeof v === 'object' ? v[th.gender === 'm' ? 'm' : 'f'] || v.f : v;
+      };
+      var body = show('<p class="scene-prompt">' + esc(tx(n.goal || '')) + '</p><div class="list-play" data-list></div>' +
+        '<div data-out></div>');
+      var box = body.querySelector('[data-list]');
+      var out = body.querySelector('[data-out]');
+      var round = function(i) {
+        if (i >= left.length) {
+          go(free >= win ? n.won : n.short || n.won);
+          return;
+        }
+        var r = left[i];
+        box.innerHTML = (r.things || []).map(function(th) {
+          var pic = T.artUrl([th.art || '']);
+          return '<div class="list-row"><span class="list-name">' + (pic ? '<img src="' + esc(pic) + '" alt="">' : '') +
+            esc(tx(th.label || th.id)) + '</span><button type="button" class="btn btn-soft" data-smell="' + esc(th.id) + '">' +
+            esc(tx(buttons.smell || '')) + '</button><button type="button" class="btn btn-main" data-dare="' + esc(th.id) +
+            '">' + esc(tx(byGender(buttons.dare, th) || '')) + '</button></div>';
+        }).join('');
+        var thing = function(tid) {
+          return (r.things || []).filter(function(th) {
+            return th.id === tid;
+          })[0];
+        };
+        box.querySelectorAll('[data-smell]').forEach(function(b) {
+          b.onclick = function() {
+            var th = thing(b.dataset.smell);
+            run.events.push({n: run.node, smell: th.id});
+            b.disabled = true;
+            out.innerHTML = listLine(byGender(th.alive ? smelt.alive : smelt.not, th));
+          };
+        });
+        box.querySelectorAll('[data-dare]').forEach(function(b) {
+          b.onclick = function() {
+            var th = thing(b.dataset.dare);
+            run.events.push({n: run.node, dare: th.id});
+            if (th.alive) {
+              free++;
+            }
+            out.innerHTML = listLine(th.say) + (th.alive ? '' : listLine((n.say || {}).hid));
+            round(i + 1);
+          };
+        });
+      };
+      round(0);
     }
 
     /**

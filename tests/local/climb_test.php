@@ -119,6 +119,54 @@ final class climb_test extends \advanced_testcase {
         $this->assertSame(1, $DB->count_records(self::T . 'found', ['kind' => 'mark', 'code' => 'next=12']));
     }
 
+    public function test_the_slice_is_played_whole_and_its_lantern_gives_the_first_paint(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->setAdminUser();
+        $dg = $this->getDataGenerator();
+        $course = $dg->create_course();
+        regions::save($course->id, ['enabled' => 1, 'weeklycap' => 0]);
+        $mission = missions::install($course->id, 'porcion', 'valley', 'es');
+        $scenes = $DB->get_records_menu(self::T . 'scene', ['missionid' => $mission->id], 'code', 'code, id');
+        $this->assertSame(['L1-nido', 'L1-rescate'], array_keys($scenes));
+        $user = $dg->create_and_enrol($course, 'student');
+        $char = characters::create($user->id, 'scout', 'm');
+        engine::member($char, $course->id);
+        $this->setUser($user);
+        $play = fn($code, $events) => scenes::play($course->id, $user->id, (int) $scenes[$code], $events, null);
+        // The Nest: two plays by the hand (the acorn, then the bubble), with free lights, and the four of the child.
+        $nest = [['n' => 'nido', 'verb' => 'bellota'], ['n' => 'nido', 'probe' => 'bellota'],
+            ['n' => 'nido', 'leave' => 'bellota', 'to' => 'seed'], ['n' => 'nido', 'probe' => 'burbuja'],
+            ['n' => 'nido', 'leave' => 'burbuja', 'to' => 'aside']];
+        foreach (['lombriz', 'cristal', 'rana', 'lombriz'] as $id) {
+            $nest[] = ['n' => 'nido', 'probe' => $id];
+        }
+        $nest[] = ['n' => 'nido', 'leave' => 'cristal', 'to' => 'aside'];
+        $nest[] = ['n' => 'nido', 'leave' => 'lombriz', 'to' => 'seed'];
+        $nest[] = ['n' => 'nido', 'leave' => 'rana', 'to' => 'seed'];
+        $this->assertSame('success', $play('L1-nido', $nest)['outcome']);
+        $this->assertSame(1, (int) $DB->get_field(self::T . 'char', 'creaturestage', ['id' => $char->id]));
+        // The rescue, with one being set free: half asleep, and the path goes on all the same.
+        $short = $play('L1-rescate', [['n' => 'rescate', 'dare' => 'gota'], ['n' => 'rescate', 'smell' => 'helecho'],
+            ['n' => 'rescate', 'dare' => 'helecho'], ['n' => 'rescate', 'gone' => 't3']]);
+        $this->assertSame('faltan', $short['ending']);
+        $state = climb::state($course->id, $user->id);
+        $this->assertSame(['L1-nido', 'L1-rescate'], array_column($state['scenes'], 'code'));
+        $this->assertSame([true, true], array_column($state['scenes'], 'done'));
+        // Played again, the fern lives in the clearing already: only the two left; with the spider, most are back.
+        $again = $play('L1-rescate', [['n' => 'rescate', 'dare' => 'arana'], ['n' => 'rescate', 'dare' => 'casa']]);
+        $this->assertSame('vuelven', $again['ending']);
+        // No gems for the rescue: the lantern gives the ten of the first paint, once, and the camp paints.
+        $before = climb::state($course->id, $user->id)['gems'];
+        $this->assertSame(0, (int) $DB->get_field_sql('SELECT COALESCE(SUM(amount), 0) FROM {' . self::T . "ledger}
+            WHERE charid = ? AND resource = 'gems' AND reason = 'scene'", [$char->id]));
+        $state = climb::light($course->id, $user->id);
+        $this->assertTrue($state['paid']);
+        $this->assertSame($before + 10, $state['gems']);
+        $this->assertSame($before + 10, climb::light($course->id, $user->id)['gems']);
+        $this->assertSame($before, climb::paint($course->id, $user->id, 'paint-moss')['gems']);
+    }
+
     public function test_a_hero_is_chosen_on_the_path(): void {
         global $DB;
         $this->resetAfterTest();

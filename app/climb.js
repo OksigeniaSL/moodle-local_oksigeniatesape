@@ -58,7 +58,11 @@
       'fill-opacity=".35"/><path d="M3 9c1-1.5 2-1.5 3 0M18 7c1-1.5 2-1.5 3 0M10 5c1-1.5 2-1.5 3 0"/></svg>',
     duel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">' +
       '<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1z"/><path d="M12 6v14M6 9h3M6 12h3M15 9h3M15 12h3"/>' +
-      '</svg>'
+      '</svg>',
+    // The rescue: a sprout set free, between two bits of junk.
+    rescue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+      'stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-6 6-6 0 4-3 6-6 6zM12 15c0-3-2-5-5-5 0 3 2 5 5 5z" ' +
+      'fill="currentColor" fill-opacity=".35"/><path d="M3 20l3-2M21 20l-3-2"/></svg>'
   };
 
   /** @var {string} The drawn hand that shows where to touch. */
@@ -1179,7 +1183,7 @@
         return;
       }
       var how = s.done ? 'hecha' : s === now ? 'ahora' : 'luego';
-      var sign = SVG[/nido/.test(s.code) ? 'nest' : /duelo/.test(s.code) ? 'duel' : 'hunt'];
+      var sign = SVG[/nido/.test(s.code) ? 'nest' : /duelo/.test(s.code) ? 'duel' : /rescate/.test(s.code) ? 'rescue' : 'hunt'];
       var b = mark(v.map, 'pl-piedra ' + how, where, s.title + (s.done ? t('app_climb_done') : s === now ?
         t('app_climb_now') : ''), sign);
       b.onclick = function() {

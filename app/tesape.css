@@ -15568,3 +15568,29 @@ body.adapt-still .map .asleep.waking {
 @keyframes adventure-senala { 50% { transform: translate(-8px, -8px); } }
 @media (prefers-reduced-motion: reduce) { .adventure-mano { animation: none; } }
 .adapt-still .adventure-mano { animation: none; }
+
+/* The three destinations of the Nest (the staff, the nest and the stone): a drawing and a word over their place, always
+   in the same place; lit while there is a thing in the hands that can go there. */
+.adventure-destino { position: fixed; z-index: 40; transform: translate(-50%, -100%); display: inline-flex; align-items: center;
+  gap: 8px; min-height: 56px; min-width: 56px; padding: 8px 16px; border: 2px solid rgba(255, 241, 189, .35);
+  border-radius: 28px; background: rgba(15, 33, 49, .78); color: #fff7e0; font: 700 1.05rem/1.1 Lexend, sans-serif;
+  opacity: .55; cursor: pointer; transition: opacity .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.adventure-destino svg { width: 28px; height: 28px; flex: 0 0 auto; }
+.adventure-destino.on { opacity: 1; border-color: #ffc857;
+  box-shadow: 0 0 0 4px rgba(255, 200, 87, .25), 0 6px 18px rgba(0, 0, 0, .35); }
+.adventure-destino:focus-visible { outline: 3px solid #fff1bd; outline-offset: 2px; }
+.adventure-destino.lejos { border-style: dashed; }
+.adventure-luces { display: inline-flex; gap: 4px; }
+.adventure-luces i { width: 10px; height: 10px; border-radius: 50%; background: rgba(255, 241, 189, .2);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 241, 189, .5); }
+.adventure-luces i.on { background: #ffe08a; box-shadow: 0 0 6px #ffc857; }
+.adventure-destino.tiembla { animation: adventure-tiembla .45s ease; }
+@keyframes adventure-tiembla { 25% { transform: translate(calc(-50% - 6px), -100%); }
+  75% { transform: translate(calc(-50% + 6px), -100%); } }
+@media (prefers-reduced-motion: reduce) { .adventure-destino { transition: none; } .adventure-destino.tiembla { animation: none; } }
+.adapt-still .adventure-destino.tiembla { animation: none; }
+/* The two buttons of the rescue: sniffing (with the nose) and «It is alive!», at the bottom on the left, out of the way
+   of what crosses the place. */
+.adventure-choices.adventure-rescate { left: max(16px, env(safe-area-inset-left)); transform: none; }
+.adventure-rescate .btn { display: inline-flex; align-items: center; gap: 8px; }
+.adventure-rescate .btn svg { width: 24px; height: 24px; }

@@ -1,0 +1,368 @@
+{
+ "id": "L1-rescate",
+ "mission": "porcion",
+ "chapter": "claro",
+ "title": "El rescate del claro",
+ "step": 0,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 3,
+ "start": "rescate",
+ "nodes": {
+  "rescate": {
+   "type": "rescue",
+   "objective": "SV-01",
+   "image": "scene.claro-abierto",
+   "sight": "El claro sin la semilla, con el nido vacío; trastos del Embrollo que cruzan rodando y resbalando; entre ellos, quieto, un ser vivo",
+   "goal": "Rescata a los seres vivos",
+   "win": 2,
+   "flag": "rescued",
+   "cross": 10,
+   "smell": 3,
+   "druid": [
+    1112,
+    566
+   ],
+   "buttons": {
+    "smell": "Olfatear",
+    "dare": {
+     "f": "¡Está viva!",
+     "m": "¡Está vivo!"
+    }
+   },
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "¡El Embrollo ha soltado sus trastos por el claro!"
+     ],
+     [
+      "druida-mayor",
+      "Entre ellos hay seres vivos, quietos de miedo. ¡Encuéntralos!"
+     ]
+    ],
+    "sense": [
+     "druida-mayor",
+     "Tu criatura ya olfatea: te dice si algo está vivo."
+    ],
+    "play": [
+     [
+      "druida-mayor",
+      "Toca uno y tu criatura irá a su lado."
+     ],
+     [
+      "druida-mayor",
+      "Toca el que creas que está vivo."
+     ]
+    ],
+    "time": [
+     "druida-mayor",
+     "Olfatear tarda un poco. Si lo ves claro, atrévete."
+    ],
+    "smelt": {
+     "alive": {
+      "f": [
+       "druida-mayor",
+       "Se alegra: está viva."
+      ],
+      "m": [
+       "druida-mayor",
+       "Se alegra: está vivo."
+      ]
+     },
+     "not": {
+      "f": [
+       "druida-mayor",
+       "Estornuda: no está viva."
+      ],
+      "m": [
+       "druida-mayor",
+       "Estornuda: no está vivo."
+      ]
+     }
+    },
+    "round": [
+     "druida-mayor",
+     "¡Ahí vienen más trastos!"
+    ],
+    "hid": [
+     "druida-mayor",
+     "El ser vivo se ha escondido. Otra vez será."
+    ],
+    "won": [
+     "druida-mayor",
+     "¡Han vuelto! El claro despierta."
+    ],
+    "short": [
+     "druida-mayor",
+     "Aún quedan seres escondidos. Vuelve a buscarlos."
+    ]
+   },
+   "rounds": [
+    {
+     "id": "t1",
+     "things": [
+      {
+       "id": "arana",
+       "label": "La araña",
+       "gender": "f",
+       "alive": true,
+       "art": "being.arana",
+       "at": [
+        452,
+        604
+       ],
+       "web": true,
+       "free": "walk",
+       "corner": [
+        182,
+        548
+       ],
+       "say": [
+        "druida-mayor",
+        "Quieta, pero viva: espera a que algo se pegue a su tela."
+       ]
+      },
+      {
+       "id": "hoja",
+       "label": "La hoja seca",
+       "gender": "f",
+       "alive": false,
+       "art": "thing.hojaseca",
+       "lane": 690,
+       "from": "left",
+       "moves": "roll",
+       "shows": "crumble",
+       "say": [
+        "druida-mayor",
+        "La hoja seca rueda con el aire. No está viva."
+       ]
+      },
+      {
+       "id": "gota",
+       "label": "La gota",
+       "gender": "f",
+       "alive": false,
+       "art": "thing.gota",
+       "lane": 500,
+       "from": "right",
+       "moves": "slide",
+       "shows": "fall",
+       "say": [
+        "druida-mayor",
+        "La gota resbala, pero no está viva."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t2",
+     "things": [
+      {
+       "id": "helecho",
+       "label": "El helecho",
+       "gender": "m",
+       "alive": true,
+       "art": "being.helecho",
+       "at": [
+        1000,
+        604
+       ],
+       "free": "unroll",
+       "corner": [
+        612,
+        470
+       ],
+       "say": [
+        "druida-mayor",
+        "Es una planta: no anda, pero crece y se alimenta."
+       ]
+      },
+      {
+       "id": "piedra",
+       "label": "La piedrecita",
+       "gender": "f",
+       "alive": false,
+       "art": "thing.piedra",
+       "lane": 690,
+       "from": "right",
+       "moves": "roll",
+       "shows": "stop",
+       "say": [
+        "druida-mayor",
+        "La piedrecita rueda cuesta abajo. No está viva."
+       ]
+      },
+      {
+       "id": "hilo",
+       "label": "El hilo del Embrollo",
+       "gender": "m",
+       "alive": false,
+       "draw": "thread",
+       "lane": 500,
+       "from": "left",
+       "moves": "wiggle",
+       "shows": "loose",
+       "say": [
+        "druida-mayor",
+        "Es un hilo del Embrollo. Se retuerce, y no vive."
+       ]
+      }
+     ]
+    },
+    {
+     "id": "t3",
+     "things": [
+      {
+       "id": "flor",
+       "label": "La flor",
+       "gender": "f",
+       "alive": true,
+       "art": "being.floramarilla",
+       "at": [
+        860,
+        604
+       ],
+       "free": "open",
+       "corner": [
+        1290,
+        640
+       ],
+       "say": [
+        "druida-mayor",
+        "Las plantas no andan, y están vivas."
+       ]
+      },
+      {
+       "id": "palito",
+       "label": "El palito",
+       "gender": "m",
+       "alive": false,
+       "draw": "stick",
+       "lane": 690,
+       "from": "left",
+       "moves": "roll",
+       "shows": "stop",
+       "say": [
+        "druida-mayor",
+        "Al palito lo empuja el aire. No está vivo."
+       ]
+      },
+      {
+       "id": "casa",
+       "label": "La casa vacía",
+       "gender": "f",
+       "alive": false,
+       "draw": "shell",
+       "lane": 500,
+       "from": "right",
+       "moves": "roll",
+       "shows": "empty",
+       "say": [
+        "druida-mayor",
+        "Es la casa vacía de un caracol. No está viva."
+       ]
+      }
+     ]
+    }
+   ],
+   "won": "vuelven",
+   "short": "faltan"
+  },
+  "vuelven": {
+   "type": "ending",
+   "outcome": "success",
+   "sight": "Los seres rescatados, cada uno en su rincón del claro; el claro despierta"
+  },
+  "faltan": {
+   "type": "ending",
+   "outcome": "partial",
+   "sight": "Los seres rescatados, en su rincón; los que faltan siguen escondidos"
+  }
+ },
+ "code": "L1-rescate",
+ "adventure": {
+  "place": "claro-abierto",
+  "title": "El rescate del claro",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    470
+   ],
+   [
+    620,
+    468
+   ],
+   [
+    1060,
+    450
+   ],
+   [
+    1440,
+    470
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   982,
+   772
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1112,
+    566
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.dwarf.{form}.3",
+   "healer": "storyheroes.healer.dwarf.{form}.3",
+   "scout": "storyheroes.scout.dwarf.{form}.3",
+   "protector": "storyheroes.protector.dwarf.{form}.3"
+  },
+  "cast": {
+   "lombriz": "lombriz",
+   "seta": "seta",
+   "musgo": "musgo",
+   "bellota": "bellota",
+   "rana": "rana",
+   "cristal": "cristal",
+   "pluma": "pluma",
+   "burbuja": "burbuja",
+   "caracol": "caracol",
+   "moho": "moho"
+  },
+  "nodes": {
+   "rescate": {
+    "play": "freeing",
+    "goal": "Rescata a los seres vivos",
+    "hero": [
+     982,
+     772
+    ],
+    "nest": [
+     540,
+     543,
+     888,
+     714
+    ]
+   }
+  }
+ }
+}

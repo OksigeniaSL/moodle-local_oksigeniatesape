@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.259.0 (2026-12-06)
+
+- The short slice of the climb sample, mission `porcion` («La primera linterna: la porción»; art pack `mission-porcion`
+  v1, with its new voices, the tricks of three things and the drawings of the rescue): the same first minute, the Nest
+  with five things, the rescue of the clearing, and then the lantern, the camp, the postcard and the end of the day.
+- The Nest with things in the hands, switched on by its scene (`destinations`; the Nest of `subida` stays as it was):
+  - the things wait in their places of the clearing, not in a row, and the druid waits by the post of the lantern;
+  - touched, the hero goes, looks at the thing the way of their role, it says its trait and goes up to the hero's hands,
+    and the hero brings it back to their place at the front;
+  - three destinations, always in the same place, with a drawing and a word: the druid's staff («Does it beat?», with the
+    lights left), the nest and the stone, whose words agree with the thing in the hands; on a phone held upright, one
+    out of sight waits at the edge of the screen;
+  - the first two plays go by the hand, and their lights are given on top of the four (`guided`): the thing the child
+    touches first, then one of the other kind;
+  - the first time a thing is tried or put in its site, it does its trick: its drawing changes and a flash comes out
+    where its drawing says; the druid tells it.
+- The rescue of the clearing (`rescue`, a new kind of node): in each round a living being keeps still among things with
+  no life that cross the place. The creature is taken to one of them, touching it or dragging the creature; the living
+  one notices it. Sniffing takes a few seconds, never a try; daring is at once. Set free, a being stays in its corner of
+  the clearing for the rest of the mission, and a round left is played again another time. With no time or with no
+  movement, nothing leaves. It gives no gems, and the path goes on whatever it leaves. The server plays it again from
+  the events, as a list too.
+- A lantern of the climb gives the gems its mission says, up to the first paint of the camp (five where it says none).
+- The rescue has its sign on the stones of the path.
+- A thing touched in a place while something is being said or done is kept a moment and taken when the place is
+  free: a child taps the next thing while the druid still speaks.
+
 ## 0.258.3 (2026-12-06)
 
 - The hero chosen on the first minute, seen at the camp and on the postcard is the still of its model in 3D, the one

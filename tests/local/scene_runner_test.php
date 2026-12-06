@@ -312,6 +312,95 @@ final class scene_runner_test extends \advanced_testcase {
         }
     }
 
+    public function test_the_first_plays_of_a_nest_by_the_hand_spend_no_try(): void {
+        $scene = self::nest_scene();
+        $scene['nodes']['nido']['guided'] = 2;
+        $probe = fn($id) => ['n' => 'nido', 'probe' => $id];
+        $seed = fn($id) => ['n' => 'nido', 'leave' => $id, 'to' => 'seed'];
+        $aside = fn($id) => ['n' => 'nido', 'leave' => $id, 'to' => 'aside'];
+        // Two tries by the hand (the worm, then the bubble) and the four of the student: six in all, four spent.
+        $events = [$probe('lombriz'), $seed('lombriz'), $probe('burbuja'), $aside('burbuja'), $probe('seta'), $probe('musgo'),
+            $probe('pluma'), $probe('rana'), $seed('seta'), $seed('musgo'), $seed('bellota'), $seed('rana')];
+        $result = (new scene_runner($scene))->run($events);
+        $this->assertSame('fin', $result['ending']);
+        $this->assertSame(4, $result['knots']['nido']['probes']);
+        // Not a seventh.
+        array_splice($events, 8, 0, [$probe('cristal')]);
+        try {
+            (new scene_runner($scene))->run($events);
+            $this->fail('A seventh try in a nest with two by the hand');
+        } catch (\moodle_exception $e) {
+            $this->assertSame('invalidscenepath', $e->errorcode);
+        }
+    }
+
+    /**
+     * The rescue of the clearing, with three rounds: a living being still among things that move.
+     *
+     * @return array
+     */
+    private static function rescue_scene(): array {
+        $round = fn($id, $alive, $a, $b) => ['id' => $id, 'things' => [['id' => $alive, 'alive' => true],
+            ['id' => $a, 'alive' => false], ['id' => $b, 'alive' => false]]];
+        return ['start' => 'rescate', 'nodes' => [
+            'rescate' => ['type' => 'rescue', 'objective' => 'vivo', 'win' => 2, 'flag' => 'rescued', 'won' => 'vuelven',
+                'short' => 'faltan', 'rounds' => [$round('t1', 'arana', 'hoja', 'gota'),
+                $round('t2', 'helecho', 'piedra', 'hilo'), $round('t3', 'flor', 'palito', 'concha')]],
+            'vuelven' => ['type' => 'ending', 'outcome' => 'success'],
+            'faltan' => ['type' => 'ending', 'outcome' => 'partial'],
+        ]];
+    }
+
+    public function test_the_rescue_sets_the_living_free_and_the_ones_left_wait(): void {
+        $scene = self::rescue_scene();
+        $smell = fn($id) => ['n' => 'rescate', 'smell' => $id];
+        $dare = fn($id) => ['n' => 'rescate', 'dare' => $id];
+        $gone = fn($id) => ['n' => 'rescate', 'gone' => $id];
+        $flags = fn($r) => array_column(array_filter($r['inline'], fn($e) => isset($e['flag'])), 'flag');
+        // The spider at once; the fern after sniffing the stone and the fern (time, not tries); the third goes by.
+        $result = (new scene_runner($scene))->run([$dare('arana'), $smell('piedra'), $smell('helecho'), $dare('helecho'),
+            $gone('t3')]);
+        $this->assertSame('vuelven', $result['ending']);
+        $this->assertSame(['rescued.arana', 'rescued.helecho'], $flags($result));
+        $this->assertSame(['rescued' => ['arana', 'helecho'], 'missed' => [], 'gone' => ['flor'], 'smelt' => 2, 'free' => 2,
+            'won' => true], $result['rescues']['rescate']);
+        $this->assertSame(['ok' => 2, 'total' => 2, 'first' => 1, 'helped' => 1], $result['objectives']['vivo']);
+        $this->assertSame([], array_column($result['inline'], 'gems'));
+        // Daring on what moves: it hides, and with one set free the clearing stays half asleep.
+        $short = (new scene_runner($scene))->run([$dare('hoja'), $dare('helecho'), $dare('palito')]);
+        $this->assertSame('faltan', $short['ending']);
+        $this->assertSame(['ok' => 1, 'total' => 3], self::scored($short['objectives'])['vivo']);
+        // Played again, the one set free lives in the clearing already: only the two left are played.
+        $again = (new scene_runner($scene, [], [], ['rescued.helecho']))->run([$dare('arana'), $gone('t3')]);
+        $this->assertSame('vuelven', $again['ending']);
+        $this->assertSame(['arana'], $again['rescues']['rescate']['rescued']);
+        // All of them free: nothing is played, and it ends well.
+        $all = (new scene_runner($scene, [], [], ['rescued.arana', 'rescued.helecho', 'rescued.flor']))->run([]);
+        $this->assertSame('vuelven', $all['ending']);
+        // Nobody wins by sending what is not there: a thing of another round, two dares in a round, a round out of turn,
+        // a sniff at what is not in the round, or a round played again.
+        $wrong = [
+            [$dare('helecho')],
+            [$dare('arana'), $dare('arana'), $dare('flor')],
+            [$gone('t2')],
+            [$smell('flor'), $dare('arana')],
+            [$dare('arana'), $dare('helecho'), $dare('flor'), $dare('flor')],
+        ];
+        foreach ($wrong as $i => $bad) {
+            try {
+                (new scene_runner($scene))->run($bad);
+                $this->fail('A rescue played wrong: ' . $i);
+            } catch (\moodle_exception $e) {
+                $this->assertSame('invalidscenepath', $e->errorcode, (string) $i);
+            }
+        }
+        // A round with no living being, or with two, is not a round.
+        $bad = self::rescue_scene();
+        $bad['nodes']['rescate']['rounds'][0]['things'][1]['alive'] = true;
+        $this->expectException(\moodle_exception::class);
+        (new scene_runner($bad))->run([$dare('arana')]);
+    }
+
     public function test_someone_hiding_is_found_with_trails_and_the_fewer_the_more_gems(): void {
         $scene = ['start' => 'algo', 'nodes' => [
             'algo' => ['type' => 'hunt', 'objective' => 'vivo', 'answer' => 'caracol', 'next' => 'fin',

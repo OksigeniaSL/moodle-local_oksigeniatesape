@@ -43,6 +43,7 @@ $string['app_adventure_tally_knot'] = '{$a} nudo';
 $string['app_adventure_tally_knots'] = '{$a} nudos';
 $string['app_adventure_tally_nest'] = '{$a->alive} seres vivos y {$a->knots}';
 $string['app_adventure_tally_noknots'] = 'sin nudos';
+$string['app_adventure_tally_rescue'] = '{$a->saved} de {$a->of} rescatados';
 $string['app_adventure_tally_trail'] = '{$a} rastro';
 $string['app_adventure_tally_trails'] = '{$a} rastros';
 $string['app_adventure_verb_healer'] = 'Oído';
