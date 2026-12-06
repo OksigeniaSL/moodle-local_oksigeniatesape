@@ -1,6 +1,6 @@
 {
  "code": "subida",
- "version": 5,
+ "version": 6,
  "format": 1,
  "title": "La subida a la torre",
  "licence": "free",
@@ -489,10 +489,6 @@
      [
       "embrollo",
       "¡Soy el Embrollo y lo he enredado todo!"
-     ],
-     [
-      "embrollo",
-      "A ver quién sabe ahora quién es quién."
      ]
     ],
     "sound": "Una risa corta y un «puf» por linterna"
@@ -585,6 +581,12 @@
     "at": 55,
     "sight": "A su lado, sus dos figuras, con la misma ropa y el mismo objeto: una de chico y otra de chica",
     "sound": "Un acorde corto",
+    "say": [
+     [
+      "druida-mayor",
+      "¿Cuál eres tú?"
+     ]
+    ],
     "touch": "Toque 6: una figura, que recibe la semilla en las manos"
    },
    {
@@ -603,18 +605,26 @@
    "say": [
     [
      "druida-mayor",
-     "Tu criatura ya sabe olfatear lo vivo, aunque no lo parezca."
+     "Tu criatura ya olfatea: te dice si algo está vivo."
     ]
    ],
    "verb": "sniff",
    "sniff": [
     {
      "at": "bellota",
-     "does": "un gesto contento"
+     "does": "un gesto contento",
+     "say": [
+      "druida-mayor",
+      "Se alegra: está viva."
+     ]
     },
     {
      "at": "cristal",
-     "does": "un estornudo"
+     "does": "un estornudo",
+     "say": [
+      "druida-mayor",
+      "Estornuda: no está vivo."
+     ]
     }
    ],
    "button": "nose",
@@ -652,6 +662,10 @@
     "painted": [
      "heroe",
      "¡Qué bien te queda!"
+    ],
+    "sniff": [
+     "druida-mayor",
+     "Toca la nariz: tu criatura olfatea cada cosa."
     ]
    },
    "paint": {
@@ -678,15 +692,15 @@
    "say": [
     [
      "druida-mayor",
-     "Esto es para tu casa. ¿Qué te ha sorprendido más?"
+     "Esto es para tu casa. ¿Qué vas a contar?"
     ]
    ],
    "image": "La criatura, con su pintura, olfateando la cosa elegida; detrás, la linterna del claro encendida y, muy arriba, la torre; en una esquina, el héroe. Marco de postal y un sello con la linterna",
    "text": [
     "¡Hoy ha nacido mi criatura!",
     "Para despertarla, he descubierto qué cosas están vivas.",
-    "Lo que más me ha sorprendido: {sorpresa}.",
-    "Ya sabe olfatear lo vivo. Pídanme que les enseñe cómo."
+    "Lo que voy a contarles: {sorpresa}.",
+    "Ya sabe olfatear lo vivo. Pregúntenme cómo lo hace."
    ],
    "named": "¡Hoy ha nacido {nombre}, mi criatura!",
    "surprises": {
@@ -696,7 +710,7 @@
     },
     "seta": {
      "art": "being.seta",
-     "text": "la seta, que vive casi entera escondida en el tronco"
+     "text": "la seta, que se alimenta de madera vieja"
     },
     "musgo": {
      "art": "being.musgo",
@@ -724,7 +738,7 @@
     },
     "caracol": {
      "art": "being.caracol",
-     "text": "el caracol, que lleva los ojos en las antenas"
+     "text": "el caracol, que lleva los ojos en la punta de los tentáculos"
     }
    }
   },
@@ -735,18 +749,30 @@
     "sight": "La imagen sube por el sendero y entra, en penumbra, en una sala con estantes llenos de libros. En una mesa, una rebanada de pan olvidada, con una pelusa verde y blanca. Nada se mueve. Una estela de olor, que se ve, va del pan a la nariz de la criatura, y el pan late como latía la semilla",
     "say": [
      [
+      "druida-mayor",
+      "Tu criatura olfatea algo allá arriba."
+     ],
+     [
       "moho",
       "¿Me hueles? Nadie más sabe que estoy vivo."
      ]
     ],
     "then": "La imagen vuelve al camino"
    },
+   "close": {
+    "say": [
+     [
+      "druida-mayor",
+      "Por hoy, basta. Allí arriba alguien vivo nos espera."
+     ]
+    ]
+   },
    "touch": {
     "sight": "El lugar siguiente brilla un poco y se puede tocar, pero nadie invita a hacerlo",
     "say": [
      [
       "embrollo",
-      "¡Esa todavía la estoy enredando! Vuelve otro día."
+      "¡Esa no se abre hoy! La estoy enredando."
      ]
     ]
    }

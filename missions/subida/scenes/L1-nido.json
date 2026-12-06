@@ -23,12 +23,18 @@
    },
    "say": {
     "start": [
-     "druida-mayor",
-     "Despierta tu semilla. Acércale cosas y mira qué hace."
+     [
+      "druida-mayor",
+      "Tu semilla está viva, pero dormida."
+     ],
+     [
+      "druida-mayor",
+      "Despierta con cinco cosas vivas a su lado."
+     ]
     ],
     "first_touch": [
      "druida-mayor",
-     "Prueba con la semilla, o deja cada cosa en su sitio."
+     "Acércasela: con lo vivo, late; con lo demás, se queda fría."
     ],
     "first_probe": [
      "druida-mayor",
@@ -58,7 +64,17 @@
     ],
     "first_knot": [
      "druida-mayor",
-     "No pasa nada: luego vuelves y lo deshaces."
+     "No iba ahí, y el Embrollo la ha enredado. Tócala."
+    ],
+    "carry": [
+     [
+      "druida-mayor",
+      "Déjala en el nido."
+     ],
+     [
+      "druida-mayor",
+      "Toca el nido: ahí va tu semilla."
+     ]
     ],
     "undone": [
      "embrollo",

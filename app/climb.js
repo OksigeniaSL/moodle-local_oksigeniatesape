@@ -61,6 +61,10 @@
       '</svg>'
   };
 
+  /** @var {string} The drawn hand that shows where to touch. */
+  var HAND = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 44c-6-3-11-10-12-16-1-3 2-5 4-3l4 4V9a3 3 0 0 1 6 0v12' +
+    'V6a3 3 0 0 1 6 0v15V8a3 3 0 0 1 6 0v14-9a3 3 0 0 1 6 0v17c0 8-5 14-12 15z"/></svg>';
+
   /**
    * The size of the painting of the valley.
    *
@@ -188,6 +192,9 @@
       });
     });
   }
+
+  /** @var {boolean} The camp was seen already on this page (what the nose does is said the first time). */
+  var campSeen = false;
 
   /** @var {number} When the valley was entered (for the second of the first touch). */
   var enteredAt = 0;
@@ -867,8 +874,7 @@
         }
         var hand = document.createElement('i');
         hand.className = 'op-mano';
-        hand.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 44c-6-3-11-10-12-16-1-3 2-5 4-3l4 4V9a3 3 0 0 1 6 0v12' +
-          'V6a3 3 0 0 1 6 0v15V8a3 3 0 0 1 6 0v14-9a3 3 0 0 1 6 0v17c0 8-5 14-12 15z"/></svg>';
+        hand.innerHTML = HAND;
         stage.appendChild(hand);
         return chain(beat(3).say).then(function() {
           return touched(seed);
@@ -974,14 +980,17 @@
           row.innerHTML = '';
           T.fx.sound('chime');
           return new Promise(function(picked) {
+            // The two come in at once, side by side, each with its bounce, and the druid asks which one: nothing says
+            // the one touched before is chosen.
             ['m', 'f'].forEach(function(form) {
-              var b = figure(row, 'op-heroe op-figura', 'character.storyheroes.' + role + '.' + form + '.1', 'button',
+              var b = figure(row, 'op-heroe op-figura op-entra', 'character.storyheroes.' + role + '.' + form + '.1', 'button',
                 t('app_climb_figure_' + form));
               b.dataset.form = form;
               b.onclick = function() {
                 picked([role, form]);
               };
             });
+            chain(beat(9).say);
           });
         });
       }).then(function(pick) {
@@ -1401,21 +1410,38 @@
       d.dataset.id = id;
       d.dataset.alive = /^being\./.test(sniffed[id].art) ? '1' : '';
       d.setAttribute('role', 'img');
-      d.setAttribute('aria-label', id);
+      d.setAttribute('aria-label', sniffed[id].name || sniffed[id].text.split(',')[0].replace(/^(el|la|los|las|the) /i, ''));
       d.innerHTML = '<img src="' + esc(T.artUrl([sniffed[id].art]) || '') + '" alt="">';
       things.appendChild(d);
     });
+    // What its gesture means, said the first time it is made on the things the lantern names (the acorn, the crystal).
+    var meant = {};
+    ((state.climb.lantern || {}).sniff || []).forEach(function(s) {
+      if (s.at && s.say) {
+        meant[s.at] = s.say;
+      }
+    });
     main.querySelector('.pl-olfato').onclick = function() {
+      var hand = main.querySelector('.pl-mano-nariz');
+      if (hand) {
+        hand.remove();
+      }
       var all = things.querySelectorAll('.pl-cosa');
       all.forEach(function(d) {
         d.classList.remove('vivo', 'novivo');
       });
+      var lines = [];
       all.forEach(function(d, i) {
         setTimeout(function() {
           d.classList.add(d.dataset.alive ? 'vivo' : 'novivo');
           T.fx.sound(d.dataset.alive ? 'chime' : 'tap');
         }, (still ? 0 : 450) * i);
+        if (meant[d.dataset.id]) {
+          lines.push(meant[d.dataset.id]);
+          delete meant[d.dataset.id];
+        }
       });
+      chain(lines);
     };
     // The name, if the child wants one.
     var given = function() {
@@ -1466,7 +1492,19 @@
     };
     counter(lit());
     show(false);
+    var first = !campSeen;
+    campSeen = true;
     say(says.say && says.say.arrive).then(function() {
+      if (!first || !(says.say || {}).sniff || !main.isConnected) {
+        return null;
+      }
+      // The first time: what the nose does, with a drawn hand on it.
+      var hand = document.createElement('span');
+      hand.className = 'op-mano pl-mano-nariz';
+      hand.innerHTML = HAND;
+      main.querySelector('.pl-borde').appendChild(hand);
+      return say(says.say.sniff);
+    }).then(function() {
       subtitle('', '');
     });
   }
@@ -1723,19 +1761,10 @@
           });
           y += 16;
         });
-        ctx.strokeStyle = 'rgba(42, 34, 25, .18)';
-        ctx.lineWidth = 2;
-        for (var r2 = L.ty + 60; r2 < L.foot - 30; r2 += 40) {
-          if (r2 > y - 10) {
-            ctx.beginPath();
-            ctx.moveTo(L.tx, r2);
-            ctx.lineTo(L.tx + L.tw, r2);
-            ctx.stroke();
-          }
-        }
+        // Signed by whoever plays, with their first name.
         ctx.fillStyle = '#9c650c';
-        ctx.font = '600 22px ' + textFont;
-        ctx.fillText('Tesapé', L.tx, L.foot);
+        ctx.font = '600 24px ' + textFont;
+        ctx.fillText(cfg.firstname || '', L.tx, L.foot);
         main.querySelector('.pl-guardar').href = canvas.toDataURL('image/png');
         canvas.setAttribute('aria-label', t('app_climb_postcard_of', surprises[id].text));
       });
@@ -1772,6 +1801,33 @@
     }).then(function() {
       path();
       invitedAt = Date.now();
+      dayEnds();
+    });
+  }
+
+  /**
+   * The day closes, back on the path after the next place: the druid says so, and the way back to the course is
+   * offered big, or staying in the clearing (to go back to the camp, undo a knot or play a step again).
+   */
+  function dayEnds() {
+    var close = ((state.climb.next || {}).close || {}).say;
+    if (!close) {
+      return;
+    }
+    var home = /\/my\/?$/.test(cfg.courseurl);
+    var card = document.createElement('div');
+    card.className = 'pl-fin-dia';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', (close[0] || [])[1] || '');
+    card.innerHTML = '<p>' + esc((close[0] || [])[1] || '') + '</p><div class="pl-fin-botones"><a class="btn btn-main" href="' +
+      esc(cfg.courseurl) + '">' + T.icon('exit') + '<span>' + esc(t(home ? 'app_exit_my' : 'app_exit')) + '</span></a>' +
+      '<button type="button" class="btn btn-soft" data-quedar>' + esc(t('app_climb_stay')) + '</button></div>';
+    chain(close).then(function() {
+      document.body.appendChild(card);
+      card.querySelector('.btn-main').focus();
+      card.querySelector('[data-quedar]').onclick = function() {
+        card.remove();
+      };
     });
   }
 

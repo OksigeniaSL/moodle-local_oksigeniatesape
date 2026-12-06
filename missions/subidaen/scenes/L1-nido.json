@@ -23,12 +23,18 @@
    },
    "say": {
     "start": [
-     "druida-mayor",
-     "Wake up your seed. Bring things close to it and see what it does."
+     [
+      "druida-mayor",
+      "Your seed is alive, but asleep."
+     ],
+     [
+      "druida-mayor",
+      "It wakes up with five living things beside it."
+     ]
     ],
     "first_touch": [
      "druida-mayor",
-     "Try it with the seed, or put each thing in its place."
+     "Bring it close: the seed beats for living things, or stays cold."
     ],
     "first_probe": [
      "druida-mayor",
@@ -58,7 +64,17 @@
     ],
     "first_knot": [
      "druida-mayor",
-     "Don't worry: you can come back later and undo it."
+     "It didn't go there, so the Embrollo tangled it. Touch it."
+    ],
+    "carry": [
+     [
+      "druida-mayor",
+      "Put it in the nest."
+     ],
+     [
+      "druida-mayor",
+      "Touch the nest: that's where your seed goes."
+     ]
     ],
     "undone": [
      "embrollo",

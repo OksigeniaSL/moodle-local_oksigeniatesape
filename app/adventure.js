@@ -762,6 +762,14 @@
         var menu = null;
         // Who says a line of the scene: [who, text], who being a thing of the place, the hero or someone who speaks.
         var speak = function(pair, end) {
+          if (pair && Array.isArray(pair[0])) {
+            // Several lines (the start of the Nest), one after another.
+            var rest = pair.slice(1);
+            speak(pair[0], function() {
+              speak(rest.length ? rest : null, end);
+            });
+            return;
+          }
           if (!pair || !pair[1]) {
             if (end) {
               end();
@@ -950,7 +958,10 @@
             b.home = {x: at[0], y: at[1]};
             knotOn(b);
             var knot = lines.knot || [];
-            speak(knot[Math.min(st.knots, knot.length) - 1], function() {
+            // The first knot is said by the druid alone, what it means and how it is undone; the Embrollo's lines come
+            // from the second one.
+            var first = st.knots === 1 && lines.first_knot;
+            speak(first ? null : knot[Math.min(st.knots, knot.length) - 1], function() {
               if (st.knots === 1) {
                 once('first_knot', done);
               } else {
@@ -1197,7 +1208,7 @@
           verbButton(false);
           speak(lines.start);
         };
-        bring(how, begin);
+        bring(how, begin, 0, lines.carry);
       };
 
       /**
@@ -1210,7 +1221,7 @@
        * @param {Object} how
        * @param {Function} done
        */
-      var bring = function(how, done, waited) {
+      var bring = function(how, done, waited, carry) {
         var fig = S.figures && S.figures.seed;
         var hero = S.hero;
         var is = function(p) {
@@ -1223,7 +1234,7 @@
           state.phase = 'busy';
           setTimeout(function() {
             if (S && moment) {
-              bring(how, done, (waited || 0) + 1);
+              bring(how, done, (waited || 0) + 1, carry);
             }
           }, 200);
           return;
@@ -1261,10 +1272,21 @@
             var glow = S.add.ellipse(home.x, home.y - 10, 260, 90, 0xffd27a, 0.35).setDepth(home.y - 1);
             var shine = S.tweens.add({targets: glow, alpha: 0.12, duration: 900, yoyo: true, repeat: -1});
             S.waitNest = home;
+            // Where it goes, said; said again in other words if the nest is not touched.
+            var tell = function(pair) {
+              if (pair && pair[1] && S && S.waitNest) {
+                say(pair[0], pair[1]);
+              }
+            };
+            tell((carry || [])[0]);
+            var again = setTimeout(function() {
+              tell((carry || [])[1]);
+            }, moment.still ? 8000 : 16000);
             S.onTouchAt = function(x, y) {
               if (Math.hypot(x - home.x, (y - home.y) * 1.8) > 200) {
                 return;
               }
+              clearTimeout(again);
               S.onTouchAt = null;
               S.waitNest = null;
               shine.stop();

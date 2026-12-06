@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.257.0 (2026-12-06)
+
+- The climb sample says what to do where a child did not know (missions `subida` v6 and `subidaen` v4, with their new
+  voices in the art packs `mission-subida` v8 and `voices-subidaen` v2):
+  - the Nest starts saying that the seed is alive and wakes up with five living things beside it, and what bringing
+    a thing close to it does;
+  - with the seed in the hands, where it goes, said again in other words if the nest is not touched;
+  - the two figures of the hero come in together and the druid asks which one;
+  - the first knot is said by the druid alone: what it means and how it is undone;
+  - what the creature's sense is for, and at the camp, the first time, what the nose does, with a drawn hand on it; its
+    happy gesture and its sneeze are said as it sniffs the acorn and the crystal;
+  - the postcard asks what the child is going to tell at home, and is signed with their first name;
+  - after the next place, the day closes: the druid says so, and the way back to the course is offered, or staying in
+    the clearing;
+  - the snail's eyes are on its tentacles; the mushroom feeds on old wood; the Embrollo of the next place says it does
+    not open today.
+- A line of the Embrollo that a child did not understand is out of the first minute.
+- The things the creature sniffs at the camp are named, for who listens.
+- «Suggestions» copied again from its source: a few an hour per person, a picture read whole and saved again, a vote
+  once per person.
+
 ## 0.256.0 (2026-12-06)
 
 - The climb has a way back to the course (or to the dashboard, where the course goes straight into the game), always

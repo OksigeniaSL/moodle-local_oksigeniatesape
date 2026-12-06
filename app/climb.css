@@ -545,6 +545,24 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
 .op-vivo { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .op-vivo canvas { display: block; }
 
+/* The two figures of the first minute come in together, each with its bounce. */
+.op-entra { animation: op-entra .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.op-entra + .op-entra { animation-delay: .15s; }
+@keyframes op-entra { from { opacity: 0; transform: translateY(14%) scale(.88); } }
+/* The drawn hand on the nose of the camp, the first time. */
+.pl-borde { position: relative; }
+.op-mano.pl-mano-nariz { position: absolute; left: 70px; top: 6px; z-index: 3; pointer-events: none; }
+/* The day closes: what the druid said, the way back to the course, big, and staying in the clearing. */
+.pl-fin-dia { position: fixed; z-index: 45; left: 50%; bottom: max(110px, 16vh); transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(92vw, 560px); padding: 22px 24px;
+  border: 2px solid var(--lantern); border-radius: 24px; background: rgba(var(--night-rgb), .94); box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+.pl-fin-dia p { margin: 0; font-family: var(--f-title); font-size: 1.35rem; color: var(--lantern-text); text-align: center; }
+.pl-fin-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.pl-fin-botones .btn { min-height: 60px; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 8px; }
+.pl-fin-botones .btn svg, .pl-fin-botones .btn .icon { width: 24px; height: 24px; }
+[data-theme="day"] .pl-fin-dia { background: rgba(255, 255, 255, .96); }
+[data-theme="day"] .pl-fin-dia p { color: #16304a; }
+
 /* The way back to the course, up on the right over the path, the camp and the postcard: a word with its sign. */
 .pl-salida { position: fixed; z-index: 22; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right));
   display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 18px 0 14px; border: 2px solid rgba(var(--lantern-rgb), .7);

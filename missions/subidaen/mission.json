@@ -1,6 +1,6 @@
 {
  "code": "subidaen",
- "version": 3,
+ "version": 4,
  "format": 1,
  "title": "The climb to the tower",
  "licence": "free",
@@ -489,10 +489,6 @@
      [
       "embrollo",
       "I'm the Embrollo, and I've tangled everything up!"
-     ],
-     [
-      "embrollo",
-      "Let's see who can tell who's who now."
      ]
     ],
     "sound": "A short laugh and a «poof» for each lantern"
@@ -585,6 +581,12 @@
     "at": 55,
     "sight": "Beside it, its two figures, with the same clothes and the same object: a boy and a girl",
     "sound": "A short chord",
+    "say": [
+     [
+      "druida-mayor",
+      "Which one are you?"
+     ]
+    ],
     "touch": "Touch 6: a figure, which gets the seed in its hands"
    },
    {
@@ -603,18 +605,26 @@
    "say": [
     [
      "druida-mayor",
-     "Your creature can already sniff out living things, even if it doesn't look like it."
+     "Your creature can sniff now: it tells you if something is alive."
     ]
    ],
    "verb": "sniff",
    "sniff": [
     {
      "at": "bellota",
-     "does": "a happy gesture"
+     "does": "a happy gesture",
+     "say": [
+      "druida-mayor",
+      "It's happy: this one is alive."
+     ]
     },
     {
      "at": "cristal",
-     "does": "a sneeze"
+     "does": "a sneeze",
+     "say": [
+      "druida-mayor",
+      "It sneezes: this one is not alive."
+     ]
     }
    ],
    "button": "nose",
@@ -652,6 +662,10 @@
     "painted": [
      "heroe",
      "That looks great on you!"
+    ],
+    "sniff": [
+     "druida-mayor",
+     "Touch the nose: your creature sniffs each thing."
     ]
    },
    "paint": {
@@ -678,15 +692,15 @@
    "say": [
     [
      "druida-mayor",
-     "This one is for home. What surprised you the most?"
+     "This one is for home. What are you going to tell them?"
     ]
    ],
    "image": "The creature, with its paint, sniffing the thing chosen; behind, the lantern of the clearing lit and, high up, the tower; in a corner, the hero. A postcard frame and a stamp with the lantern",
    "text": [
     "Today my creature was born!",
     "To wake it up, I found out which things are alive.",
-    "What surprised me the most: {sorpresa}.",
-    "It can already sniff out living things. Ask me to show you how."
+    "What I'm going to tell you: {sorpresa}.",
+    "It can sniff out living things now. Ask me how it does it."
    ],
    "named": "Today {nombre}, my creature, was born!",
    "surprises": {
@@ -698,7 +712,7 @@
     "seta": {
      "art": "being.seta",
      "name": "mushroom",
-     "text": "the mushroom, which lives almost all hidden inside the log"
+     "text": "the mushroom, which feeds on old wood"
     },
     "musgo": {
      "art": "being.musgo",
@@ -733,7 +747,7 @@
     "caracol": {
      "art": "being.caracol",
      "name": "snail",
-     "text": "the snail, which has its eyes on its tentacles"
+     "text": "the snail, whose eyes are at the tips of its tentacles"
     }
    }
   },
@@ -744,18 +758,30 @@
     "sight": "The picture goes up the path and into a dim room with shelves full of books. On a table, a forgotten slice of bread, with green and white fluff. Nothing moves. A trail of smell, which can be seen, goes from the bread to the creature's nose, and the bread beats as the seed did",
     "say": [
      [
+      "druida-mayor",
+      "Your creature can smell something up there."
+     ],
+     [
       "moho",
       "Can you smell me? Nobody else knows I'm alive."
      ]
     ],
     "then": "The picture goes back to the path"
    },
+   "close": {
+    "say": [
+     [
+      "druida-mayor",
+      "That's enough for today. Up there, someone alive is waiting for us."
+     ]
+    ]
+   },
    "touch": {
     "sight": "The next place shines a little and can be touched, but nobody invites to do it",
     "say": [
      [
       "embrollo",
-      "I'm still tangling that one! Come back another day."
+      "That one doesn't open today! I'm still tangling it."
      ]
     ]
    }
