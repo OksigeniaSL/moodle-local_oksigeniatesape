@@ -15557,3 +15557,12 @@ body.adapt-still .map .asleep.waking {
 .list-line { min-height: 56px; text-align: left; white-space: normal; }
 .list-line.firm { box-shadow: inset 0 0 0 2px var(--lilac); }
 .list-said { font-style: italic; }
+
+/* The drawn hand that points where to touch, in a place. */
+.adventure-mano { position: fixed; z-index: 50; width: 56px; height: 56px; margin: -6px 0 0 -10px; pointer-events: none;
+  fill: #fff7e0; stroke: #3a2a10; stroke-width: 2; animation: adventure-senala 1.1s ease-in-out infinite;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
+.adventure-mano svg { width: 100%; height: 100%; transform: rotate(-30deg); }
+@keyframes adventure-senala { 50% { transform: translate(-8px, -8px); } }
+@media (prefers-reduced-motion: reduce) { .adventure-mano { animation: none; } }
+.adapt-still .adventure-mano { animation: none; }

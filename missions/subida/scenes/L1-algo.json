@@ -2,7 +2,7 @@
  "id": "L1-algo",
  "mission": "subida",
  "chapter": "claro",
- "title": "Algo se mueve",
+ "title": "¿Quién se esconde?",
  "step": 0,
  "objectives": [
   "SV-07"
@@ -18,19 +18,27 @@
    "art": "being.caracol",
    "sight": "La criatura recién nacida se queda mirando una mata que se mueve, con la cabeza alzada: aún no sabe olfatear, porque lo aprende con la linterna",
    "stage": "La mata; tres rastros en el suelo, cerrados y en fila hacia ella (una hoja con agujeros redondos, una tapita blanca y seca sobre una piedra y un rastro brillante que entra en la mata); abajo, los cuatro nombres, apagados hasta que se abre el primer rastro",
-   "goal": "¿Quién se esconde en esa mata?",
+   "goal": "¿Quién se esconde en ese arbusto?",
    "say": {
     "start": [
      "druida-mayor",
-     "¿Quién se esconde en esa mata?"
+     "¡Algo se mueve en ese arbusto! ¿Quién será?"
     ],
     "bet": [
      "druida-mayor",
-     "Cuantos menos rastros necesites, más brilla tu hallazgo."
+     "Abre una pista, o di ya quién es."
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca una pista o una tarjeta."
+    ],
+    "first": [
+     "druida-mayor",
+     "Primero, esta pista."
     ],
     "first_miss": [
      "druida-mayor",
-     "Se ha cambiado de mata. ¡Búscalo!"
+     "Se ha cambiado de arbusto. ¡Búscalo!"
     ]
    },
    "clues": [
@@ -182,7 +190,7 @@
  "code": "L1-algo",
  "adventure": {
   "place": "claro-abierto",
-  "title": "Algo se mueve",
+  "title": "¿Quién se esconde?",
   "ambient": "claro",
   "walk": [
    [
@@ -249,7 +257,7 @@
   "nodes": {
    "algo": {
     "play": "hunt",
-    "goal": "¿Quién se esconde en esa mata?",
+    "goal": "¿Quién se esconde en ese arbusto?",
     "bushes": {
      "derecha": {
       "at": [

@@ -1,6 +1,6 @@
 {
  "code": "subida",
- "version": 6,
+ "version": 8,
  "format": 1,
  "title": "La subida a la torre",
  "licence": "free",
@@ -71,6 +71,16 @@
    "next": [
     1075,
     735
+   ],
+   "say": [
+    [
+     "druida-mayor",
+     "Sigue por el sendero: toca la piedra que brilla."
+    ],
+    [
+     "druida-mayor",
+     "La piedra que brilla te espera. Tócala."
+    ]
    ],
    "size": [
     1920,
@@ -504,8 +514,12 @@
     "say": [
      [
       "druida-mayor",
-      "Tómala."
+      "Toma esta semilla."
      ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca la semilla: es para ti."
     ],
     "sound": "Un latido suave",
     "touch": "Toque 2: la semilla late más fuerte y su luz crece"
@@ -552,6 +566,10 @@
       "¿Quién eres?"
      ]
     ],
+    "again": [
+     "druida-mayor",
+     "Toca a uno de los cuatro para conocerlo."
+    ],
     "touch": "Toque 3: un héroe. Hace su gesto y dice su frase"
    },
    {
@@ -586,6 +604,10 @@
       "druida-mayor",
       "¿Cuál eres tú?"
      ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca la figura que eres tú."
     ],
     "touch": "Toque 6: una figura, que recibe la semilla en las manos"
    },
@@ -635,7 +657,7 @@
    "say": [
     [
      "druida-mayor",
-     "Son gemas, y son tuyas."
+     "Son gemas, y son tuyas. Con diez, pintas a tu criatura."
     ]
    ],
    "from": {

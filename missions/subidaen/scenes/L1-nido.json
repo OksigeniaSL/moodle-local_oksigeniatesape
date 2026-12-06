@@ -66,6 +66,16 @@
      "druida-mayor",
      "It didn't go there, so the Embrollo tangled it. Touch it."
     ],
+    "born": [
+     [
+      "druida-mayor",
+      "Your creature has been born. Touch it: it wants to meet you."
+     ],
+     [
+      "druida-mayor",
+      "Touch your creature."
+     ]
+    ],
     "carry": [
      [
       "druida-mayor",
@@ -103,11 +113,11 @@
      "Not a single knot! How annoying."
     ],
     "idle": {
-     "after": 40,
+     "after": 10,
      "sight": "The seed leans towards a thing that has not been looked at"
     },
     "compare": {
-     "after": 40,
+     "after": 20,
      "knots": 2,
      "pairs": [
       {

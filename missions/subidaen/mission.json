@@ -1,6 +1,6 @@
 {
  "code": "subidaen",
- "version": 4,
+ "version": 6,
  "format": 1,
  "title": "The climb to the tower",
  "licence": "free",
@@ -71,6 +71,16 @@
    "next": [
     1075,
     735
+   ],
+   "say": [
+    [
+     "druida-mayor",
+     "Follow the path: touch the shining stone."
+    ],
+    [
+     "druida-mayor",
+     "The shining stone is waiting for you. Touch it."
+    ]
    ],
    "size": [
     1920,
@@ -504,8 +514,12 @@
     "say": [
      [
       "druida-mayor",
-      "Take it."
+      "Take this seed."
      ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch the seed: it's for you."
     ],
     "sound": "A soft heartbeat",
     "touch": "Touch 2: the seed beats harder and its light grows"
@@ -552,6 +566,10 @@
       "Who are you?"
      ]
     ],
+    "again": [
+     "druida-mayor",
+     "Touch one of the four to meet them."
+    ],
     "touch": "Touch 3: a hero. It makes its gesture and says its line"
    },
    {
@@ -586,6 +604,10 @@
       "druida-mayor",
       "Which one are you?"
      ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch the figure that's you."
     ],
     "touch": "Touch 6: a figure, which gets the seed in its hands"
    },
@@ -635,7 +657,7 @@
    "say": [
     [
      "druida-mayor",
-     "These are gems, and they're yours."
+     "These gems are yours. With ten, you can paint your creature."
     ]
    ],
    "from": {

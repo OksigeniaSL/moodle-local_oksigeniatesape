@@ -120,26 +120,28 @@
     },
 
     /**
-     * Whether the student chose to play the moments as a list on this device.
+     * Whether the student chose to play the moments as a list, in this visit: only while the page lives (a tablet of
+     * the class does not hand the list on to the next child, nor to the next day).
      *
      * @return {boolean}
      */
     asList: function() {
       try {
-        return window.localStorage.getItem(LIST) === '1';
+        return window.sessionStorage.getItem(LIST) === '1';
       } catch (e) {
         return false;
       }
     },
 
     /**
-     * Remembers on this device how the student plays the moments.
+     * Remembers, for this visit, how the student plays the moments.
      *
      * @param {boolean} on As a list.
      */
     setList: function(on) {
       try {
-        window.localStorage.setItem(LIST, on ? '1' : '0');
+        window.localStorage.removeItem(LIST);
+        window.sessionStorage.setItem(LIST, on ? '1' : '0');
       } catch (e) {
         // Only for this page.
       }

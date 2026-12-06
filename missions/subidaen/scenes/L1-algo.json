@@ -2,7 +2,7 @@
  "id": "L1-algo",
  "mission": "subidaen",
  "chapter": "claro",
- "title": "Something's moving",
+ "title": "Who's hiding?",
  "step": 0,
  "objectives": [
   "SV-07"
@@ -22,11 +22,19 @@
    "say": {
     "start": [
      "druida-mayor",
-     "Who's hiding in that bush?"
+     "Something's moving in that bush! Who could it be?"
     ],
     "bet": [
      "druida-mayor",
-     "The fewer trails you need, the more your find will shine."
+     "Open a clue, or say who it is straight away."
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch a clue or a card."
+    ],
+    "first": [
+     "druida-mayor",
+     "This clue first."
     ],
     "first_miss": [
      "druida-mayor",
@@ -182,7 +190,7 @@
  "code": "L1-algo",
  "adventure": {
   "place": "claro-abierto",
-  "title": "Something's moving",
+  "title": "Who's hiding?",
   "ambient": "claro",
   "walk": [
    [

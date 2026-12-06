@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.258.0 (2026-12-06)
+
+- The climb sample, more alive and better guided (missions `subida` v8 and `subidaen` v6; art packs `mission-subida` v9
+  and `voices-subidaen` v3, with their new voices and sounds):
+  - a drawn hand points where to touch when nothing is touched for a while (the stone of now, the nest with the seed in
+    the hands, a thing of the Nest not looked at), and the guide says it again in other words;
+  - the help of the Nest comes after 10 seconds, not 40;
+  - on the first minute, «That's me» under the hero touched; «Take this seed»;
+  - back on the path after the Nest, the druid says to follow it and touch the shining stone;
+  - the creature is born in sight, with the hero aside, and waits to be touched («Go on» when the child wants);
+  - «Who's hiding?»: a bush, not a «mata»; any closed clue touched opens the next one, which breathes from the start;
+    the play is said («Open a clue, or say who it is straight away»);
+  - the hero looks with the gesture of its role, where its model brings one;
+  - each living thing next to the seed sounds a note higher; the seed beats with a heartbeat; the Nest has its sounds;
+  - the sleeping places of the path answer when touched; the little living things of the valley come by; the Embrollo
+    peeps out of the tower now and then; a short party when the lantern lights and when the duel is won;
+  - the gems in the bag of the lantern are the same as at the camp;
+  - out of the camp, the postcard only the first time.
+- The first minute is asked for while the valley waits for its first touch (its voices, the painting of the clearing,
+  the heroes, the engines and the models of the druid and the seed), and the clearing waits for its painting instead
+  of showing black: on a server that sends each file through the platform, the minute was black and silent.
+- A voice that comes too late is not said, and its words stay up as long as it takes to read them.
+- Playing the moments as a list lasts the visit: a tablet of the class does not hand it on to the next child.
+- A sound of a pack can be played at another pitch (`T.fx.note`).
+
 ## 0.257.0 (2026-12-06)
 
 - The climb sample says what to do where a child did not know (missions `subida` v6 and `subidaen` v4, with their new

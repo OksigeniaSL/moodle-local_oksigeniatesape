@@ -941,7 +941,11 @@
             b.home = {x: at[0], y: at[1]};
             if (to === 'seed') {
               S.sparks.explode(moment.still ? 3 : 8, at[0], at[1] - 20);
-              sound('settle', 'chime');
+              // A note that rises with each living thing next to the seed: F, G, A, C, D (in tune with the music).
+              var rates = [1, 1.122, 1.26, 1.498, 1.682];
+              if (!(T.fx && T.fx.note && T.fx.note('settle', rates[Math.min(atSeed(), rates.length) - 1] || 1))) {
+                sound('settle', 'chime');
+              }
             }
             if (done) {
               done();
@@ -1074,7 +1078,13 @@
               put(S.beings[it.id], 'aside');
             }
           });
-          S.time.delayedCall(900, function() {
+          // The hero steps aside, to the side the creature does not land on: it is seen being born, alone.
+          if (how.hatch && S.seed && S.hero) {
+            S.walkTo(P.onGround(place, S.seed.x - 340, S.seed.y + 70), function() {
+              S.hero.facing = 1;
+            });
+          }
+          S.time.delayedCall(how.hatch ? 1600 : 900, function() {
             seed('open');
             if (how.hatch && S.seed) {
               // The creature is born out of the seed and lands at its side (where the model of the seed says), and from
@@ -1111,12 +1121,49 @@
               S.tally = {text: t('app_adventure_tally_nest', {alive: alive, knots: st.knots ? t(st.knots === 1 ?
                 'app_adventure_tally_knot' : 'app_adventure_tally_knots', st.knots) : t('app_adventure_tally_noknots')}),
               dots: alive, knot: st.knots > 0};
-              if (st.knots) {
-                go(n.next);
-              } else {
-                speak(lines.no_knot, function() {
+              // The creature just born stays in sight until the child goes on: a moment to look at it (touched, it
+              // is happy).
+              var onward = function() {
+                var stay = document.createElement('div');
+                stay.className = 'adventure-choices adventure-seguir';
+                stay.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
+                moment.layer.querySelector('.stage-ui').appendChild(stay);
+                var born = lines.born || [];
+                var again = 0;
+                if (born[0]) {
+                  speak(born[0], function() {
+                    again = setTimeout(function() {
+                      if (stay.isConnected) {
+                        speak(born[1]);
+                      }
+                    }, 16000);
+                  });
+                }
+                S.onTouchAt = function(x, y) {
+                  if (S.pet && Math.hypot(x - S.pet.x, y - S.pet.y) < 120) {
+                    clearTimeout(again);
+                    if (!T.cast.act(S.pet, 'happy')) {
+                      S.hop(S.pet);
+                    }
+                    sound('joy', 'heart');
+                  }
+                };
+                var btn = stay.querySelector('button');
+                btn.focus();
+                btn.onclick = function() {
+                  clearTimeout(again);
+                  S.onTouchAt = null;
+                  stay.remove();
                   go(n.next);
-                });
+                };
+              };
+              var after = how.hatch ? onward : function() {
+                go(n.next);
+              };
+              if (st.knots) {
+                after();
+              } else {
+                speak(lines.no_knot, after);
               }
             };
             next();
@@ -1186,6 +1233,10 @@
             })[0];
             if (unseen) {
               seed('lean', S.beings[unseen.id]);
+              var lean = S.beings[unseen.id];
+              if (lean && lean.sprite) {
+                S.handAt(lean.x, lean.y - lean.sprite.displayHeight * 0.6);
+              }
             }
             S.last = S.time.now;
             return;
@@ -1279,14 +1330,21 @@
               }
             };
             tell((carry || [])[0]);
+            // The guide, by steps: the hand on the nest after a while, then the line in other words.
+            var pointing = setTimeout(function() {
+              if (S && S.waitNest && S.handAt) {
+                S.handAt(home.x, home.y - 30, 4500);
+              }
+            }, 8000);
             var again = setTimeout(function() {
               tell((carry || [])[1]);
-            }, moment.still ? 8000 : 16000);
+            }, 16000);
             S.onTouchAt = function(x, y) {
               if (Math.hypot(x - home.x, (y - home.y) * 1.8) > 200) {
                 return;
               }
               clearTimeout(again);
+              clearTimeout(pointing);
               S.onTouchAt = null;
               S.waitNest = null;
               shine.stop();
@@ -1408,6 +1466,7 @@
         // The trails still closed, on the ground in front of the bush where it hides now.
         var lay = function() {
           marks.forEach(function(m) {
+            S.tweens.killTweensOf(m);
             m.destroy();
           });
           marks = [];
@@ -1430,6 +1489,12 @@
             g.at = pt;
             marks.push(g);
           }
+          // The next one to open breathes: it can be touched from the first second.
+          if (marks[0] && !moment.still) {
+            var k = marks[0].scaleX;
+            S.tweens.add({targets: marks[0], scaleX: k * 1.12, scaleY: k * 1.12, duration: 700, yoyo: true, repeat: -1,
+              ease: 'Sine.easeInOut'});
+          }
           // For the tests of the browser: where the trails still closed are.
           S.trailsNow = marks.map(function(m) {
             return m.at;
@@ -1445,10 +1510,21 @@
           }
           sound('rustle', 'tap');
         };
+        var said = {};
         var free = function() {
           state.phase = 'explore';
           S.last = S.time.now;
           shine();
+          // The second form of the guide, once: if nothing is played for a while.
+          clearTimeout(said.timer);
+          if (lines.again && !said.again) {
+            said.timer = setTimeout(function() {
+              if (S && state.phase === 'explore' && S.time.now - S.last >= 15000 && !said.again) {
+                said.again = true;
+                speak(lines.again);
+              }
+            }, 16000);
+          }
         };
         var namesBox = function() {
           if (names) {
@@ -1484,6 +1560,7 @@
             S.hero.facing = Math.sign(mark.at[0] - S.hero.x) || 1;
             T.cast.act(S.hero, 'point');
             marks.shift();
+            S.tweens.killTweensOf(mark);
             if (mark.setTexture && cl.art && S.textures.exists(cl.art)) {
               // The leaves fly off and what was under them stays on the ground.
               S.dust.explode(8, mark.at[0], mark.at[1] - 10);
@@ -1547,6 +1624,7 @@
             names = null;
           }
           marks.forEach(function(m) {
+            S.tweens.killTweensOf(m);
             m.destroy();
           });
           marks = [];
@@ -1619,8 +1697,16 @@
             return;
           }
           S.last = S.time.now;
-          var mark = marks[0];
-          if (mark && Math.hypot(x - mark.at[0], y - mark.at[1]) < 60) {
+          // Any closed trail touched opens the next one (the hero goes to it): a heap that did nothing until the bush
+          // was reached kept a child walking for a minute with no answer. The finger of a child is wide.
+          var hit = marks.filter(function(m) {
+            return Math.hypot(x - m.at[0], y - m.at[1]) < 80;
+          })[0];
+          if (hit) {
+            if (hit !== marks[0] && lines.first && !said.first) {
+              said.first = true;
+              speak(lines.first);
+            }
             open();
             return;
           }
@@ -1857,6 +1943,10 @@
           dots: page.threads};
           if (won) {
             box.remove();
+            // The Embrollo is beaten: a party, a short one.
+            if (T.fx && T.fx.confetti) {
+              T.fx.confetti();
+            }
             if (emb) {
               // Off up the path, frayed, dropping its gems.
               S.sparks.explode(moment.still ? 4 : 20, emb.sprite.x, emb.sprite.y - 30);
@@ -2909,13 +2999,43 @@
          * @param {string} how sage, healer, scout or protector.
          * @param {Function} done
          */
+        /**
+         * A drawn hand points for a while at a point of the place (where to touch): over the page, at the screen
+         * position of that point, moving gently. With no movement, still.
+         *
+         * @param {number} x
+         * @param {number} y
+         * @param {number} [ms] How long (default 3.5 s).
+         */
+        S.handAt = function(x, y, ms) {
+          var ui = moment.layer && moment.layer.querySelector('.stage-ui');
+          if (!ui || !S.game || !S.game.canvas) {
+            return;
+          }
+          var cam = S.cameras.main;
+          var r = S.game.canvas.getBoundingClientRect();
+          var k = r.width / S.game.canvas.width;
+          var hand = document.createElement('span');
+          hand.className = 'adventure-mano';
+          hand.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 44c-6-3-11-10-12-16-1-3 2-5 4-3l4 4V9a3 ' +
+            '3 0 0 1 6 0v12V6a3 3 0 0 1 6 0v15V8a3 3 0 0 1 6 0v14-9a3 3 0 0 1 6 0v17c0 8-5 14-12 15z"/></svg>';
+          hand.style.left = (r.left + (x - cam.worldView.x) * cam.zoom * k) + 'px';
+          hand.style.top = (r.top + (y - cam.worldView.y) * cam.zoom * k) + 'px';
+          ui.appendChild(hand);
+          setTimeout(function() {
+            hand.remove();
+          }, ms || 3500);
+        };
         S.look = function(b, how, done) {
           var at = b.sprite.getBounds();
           var cx = at.centerX;
           var cy = at.centerY;
           S.walkNear(b, function() {
             S.hero.facing = Math.sign(b.x - S.hero.x) || 1;
-            T.cast.act(S.hero, 'point');
+            // The look of the role, where the model brings it (the lens, the ear, the trail, the firm hand); else, a point.
+            if (!T.cast.act(S.hero, 'look.' + (how === 'scout' ? 'explorer' : how))) {
+              T.cast.act(S.hero, 'point');
+            }
             sound('look', 'chime');
             if (how === 'sage') {
               // The lens: the being, bigger, in a circle over it.

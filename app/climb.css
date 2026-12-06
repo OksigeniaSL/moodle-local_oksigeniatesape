@@ -546,9 +546,9 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
 .op-vivo canvas { display: block; }
 
 /* The two figures of the first minute come in together, each with its bounce. */
-.op-entra { animation: op-entra .6s cubic-bezier(.3, 1.4, .5, 1) both; }
-.op-entra + .op-entra { animation-delay: .15s; }
-@keyframes op-entra { from { opacity: 0; transform: translateY(14%) scale(.88); } }
+.op-heroe.op-entra { animation: op-figura-entra .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.op-heroe.op-entra + .op-heroe.op-entra { animation-delay: .15s; }
+@keyframes op-figura-entra { from { opacity: 0; transform: translateY(14%) scale(.88); } }
 /* The drawn hand on the nose of the camp, the first time. */
 .pl-borde { position: relative; }
 .op-mano.pl-mano-nariz { position: absolute; left: 70px; top: 6px; z-index: 3; pointer-events: none; }
@@ -585,3 +585,21 @@ html, .pl-postal, .pl-cosas { scrollbar-width: thin; scrollbar-color: rgba(var(-
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: rgba(var(--night-rgb), .5); }
 ::-webkit-scrollbar-thumb { background: rgba(var(--lantern-rgb), .75); border-radius: 10px; border: 2px solid rgba(var(--night-rgb), .5); }
+
+/* A sleeping place of the path, touched: its glow shakes (and it sounds). */
+.pl-dormido { width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle, rgba(196, 170, 255, .28) 0%, rgba(196, 170, 255, 0) 65%); }
+.pl-dormido.tiembla { animation: pl-tiembla .45s ease; }
+.pl-dormido:focus-visible { outline: 3px solid var(--lantern); outline-offset: 4px; }
+/* The Embrollo peeping out of the tower, now and then. */
+.pl-asoma { width: 3.2%; pointer-events: none; animation: pl-asoma 2.6s ease both; }
+@keyframes pl-asoma { 0% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } 20%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -20%) scale(.6); } }
+/* The hand on the stone of now, on the valley (it moves with the map). */
+.op-mano.pl-mano-piedra { position: absolute; left: auto; top: auto; z-index: 4; pointer-events: none; }
+/* «That's me», under the hero touched on the first minute (placed by the page under it, in the row). */
+.op-soyyo { position: absolute; bottom: -8px; transform: translate(-50%, 100%); min-height: 56px; white-space: nowrap;
+  font-size: 1.15rem; z-index: 2; }
+/* The clearing of the first minute, until its painting has come. */
+.op-claro.op-espera { opacity: 0; }
+.op-claro { transition: opacity .6s ease; }

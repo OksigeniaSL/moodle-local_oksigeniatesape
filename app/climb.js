@@ -268,11 +268,42 @@
         }
       };
       var key = voiceOf(pair[0], pair[1]);
-      var spoke = !!(key && T.fx && T.fx.voice(key, end));
+      var read = Math.max(1600, pair[1].length * 55);
+      var asked = Date.now();
+      var sounded = false;
+      // A voice that does not come in time is not said; its words stay up as long as it takes to read them.
+      var spoke = !!(key && T.fx && T.fx.voice(key, function() {
+        if (sounded) {
+          end();
+        } else {
+          setTimeout(end, Math.max(0, read - (Date.now() - asked)));
+        }
+      }, function() {
+        sounded = true;
+      }));
       if (!spoke) {
-        setTimeout(end, Math.max(1600, pair[1].length * 55));
+        setTimeout(end, read);
       }
     });
+  }
+
+  /**
+   * The second form of the guide: a line said if nothing is touched for a while (16 seconds). The function it gives
+   * back stops it (when the thing is touched).
+   *
+   * @param {Array} pair
+   * @param {number} [ms]
+   * @return {Function}
+   */
+  function nudge(pair, ms) {
+    var timer = pair ? setTimeout(function() {
+      say(pair).then(function() {
+        subtitle('', '');
+      });
+    }, ms || 16000) : 0;
+    return function() {
+      clearTimeout(timer);
+    };
   }
 
   /**
@@ -423,9 +454,79 @@
   }
 
   /**
+   * The painting of the clearing behind a moment of the first minute: the moment waits for it to come (five seconds at
+   * most) instead of showing a black screen.
+   *
+   * @param {HTMLElement} stage
+   */
+  function paintClearing(stage) {
+    var url = T.artUrl(['scene.claro-abierto']) || '';
+    stage.style.backgroundImage = 'url("' + url + '")';
+    var pic = new Image();
+    pic.src = url;
+    if (url && !pic.complete) {
+      stage.classList.add('op-espera');
+      var ready = function() {
+        stage.classList.remove('op-espera');
+      };
+      pic.onload = ready;
+      pic.onerror = ready;
+      setTimeout(ready, 5000);
+    }
+  }
+
+  /**
+   * What the first minute needs, asked for while the valley waits for its first touch (the browser keeps it): its
+   * voices, the painting of the clearing, the heroes, the engines and the models of the druid and the seed. On a server
+   * that sends each file through the platform, they came too late and the minute was black and silent.
+   */
+  function warm() {
+    var urls = [];
+    (state.climb.opening || []).forEach(function(b) {
+      var lines = Array.isArray(b.say) ? b.say : Object.keys(b.say || {}).map(function(k) {
+        return b.say[k];
+      });
+      lines.forEach(function(pair) {
+        var key = pair && pair[1] && pair[0] !== 'heroe' ? voiceOf(pair[0], pair[1]) : null;
+        if (key) {
+          urls.push(T.artUrl([key]));
+        }
+      });
+    });
+    urls.push(T.artUrl(['scene.claro-abierto']));
+    ['sage', 'healer', 'scout', 'protector'].forEach(function(role) {
+      ['m', 'f'].forEach(function(form) {
+        urls.push(T.artUrl(['character.storyheroes.' + role + '.' + form + '.1']));
+      });
+    });
+    if (T.model && T.model.find) {
+      ['figure.druida-mayor', 'creature.seed'].forEach(function(id) {
+        var m = T.model.find(id);
+        urls.push(m && m.glb);
+      });
+    }
+    urls.filter(Boolean).forEach(function(u) {
+      window.fetch(u, {credentials: 'same-origin'}).catch(function() {
+        return null;
+      });
+    });
+    if (T.stage && T.stage.load) {
+      T.stage.load().catch(function() {
+        return null;
+      });
+    }
+    if (T.model && T.model.wanted && T.model.wanted()) {
+      T.model.load().catch(function() {
+        return null;
+      });
+    }
+  }
+
+  /**
    * The way in: the valley at dusk, the tower lit up there, and one button. Nothing sounds before it is touched.
    */
   function entrance() {
+    warm();
     var v = valley();
     var beacon = document.createElement('i');
     beacon.className = 'pl-marca pl-faro';
@@ -832,7 +933,7 @@
     var clearing = function() {
       var stage = document.createElement('div');
       stage.className = 'op-claro';
-      stage.style.backgroundImage = 'url("' + (T.artUrl(['scene.claro-abierto']) || '') + '")';
+      paintClearing(stage);
       app.appendChild(stage);
       var cl = state.climb.clearing || {};
       var druid = null;
@@ -876,9 +977,14 @@
         hand.className = 'op-mano';
         hand.innerHTML = HAND;
         stage.appendChild(hand);
+        var stopSeed = function() {
+          return null;
+        };
         return chain(beat(3).say).then(function() {
+          stopSeed = nudge(beat(3).again);
           return touched(seed);
         }).then(function() {
+          stopSeed();
           // The first touch with an effect: its second, from the way in.
           note('first', Math.round((Date.now() - enteredAt) / 1000));
           hand.remove();
@@ -931,7 +1037,7 @@
     var heroes = function(seed) {
       var stage = document.createElement('div');
       stage.className = 'op-claro op-heroes';
-      stage.style.backgroundImage = 'url("' + (T.artUrl(['scene.claro-abierto']) || '') + '")';
+      paintClearing(stage);
       app.appendChild(stage);
       var row = document.createElement('div');
       row.className = 'op-fila';
@@ -940,7 +1046,11 @@
       var roles = ['sage', 'healer', 'scout', 'protector'];
       var heard = {};
       var forms = {sage: 'f', healer: 'm', scout: 'f', protector: 'm'};
+      var stopWho = function() {
+        return null;
+      };
       return chain(beat(7).say).then(function() {
+        stopWho = nudge(beat(7).again);
         return new Promise(function(chosen) {
           var last = null;
           roles.forEach(function(role) {
@@ -953,11 +1063,27 @@
                 chosen(role);
                 return;
               }
+              stopWho();
               last = role;
               heard[role] = true;
               row.querySelectorAll('.op-heroe').forEach(function(o) {
                 o.classList.toggle('op-tocado', o === b);
               });
+              // «That's me», under the one touched: choosing it is said, not a second touch that nobody explained.
+              var me = row.querySelector('.op-soyyo');
+              if (me) {
+                me.remove();
+              }
+              me = document.createElement('button');
+              me.type = 'button';
+              me.className = 'btn btn-main op-soyyo';
+              me.textContent = t('app_climb_its_me');
+              me.onclick = function() {
+                chosen(role);
+              };
+              // Under the hero, in the row (a button does not go inside another).
+              me.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px';
+              row.appendChild(me);
               state.hero = {role: role, nameform: forms[role], trying: true};
               say(said[role]).then(function() {
                 subtitle('', '');
@@ -987,10 +1113,16 @@
                 t('app_climb_figure_' + form));
               b.dataset.form = form;
               b.onclick = function() {
+                stopWhich();
                 picked([role, form]);
               };
             });
-            chain(beat(9).say);
+            var stopWhich = function() {
+              return null;
+            };
+            chain(beat(9).say).then(function() {
+              stopWhich = nudge(beat(9).again);
+            });
           });
         });
       }).then(function(pick) {
@@ -1064,6 +1196,16 @@
         tag.className = 'pl-marca pl-piedra-nombre';
         tag.textContent = s.title;
         v.map.appendChild(at(tag, [where[0], where[1] - 44]));
+        // The guide: if nothing is touched for a while, a drawn hand on the stone of now.
+        clearTimeout(pointing);
+        pointing = setTimeout(function() {
+          if (b.isConnected && !playing) {
+            var hand = document.createElement('span');
+            hand.className = 'pl-marca op-mano pl-mano-piedra';
+            hand.innerHTML = HAND;
+            v.map.appendChild(at(hand, [where[0] + 30, where[1] + 20]));
+          }
+        }, 8000);
       }
     });
     if (lit()) {
@@ -1082,9 +1224,79 @@
         chain(((state.climb.next || {}).touch || {}).say);
       };
     }
+    awake(v);
+    // Back from the first scene, once: what to do on the path, and in other words if no stone is touched.
+    var said = (state.climb.valley || {}).say || [];
+    if (now && !pathSaid && said.length && state.scenes.some(function(x) {
+      return x.done;
+    })) {
+      pathSaid = true;
+      say(said[0]).then(function() {
+        subtitle('', '');
+        stopPath = nudge(said[1]);
+      });
+    }
     centre(v.scene, lit() ? 540 : 490);
     if (!now && !lit()) {
       lantern(v);
+    }
+  }
+
+  /** @var {number} The hand that points at the stone of now, if nothing is touched. */
+  var pointing = 0;
+  /** @var {boolean} What to do on the path was said (once a page, back from the first scene). */
+  var pathSaid = false;
+  /** @var {Function} Stops the second form of the path's line. */
+  var stopPath = function() {
+    return null;
+  };
+
+  /** @var {number} The Embrollo peeping out of the tower now and then, while the path is in sight. */
+  var peeping = 0;
+
+  /**
+   * The valley answers what is touched: each sleeping place of the path shakes its glow and sounds (its own sound
+   * where the pack brings it); the little living things of the valley come by now and then, and the Embrollo peeps
+   * out of the tower and laughs. Nothing of this opens anything: it is the world, alive.
+   *
+   * @param {Object} v The valley.
+   */
+  function awake(v) {
+    var c = state.climb.valley || {};
+    var places = ['biblioteca', 'bosque', 'jardin', 'lago', 'torre'];
+    (c.lanterns || []).forEach(function(xy, i) {
+      // The first is the clearing; the next one has its own mark (it speaks).
+      if (i === 0 || i <= lit()) {
+        return;
+      }
+      var b = mark(v.map, 'pl-dormido', xy, t('app_climb_asleep'));
+      b.onclick = function() {
+        b.classList.remove('tiembla');
+        void b.offsetWidth;
+        b.classList.add('tiembla');
+        if (!T.fx.sound('place.' + (places[i - 1] || ''))) {
+          T.fx.sound(i === places.length ? 'giggle' : 'tap');
+        }
+      };
+    });
+    if (T.critters) {
+      T.critters.start([25, 55]);
+    }
+    clearInterval(peeping);
+    if (!still) {
+      peeping = setInterval(function() {
+        var tower = (c.lanterns || [])[5] || c.beacon;
+        if (!tower || !document.querySelector('.pl-mapa') || document.body.classList.contains('stage-open') ||
+            document.body.classList.contains('pl-en-campa')) {
+          return;
+        }
+        var ball = figure(v.map, 'pl-marca pl-asoma', 'figure.embrollo');
+        at(ball, [tower[0] - 40, tower[1] - 120]);
+        T.fx.sound('giggle');
+        setTimeout(function() {
+          ball.remove();
+        }, 2600);
+      }, 40000);
     }
   }
 
@@ -1098,6 +1310,8 @@
       return;
     }
     playing = true;
+    stopPath();
+    clearTimeout(pointing);
     T.api('get_world', {courseid: cfg.courseid}).catch(function() {
       return null;
     }).then(function(w) {
@@ -1148,7 +1362,6 @@
    * @param {Object} v The valley.
    */
   function lantern(v) {
-    var before = state.gems;
     var says = state.climb.lantern || {};
     call('climb_act', {action: 'light'}).then(function() {
       layer(v.map, 0, true);
@@ -1157,10 +1370,14 @@
         glow.remove();
       }
       T.fx.sound('lantern');
+      // The first lantern lit: the party of the day (the fanfare of the pack, where it brings one).
+      T.fx.sound('fanfare.lantern');
+      T.fx.confetti();
+      T.fx.sparkles();
       counter(lit());
       return chain(says.say);
     }).then(function() {
-      return gems(before);
+      return gems();
     }).then(function() {
       path();
     }, function(e) {
@@ -1173,10 +1390,9 @@
    * The gems of the day: what the Embrollo dropped, the light of the lantern and the shine of the find, counted into the
    * bag. Only here and at the camp are they seen.
    *
-   * @param {number} before What the bag had before the lantern.
    * @return {Promise}
    */
-  function gems(before) {
+  function gems() {
     var says = state.climb.gems || {};
     var from = state.scenes.reduce(function(n, s) {
       return n + s.gems;
@@ -1200,7 +1416,9 @@
           setTimeout(step, still ? 0 : 160);
           return;
         }
-        shown.textContent = String(Math.max(state.gems, before + from));
+        // What there is in the bag, the same as at the camp: the gems of the scenes were in it already before the
+        // lantern, so adding the day's count to them gave a number the camp did not show.
+        shown.textContent = String(state.gems);
         chain(says.say).then(function() {
           setTimeout(function() {
             bag.remove();
@@ -1488,7 +1706,12 @@
     };
     main.querySelector('.pl-salir').onclick = function() {
       document.body.classList.remove('pl-en-campa');
-      postcard();
+      // The postcard is made once, the first time out of the camp; then the camp opens onto the path.
+      if ((state.marks || []).indexOf('surprise') >= 0) {
+        path();
+      } else {
+        postcard();
+      }
     };
     counter(lit());
     show(false);

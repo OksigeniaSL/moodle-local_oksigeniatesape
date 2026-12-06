@@ -77,7 +77,7 @@ final class climb_test extends \advanced_testcase {
         $state = climb::state($course->id, $user->id);
         $this->assertSame(['L1-nido', 'L1-algo', 'L1-duelo'], array_column($state['scenes'], 'code'));
         $this->assertSame([true, true, true], array_column($state['scenes'], 'done'));
-        $this->assertSame(['El Nido', 'Algo se mueve', 'El duelo'], array_column($state['scenes'], 'title'));
+        $this->assertSame(['El Nido', '¿Quién se esconde?', 'El duelo'], array_column($state['scenes'], 'title'));
         $this->assertFalse($state['paid']);
         $this->assertFalse($state['sniff']);
         // Its moment: five gems, once, and the creature learns to sniff.

@@ -66,6 +66,16 @@
      "druida-mayor",
      "No iba ahí, y el Embrollo la ha enredado. Tócala."
     ],
+    "born": [
+     [
+      "druida-mayor",
+      "Ha nacido tu criatura. Tócala: quiere conocerte."
+     ],
+     [
+      "druida-mayor",
+      "Toca a tu criatura."
+     ]
+    ],
     "carry": [
      [
       "druida-mayor",
@@ -103,11 +113,11 @@
      "¡Ni un nudo! Qué rabia."
     ],
     "idle": {
-     "after": 40,
+     "after": 10,
      "sight": "La semilla se inclina hacia una cosa que no se ha mirado"
     },
     "compare": {
-     "after": 40,
+     "after": 20,
      "knots": 2,
      "pairs": [
       {

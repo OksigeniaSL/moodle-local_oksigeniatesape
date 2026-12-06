@@ -217,7 +217,7 @@
    * @param {boolean} loop
    * @return {AudioBufferSourceNode|null}
    */
-  function playSample(key, out, loop) {
+  function playSample(key, out, loop, rate) {
     var buffer = samples[key];
     var c = audio();
     if (!c || !buffer || typeof buffer === 'string') {
@@ -225,6 +225,9 @@
     }
     var source = c.createBufferSource();
     source.buffer = buffer;
+    if (rate) {
+      source.playbackRate.value = rate;
+    }
     source.loop = !!loop;
     if (loop) {
       // A loop without a gap: whatever silence the decoding left at the ends stays out of it.
@@ -888,6 +891,17 @@
      * @param {string} name
      * @return {boolean} Whether something sounded (or would, without the silence).
      */
+    /**
+     * A sound of the pack at another pitch: 1 as it is, 1.122 a tone higher… (the note that rises with each living
+     * thing next to the seed). False if the pack does not bring it.
+     *
+     * @param {string} name
+     * @param {number} rate
+     * @return {boolean}
+     */
+    note: function(name, rate) {
+      return !!playSample('sound.' + name, null, false, rate || 1);
+    },
     sound: function(name) {
       if (playSample('sound.' + name)) {
         return true;
