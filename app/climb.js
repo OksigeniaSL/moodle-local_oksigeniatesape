@@ -496,7 +496,7 @@
     urls.push(T.artUrl(['scene.claro-abierto']));
     ['sage', 'healer', 'scout', 'protector'].forEach(function(role) {
       ['m', 'f'].forEach(function(form) {
-        urls.push(T.artUrl(['character.storyheroes.' + role + '.' + form + '.1']));
+        urls.push(T.artUrl(heroKeys(role, form)));
       });
     });
     if (T.model && T.model.find) {
@@ -609,7 +609,7 @@
    *
    * @param {HTMLElement} host
    * @param {string} cls
-   * @param {string} key
+   * @param {string|string[]} key The key of its picture, or several, best first.
    * @param {string} [tag] img (default) or button.
    * @param {string} [label]
    * @return {HTMLElement}
@@ -617,7 +617,7 @@
   function figure(host, cls, key, tag, label) {
     var el = document.createElement(tag || 'img');
     el.className = cls;
-    var url = T.artUrl([key]) || '';
+    var url = T.artUrl([].concat(key)) || '';
     if (tag === 'button') {
       el.type = 'button';
       el.setAttribute('aria-label', label || '');
@@ -1055,7 +1055,7 @@
           var last = null;
           roles.forEach(function(role) {
             // Not named on the first day: each one is what it says.
-            var b = figure(row, 'op-heroe', 'character.storyheroes.' + role + '.' + forms[role] + '.1', 'button',
+            var b = figure(row, 'op-heroe', heroKeys(role, forms[role]), 'button',
               (said[role] || [])[1] || role);
             b.dataset.role = role;
             b.onclick = function() {
@@ -1109,7 +1109,7 @@
             // The two come in at once, side by side, each with its bounce, and the druid asks which one: nothing says
             // the one touched before is chosen.
             ['m', 'f'].forEach(function(form) {
-              var b = figure(row, 'op-heroe op-figura op-entra', 'character.storyheroes.' + role + '.' + form + '.1', 'button',
+              var b = figure(row, 'op-heroe op-figura op-entra', heroKeys(role, form), 'button',
                 t('app_climb_figure_' + form));
               b.dataset.form = form;
               b.onclick = function() {
@@ -1452,10 +1452,22 @@
    */
   function heroPicture(form, tone) {
     var h = state.hero || {};
-    var base = 'character.storyheroes.' + h.role + '.' + (form || h.nameform) + '.1';
-    return T.artUrl([base + '.' + (tone || toneOf(h.skin)), base].filter(function(k) {
-      return k.slice(-1) !== '.';
-    })) || '';
+    return T.artUrl(heroKeys(h.role, form || h.nameform, tone || toneOf(h.skin))) || '';
+  }
+
+  /**
+   * The keys of the picture of a hero, best first: the still of its model in 3D (the one that plays in the places, so
+   * what is chosen is what plays), in its tone or its own; else the drawing of before.
+   *
+   * @param {string} role
+   * @param {string} form m or f.
+   * @param {string} [tone] t1, t2 or t3.
+   * @return {string[]}
+   */
+  function heroKeys(role, form, tone) {
+    var climb = 'character.climb.' + role + '.' + form;
+    var drawn = 'character.storyheroes.' + role + '.' + form + '.1';
+    return (tone ? [climb + '.' + tone] : []).concat([climb]).concat(tone ? [drawn + '.' + tone] : []).concat([drawn]);
   }
 
   /**
@@ -1509,7 +1521,8 @@
         return '<button type="button" class="pl-op figura" data-form="' + form + '" aria-pressed="' + (h.nameform === form) +
           '" aria-label="' + esc(t('app_climb_figure_' + form)) + '"><img src="' + esc(heroPicture(form)) + '" alt=""></button>';
       }).join('') + '</div><div class="pl-opciones">' + TONES.filter(function(tone) {
-        return T.artUrl(['character.storyheroes.' + h.role + '.' + h.nameform + '.1.' + tone[0]]);
+        return T.artUrl(['character.climb.' + h.role + '.' + h.nameform + '.' + tone[0],
+          'character.storyheroes.' + h.role + '.' + h.nameform + '.1.' + tone[0]]);
       }).map(function(tone) {
         var skin = (T.SKINS || [])[tone[1] + 1] || '';
         return '<button type="button" class="pl-op piel" data-skin="' + esc(skin) + '" aria-pressed="' +

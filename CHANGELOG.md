@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.258.3 (2026-12-06)
+
+- The hero chosen on the first minute, seen at the camp and on the postcard is the still of its model in 3D, the one
+  that plays in the places (art pack `mission-subida` v10): the child chose a drawn hero and played another.
+
 ## 0.258.2 (2026-12-06)
 
 - The opening question and exclamation marks of the titles come from the next font: the font of the titles drew «¿»
