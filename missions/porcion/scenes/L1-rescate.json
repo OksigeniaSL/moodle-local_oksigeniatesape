@@ -331,10 +331,10 @@
    "coat": "fur"
   },
   "heroModels": {
-   "sage": "storyheroes.sage.dwarf.{form}.3",
-   "healer": "storyheroes.healer.dwarf.{form}.3",
-   "scout": "storyheroes.scout.dwarf.{form}.3",
-   "protector": "storyheroes.protector.dwarf.{form}.3"
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
   },
   "cast": {
    "lombriz": "lombriz",

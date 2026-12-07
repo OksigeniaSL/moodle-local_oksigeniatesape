@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.259.1 (2026-12-07)
+
+- The climb missions (`subida` v10, `subidaen` v8, `porcion` v2) give each role its child hero in live 3D
+  (`storyheroes.<role>.<form>.1`, art pack `modelos-3d` v20), the same children chosen at the start; their stills come
+  with `mission-subida` v11. The figures of the climb are 1.40 m tall, a little taller than the ones before.
+- In the rescue of the clearing, a still one chosen before the rest has gone by keeps its round open: the creature gets
+  there and the child decides, though it had gone far after a thing it sniffed.
+- The seed of the first minute takes a touch from the moment it is there with the hand on it, and goes on when the druid
+  ends her line, not only after it.
+
 ## 0.259.0 (2026-12-06)
 
 - The short slice of the climb sample, mission `porcion` («La primera linterna: la porción»; art pack `mission-porcion`

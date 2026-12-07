@@ -984,9 +984,17 @@
         var stopSeed = function() {
           return null;
         };
+        // The seed listens from the moment it is there, with the hand on it: a touch while the druid still speaks is
+        // kept, and taken when she ends.
+        var early = false;
+        var touch = touched(seed).then(function() {
+          early = true;
+        });
         return chain(beat(3).say).then(function() {
-          stopSeed = nudge(beat(3).again);
-          return touched(seed);
+          if (!early) {
+            stopSeed = nudge(beat(3).again);
+          }
+          return touch;
         }).then(function() {
           stopSeed();
           // The first touch with an effect: its second, from the way in.

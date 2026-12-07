@@ -2233,7 +2233,9 @@
             }
           });
           chase(dt);
-          if (!now.over && now.moving && now.movers.every(function(b) {
+          // A still one chosen in time keeps the round open: the creature gets there and the child decides.
+          var chosen = picked && picked.state === 'wait' && now.movers.indexOf(picked) < 0;
+          if (!now.over && now.moving && !chosen && now.movers.every(function(b) {
             return b.state === 'out';
           })) {
             wentBy();
