@@ -1812,15 +1812,20 @@
             } else {
               guide.want = want;
               drawDests();
-              speak(next[want][0], function() {
-                nudge(want, next[want][1]);
+              // What the druid said of the thing just put ends first: the next one waits for it.
+              T.fx.whenQuiet(function() {
+                speak(next[want][0], function() {
+                  nudge(want, next[want][1]);
+                });
               });
               return;
             }
           }
           guide.want = null;
           drawDests();
-          speak(lines.lights);
+          T.fx.whenQuiet(function() {
+            speak(lines.lights);
+          });
         }
       };
 
@@ -2352,10 +2357,13 @@
           run.events.push({n: id, dare: b.id});
           var th = b.thing;
           picked = null;
+          // What it says waits for what was being said (what was smelt, a moment ago) to end.
           if (th.alive) {
             setFree(b, function() {
-              speak(th.say, function() {
-                closeRound(true);
+              T.fx.whenQuiet(function() {
+                speak(th.say, function() {
+                  closeRound(true);
+                });
               });
             });
             return;
@@ -2364,9 +2372,11 @@
           if (T.cast.act(S.pet, 'sneeze')) {
             sound('sneeze', '');
           }
-          speak(th.say, function() {
-            hide(now.alive, function() {
-              closeRound(false);
+          T.fx.whenQuiet(function() {
+            speak(th.say, function() {
+              hide(now.alive, function() {
+                closeRound(false);
+              });
             });
           });
         };

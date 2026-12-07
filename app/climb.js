@@ -300,12 +300,25 @@
    * @return {Function}
    */
   function nudge(pair, ms) {
-    var timer = pair ? setTimeout(function() {
+    var stopped = false;
+    var timer = 0;
+    var fire = function() {
+      // Never over another voice, nor over a place that is open: it waits for the quiet, and is not said if what it
+      // asks for was done meanwhile.
+      if (stopped || playing) {
+        return;
+      }
+      if (T.fx.speaking()) {
+        timer = setTimeout(fire, 1500);
+        return;
+      }
       say(pair).then(function() {
         subtitle('', '');
       });
-    }, ms || 16000) : 0;
+    };
+    timer = pair ? setTimeout(fire, ms || 16000) : 0;
     return function() {
+      stopped = true;
       clearTimeout(timer);
     };
   }
@@ -1125,15 +1138,19 @@
                 t('app_climb_figure_' + form));
               b.dataset.form = form;
               b.onclick = function() {
+                done = true;
                 stopWhich();
                 picked([role, form]);
               };
             });
+            var done = false;
             var stopWhich = function() {
               return null;
             };
             chain(beat(9).say).then(function() {
-              stopWhich = nudge(beat(9).again);
+              if (!done) {
+                stopWhich = nudge(beat(9).again);
+              }
             });
           });
         });
@@ -1244,8 +1261,10 @@
     })) {
       pathSaid = true;
       say(said[0]).then(function() {
-        subtitle('', '');
-        stopPath = nudge(said[1]);
+        if (!playing) {
+          subtitle('', '');
+          stopPath = nudge(said[1]);
+        }
       });
     }
     centre(v.scene, lit() ? 540 : 490);
@@ -1743,6 +1762,11 @@
     var first = !campSeen;
     campSeen = true;
     say(says.say && says.say.arrive).then(function() {
+      // A pot touched meanwhile has its own line: this one waits for it.
+      return new Promise(function(quiet) {
+        T.fx.whenQuiet(quiet);
+      });
+    }).then(function() {
       if (!first || !(says.say || {}).sniff || !main.isConnected) {
         return null;
       }

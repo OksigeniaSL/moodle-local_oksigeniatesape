@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.259.2 (2026-12-07)
+
+- A voice is no longer cut by the next one that comes by itself: in the Nest, what to do next waits for what the druid
+  says of the thing just put; in the rescue, what a being says when daring waits for what was smelt; in the camp, the
+  line of the nose waits for the line of a pot.
+- The second form of a line (said when nothing is touched) is not said if what it asks for was done while the first
+  was still sounding (the figure chosen, a stone of the path touched), nor over another voice or inside a place.
+- A voice stopped by a touch of the child fades out in a moment instead of stopping dry.
+
 ## 0.259.1 (2026-12-07)
 
 - The climb missions (`subida` v10, `subidaen` v8, `porcion` v2) give each role its child hero in live 3D

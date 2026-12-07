@@ -453,20 +453,45 @@
     }
   }
 
-  /** The voice that speaks stops. */
+  /** The voice that speaks stops: it fades out in a moment, never cut dry. */
   function hush() {
     if (speaking) {
       var cut = speaking;
       speaking = null;
       try {
         cut.source.onended = null;
-        cut.source.stop();
+        var t = ctx.currentTime;
+        cut.level.gain.cancelScheduledValues(t);
+        cut.level.gain.setValueAtTime(cut.level.gain.value, t);
+        cut.level.gain.linearRampToValueAtTime(0.0001, t + 0.12);
+        cut.source.stop(t + 0.13);
       } catch (e) {
         // Already over.
       }
       duck(false);
       cut.finish();
     }
+  }
+
+  /**
+   * Calls `fn` once nobody speaks: at once if it is quiet, or when the voice of now ends and a breath after; never
+   * later than `most` milliseconds. For what is said by itself after something else, so it does not cut it.
+   *
+   * @param {Function} fn
+   * @param {number} [most]
+   */
+  function whenQuiet(fn, most) {
+    var until = Date.now() + (most || 6000);
+    var waited = false;
+    var check = function() {
+      if (!speaking || Date.now() > until) {
+        setTimeout(fn, waited ? VOICE_GAP : 0);
+        return;
+      }
+      waited = true;
+      setTimeout(check, 120);
+    };
+    check();
   }
 
   /**
@@ -512,7 +537,7 @@
       var end = c.currentTime + source.buffer.duration;
       level.gain.setValueAtTime(1, Math.max(c.currentTime, end - VOICE_FADE));
       level.gain.linearRampToValueAtTime(0.0001, end);
-      var now = {source: source, finish: finish};
+      var now = {source: source, finish: finish, level: level};
       speaking = now;
       duck(true);
       if (start) {
@@ -960,6 +985,7 @@
       });
     },
     hush: hush,
+    whenQuiet: whenQuiet,
     /** Whether someone is speaking now. */
     speaking: function() {
       return !!speaking;
