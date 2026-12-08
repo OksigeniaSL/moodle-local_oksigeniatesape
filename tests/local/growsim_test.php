@@ -44,6 +44,7 @@ final class growsim_test extends \advanced_testcase {
     /**
      * Each recorded play gives the same result, sugar and spending.
      *
+     * @dataProvider plays_provider
      * @param array $play
      */
     #[\PHPUnit\Framework\Attributes\DataProvider('plays_provider')]
