@@ -28,11 +28,11 @@ final class page {
     /** @var array Scripts of each app, after the core. */
     private const SCRIPTS = [
         'game' => ['fx', 'critters', 'scene', 'minigame', 'nest', 'errors', 'whack', 'venn', 'whoami', 'guesswho', 'terrarium', 'leaf', 'chain',
-            'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'sceneworld', 'nestworld', 'game', 'exercises',
-            'battle', 'huddle'],
+            'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'grow', 'sceneworld', 'nestworld', 'game',
+            'exercises', 'battle', 'huddle'],
         // The climb to the tower: the engine of the places and the scenes, and its own path instead of the map.
         'climb' => ['fx', 'critters', 'scene', 'minigame', 'nest', 'errors', 'whack', 'venn', 'whoami', 'guesswho', 'terrarium',
-            'leaf', 'chain', 'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'sceneworld',
+            'leaf', 'chain', 'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'grow', 'sceneworld',
             'nestworld', 'exercises', 'climb'],
         'teach' => ['fx', 'scene', 'workshop', 'author', 'teach'],
         'board' => ['fx', 'critters', 'scene', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'sceneworld', 'battleworld', 'exercises',

@@ -62,7 +62,11 @@
     // The rescue: a sprout set free, between two bits of junk.
     rescue: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
       'stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13c0-4 3-6 6-6 0 4-3 6-6 6zM12 15c0-3-2-5-5-5 0 3 2 5 5 5z" ' +
-      'fill="currentColor" fill-opacity=".35"/><path d="M3 20l3-2M21 20l-3-2"/></svg>'
+      'fill="currentColor" fill-opacity=".35"/><path d="M3 20l3-2M21 20l-3-2"/></svg>',
+    // The oak of «Hoja a hoja»: an acorn in its cup.
+    oak: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" ' +
+      'stroke-linejoin="round"><path d="M7 10c0-3 2.2-5 5-5s5 2 5 5z" fill="currentColor" fill-opacity=".35"/>' +
+      '<path d="M8 10c0 5 1.8 9 4 9s4-4 4-9"/><path d="M12 5V2.5"/></svg>'
   };
 
   /** @var {string} The drawn hand that shows where to touch. */
@@ -1200,19 +1204,28 @@
       v.map.appendChild(at(glow, c.place || [445, 905]));
     }
     var now = state.scenes.filter(function(s) {
-      return !s.done;
+      return !s.done && !s.quest;
     })[0] || null;
+    // The quests of the place (the way up of «Hoja a hoja») come out once its lantern is lit: each one open when the
+    // steps before it are done, and nobody asks to play them.
+    var open = function(s) {
+      var before = state.scenes.slice(0, state.scenes.indexOf(s));
+      return lit() && before.every(function(x) {
+        return x.done;
+      });
+    };
     state.scenes.forEach(function(s) {
       var where = (c.steps || {})[s.code];
-      if (!where) {
+      if (!where || (s.quest && !lit())) {
         return;
       }
-      var how = s.done ? 'hecha' : s === now ? 'ahora' : 'luego';
-      var sign = SVG[/nido/.test(s.code) ? 'nest' : /duelo/.test(s.code) ? 'duel' : /rescate/.test(s.code) ? 'rescue' : 'hunt'];
+      var how = s.done ? 'hecha' : s === now ? 'ahora' : s.quest && open(s) ? 'extra' : 'luego';
+      var sign = SVG[/nido/.test(s.code) ? 'nest' : /duelo/.test(s.code) ? 'duel' : /rescate/.test(s.code) ? 'rescue' :
+        /arroyo|ladera|cumbre/.test(s.code) ? 'oak' : 'hunt'];
       var b = mark(v.map, 'pl-piedra ' + how, where, s.title + (s.done ? t('app_climb_done') : s === now ?
         t('app_climb_now') : ''), sign);
       b.onclick = function() {
-        if (s === now || s.done) {
+        if (s === now || s.done || how === 'extra') {
           play(s);
         } else {
           b.classList.remove('tiembla');

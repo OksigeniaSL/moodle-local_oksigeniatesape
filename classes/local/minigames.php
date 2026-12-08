@@ -1279,7 +1279,7 @@ final class minigames {
      * @param int $now
      * @return string
      */
-    private static function day(int $courseid, int $now): string {
+    public static function day(int $courseid, int $now): string {
         return (new \DateTimeImmutable('@' . $now))->setTimezone(engine::timezone($courseid))->format('Ymd');
     }
 

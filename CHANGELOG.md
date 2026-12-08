@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.260.0 (2026-12-08)
+
+- «Hoja a hoja», a new node of the scenes (`grow`): grow an oak to three acorns, gathering the sugar of its leaves and
+  spending it on leaf, root or acorn; a leaf only makes sugar with light, water and air at once, and the Embrollo takes
+  one of them away (a cloud, the water of the soil going down, threads) or sends caterpillars. Three levels: Sendero,
+  Ladera and Cumbre, each in a place of its own.
+  - In a place, the game is played over it with the engine of the place (the place asleep under it, its live 3D let go
+    of the graphics card meanwhile, and everything the game loaded let go when it closes); out of it, in a moment of its
+    own. Its art, sound and voices come from the art pack `game-grow`; its words, from the language strings
+    (`app_grow_*`), in Spanish and English.
+  - The server gives a sealed seed with the scene and plays each play again from its log
+    (`classes/local/growsim.php`, the same rules as `app/growsim.js`; the plays recorded in
+    `tests/fixtures/growsim/` give the same in both, checked by PHPUnit and by `node tests/growsim.test.js`): the browser
+    does not say who won. The node goes on once a play is won; the plays lost before it count for the help of the first
+    level (one nuisance less after two lost in a row, and it cannot be lost after three), and the plays after it better
+    the mark. At most 12 touches a second and 12 plays a node.
+  - Each play is kept as a row of the minigames, with the three signals for the teacher (leaves bought with no water,
+    nights reached with sugar kept, how long a cloud shaded leaves); the touches are not kept. A level won again gives a
+    gem, with the daily cap of the minigames won again. What the character remembers of the game (the best day of each
+    level, the warnings of the druid already heard, the first touches and the settings) is kept in the mission.
+  - Options of the node: `bet` (before the first play, a bet on how much earth the oak will eat; noted, never marked),
+    `acorns` (where each acorn goes: a flag `acorn.<where>` each) and `creaturecheers` (in the first play, the creature
+    cheers instead of the druid).
+- Mission `porcion` v3: after the rescue, the stream (`L1-arroyo`, Sendero, with the bet of the stake): the oak's branch
+  is the bridge to the lantern, and three acorns go to the bag. Once the lantern is lit, the slope (`L1-ladera`) and the
+  crest (`L1-cumbre`), quests of the place that nobody asks to play; on the path, a quest's stone glows once the steps
+  before it are done.
+- The engine of the places draws with one texture a batch: with the software GL (SwiftShader), rotated images were cut.
+
 ## 0.259.2 (2026-12-07)
 
 - A voice is no longer cut by the next one that comes by itself: in the Nest, what to do next waits for what the druid

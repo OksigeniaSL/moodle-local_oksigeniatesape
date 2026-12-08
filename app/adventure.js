@@ -34,7 +34,7 @@
   };
   /** @var {Object} How each node type is played here. */
   var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
-    rescue: ['freeing']};
+    rescue: ['freeing'], grow: ['oak']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
@@ -454,6 +454,8 @@
               duel(id, n, how, run, go);
             } else if (how.play === 'freeing') {
               freeing(id, n, how, run, go);
+            } else if (how.play === 'oak') {
+              oak(id, n, how, run, go);
             } else {
               route(id, n, how, run, go);
             }
@@ -512,6 +514,41 @@
           });
         };
         one();
+      };
+
+      /**
+       * The layers of the painting shown with some flags of the mission (`layers` of the place: key, `if` a flag and
+       * `unless` any of some flags), in their order.
+       *
+       * @param {string[]} flags
+       * @return {string[]}
+       */
+      var layersFor = function(flags) {
+        return (q.layers || []).filter(function(l) {
+          return (!l.if || flags.indexOf(l.if) >= 0) && ![].concat(l.unless || []).some(function(f) {
+            return flags.indexOf(f) >= 0;
+          });
+        }).map(function(l) {
+          return l.key;
+        });
+      };
+      /**
+       * The flags the endings after the games of this scene leave: what the place shows once a game is won.
+       *
+       * @return {string[]}
+       */
+      var wonFlags = function() {
+        var out = [];
+        Object.keys(sc.nodes).forEach(function(id) {
+          var n = sc.nodes[id];
+          var end = n.type === 'grow' ? sc.nodes[n.next] || {} : {};
+          (end.effects || []).forEach(function(e) {
+            if (e.flag) {
+              out.push(e.flag);
+            }
+          });
+        });
+        return out;
       };
 
       /* ---------- The barge: who goes where ---------- */
@@ -2010,6 +2047,67 @@
        * @param {Object} run
        * @param {Function} go
        */
+      /**
+       * «Hoja a hoja» (a node `grow`): the game over the place (app/grow.js), with the engine of the place lent and
+       * the place asleep under it. Each play that ends goes as an event of the node, the bet of the stake too; the
+       * button that goes on («Cruzar», «Subir», «Seguir») gives the place back and goes to the next node. If the game
+       * cannot open, the scene goes on as a list.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var oak = function(id, n, how, run, go) {
+        state.phase = 'busy';
+        // What who lives here says before the game, when its stone is touched (the invitation to the slope).
+        if (how.say && !how.said) {
+          how.said = true;
+          tell(how.say, function() {
+            oak(id, n, how, run, go);
+          });
+          return;
+        }
+        T.grow.open({
+          moment: moment,
+          scene: S,
+          level: n.level,
+          grow: data.grow,
+          bet: !!n.bet,
+          cheers: !!n.creaturecheers,
+          names: {druida: (data.speakers || {})['druida-mayor'] || t('app_grow_ui_druida'),
+            embrollo: (data.speakers || {}).embrollo || t('app_grow_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, grow: ev.grow});
+          },
+          onbet: function(k) {
+            run.events.push({n: id, bet: k});
+          },
+          onwon: function() {
+            // The place as the game left it (the oak's branch over the stream), before its ending is told.
+            if (S.placeLayers) {
+              var end = sc.nodes[n.next] || {};
+              S.placeLayers((data.flags || []).concat((end.effects || []).map(function(e) {
+                return e.flag || '';
+              })));
+            }
+            go(n.next);
+          },
+          onleave: function() {
+            var x = moment.layer.querySelector('[data-stage-close]');
+            if (x) {
+              x.click();
+            }
+          }
+        }).catch(function(e) {
+          window.console.error(e);
+          if (moment.toList) {
+            moment.toList();
+          }
+        });
+      };
+
       var freeing = function(id, n, how, run, go) {
         var lines = n.say || {};
         var prefix = (n.flag || 'rescued') + '.';
@@ -3467,8 +3565,9 @@
               pending = null;
               player.close();
               if (done) {
-                // Told here: by a line of who lives here, or by the tally of the ribbon (the climb).
-                done(!!line || !!S.tally, q.arrive || '');
+                // Told here: by a line of who lives here, by the tally of the ribbon (the climb), or by a game played
+                // over the place that told it already (`told`: «Hoja a hoja»).
+                done(!!line || !!S.tally || !!(q.nodes[id] || {}).told, q.arrive || '');
               }
             }, moment.still ? 10 : 750);
           }, Math.max(0, hold - (Date.now() - shownAt)));
@@ -3564,6 +3663,12 @@
               var L = this;
               var key = 'scene.' + q.place;
               L.load.image('bg', T.artUrl([key + '.empty', key]));
+              // The layers of the painting shown now, and those a game of this scene may show when it is won.
+              layersFor(data.flags || []).concat(layersFor((data.flags || []).concat(wonFlags()))).forEach(function(k) {
+                if (T.artUrl([k]) && !L.textures.exists('layer:' + k)) {
+                  L.load.image('layer:' + k, T.artUrl([k]));
+                }
+              });
               L.loose = !!(T.artUrl([key + '.empty']) && T.artUrl([key + '.barge']) && T.artUrl([key + '.barge.front']));
               if (L.loose) {
                 L.load.image('barge', T.artUrl([key + '.barge']));
@@ -3716,6 +3821,19 @@
         S.beings = {};
         S.last = 0;
         S.add.image(0, 0, 'bg').setOrigin(0).setDepth(0);
+        // The layers of the painting that the mission changes (the bridge of the stream, broken or the oak's branch).
+        S.layers = {};
+        S.placeLayers = function(flags) {
+          layersFor(flags).forEach(function(key) {
+            if (!S.layers[key] && S.textures.exists('layer:' + key)) {
+              S.layers[key] = S.add.image(0, 0, 'layer:' + key).setOrigin(0).setDepth(1);
+            }
+          });
+          Object.keys(S.layers).forEach(function(key) {
+            S.layers[key].setVisible(layersFor(flags).indexOf(key) >= 0);
+          });
+        };
+        S.placeLayers(data.flags || []);
         // The boat, loose from the painting, where the place has one: it rocks, takes the passengers inside and sails.
         var boat = q.boat || {};
         var bc = point(boat.center || [W / 2, H / 2]);

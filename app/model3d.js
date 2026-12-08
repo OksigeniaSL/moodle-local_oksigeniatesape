@@ -352,6 +352,9 @@
       outline: {uPx: {value: 0.6}, uRes: {value: new THREE.Vector2(1, 1)}}
     };
     var fit = function() {
+      if (layer.resting) {
+        return;
+      }
       var r = game.canvas.getBoundingClientRect();
       var p = host.getBoundingClientRect();
       canvas.style.left = (r.left - p.left) + 'px';
@@ -410,6 +413,8 @@
       canvas.remove();
       scene.modelLayer = null;
     };
+    layer.canvas = canvas;
+    layer.fit = fit;
     fit();
     scene.scale.on('resize', fit);
     window.addEventListener('resize', fit);
@@ -906,7 +911,46 @@
     return perPerson * GROWN * (BODIES.person.tall / BODIES.person.canvas[1]) / PERSON * (this.presence || 1);
   };
 
+  /**
+   * The live 3D of a place let go of the graphics card while something else is drawn over the place (a game of its
+   * own, app/grow.js), and back: what it drew is uploaded again the next time it draws, from the copies it keeps.
+   *
+   * @param {Object} scene The scene of the place.
+   * @param {boolean} on
+   */
+  function rest(scene, on) {
+    var layer = scene && scene.modelLayer;
+    if (!layer || !!layer.resting === !!on) {
+      return;
+    }
+    if (on) {
+      layer.resting = true;
+      layer.scene.traverse(function(o) {
+        if (o.geometry) {
+          o.geometry.dispose();
+        }
+        [].concat(o.material || []).forEach(function(m) {
+          Object.keys(m).forEach(function(k) {
+            if (m[k] && m[k].isTexture) {
+              m[k].dispose();
+            }
+          });
+          m.dispose();
+        });
+      });
+      layer.renderer.renderLists.dispose();
+      layer.renderer.setSize(1, 1, false);
+      layer.canvas.style.visibility = 'hidden';
+    } else {
+      layer.resting = false;
+      layer.canvas.style.visibility = '';
+      layer.fit();
+    }
+  }
+
   T.model = {
+    rest: rest,
+
     /** @var {Object} How tall each model stands, in metres, once it has come (for the tests). */
     metres: {},
     /** @var {Object} The tone of skin each model took by its mask, once it has come (for the tests). */

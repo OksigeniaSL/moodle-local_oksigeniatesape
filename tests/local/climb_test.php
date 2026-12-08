@@ -128,7 +128,7 @@ final class climb_test extends \advanced_testcase {
         regions::save($course->id, ['enabled' => 1, 'weeklycap' => 0]);
         $mission = missions::install($course->id, 'porcion', 'valley', 'es');
         $scenes = $DB->get_records_menu(self::T . 'scene', ['missionid' => $mission->id], 'code', 'code, id');
-        $this->assertSame(['L1-nido', 'L1-rescate'], array_keys($scenes));
+        $this->assertSame(['L1-arroyo', 'L1-cumbre', 'L1-ladera', 'L1-nido', 'L1-rescate'], array_keys($scenes));
         $user = $dg->create_and_enrol($course, 'student');
         $char = characters::create($user->id, 'scout', 'm');
         engine::member($char, $course->id);
@@ -151,11 +151,31 @@ final class climb_test extends \advanced_testcase {
             ['n' => 'rescate', 'dare' => 'helecho'], ['n' => 'rescate', 'gone' => 't3']]);
         $this->assertSame('faltan', $short['ending']);
         $state = climb::state($course->id, $user->id);
-        $this->assertSame(['L1-nido', 'L1-rescate'], array_column($state['scenes'], 'code'));
-        $this->assertSame([true, true], array_column($state['scenes'], 'done'));
+        // In the order of the path: the stream after the rescue, and the way up of the oak, quests, after it.
+        $this->assertSame(
+            ['L1-nido', 'L1-rescate', 'L1-arroyo', 'L1-ladera', 'L1-cumbre'],
+            array_column($state['scenes'], 'code')
+        );
+        $this->assertSame([true, true, false, false, false], array_column($state['scenes'], 'done'));
+        $this->assertSame([false, false, false, true, true], array_column($state['scenes'], 'quest'));
         // Played again, the fern lives in the clearing already: only the two left; with the spider, most are back.
         $again = $play('L1-rescate', [['n' => 'rescate', 'dare' => 'arana'], ['n' => 'rescate', 'dare' => 'casa']]);
         $this->assertSame('vuelven', $again['ending']);
+        // The lantern waits for the stream: the oak grown to its three acorns (a play the browser recorded, with the
+        // seed the server sealed), and the bridge is the way on.
+        $this->assertFalse(climb::light($course->id, $user->id)['paid']);
+        $recorded = json_decode(file_get_contents(__DIR__ . '/../fixtures/grownode.json'), true)['levels']['sendero'];
+        $base = $recorded['base'];
+        $seal = grow::seal((int) $user->id, (int) $scenes['L1-arroyo'], $base);
+        $events = [['n' => 'roble', 'bet' => 2]];
+        foreach ($recorded['plays'] as $recordedplay) {
+            $events[] = ['n' => 'roble', 'grow' => ['v' => growsim::V, 'level' => 'sendero', 'steps' => 0,
+                'log' => $recordedplay['log'], 'seed' => $base, 'seal' => $seal]];
+        }
+        $stream = $play('L1-arroyo', $events);
+        $this->assertSame('puente', $stream['ending']);
+        $this->assertSame(['bellotas'], $stream['rewards']['items']);
+        $this->assertTrue($DB->record_exists(self::T . 'found', ['charid' => $char->id, 'kind' => 'flag', 'code' => 'arroyo.puente']));
         // No gems for the rescue: the lantern gives the ten of the first paint, once, and the camp paints.
         $before = climb::state($course->id, $user->id)['gems'];
         $this->assertSame(0, (int) $DB->get_field_sql('SELECT COALESCE(SUM(amount), 0) FROM {' . self::T . "ledger}

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <!-- Not display:none: gradients inside a hidden SVG are not painted in Chrome. «Hoja a hoja», the interface's own
+       drawings (7 December 2026): the night's mark, the padlock, done, the three stones of the levels, the
+       buttons' signs and the Embrollo's thought bubble. The sugar, the leaf, the root, the acorn and the sapling are
+       the pieces (spr.azucar, icon.grow.*, being.roble.3), used as images. -->
+  <defs>
+    <linearGradient id="hh-g-luna" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff6d6"/><stop offset="1" stop-color="#ffd77a"/>
+    </linearGradient>
+    <linearGradient id="hh-g-piedra" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d9d3e6"/><stop offset=".55" stop-color="#a59cb8"/><stop offset="1" stop-color="#6f6685"/>
+    </linearGradient>
+    <linearGradient id="hh-g-musgo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a6dc6c"/><stop offset="1" stop-color="#5b9a3e"/>
+    </linearGradient>
+    <linearGradient id="hh-g-globo" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf5e6"/><stop offset="1" stop-color="#eadfc4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- The night's mark on the glass. -->
+  <symbol id="hh-luna" viewBox="0 0 48 48">
+    <path d="M30 6C20 8 13 16 13 26C13 36 21 43 31 43C35 43 38 42 41 40C32 39 25 32 25 23C25 16 28 10 33 7C32 6 31 6 30 6Z" fill="url(#hh-g-luna)" stroke="#5a4210" stroke-width="2.4" stroke-linejoin="round"/>
+    <circle cx="20" cy="22" r="2" fill="#e6b84a" opacity=".7"/><circle cx="23" cy="33" r="1.6" fill="#e6b84a" opacity=".7"/>
+  </symbol>
+
+  <!-- Padlock and done. -->
+  <symbol id="hh-candado" viewBox="0 0 48 48">
+    <path d="M15 21V15C15 9 19 5 24 5C29 5 33 9 33 15V21" stroke="#3a2a14" stroke-width="5" fill="none"/>
+    <path d="M15 21V15C15 9 19 5 24 5C29 5 33 9 33 15V21" stroke="#e9c27a" stroke-width="2.4" fill="none"/>
+    <rect x="9" y="20" width="30" height="23" rx="6" fill="#d9a441" stroke="#3a2a14" stroke-width="2.6"/>
+    <circle cx="24" cy="30" r="3.4" fill="#3a2a14"/><path d="M24 31V37" stroke="#3a2a14" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="hh-hecho" viewBox="0 0 48 48">
+    <circle cx="24" cy="24" r="19" fill="#7cc67f" stroke="#1d4a22" stroke-width="2.6"/>
+    <path d="M14.5 24.5 21 31 34 17.5" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </symbol>
+
+  <!-- The three stones of the path, one per level. -->
+  <symbol id="hh-piedra-sendero" viewBox="0 0 160 112">
+    <path d="M14 72C8 50 26 26 56 20C84 14 120 18 140 36C156 50 154 78 134 90C110 104 50 106 28 94C20 90 16 82 14 72Z" fill="url(#hh-g-piedra)" stroke="#3b3350" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M30 40C44 28 70 24 96 26" stroke="#f4f0fb" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
+    <path d="M20 80C30 92 52 98 74 98C60 92 42 90 20 80Z" fill="url(#hh-g-musgo)" opacity=".9"/>
+    <path d="M52 76C62 64 74 70 84 58C92 50 104 54 112 46" stroke="#3b3350" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9" fill="none" opacity=".75"/>
+  </symbol>
+  <symbol id="hh-piedra-ladera" viewBox="0 0 160 112">
+    <path d="M12 80C10 60 30 34 62 22C92 12 128 22 146 44C158 60 150 84 128 94C100 106 46 104 26 96C18 92 12 88 12 80Z" fill="url(#hh-g-piedra)" stroke="#3b3350" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M40 34C56 24 82 20 106 26" stroke="#f4f0fb" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
+    <path d="M40 82 70 58 88 70 118 44" stroke="#3b3350" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".75"/>
+    <path d="M58 92C70 86 86 84 100 88C88 96 70 98 58 92Z" fill="#7fc0e6" opacity=".8"/>
+  </symbol>
+  <symbol id="hh-piedra-cumbre" viewBox="0 0 160 112">
+    <path d="M16 84C8 66 24 38 54 24C78 12 112 14 134 30C154 46 156 76 138 90C114 106 56 106 34 98C24 96 18 90 16 84Z" fill="url(#hh-g-piedra)" stroke="#3b3350" stroke-width="3.4" stroke-linejoin="round"/>
+    <path d="M34 40C48 28 72 22 98 24" stroke="#f4f0fb" stroke-width="5" stroke-linecap="round" fill="none" opacity=".7"/>
+    <path d="M44 86 70 50 82 64 96 40 120 86" stroke="#3b3350" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".75"/>
+    <path d="M90 50 96 40 102 50" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".9"/>
+  </symbol>
+
+  <!-- The Embrollo's thought bubble: a cloud of parchment edged in his lilac, so even the dark storm cloud reads on it. -->
+  <symbol id="hh-globo" viewBox="0 0 240 180">
+    <path d="M52 150C26 152 10 132 18 110C4 98 6 72 26 64C24 38 50 22 74 32C86 12 118 8 136 26C152 10 184 14 194 38C218 38 234 60 226 82C240 96 234 124 214 130C214 152 188 166 166 156C152 172 120 174 104 158C88 170 62 166 52 150Z" fill="url(#hh-g-globo)" stroke="#6c55c9" stroke-width="4.5" stroke-linejoin="round"/>
+    <path d="M34 72C34 54 50 42 68 44" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/>
+  </symbol>
+
+  <!-- The buttons' signs. -->
+  <symbol id="hh-jugar" viewBox="0 0 48 48"><path d="M16 9.5 39 24 16 38.5Z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></symbol>
+  <symbol id="hh-otra" viewBox="0 0 48 48"><path d="M38 24A14 14 0 1 1 33.9 14.1" stroke="currentColor" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M28 8 36 13.5 30.5 21.5" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="hh-cruzar" viewBox="0 0 48 48"><path d="M5 30C13 20 35 20 43 30" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" fill="none"/><path d="M8 38C14 36 18 40 24 38C30 36 34 40 40 38" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/><path d="M16 16H32M27 10 33 16 27 22" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+  <symbol id="hh-volver" viewBox="0 0 48 48"><path d="M28 10 14 24 28 38" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+</svg>

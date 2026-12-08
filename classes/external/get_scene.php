@@ -24,6 +24,7 @@ use core_external\external_value;
 use local_oksigeniatesape\local\characters;
 use local_oksigeniatesape\local\edits;
 use local_oksigeniatesape\local\engine;
+use local_oksigeniatesape\local\grow;
 use local_oksigeniatesape\local\minigames;
 use local_oksigeniatesape\local\missions;
 use local_oksigeniatesape\local\results;
@@ -123,6 +124,9 @@ final class get_scene extends external_api {
             // The mistakes the shield of the protector stops in a play: two with «Long shield».
             'shields' => $char ? scenes::shields($char, $params['courseid']) : 0,
             'pictures' => json_encode((object) self::pictures($mission, $scene->data)),
+            // The game «Hoja a hoja»: the seed of the plays, sealed by the server, and what the character remembers of it.
+            'grow' => grow::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
+                json_encode(grow::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
         ];
     }
 
@@ -184,6 +188,8 @@ final class get_scene extends external_api {
             'aided' => new external_value(PARAM_BOOL, 'With the aids of the first steps', VALUE_DEFAULT, false),
             'househints' => new external_value(PARAM_BOOL, 'The first two hints free, by a talent', VALUE_DEFAULT, false),
             'shields' => new external_value(PARAM_INT, 'Mistakes the shield of the protector stops in a play', VALUE_DEFAULT, 0),
+            'grow' => new external_value(PARAM_RAW, 'The seed and the memory of the game to grow an oak (JSON), if the scene ' .
+                'has it', VALUE_DEFAULT, ''),
         ]);
     }
 }

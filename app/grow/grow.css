@@ -1,0 +1,448 @@
+/* «Hoja a hoja» (app/grow/game.js): the interface (7-12-2026) and the frame of the game, every rule under
+   .tesape-grow, the layer of the game over the moment of its place. The pictures are variables (--grow-*) the game
+   fills with the addresses of the art packs.
+   @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+   @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later */
+.tesape-grow { position: absolute; inset: 0; z-index: 5; overflow: hidden; touch-action: none; user-select: none;
+  -webkit-user-select: none; font-family: var(--f-text); color: var(--text); }
+.stage-layer.grow-on .stage-ui { display: none; }
+.stage-layer.grow-on .stage-world { position: absolute; }
+.stage-layer.grow-on .stage-world canvas.model-layer { visibility: hidden; }
+/* «Hoja a hoja», the interface (7 December 2026). Over the game's own colours and letters
+   (app/tesape.css: --night-rgb, --lantern, --lantern-text, --ember, --f-title, --f-text). Every size is in scene pixels
+   of the 1440 × 810 stage, which the game scales as a whole: 96 px of scene are 64 px on a 960 × 540 screen.
+   The play interface is the same by day and by night; the entry card follows the mode of the platform
+   ([data-theme="day"], as in climb.css). With [data-movimiento="menos"] or the system's «reduce motion», nothing
+   bounces, shakes or flies: it lights up instead. Licence: GPL v3 or later. */
+
+.tesape-grow .hh-hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--f-text); color: var(--text, #eef3f6); }
+.tesape-grow .hh-hud > * { pointer-events: auto; }
+
+/* ---------- The jar, down on the left: 200 × 190 ---------- */
+.tesape-grow .hh-tarro { position: absolute; left: 34px; bottom: 22px; width: 200px; height: 190px; }
+.tesape-grow .hh-tarro-vidrio { position: absolute; left: 27px; bottom: 0; width: 146px; height: 190px; transform-origin: 50% 100%; }
+.tesape-grow .hh-tarro-vidrio > img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; user-select: none; -webkit-user-drag: none; }
+/* the sugar inside, between the two layers of glass, in a box the size of the jar's body */
+.tesape-grow .hh-tarro-dentro { position: absolute; left: 13px; top: 76px; width: 120px; height: 88px; }
+.tesape-grow .hh-tarro-dentro img { position: absolute; width: 30px; height: 30px; display: block; transform-origin: 50% 50%; }
+.tesape-grow .hh-tarro-dentro img.hh-cae { animation: hh-cae .38s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes hh-cae { from { transform: translateY(-96px) rotate(var(--g, 0deg)) scale(1.25); opacity: .2; }
+  to { transform: translateY(0) rotate(var(--g, 0deg)); opacity: 1; } }
+/* the number rules: big, on the glass, readable over anything */
+/* on top of the jar, over its cork: the glass stays free for the sugar and the night's mark */
+.tesape-grow .hh-tarro-numero { position: absolute; left: 0; right: 0; top: -26px; text-align: center; font-family: var(--f-title);
+  font-size: 64px; line-height: 1; color: var(--lantern-text, #ffe2a0); -webkit-text-stroke: 9px #2b1d05; paint-order: stroke fill;
+  text-shadow: 0 4px 0 rgba(43, 29, 5, .55), 0 0 18px rgba(0, 0, 0, .45); transform-origin: 50% 60%; pointer-events: none; }
+.tesape-grow .hh-tarro.hh-bote .hh-tarro-vidrio { animation: hh-bote .26s ease-out; }
+.tesape-grow .hh-tarro.hh-bote .hh-tarro-numero { animation: hh-numero .26s ease-out; }
+@keyframes hh-bote { 40% { transform: scale(1.07, .95); } 70% { transform: scale(.98, 1.03); } }
+@keyframes hh-numero { 40% { transform: scale(1.18); } }
+
+/* the night's mark: a line on the glass at what the night will cost, with its moon outside the jar */
+.tesape-grow .hh-luna { position: absolute; left: 0; width: 160px; height: 0; display: none; }
+.tesape-grow .hh-tarro[data-luna] .hh-luna { display: block; }
+.tesape-grow .hh-luna::after { content: ""; position: absolute; left: 42px; right: 0; top: -2px; border-top: 4px dashed #fff1bd;
+  filter: drop-shadow(0 0 3px rgba(43, 29, 5, .9)); }
+.tesape-grow .hh-luna svg { position: absolute; left: -2px; top: -22px; width: 44px; height: 44px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+/* not enough for the night: the mark beats and the number turns dark amber */
+.tesape-grow .hh-tarro[data-falta] .hh-luna { animation: hh-late 1s ease-in-out infinite; }
+.tesape-grow .hh-tarro[data-falta] .hh-tarro-numero { color: #ff9f2e; -webkit-text-stroke-color: #3a1802; }
+@keyframes hh-late { 50% { transform: scale(1.12); filter: brightness(1.35); } }
+
+/* what is missing, over the jar, for a second: «−3» */
+.tesape-grow .hh-menos { position: absolute; left: 50%; top: -74px; transform: translateX(-50%); font-family: var(--f-title); font-size: 44px;
+  line-height: 1; color: var(--ember-text, #ffc4b2); -webkit-text-stroke: 7px #3a1206; paint-order: stroke fill; pointer-events: none;
+  animation: hh-menos 1s ease-out both; }
+@keyframes hh-menos { 0% { opacity: 0; transform: translate(-50%, 12px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
+  70% { opacity: 1; transform: translate(-50%, -12px); } 100% { opacity: 0; transform: translate(-50%, -26px); } }
+
+/* ---------- The three buttons to spend, down on the right: 150 × 150, 16 apart ---------- */
+.tesape-grow .hh-botones { position: absolute; right: 34px; bottom: 22px; display: flex; gap: 16px; align-items: flex-end; }
+.tesape-grow .hh-boton { position: relative; width: 150px; height: 150px; padding: 0; border: 3px solid rgba(255, 255, 255, .16); border-radius: 30px;
+  background: rgba(var(--night-rgb-hud, 15, 33, 49), .9); color: #eef3f6; font: inherit; cursor: pointer; overflow: visible;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, .45), inset 0 -4px 0 rgba(0, 0, 0, .25); -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, border-color .2s ease, box-shadow .2s ease; }
+.tesape-grow .hh-boton[hidden] { display: none; }
+.tesape-grow .hh-boton:active { transform: scale(.96); }
+.tesape-grow .hh-boton:focus-visible { outline: 5px solid #fff1bd; outline-offset: 5px; }
+/* it fills from the bottom as the sugar comes near its price */
+/* honey, not a see-through yellow: over the night blue a see-through yellow turns olive */
+.tesape-grow .hh-boton-relleno { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--p, 0) * 100%); border-radius: 0 0 27px 27px;
+  background: linear-gradient(180deg, #8a5a16, #5e3a0c); box-shadow: inset 0 4px 0 #f3b941, inset 0 6px 10px rgba(255, 200, 87, .35);
+  transition: height .3s ease; pointer-events: none; }
+.tesape-grow .hh-boton[data-lleno] .hh-boton-relleno { background: linear-gradient(180deg, #c98a22, #8a5612); box-shadow: inset 0 0 18px rgba(255, 226, 160, .45); }
+.tesape-grow .hh-boton[data-lleno] .hh-boton-relleno { border-radius: 27px; box-shadow: none; }
+.tesape-grow .hh-boton-dibujo { position: absolute; left: 50%; top: 18px; width: 88px; height: 88px; transform: translateX(-50%);
+  filter: saturate(.55) brightness(.78) drop-shadow(0 3px 2px rgba(0, 0, 0, .45)); transition: filter .2s ease; }
+.tesape-grow .hh-boton[data-lleno] .hh-boton-dibujo { filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .45)); }
+.tesape-grow .hh-boton-dibujo > * { width: 100%; height: 100%; display: block; object-fit: contain; }
+.tesape-grow .hh-boton-palabra { position: absolute; left: 0; right: 0; bottom: 12px; font-size: 22px; font-weight: 700; text-align: center;
+  -webkit-text-stroke: 5px rgba(12, 22, 32, .9); paint-order: stroke fill; text-shadow: 0 2px 3px rgba(0, 0, 0, .6); }
+/* the price, a tag that sits on the top edge: grey while it cannot be paid, white when it can */
+.tesape-grow .hh-precio { position: absolute; left: 50%; top: -19px; transform: translateX(-50%); display: flex; align-items: center; gap: 4px;
+  height: 38px; padding: 0 12px 0 6px; border: 2.5px solid rgba(255, 255, 255, .22); border-radius: 19px; background: #10283b;
+  font-family: var(--f-title); font-size: 26px; line-height: 1; color: #8fa5b5; white-space: nowrap; box-shadow: 0 4px 10px rgba(0, 0, 0, .4); }
+.tesape-grow .hh-precio img { width: 32px; height: 32px; display: block; margin: -2px 0; }
+.tesape-grow .hh-precio .hh-azucar-si { display: none; }
+.tesape-grow .hh-boton[data-lleno] .hh-precio { border-color: var(--lantern, #ffc857); color: #fff; }
+.tesape-grow .hh-boton[data-lleno] .hh-precio .hh-azucar-si { display: block; }
+.tesape-grow .hh-boton[data-lleno] .hh-precio .hh-azucar-no { display: none; }
+/* full: the edge lights up, and it bounces once */
+.tesape-grow .hh-boton[data-lleno] { border-color: var(--lantern, #ffc857); box-shadow: 0 0 0 2px rgba(255, 200, 87, .35), 0 0 26px rgba(255, 200, 87, .55),
+  0 10px 24px rgba(0, 0, 0, .45), inset 0 -4px 0 rgba(0, 0, 0, .2); }
+.tesape-grow .hh-boton.hh-recien { animation: hh-salta .5s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes hh-salta { 30% { transform: translateY(-14px) scale(1.04); } 60% { transform: translateY(0) scale(.98); } }
+/* its key, written in a corner */
+.tesape-grow .hh-tecla { position: absolute; left: 10px; top: 10px; min-width: 24px; height: 24px; border: 2px solid rgba(255, 255, 255, .3);
+  border-radius: 7px; font-size: 14px; font-weight: 700; line-height: 20px; text-align: center; color: rgba(255, 255, 255, .7); }
+/* the first time: no price, and it beats */
+.tesape-grow .hh-boton[data-estado="sin-precio"] .hh-precio { display: none; }
+.tesape-grow .hh-boton[data-estado="sin-precio"] { border-color: var(--lantern, #ffc857); animation: hh-llama 1.1s ease-in-out infinite; }
+@keyframes hh-llama { 50% { transform: scale(1.06); box-shadow: 0 0 34px rgba(255, 200, 87, .8), 0 10px 24px rgba(0, 0, 0, .45); } }
+/* never a dead end: what is missing is shown instead of the price */
+/* the sapling still missing: the being.roble.3, as a pale silhouette */
+.tesape-grow .hh-boton-falta { position: absolute; left: 50%; top: 16px; width: 92px; height: 92px; transform: translateX(-50%); display: none; }
+.tesape-grow .hh-boton-falta img { width: 100%; height: 100%; object-fit: contain; filter: brightness(0) invert(1) sepia(1) hue-rotate(60deg) saturate(1.6); opacity: .42; }
+.tesape-grow .hh-boton[data-estado="candado"] .hh-boton-dibujo, .tesape-grow .hh-boton[data-estado="sin-yemas"] .hh-boton-dibujo { display: none; }
+.tesape-grow .hh-boton[data-estado="candado"] .hh-boton-falta, .tesape-grow .hh-boton[data-estado="sin-yemas"] .hh-boton-falta { display: block; }
+.tesape-grow .hh-boton[data-estado="candado"] .hh-precio, .tesape-grow .hh-boton[data-estado="sin-yemas"] .hh-precio, .tesape-grow .hh-boton[data-estado="hecho"] .hh-precio { display: none; }
+.tesape-grow .hh-sello { position: absolute; right: -10px; top: -12px; width: 50px; height: 50px; display: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.tesape-grow .hh-boton[data-estado="candado"] .hh-sello.hh-candado, .tesape-grow .hh-boton[data-estado="hecho"] .hh-sello.hh-hecho { display: block; }
+.tesape-grow .hh-boton[data-estado="candado"] .hh-boton-palabra, .tesape-grow .hh-boton[data-estado="sin-yemas"] .hh-boton-palabra, .tesape-grow .hh-boton[data-estado="hecho"] .hh-boton-palabra { color: rgba(238, 243, 246, .7); }
+.tesape-grow .hh-boton[data-estado="hecho"] .hh-boton-dibujo { opacity: .55; }
+/* touched without enough sugar: it shakes (and «−3» comes out over the jar) */
+.tesape-grow .hh-boton.hh-no { animation: hh-no .32s ease-in-out; }
+@keyframes hh-no { 20% { transform: translateX(-9px) rotate(-2deg); } 45% { transform: translateX(8px) rotate(2deg); }
+  70% { transform: translateX(-5px); } }
+
+/* ---------- The acorns, up in the centre: three hollows of 84 px, only to look at ---------- */
+.tesape-grow .hh-huecos { position: absolute; left: 50%; top: 20px; transform: translateX(-50%); display: flex; gap: 18px; pointer-events: none; }
+.tesape-grow .hh-hueco { position: relative; width: 84px; height: 84px; border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, rgba(10, 24, 36, .55), rgba(10, 24, 36, .82));
+  box-shadow: inset 0 5px 10px rgba(0, 0, 0, .55), 0 0 0 3px rgba(255, 226, 160, .28), 0 6px 14px rgba(0, 0, 0, .35); }
+.tesape-grow .hh-hueco > img { position: absolute; left: 10px; top: 8px; width: 64px; height: 64px; display: block; }
+.tesape-grow .hh-hueco .hh-silueta { filter: brightness(0) invert(1); opacity: .2; }
+.tesape-grow .hh-hueco .hh-fruto { display: none; filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .5)); }
+/* ripening: a ring of light that closes round the hollow */
+.tesape-grow .hh-hueco[data-estado="madura"]::before { content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  background: conic-gradient(from -90deg, var(--lantern, #ffc857) calc(var(--p, 0) * 1turn), rgba(255, 200, 87, .12) 0);
+  -webkit-mask: radial-gradient(circle, transparent 44px, #000 45px); mask: radial-gradient(circle, transparent 44px, #000 45px);
+  filter: drop-shadow(0 0 6px rgba(255, 200, 87, .8)); }
+.tesape-grow .hh-hueco[data-estado="madura"] .hh-silueta { opacity: .38; }
+/* won: the painted acorn in its hollow, lit */
+.tesape-grow .hh-hueco[data-estado="llena"] { box-shadow: inset 0 5px 10px rgba(0, 0, 0, .45), 0 0 0 3px var(--lantern, #ffc857), 0 0 22px rgba(255, 200, 87, .6); }
+.tesape-grow .hh-hueco[data-estado="llena"] .hh-silueta { display: none; }
+.tesape-grow .hh-hueco[data-estado="llena"] .hh-fruto { display: block; }
+.tesape-grow .hh-hueco.hh-llega .hh-fruto { animation: hh-llega .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+.tesape-grow .hh-hueco.hh-llega::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 4px solid #fff1bd; animation: hh-destello .55s ease-out both; }
+/* Each acorn won flies to its hollow and fills it (a piece of the game, not a block of text). */
+@keyframes hh-llega { from { transform: translateY(70px) scale(.4); opacity: 0; } 60% { transform: translateY(-6px) scale(1.18); opacity: 1; } }
+@keyframes hh-destello { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.25); } }
+
+/* ---------- The entry card: the prize, six words, the three stones, and play ---------- */
+.tesape-grow .hh-velo { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(8, 16, 26, .35), rgba(5, 10, 18, .78)); }
+.tesape-grow .hh-tarjeta { position: absolute; left: 50%; top: 50%; width: 640px; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+  align-items: center; gap: 22px; padding: 30px 40px 34px; border: 3px solid var(--lantern, #ffc857); border-radius: 32px;
+  background: rgba(15, 33, 49, .95); color: #eef3f6; font-family: var(--f-text); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+.tesape-grow .hh-premio { width: 480px; height: 270px; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 3px rgba(255, 226, 160, .35), 0 10px 26px rgba(0, 0, 0, .45); }
+.tesape-grow .hh-premio img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tesape-grow .hh-tarjeta h1 { margin: 0; font-family: var(--f-title); font-size: 46px; font-weight: 700; line-height: 1.1; color: var(--lantern-text, #ffe2a0); text-align: center; }
+.tesape-grow .hh-piedras { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.tesape-grow .hh-piedra { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 160px; padding: 0 0 6px; border: 0;
+  border-radius: 22px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tesape-grow .hh-piedra svg.hh-roca { width: 150px; height: 105px; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); transition: transform .15s ease; }
+.tesape-grow .hh-piedra span { font-size: 22px; font-weight: 700; }
+.tesape-grow .hh-piedra[aria-pressed="true"] svg.hh-roca { transform: translateY(-6px); filter: drop-shadow(0 0 14px rgba(255, 200, 87, .85)) drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.tesape-grow .hh-piedra[aria-pressed="true"] span { color: var(--lantern-text, #ffe2a0); }
+.tesape-grow .hh-piedra[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 40px; height: 5px; border-radius: 3px;
+  background: var(--lantern, #ffc857); transform: translateX(-50%); }
+.tesape-grow .hh-piedra:disabled { cursor: default; }
+.tesape-grow .hh-piedra:disabled svg.hh-roca { filter: grayscale(.85) brightness(.6) drop-shadow(0 6px 6px rgba(0, 0, 0, .45)); }
+.tesape-grow .hh-piedra:disabled span { color: rgba(238, 243, 246, .55); }
+.tesape-grow .hh-piedra .hh-sello { display: block; right: 18px; top: 34px; width: 42px; height: 42px; }
+.tesape-grow .hh-piedra:focus-visible { outline: 5px solid #fff1bd; outline-offset: 2px; }
+.tesape-grow .hh-jugar { min-width: 300px; min-height: 92px; padding: 0 44px 0 34px; font-family: var(--f-title); font-size: 44px; gap: 14px; }
+.tesape-grow .hh-jugar svg { width: 40px; height: 40px; }
+/* by day, as in climb.css: the same card on white */
+[data-theme="day"] .tesape-grow .hh-tarjeta { background: rgba(255, 255, 255, .97); color: #13283a; border-color: var(--lantern-deep, #dc961c); }
+[data-theme="day"] .tesape-grow .hh-tarjeta h1 { color: #774900; }
+[data-theme="day"] .tesape-grow .hh-piedra[aria-pressed="true"] span { color: #774900; }
+[data-theme="day"] .tesape-grow .hh-piedra:disabled span { color: rgba(19, 40, 58, .5); }
+[data-theme="day"] .tesape-grow .hh-premio { box-shadow: 0 0 0 3px rgba(220, 150, 28, .45), 0 10px 26px rgba(19, 40, 58, .25); }
+[data-theme="day"] .tesape-grow .hh-velo { background: radial-gradient(ellipse at 50% 45%, rgba(238, 244, 248, .2), rgba(219, 230, 238, .7)); }
+
+/* ---------- The end, over the scene and without a panel ---------- */
+.tesape-grow .hh-final { position: absolute; left: 0; right: 0; top: 440px; font-family: var(--f-text); display: flex; justify-content: center; align-items: center; gap: 26px; }
+.tesape-grow .hh-final .btn { min-height: 100px; padding: 0 46px 0 36px; font-family: var(--f-title); font-size: 46px; gap: 16px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .55), inset 0 -3px 0 rgba(0, 0, 0, .18); }
+.tesape-grow .hh-final .btn svg { width: 46px; height: 46px; }
+.tesape-grow .hh-final .hh-otra-sec { background: rgba(15, 33, 49, .92); border: 3px solid rgba(255, 226, 160, .55); color: #ffe2a0; }
+.tesape-grow .hh-final .hh-volver { min-height: 64px; padding: 0 26px 0 18px; font-family: var(--f-text); font-size: 24px; font-weight: 700;
+  background: rgba(15, 33, 49, .9); border: 2px solid rgba(255, 255, 255, .25); color: #eef3f6; }
+.tesape-grow .hh-final .hh-volver svg { width: 28px; height: 28px; }
+.tesape-grow .hh-final .hh-late { animation: hh-llama 1.1s ease-in-out 2s infinite; }
+.tesape-grow .hh-final .btn:focus-visible { outline: 5px solid #fff1bd; outline-offset: 6px; }
+
+/* ---------- The Embrollo's thought bubble, at night: what he gets ready for tomorrow ----------
+   A cloud of parchment edged in his lilac, above and to the left of him, with three little balls going down to him.
+   Place it with --x and --y (its top left corner, in scene pixels); hh-globo-izq turns the balls the other way. */
+.tesape-grow .hh-globo { position: absolute; left: var(--x, 1000px); top: var(--y, 120px); width: 240px; height: 230px; pointer-events: none;
+  transform-origin: 85% 95%; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, .45)); }
+.tesape-grow .hh-globo[hidden] { display: none; }
+.tesape-grow .hh-globo-forma { position: absolute; left: 0; top: 0; width: 240px; height: 180px; }
+.tesape-grow .hh-globo-dibujo { position: absolute; left: 66px; top: 38px; width: 108px; height: 108px; object-fit: contain; }
+.tesape-grow .hh-globo-bola { position: absolute; border: 4px solid #6c55c9; border-radius: 50%; background: #f3ead4; }
+.tesape-grow .hh-globo-bola:nth-of-type(1) { right: 34px; top: 166px; width: 28px; height: 28px; }
+.tesape-grow .hh-globo-bola:nth-of-type(2) { right: 14px; top: 196px; width: 18px; height: 18px; }
+.tesape-grow .hh-globo-bola:nth-of-type(3) { right: 2px; top: 218px; width: 11px; height: 11px; border-width: 3px; }
+.tesape-grow .hh-globo.hh-globo-izq { transform-origin: 15% 95%; }
+.tesape-grow .hh-globo.hh-globo-izq .hh-globo-bola:nth-of-type(1) { right: auto; left: 34px; }
+.tesape-grow .hh-globo.hh-globo-izq .hh-globo-bola:nth-of-type(2) { right: auto; left: 14px; }
+.tesape-grow .hh-globo.hh-globo-izq .hh-globo-bola:nth-of-type(3) { right: auto; left: 2px; }
+.tesape-grow .hh-globo.hh-aparece { animation: hh-globo .5s cubic-bezier(.3, 1.5, .5, 1) both; }
+.tesape-grow .hh-globo:not([hidden]) .hh-globo-dibujo { animation: hh-flota 3.2s ease-in-out .6s infinite; }
+@keyframes hh-globo { from { transform: scale(.2); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } }
+@keyframes hh-flota { 50% { transform: translateY(-5px) rotate(-2deg); } }
+
+/* ---------- Less movement: nothing jumps, shakes or flies; it lights up ---------- */
+.tesape-grow[data-movimiento="menos"] .hh-hud *, .tesape-grow[data-movimiento="menos"] .hh-hud *::before, .tesape-grow[data-movimiento="menos"] .hh-hud *::after { animation: none !important; transition: none !important; }
+.tesape-grow[data-movimiento="menos"] .hh-tarro.hh-bote .hh-tarro-numero { filter: brightness(1.4); }
+.tesape-grow[data-movimiento="menos"] .hh-boton.hh-no { outline: 4px solid var(--ember, #ef7d5c); outline-offset: 3px; }
+.tesape-grow[data-movimiento="menos"] .hh-boton[data-estado="sin-precio"] { box-shadow: 0 0 34px rgba(255, 200, 87, .8), 0 10px 24px rgba(0, 0, 0, .45); }
+.tesape-grow[data-movimiento="menos"] .hh-menos { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .tesape-grow .hh-hud *, .tesape-grow .hh-hud *::before, .tesape-grow .hh-hud *::after { animation: none !important; transition: none !important; }
+  .tesape-grow .hh-boton.hh-no { outline: 4px solid var(--ember, #ef7d5c); outline-offset: 3px; }
+}
+
+/* The frame of «Hoja a hoja»: a 1440 × 810 stage scaled whole to the window (as the interface asks), with the
+   canvas of the game under it. What is here is only what the interface of the interface does not bring: the two corner
+   buttons, the settings, «Esperar», the bubble, the hand and the pause. All in pixels of the scene. */
+.tesape-grow { margin: 0; height: 100%; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
+  font-family: var(--f-text); color: var(--text); }
+.tesape-grow #sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.tesape-grow #marco { position: absolute; pointer-events: none; left: 0; top: 0; width: 1440px; height: 810px; overflow: hidden; }
+.tesape-grow #lienzo { position: absolute; inset: 0; touch-action: none; }
+.tesape-grow #lienzo canvas { display: block; touch-action: none; }
+.tesape-grow .hh-escena { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; pointer-events: none; }
+.tesape-grow .hh-escena > * { pointer-events: auto; }
+.tesape-grow .hh-escena > .hh-hud { pointer-events: none; }
+.tesape-grow .hh-hud[hidden], .tesape-grow .hh-globo[hidden], .tesape-grow .hh-tarro[hidden], .tesape-grow .jg-entrada[hidden], .tesape-grow .hh-final[hidden], .tesape-grow #pausa[hidden], .tesape-grow #bocadillo[hidden], .tesape-grow #mano[hidden], .tesape-grow #esperar[hidden], .tesape-grow #panel-ajustes[hidden], .tesape-grow #medidas[hidden], .tesape-grow #afinar[hidden], .tesape-grow #estela[hidden], .tesape-grow #carta[hidden], .tesape-grow #rotulo[hidden], .tesape-grow #camino[hidden] { display: none; }
+
+/* «Volver» and «Ajustes», small, in the top corners, with drawing and word. */
+.tesape-grow .jg-esquina { position: absolute; top: 16px; min-height: 60px; padding: 0 20px 0 14px; gap: 8px; font: 600 22px var(--f-text); color: #eef3f6;
+  background: rgba(15, 33, 49, .82); border: 2px solid rgba(255, 226, 160, .45); z-index: 6; }
+.tesape-grow .jg-esquina svg { width: 30px; height: 30px; }
+.tesape-grow #volver { left: 18px; }
+.tesape-grow #ajustes { right: 18px; }
+.tesape-grow #panel-ajustes { position: absolute; right: 18px; top: 88px; z-index: 30; display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 26px;
+  background: rgba(15, 33, 49, .96); border: 3px solid var(--lantern); box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.tesape-grow .jg-interruptor { justify-content: flex-start; min-height: 76px; padding: 0 18px; gap: 14px; font: 600 26px var(--f-text); color: #eef3f6;
+  background: rgba(255, 255, 255, .08); border: 2px solid rgba(255, 255, 255, .14); }
+.tesape-grow .jg-interruptor svg { width: 40px; height: 40px; flex: none; }
+.tesape-grow .jg-interruptor span { flex: 1; text-align: left; }
+.tesape-grow .jg-interruptor i { flex: none; width: 64px; height: 36px; border-radius: 18px; background: rgba(255, 255, 255, .2); position: relative; transition: background .15s; }
+.tesape-grow .jg-interruptor i::after { content: ""; position: absolute; left: 4px; top: 4px; width: 28px; height: 28px; border-radius: 50%; background: #eef3f6; transition: transform .15s; }
+.tesape-grow .jg-interruptor[aria-pressed="true"] i { background: var(--lantern); }
+.tesape-grow .jg-interruptor[aria-pressed="true"] i::after { transform: translateX(28px); background: #2b1d05; }
+.tesape-grow .btn:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+
+/* «Esperar», the one more button of «sin prisa»: over the three, on the right. */
+.tesape-grow #esperar { position: absolute; right: 34px; bottom: 196px; min-height: 84px; padding: 0 26px 0 18px; gap: 10px; font: 700 30px var(--f-title); z-index: 6; }
+.tesape-grow #esperar img { width: 52px; height: 52px; }
+.tesape-grow #esperar kbd { font: 700 18px var(--f-text); padding: 2px 9px; border-radius: 8px; background: rgba(43, 29, 5, .2); }
+/* The keys written on the buttons show only to who plays with the keyboard. */
+.tesape-grow #esperar kbd, .tesape-grow .hh-tecla { display: none; }
+.tesape-grow.con-teclado #esperar kbd, .tesape-grow.con-teclado .hh-tecla { display: block; }
+
+/* The bubble: next to what is spoken of, with the face of who speaks. Never more than eight words. */
+.tesape-grow #bocadillo { position: absolute; z-index: 8; display: flex; align-items: center; gap: 14px; max-width: 560px; padding: 10px 24px 10px 10px; border-radius: 44px;
+  background: rgba(15, 33, 49, .94); border: 3px solid var(--leaf); box-shadow: 0 12px 28px rgba(0, 0, 0, .45); pointer-events: none;
+  animation: jg-sale .18s ease-out; }
+.tesape-grow #bocadillo[data-quien="embrollo"] { border-color: var(--lilac); }
+.tesape-grow #bocadillo i { flex: none; width: 68px; height: 68px; border-radius: 50%; background: #f1e3c5 center / cover no-repeat var(--grow-portrait-druida-mayor);
+  border: 3px solid var(--leaf); }
+.tesape-grow #bocadillo[data-quien="embrollo"] i { background: #e8defc center / cover no-repeat var(--grow-cara-embrollo); border-color: var(--lilac); }
+.tesape-grow #bocadillo p { margin: 0; font: 600 30px/1.2 var(--f-text); color: #fff; }
+@keyframes jg-sale { from { transform: scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* The drawn hand, moved by the game each frame (juego.js, pintaMano): it taps where to touch, with a ring that opens
+   from its finger; it pulls the yarn of a cloud down; or it passes over the sugar of several leaves with a trail. Its
+   box has no size: its place is the tip of the first finger. */
+.tesape-grow #mano { position: absolute; z-index: 9; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.tesape-grow #mano img { position: absolute; left: -46px; top: -14px; width: 110px; height: 110px; max-width: none; transform-origin: 46px 14px; transform: scale(var(--s, 1));
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .5)); }
+.tesape-grow #mano i { position: absolute; left: -38px; top: -38px; width: 76px; height: 76px; margin-top: var(--dy, 0); border-radius: 50%; border: 6px solid #fff6c8;
+  box-shadow: 0 0 14px rgba(255, 200, 87, .9), inset 0 0 10px rgba(255, 200, 87, .6); opacity: var(--o, 0); transform: scale(var(--r, .3)); }
+.tesape-grow #estela { position: absolute; z-index: 8; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+.tesape-grow #estela i { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0, #fff 42%, #fff3b0 60%, rgba(255, 240, 170, 0) 76%);
+  box-shadow: 0 0 0 3px rgba(74, 40, 5, .5), 0 0 16px 4px rgba(255, 255, 255, .9); }
+/* A button dragged as a card: its drawing follows the finger. */
+.tesape-grow #carta { position: absolute; z-index: 10; left: -48px; top: -48px; width: 96px; height: 96px; pointer-events: none; opacity: .92;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .5)); }
+
+/* The pause and the phone held upright. */
+.tesape-grow #pausa { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(5, 10, 18, .6); }
+.tesape-grow #gira { display: none; position: fixed; inset: 0; z-index: 99; background: #0f2131; color: var(--lantern-text); flex-direction: column; align-items: center; justify-content: center; }
+.tesape-grow #gira svg { width: 40vw; height: 40vw; }
+.tesape-grow #gira p { font: 700 8vw var(--f-title); margin: 0; }
+@media (orientation: portrait) and (max-width: 700px) { .tesape-grow #gira { display: flex; } }
+
+.tesape-grow .jg-entrada { position: absolute; inset: 0; z-index: 20; }
+.tesape-grow .hh-final { z-index: 7; }
+.tesape-grow #medidas { position: absolute; left: 250px; bottom: 8px; z-index: 50; margin: 0; padding: 8px 12px; font: 15px/1.3 monospace; color: #dff; background: rgba(0, 0, 0, .7);
+  border-radius: 10px; pointer-events: none; }
+.tesape-grow #afinar { position: absolute; right: 10px; top: 90px; z-index: 50; display: grid; grid-template-columns: auto 110px; gap: 4px 8px; padding: 12px; font: 16px var(--f-text);
+  background: rgba(0, 0, 0, .8); border-radius: 12px; color: #fff; }
+.tesape-grow #afinar input { font: inherit; width: 100px; }
+
+/* Less movement: nothing of ours moves either (the hand stays on its point, with its ring still). */
+.tesape-grow[data-movimiento="menos"] #bocadillo, .tesape-grow[data-movimiento="menos"] #rotulo, .tesape-grow[data-movimiento="menos"] .jg-luna-boton, .tesape-grow[data-movimiento="menos"] .hh-boton.jg-subiendo .hh-precio, .tesape-grow[data-movimiento="menos"] .jg-sube { animation: none; }
+@media (prefers-reduced-motion: reduce) { .tesape-grow #bocadillo { animation: none; } }
+
+/* The three hollows of the acorns go up on the left, in a row next to «Volver», at the size and with his markup:
+   the middle of the top is the tree's, with its crown, its sugar and the clouds. */
+.tesape-grow .hh-huecos { left: 178px; top: 10px; transform: none; gap: 10px; }
+
+/* The days until autumn, up, in drawings: five little suns, today's lit, and an autumn leaf on the last one. No
+   numbers and no bar. It moves with each dawn and shakes in the dusk of the last day. */
+.tesape-grow #dias { position: absolute; left: 800px; top: 14px; display: flex; gap: 9px; align-items: center; padding: 7px 22px 7px 12px; border-radius: 26px;
+  background: rgba(15, 33, 49, .72); }
+.tesape-grow #dias i { position: relative; width: 40px; height: 40px; background: var(--grow-thing-sol) 0 0 / 200% 100% no-repeat; opacity: .85; filter: saturate(.55) brightness(.85);
+  transition: transform .3s, opacity .3s; }
+.tesape-grow #dias i.pasado { opacity: .3; filter: grayscale(1); }
+.tesape-grow #dias i.hoy { opacity: 1; filter: none; transform: scale(1.4); }
+.tesape-grow #dias i:last-child::after { content: ""; position: absolute; right: -16px; bottom: -8px; width: 30px; height: 30px;
+  background: var(--grow-spr-hoja-roble-otono) 0 50% / 200% 300% no-repeat; }
+.tesape-grow #dias.tiembla { animation: jg-tiembla .36s linear infinite; outline: 3px solid var(--ember); }
+@keyframes jg-tiembla { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+.tesape-grow[data-movimiento="menos"] #dias.tiembla { animation: none; }
+
+/* Who speaks, by name, in the bubble. */
+.tesape-grow #bocadillo p::before { content: attr(data-nombre); display: block; font: 700 17px/1.1 var(--f-text); color: var(--leaf-text); }
+.tesape-grow #bocadillo[data-quien="embrollo"] p::before { color: var(--lilac-text); }
+
+/* What was not understood: what is missing reads «−3» and a sugar; a button that cannot be paid goes dull as a whole;
+   and the dotted line of the jar blinks the first dusk. */
+.tesape-grow .hh-menos::after { content: ""; display: inline-block; width: .8em; height: .8em; margin-left: .1em; vertical-align: -.08em;
+  background: var(--grow-azucar-gris) center / contain no-repeat; }
+.tesape-grow .hh-boton[data-estado="normal"]:not([data-lleno]) { filter: saturate(.3) brightness(.72); }
+.tesape-grow .hh-tarro.jg-raya .hh-luna { animation: jg-raya .7s ease-in-out infinite; }
+@keyframes jg-raya { 50% { opacity: .15; } }
+
+/* The mark of the night has its name beside it, outside the glass: the first dusk of a life and whenever the jar is
+   under the line. It does not blink with the line. */
+.tesape-grow .jg-rotulo-luna { display: none; position: absolute; left: 180px; margin-top: -19px; height: 38px; padding: 0 16px; border-radius: 19px; white-space: nowrap;
+  font: 700 21px/38px var(--f-text); color: #fff1bd; background: rgba(15, 33, 49, .9); border: 2px solid #fff1bd; box-shadow: 0 4px 10px rgba(0, 0, 0, .4);
+  pointer-events: none; }
+.tesape-grow .jg-rotulo-luna::before { content: ""; position: absolute; left: -12px; top: 12px; border: 7px solid transparent; border-right-color: #fff1bd; border-left: 0; }
+.tesape-grow .hh-tarro.jg-rotulada[data-luna] .jg-rotulo-luna { display: block; }
+
+/* A button that would leave the jar under the line of the night: a moon on its corner, and its price in ember. */
+.tesape-grow .jg-luna-boton { display: none; position: absolute; left: -16px; top: -24px; width: 58px; height: 58px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .6));
+  animation: jg-luna 1s ease-in-out infinite; pointer-events: none; }
+.tesape-grow .hh-boton[data-noche] .jg-luna-boton { display: block; }
+.tesape-grow .hh-boton[data-noche][data-lleno] { border-color: var(--ember); box-shadow: 0 0 0 2px rgba(239, 125, 92, .4), 0 0 22px rgba(239, 125, 92, .5), 0 10px 24px rgba(0, 0, 0, .45); }
+.tesape-grow .hh-boton[data-noche] .hh-precio { border-color: var(--ember); }
+@keyframes jg-luna { 50% { transform: scale(1.22) rotate(-8deg); } }
+
+/* The price of the acorn has gone up: the tag jumps twice, in ember, with an arrow. */
+.tesape-grow .jg-sube { display: none; width: 30px; height: 30px; margin: -2px -4px -2px 2px; color: #ffb02e; filter: drop-shadow(0 0 4px rgba(255, 176, 46, .9)); }
+.tesape-grow .hh-boton.jg-subiendo .jg-sube { display: block; animation: jg-flecha .5s ease-in-out infinite; }
+.tesape-grow .hh-boton.jg-subiendo .hh-precio { border-color: #ff9f2e; color: #ffd9a0; animation: jg-precio .85s cubic-bezier(.3, 1.5, .5, 1) 2; z-index: 3; }
+@keyframes jg-precio { 0%, 100% { transform: translateX(-50%) scale(1); } 35% { transform: translateX(-50%) translateY(-16px) scale(1.5); } }
+@keyframes jg-flecha { 50% { transform: translateY(-5px); } }
+
+/* The last day: its sun is lit in another colour, bigger, and a big word says it for a moment. */
+.tesape-grow #dias.ultimo { outline: 3px solid var(--ember); background: rgba(74, 24, 10, .82); }
+.tesape-grow #dias.ultimo i.hoy { filter: hue-rotate(-28deg) saturate(2.2) drop-shadow(0 0 7px #ff5a2e); transform: scale(1.65); }
+.tesape-grow #rotulo { position: absolute; z-index: 8; left: 0; right: 0; top: 150px; display: flex; align-items: center; justify-content: center; gap: 18px; pointer-events: none;
+  font: 700 104px/1 var(--f-title); color: #ffd28a; -webkit-text-stroke: 14px #4a180a; paint-order: stroke fill; text-shadow: 0 8px 0 rgba(43, 13, 5, .6);
+  animation: jg-rotulo 3.2s ease-out both; }
+.tesape-grow #rotulo i { width: 120px; height: 120px; background: var(--grow-spr-hoja-roble-otono) 0 50% / 200% 300% no-repeat; filter: drop-shadow(0 6px 6px rgba(0, 0, 0, .5)); }
+@keyframes jg-rotulo { 0% { opacity: 0; transform: scale(.5); } 9% { opacity: 1; transform: scale(1.12); } 15% { transform: scale(1); } 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.04) translateY(-18px); } }
+
+/* The drawings of the buttons are not the browser's to drag: the button is, as a card. */
+.tesape-grow .hh-boton img, .tesape-grow #carta, .tesape-grow #mano img { -webkit-user-drag: none; user-select: none; }
+
+/* ---------- The way up: each level is a place, and gives something to go on ---------- */
+/* A level that is won: a tick on its stone and its best mark under its name. */
+.tesape-grow .hh-piedra .jg-visto { right: 14px; top: 4px; width: 40px; height: 40px; }
+.tesape-grow .jg-marca { font-size: 18px; font-weight: 600; line-height: 1.1; color: var(--lantern-text, #ffe2a0); }
+.tesape-grow .hh-piedra[aria-pressed="true"]::after { bottom: -8px; }
+.tesape-grow #premio[hidden] { display: none; }
+/* The lookout: while the camera looks at the tower, what is for playing steps aside. */
+.tesape-grow .hh-hud .hh-tarro, .tesape-grow .hh-hud .hh-botones, .tesape-grow .hh-hud #dias { transition: opacity .5s ease; }
+.tesape-grow .hh-hud.jg-mirando .hh-tarro, .tesape-grow .hh-hud.jg-mirando .hh-botones, .tesape-grow .hh-hud.jg-mirando #dias { opacity: 0; pointer-events: none; }
+
+/* The end of the way, after the crest: the three things won, the three cards of what was found out, two buttons. */
+.tesape-grow #camino { z-index: 21; }
+.tesape-grow .jg-camino { position: absolute; left: 50%; top: 50%; width: 1120px; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center;
+  gap: 18px; padding: 24px 40px 28px; border: 3px solid var(--lantern, #ffc857); border-radius: 32px; background: rgba(15, 33, 49, .96); color: #eef3f6;
+  font-family: var(--f-text); box-shadow: 0 24px 60px rgba(0, 0, 0, .55); animation: jg-sale .3s ease-out; }
+.tesape-grow .jg-camino h1 { margin: 0; font: 700 52px/1.05 var(--f-title); color: var(--lantern-text, #ffe2a0); text-align: center; }
+.tesape-grow .jg-premios, .tesape-grow .jg-cromos { display: flex; justify-content: center; gap: 26px; margin: 0; padding: 0; list-style: none; width: 100%; }
+.tesape-grow .jg-premios li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; width: 300px; }
+.tesape-grow .jg-premios i { position: relative; display: block; width: 250px; height: 141px; border-radius: 16px; box-shadow: 0 0 0 3px rgba(255, 226, 160, .4), 0 8px 18px rgba(0, 0, 0, .4); }
+.tesape-grow .jg-premios i svg { position: absolute; left: -26px; bottom: -14px; width: 92px; height: 64px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .5)); }
+.tesape-grow .jg-premios b { margin-top: 8px; font: 700 28px/1.1 var(--f-title); color: #fff; }
+.tesape-grow .jg-premios span { font-size: 21px; font-weight: 600; color: var(--lantern-text, #ffe2a0); }
+.tesape-grow .jg-premios li.jg-sin i { filter: grayscale(.9) brightness(.55); }
+.tesape-grow .jg-premios li.jg-sin b, .tesape-grow .jg-premios li.jg-sin span { color: rgba(238, 243, 246, .5); }
+.tesape-grow .jg-cromo { position: relative; width: 300px; height: 190px; perspective: 900px; }
+.tesape-grow .jg-dorso, .tesape-grow .jg-frente { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; padding: 12px 18px;
+  border-radius: 20px; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); box-sizing: border-box; }
+.tesape-grow .jg-dorso { background: #1b3a52; border: 3px solid rgba(255, 226, 160, .45); box-shadow: inset 0 0 0 6px rgba(15, 33, 49, .6), 0 8px 18px rgba(0, 0, 0, .4); }
+.tesape-grow .jg-dorso img { width: 84px; height: 84px; opacity: .7; }
+.tesape-grow .jg-frente { background: #fff6dc; border: 3px solid var(--lantern, #ffc857); color: #2b1d05; transform: rotateY(-180deg); box-shadow: 0 8px 18px rgba(0, 0, 0, .4); }
+.tesape-grow .jg-frente span { display: flex; align-items: center; justify-content: center; gap: 10px; height: 76px; }
+.tesape-grow .jg-frente img { height: 72px; width: auto; max-width: 170px; object-fit: contain; }
+.tesape-grow .jg-frente img.jg-sol { width: 72px; object-fit: cover; object-position: 0 0; }
+/* the caterpillar is a thin strip in the middle of its square drawing: shown bigger, its empty margins out of the row */
+.tesape-grow .jg-frente img.jg-oruga { height: 190px; max-width: none; margin: -58px 0; }
+.tesape-grow .jg-frente p { margin: 0; font: 700 23px/1.2 var(--f-text); text-align: center; }
+.tesape-grow .jg-cromo.jg-vuelto .jg-dorso { transform: rotateY(180deg); }
+.tesape-grow .jg-cromo.jg-vuelto .jg-frente { transform: rotateY(0); }
+.tesape-grow .jg-camino-botones { display: flex; align-items: center; justify-content: center; gap: 26px; margin-top: 4px; }
+.tesape-grow .jg-mejorar { min-height: 78px; padding: 0 34px 0 26px; gap: 12px; font: 700 32px var(--f-title); color: #ffe2a0; background: rgba(15, 33, 49, .92);
+  border: 3px solid rgba(255, 226, 160, .55); }
+.tesape-grow .jg-mejorar svg { width: 34px; height: 34px; }
+.tesape-grow[data-movimiento="menos"] .jg-dorso, .tesape-grow[data-movimiento="menos"] .jg-frente { transition: none; }
+.tesape-grow[data-movimiento="menos"] .jg-camino { animation: none; }
+[data-theme="day"] .tesape-grow .jg-camino { background: rgba(255, 255, 255, .97); color: #13283a; border-color: var(--lantern-deep, #dc961c); }
+[data-theme="day"] .tesape-grow .jg-camino h1 { color: #774900; }
+[data-theme="day"] .tesape-grow .jg-premios b { color: #13283a; }
+[data-theme="day"] .tesape-grow .jg-premios span { color: #774900; }
+
+
+/* The bet of the stake (Sendero, before the first play): the druid's question and three drawings of the earth around
+   the stake, from much lower than its mark to just at it. */
+.tesape-grow #apuesta { z-index: 21; display: flex; align-items: center; justify-content: center; }
+.tesape-grow #apuesta[hidden] { display: none; }
+.tesape-grow .jg-apuesta { position: relative; width: 780px; padding: 34px 40px 40px; border-radius: 28px;
+  background: rgba(var(--night-rgb, 15, 33, 49), .95); border: 3px solid var(--lantern); box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+  text-align: center; color: #fff; animation: jg-sale .3s ease-out; }
+.tesape-grow .jg-apuesta p { margin: 0 0 28px; font: 700 40px/1.15 var(--f-title); color: var(--lantern-text); }
+.tesape-grow .jg-apuesta p::before { content: attr(data-nombre); display: block; margin-bottom: 8px; font: 700 20px var(--f-text);
+  color: rgba(255, 255, 255, .72); }
+.tesape-grow .jg-apuesta.jg-embrollo { border-color: var(--lilac, #b9a3f0); }
+.tesape-grow .jg-apuesta.jg-embrollo p { color: #e8defc; }
+.tesape-grow .jg-apuesta ul[hidden] { display: none; }
+.tesape-grow .jg-apuesta ul { display: flex; gap: 24px; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.tesape-grow .jg-apuesta button { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 216px;
+  min-height: 0; padding: 18px 12px 20px; border-radius: 22px; background: rgba(255, 255, 255, .08);
+  border: 3px solid rgba(255, 255, 255, .22); color: #fff; font: 700 25px/1.15 var(--f-text); cursor: pointer; }
+.tesape-grow .jg-apuesta button:hover, .tesape-grow .jg-apuesta button:focus-visible { border-color: var(--lantern); }
+.tesape-grow .jg-apuesta button.jg-elegida { border-color: var(--lantern); background: rgba(255, 200, 87, .22); }
+.tesape-grow .jg-apuesta i { position: relative; display: block; width: 156px; height: 156px; border-radius: 18px; overflow: hidden;
+  background: linear-gradient(#cfeaff, #9fd3f5); }
+.tesape-grow .jg-apuesta i b { position: absolute; left: 0; right: 0; bottom: 0; height: 50%;
+  background: linear-gradient(#6aa84f 0 8px, #8b5a2b 8px, #5e3b1c); }
+.tesape-grow .jg-apuesta-0 i b { height: 16%; }
+.tesape-grow .jg-apuesta-1 i b { height: 34%; }
+.tesape-grow .jg-apuesta i img { position: absolute; left: 50%; top: 5%; width: auto; height: 90%; transform: translateX(-50%); }
+/* The mark: where the earth was when the stake was driven in. */
+.tesape-grow .jg-apuesta i s { position: absolute; left: 12%; right: 12%; top: 50%; border-top: 3px dashed #fff8d6; }
+.tesape-grow[data-movimiento="menos"] .jg-apuesta { animation: none; }

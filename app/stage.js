@@ -89,6 +89,9 @@
       scale: {mode: Phaser.Scale.NONE, width: Math.round(size()[0] * dpr), height: Math.round(size()[1] * dpr), zoom: 1 / dpr},
       audio: {noAudio: true},
       banner: false,
+      // One texture a batch: with several, the shader of the engine compares an interpolated number for equality and the
+      // software GL (SwiftShader, some old devices) leaves rotated images cut; measured, it costs no time.
+      render: {maxTextures: 1},
       fps: {limit: limit || 0},
       scene: scene
     });
@@ -311,6 +314,10 @@
             }
             closed = true;
             clearTimeout(timer);
+            // A game over the moment (app/grow.js) goes first, with what it listens to and its sound.
+            if (T.grow && T.grow.close) {
+              T.grow.close();
+            }
             window.removeEventListener('resize', resize);
             loseGame(made.game);
             layer.remove();
@@ -389,6 +396,19 @@
         var resize = made.resize;
         moment.game = made.game;
         moment.dpr = made.dpr;
+        /**
+         * The engine lent to a game of its own size (app/grow.js): the window does not resize it meanwhile; given back,
+         * it takes the size of the window again.
+         *
+         * @param {boolean} on
+         */
+        moment.hold = function(on) {
+          window.removeEventListener('resize', resize);
+          if (!on && !closed) {
+            window.addEventListener('resize', resize);
+            resize();
+          }
+        };
         // For the tests of the browser: the moment open now.
         window.TesapeStage = moment;
         layer.querySelector('[data-stage-list]').focus();

@@ -27,6 +27,8 @@ namespace local_oksigeniatesape\local;
  * - {"n": node, "give": [item ids]} for each round of a tend (things given to a being, and «days go by»);
  * - {"n": node, "smell": id}, {"n": node, "dare": id} or {"n": node, "gone": round id} in a rescue: the creature sniffs
  *   one of the things of the round, the student says it is the living one, or the round went by (see rescue()).
+ * - {"n": node, "grow": {v, level, steps, log, seed, seal, notes}} for each play of «Hoja a hoja» in a grow node, lost or
+ *   won, and before the first one, where the node has the bet, {"n": node, "bet": 0, 1 or 2} (see grow()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -120,6 +122,15 @@ final class scene_runner {
     /** @var array Rescues: node => rescued (living beings set free), missed (wrong things dared), gone, smelt. */
     private array $rescues = [];
 
+    /** @var array The plays of «Hoja a hoja»: node => level, games (the result of each play), bet, notes. */
+    private array $grows = [];
+
+    /**
+     * @var array|null What the plays of «Hoja a hoja» need from the server: loss (the plays of the first level lost in a
+     *     row before), first (never played) and sealed (whether a seed with its seal was given to this student here).
+     */
+    private ?array $growing = null;
+
     /** @var array Events not yet used. */
     private array $events = [];
 
@@ -184,6 +195,19 @@ final class scene_runner {
         $this->role = $role;
         $this->wholeclass = $wholeclass;
         $this->shields = $role === 'protector' ? 1 : 0;
+    }
+
+    /**
+     * What the plays of «Hoja a hoja» need from the server, for a scene that has the game.
+     *
+     * @param int $loss Plays of the first level lost in a row before this play.
+     * @param bool $first The student never played it.
+     * @param callable $sealed fn(int $seed, string $seal): bool, whether this server gave that seed to this student here.
+     * @return self
+     */
+    public function growing(int $loss, bool $first, callable $sealed): self {
+        $this->growing = ['loss' => $loss, 'first' => $first, 'sealed' => $sealed];
+        return $this;
     }
 
     /**
@@ -373,6 +397,9 @@ final class scene_runner {
                 case 'rescue':
                     $node = $this->rescue($node, $n);
                     break;
+                case 'grow':
+                    $node = $this->grow($node, $n);
+                    break;
                 case 'ending':
                     if ($this->events) {
                         $this->fail('events left after the ending');
@@ -396,6 +423,7 @@ final class scene_runner {
                         'hunts' => $this->hunts,
                         'duels' => $this->duels,
                         'rescues' => $this->rescues,
+                        'grows' => $this->grows,
                     ];
                 default:
                     $this->fail('unknown type ' . $n['type']);
@@ -974,6 +1002,80 @@ final class scene_runner {
         $this->rescues[$node] = ['rescued' => $rescued, 'missed' => $missed, 'gone' => $gone, 'smelt' => $smelt,
             'free' => $free, 'won' => $won];
         return (string) ($won ? $n['won'] : ($n['short'] ?? $n['won']));
+    }
+
+    /**
+     * «Hoja a hoja»: the student grows an oak to three acorns, in real time, on a level of the node (sendero, ladera or
+     * cumbre). Each play the browser sends is played again here from its log (growsim), with the seed this server gave
+     * for the scene, the plays before it in the node (the k-th play has its own seed) and the help of the first level
+     * after plays lost in a row; the browser does not say who won. The node goes on to `next` once a play is won; the
+     * plays lost before it are kept too, and so are those played again after it, to better the mark. Before the first play, where the node has `bet`, the student may bet on how
+     * much earth the oak will eat (0: much, 1: a little, 2: none): it is noted, never marked. With `acorns` (up to three
+     * destinations), each acorn won leaves a flag, acorn.<destination>. `creaturecheers` is the client's: in the first
+     * play the creature cheers instead of the druid.
+     *
+     * @param string $node
+     * @param array $n level, next, bet, acorns, objective.
+     * @return string Next node.
+     */
+    private function grow(string $node, array $n): string {
+        $level = (string) ($n['level'] ?? '');
+        if (!in_array($level, growsim::NAMES, true) || $this->growing === null) {
+            $this->fail('no game to grow in ' . $node);
+        }
+        $lost = $this->growing['loss'];
+        $games = [];
+        $bet = null;
+        $notes = [];
+        $won = 0;
+        // Until the first play won; after it, the plays the student wanted to play again in the same node («Otra»).
+        while (!$won || ($this->events && ($this->events[0]['n'] ?? null) === $node)) {
+            $event = $this->take($node);
+            if (array_key_exists('bet', $event)) {
+                if (empty($n['bet']) || $bet !== null || $games || !in_array($event['bet'], [0, 1, 2], true)) {
+                    $this->fail('no bet now in ' . $node);
+                }
+                $bet = (int) $event['bet'];
+                continue;
+            }
+            $play = $event['grow'] ?? null;
+            $log = is_array($play) ? ($play['log'] ?? null) : null;
+            if (!is_string($log) || strlen($log) > growsim::LOGMAX || count($games) >= grow::GAMESMAX) {
+                $this->fail('not a play of ' . $node);
+            }
+            if ((int) ($play['v'] ?? 0) !== growsim::V || ($play['level'] ?? '') !== $level) {
+                $this->fail('a play of another game in ' . $node);
+            }
+            $seed = (int) ($play['seed'] ?? 0);
+            if (!($this->growing['sealed'])($seed, (string) ($play['seal'] ?? ''))) {
+                $this->fail('a seed not given in ' . $node);
+            }
+            $steps = empty($play['steps']) ? 0 : 1;
+            $ease = grow::ease($level, $lost);
+            $state = growsim::replay($level, grow::seed($seed, count($games)), $log, ['ease' => $ease, 'steps' => $steps,
+                'first' => $this->growing['first'] && !$games ? 1 : 0]);
+            $games[] = growsim::result($state) + ['ease' => $ease, 'steps' => $steps];
+            if (isset($play['notes']) && is_array($play['notes'])) {
+                $notes = $play['notes'];
+            }
+            if ($state['over'] === 1) {
+                $won = $won ?: count($games);
+                $lost = 0;
+            } else if (!$won) {
+                $lost++;
+            }
+        }
+        $this->points += 2;
+        $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
+        // Where each of the three acorns goes, where the node says (`acorns`: planted on the slope, on the crest, kept for
+        // the garden…): a flag of the mission for each, acorn.<where>.
+        foreach (array_slice(array_values((array) ($n['acorns'] ?? [])), 0, 3) as $where) {
+            if (is_string($where) && preg_match('/^[a-z0-9-]{1,20}$/', $where)) {
+                $this->effect(['flag' => 'acorn.' . $where]);
+            }
+        }
+        $this->grows[$node] = ['level' => $level, 'games' => $games, 'bet' => $bet, 'notes' => $notes];
+        return (string) $n['next'];
     }
 
     /**

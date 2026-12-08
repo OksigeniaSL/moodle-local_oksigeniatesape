@@ -1,0 +1,118 @@
+{
+ "id": "L1-arroyo",
+ "mission": "porcion",
+ "chapter": "claro",
+ "title": "El puente del arroyo",
+ "objectives": [
+  "SV-05"
+ ],
+ "minutes": 5,
+ "start": "roble",
+ "nodes": {
+  "roble": {
+   "type": "grow",
+   "level": "sendero",
+   "objective": "SV-05",
+   "bet": true,
+   "goal": "Haz crecer el roble, tres bellotas",
+   "sight": "La orilla del arroyo con el puente caído; junto a la bellota del Nido, que ya echó raíz, la druida clava una estaca a ras de tierra. El roble crece hoja a hoja hasta tres bellotas y tiende su rama sobre el agua",
+   "next": "puente"
+  },
+  "puente": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "arroyo.puente"
+    },
+    {
+     "item": "bellotas"
+    }
+   ],
+   "sight": "La rama del roble hace de puente hasta la otra orilla, donde espera la linterna"
+  }
+ },
+ "code": "L1-arroyo",
+ "step": 0,
+ "adventure": {
+  "place": "claro-arroyo",
+  "title": "El puente del arroyo",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    600
+   ],
+   [
+    1440,
+    585
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   430,
+   720
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    820,
+    690
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.claro-arroyo.puente-roto"
+   },
+   {
+    "key": "layer.claro-arroyo.roble.1",
+    "if": "arroyo.puente",
+    "unless": [
+     "ladera.escalones",
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-arroyo.roble.2",
+    "if": "ladera.escalones",
+    "unless": [
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-arroyo.roble.3",
+    "if": "cumbre.mirador"
+   }
+  ],
+  "nodes": {
+   "roble": {
+    "play": "oak",
+    "goal": "Haz crecer el roble, tres bellotas"
+   },
+   "puente": {
+    "told": true
+   }
+  }
+ }
+}

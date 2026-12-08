@@ -75,7 +75,7 @@ final class climb {
         }
         $scenes = [];
         $where = ['missionid' => $mission->id, 'chapterid' => $chapter->id, 'version' => $mission->version];
-        $all = $DB->get_records(self::T . 'scene', $where, 'code', 'id, code, definition');
+        $all = $DB->get_records(self::T . 'scene', $where, 'code', 'id, code, quest, definition');
         $given = 'SELECT COALESCE(SUM(amount), 0) FROM {' . self::T . "ledger}
                    WHERE charid = ? AND courseid = ? AND resource = 'gems' AND reason = 'scene' AND refid = ? AND undoneby = 0";
         foreach ($all as $scene) {
@@ -86,9 +86,10 @@ final class climb {
                 $gems = (int) $DB->get_field_sql($given, [$char->id, $courseid, $scene->id]);
             }
             $definition = json_decode((string) $scene->definition, true) ?: [];
+            // A quest (the way up of «Hoja a hoja») is for whoever wants more: the lantern does not wait for it.
             $scenes[] = ['code' => $scene->code, 'id' => (int) $scene->id, 'title' => (string) ($definition['title'] ?? ''),
                 'done' => !empty($found['scene'][$scene->code]), 'ending' => $last ? (string) reset($last)->ending : '',
-                'gems' => $gems];
+                'gems' => $gems, 'quest' => !empty($scene->quest)];
         }
         // In the order of the steps of the place on the path (the scenes go by their code).
         $order = array_flip(array_keys((array) ($mission->data['climb']['valley']['steps'] ?? [])));

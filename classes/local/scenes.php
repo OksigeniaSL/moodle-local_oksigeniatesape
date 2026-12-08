@@ -529,6 +529,13 @@ final class scenes {
         if ($team && self::gift(array_map(fn($p) => $p['char'], $team), 'sharedtrail', $courseid)) {
             $runner->lend(['scout']);
         }
+        if (grow::in($scene->data)) {
+            // The game «Hoja a hoja»: the seeds this server gave, and what the character remembers of it.
+            $memory = grow::memory($char, (int) $scene->missionid);
+            $sceneid = (int) $scene->id;
+            $runner->growing($memory['loss'], !$memory['plays'], fn(int $seed, string $seal): bool =>
+                grow::sealed((int) $userid, $sceneid, $seed, $seal));
+        }
         $result = $runner->run($events, $from);
 
         $transaction = $DB->start_delegated_transaction();
@@ -600,6 +607,11 @@ final class scenes {
             if (isset($event['by']) && (!$team || !in_array((int) $event['by'], $players, true))) {
                 unset($events[$i]['by']);
             }
+            // The touches of a play of «Hoja a hoja» go once played again: what it gave is kept apart.
+            if (isset($event['grow']) && is_array($event['grow'])) {
+                $events[$i]['grow'] = ['level' => (string) ($event['grow']['level'] ?? ''),
+                    'touches' => count(explode(';', (string) ($event['grow']['log'] ?? '')))];
+            }
         }
         // A team game: the same number in the play of each one, the one of the play of who played it.
         $game = 0;
@@ -639,6 +651,17 @@ final class scenes {
                 // What is said back is for the one who played: the teammates see theirs in their own world.
                 $attempt = $one;
                 $rewards = $got;
+                if (!empty($result['grows'])) {
+                    $again = grow::keep(
+                        $courseid,
+                        $player['char'],
+                        $player['member'],
+                        (int) $scene->missionid,
+                        $result['grows'],
+                        $now
+                    );
+                    $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
+                }
             }
         }
         if (!empty($rewards['saber']) && $char->role === 'healer') {

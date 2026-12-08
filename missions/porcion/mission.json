@@ -1,6 +1,6 @@
 {
  "code": "porcion",
- "version": 2,
+ "version": 3,
  "format": 1,
  "title": "La primera linterna: la porción",
  "licence": "free",
@@ -21,6 +21,7 @@
  },
  "objectives": {
   "SV-01": "Distinguir lo vivo de lo inerte",
+  "SV-05": "Explicar de dónde saca una planta su alimento",
   "SV-07": "Trabajar como un científico"
  },
  "speakers": {
@@ -43,7 +44,12 @@
    "name": "El claro"
   }
  ],
- "items": {},
+ "items": {
+  "bellotas": {
+   "name": "las bellotas del roble",
+   "description": "Tres bellotas del roble del arroyo: una ya brota en la otra orilla."
+  }
+ },
  "climb": {
   "valley": {
    "place": [
@@ -58,6 +64,18 @@
     "L1-rescate": [
      601,
      943
+    ],
+    "L1-arroyo": [
+     662,
+     912
+    ],
+    "L1-ladera": [
+     760,
+     894
+    ],
+    "L1-cumbre": [
+     905,
+     862
     ]
    },
    "camp": [

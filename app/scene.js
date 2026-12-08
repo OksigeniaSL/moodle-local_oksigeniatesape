@@ -1139,6 +1139,8 @@
         duelList(n);
       } else if (n.type === 'rescue') {
         rescueList(n);
+      } else if (n.type === 'grow') {
+        growList(n);
       } else if (n.type === 'ending') {
         ending(n);
       }
@@ -1357,6 +1359,70 @@
         });
       };
       draw();
+    }
+
+    /**
+     * «Hoja a hoja» out of its place (the scene as a list): the game is played all the same, in a moment of its own
+     * (app/grow.js); each play that ends goes as an event of the node, and the first won goes on.
+     *
+     * @param {Object} n
+     */
+    function growList(n) {
+      var id = run.node;
+      var box = show('<p class="scene-text">' + esc(t('app_grow_ui_abriendo')) + '</p>');
+      var moment = null;
+      var won = false;
+      T.stage.open({
+        title: sc.title || '',
+        onleave: function(close) {
+          close();
+        },
+        onclose: function() {
+          if (!won) {
+            T.grow.close();
+            show('<p class="scene-text">' + esc(t('app_grow_ui_otravez')) + '</p><p><button type="button" class="btn btn-main" ' +
+              'data-grow-again>' + esc(t('app_grow_ui_jugar')) + '</button></p>').querySelector('[data-grow-again]').onclick = function() {
+              growList(n);
+            };
+          }
+        },
+        scene: {create: function() {
+          return null;
+        }}
+      }).then(function(m) {
+        moment = m;
+        return T.grow.open({
+          moment: m,
+          level: n.level,
+          grow: data.grow,
+          bet: !!n.bet && !run.events.some(function(e) {
+            return e.n === id && e.bet !== undefined;
+          }),
+          cheers: !!n.creaturecheers,
+          names: {druida: data.speakers['druida-mayor'] || t('app_grow_ui_druida'), embrollo: data.speakers.embrollo ||
+            t('app_grow_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, grow: ev.grow});
+          },
+          onbet: function(k) {
+            run.events.push({n: id, bet: k});
+          },
+          onwon: function() {
+            won = true;
+            moment.close();
+            go(n.next);
+          },
+          onleave: function() {
+            moment.close();
+          }
+        });
+      }).catch(function(e) {
+        window.console.error(e);
+        if (moment) {
+          moment.close();
+        }
+        box.innerHTML = '<p class="scene-text">' + esc(t('app_error')) + '</p>';
+      });
     }
 
     /**
@@ -4495,6 +4561,8 @@
         data.items = JSON.parse(d.items || '{}');
         data.flags = JSON.parse(d.flags || '[]');
         data.pictures = JSON.parse(d.pictures || '{}');
+        // «Hoja a hoja»: the seed the server gives, sealed, and what the character remembers of the game.
+        data.grow = d.grow ? JSON.parse(d.grow) : null;
         sc = JSON.parse(d.definition);
         if (adventurable()) {
           adventuring();
