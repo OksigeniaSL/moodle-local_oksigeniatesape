@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.261.0 (2026-12-09)
+
+- Mission `claro`: the first session of the Claro, with the energy (where a big oak gets all it weighs).
+  - The first minute: the Embrollo rolls across the clearing and trips over its own thread when touched (or over a root
+    at second 5), puts the six lanterns out and the path is drawn; who are you; at the foot of the big oak the camera
+    climbs to its crown while the druid asks the question; the child bets in her notebook (sun, water, air, soil); an
+    acorn falls from the crown, bounces and rolls, and is caught.
+  - The Nest that wakes (`nest` with `awaken`): the acorn in the hero's arms is left in the nest by itself, and the child
+    tries the things of the clearing on it, one at a time and in any order: the pond (a leaf pours water: it swells, but
+    the nest floods), the edge of the flooded nest (the water runs off and it breathes), the dry leaves (the frost goes),
+    the druid's staff, a clod and the Embrollo's sack (it snores). With water, warmth and air it lies down, the root
+    first, then the shoot, and the creature is born. The server plays the tries again (`scene_runner::awaken`) and keeps
+    what was tried first and what did nothing.
+  - The stream: «Hoja a hoja», Sendero, with the creature cheering in the first play and the three acorns for the slope,
+    the crest and the garden.
+  - The duel of proofs (`duel` with `proof`), on the other bank: the Embrollo sits on the post of the lantern and says a
+    lie while one of its threads crawls to the glass; the proof of the place that gives it the lie (the moss on the bare
+    rock, the pot under its wool, the stake on the other bank) whips the thread back. The sack, or the thread that gets
+    there, ties a knot; two knots lose, the lantern lights all the same, and the rematch cannot be lost: the creature
+    leaves a trail to the proof. The server plays it again (`scene_runner::proof`).
+  - The lantern on the other bank: the creature learns to smell what each one lives on (a bubble over the snail, the
+    moss and the mushroom); the hummingbird and the oak have their secrets; the second bet, the druid's page (she had
+    bet on the soil) and the postcard with a fact won. The gems are kept for the next session, with the camp.
+  - The slope and the crest, a branch of the path that does not oblige.
+- The marks of the path keep the two bets and the secrets found; the state of the path gives the flags of the mission.
+- A nest may name its seed (`seedModel`), the pictures it needs (`load`), and leave the seed by itself (`autoPlace`);
+  a model held in the arms may be held smaller (`extras.sostener.escala`); the hero opens the arms 0.3 s before the seed
+  flies to them.
+- The pieces of the Claro (`app/claro/`): the notebook of the bets, the bubbles of the smell, the stones of the path (with
+  short names under them, `climb.valley.names`) and the drawn postcard, with their words in the language strings
+  (Spanish and English).
+- In the Claro too: the shoot planted on the bank before «Hoja a hoja»; the secret of the oak with its mist, the drops
+  and the creature shaking; the lookout of the crest with the secret of the green valley; the acorn by its sheets where
+  there is no 3D; what is said goes up where the things to touch are at the bottom; the camera keeps in sight what is
+  played (the bank of the duel, the spot to plant).
+
 ## 0.260.0 (2026-12-08)
 
 - «Hoja a hoja», a new node of the scenes (`grow`): grow an oak to three acorns, gathering the sugar of its leaves and

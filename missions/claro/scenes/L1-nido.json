@@ -1,0 +1,292 @@
+{
+ "id": "L1-nido",
+ "mission": "claro",
+ "chapter": "claro",
+ "step": 0,
+ "title": "El Nido",
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 2,
+ "start": "nido",
+ "nodes": {
+  "nido": {
+   "type": "nest",
+   "awaken": true,
+   "objective": "SV-01",
+   "image": "scene.claro-abierto",
+   "sight": "La bellota arrugada y con escarcha en el nido; alrededor, la charca con su hoja, el montón de hojas secas, un terrón y el saquito de abono del Embrollo; la druida, con la luz de su bastón",
+   "goal": "¿Qué le falta?",
+   "items": [
+    {
+     "id": "charca",
+     "does": "water",
+     "label": "la charca",
+     "art": "thing.charca",
+     "at": [
+      440,
+      790
+     ],
+     "tall": 92
+    },
+    {
+     "id": "borde",
+     "does": "air",
+     "label": "el borde del nido"
+    },
+    {
+     "id": "hojas",
+     "does": "warm",
+     "label": "las hojas secas",
+     "art": "thing.hojarasca",
+     "at": [
+      995,
+      690
+     ],
+     "tall": 104
+    },
+    {
+     "id": "baston",
+     "does": "light",
+     "label": "la luz del bastón"
+    },
+    {
+     "id": "terron",
+     "does": "soil",
+     "label": "un terrón",
+     "art": "thing.terron",
+     "at": [
+      700,
+      800
+     ],
+     "tall": 66
+    },
+    {
+     "id": "abono",
+     "does": "feed",
+     "label": "el saquito de abono",
+     "art": "thing.saquito",
+     "at": [
+      905,
+      790
+     ],
+     "tall": 78
+    }
+   ],
+   "say": {
+    "inside": [
+     "heroe",
+     "¡Hay alguien dentro!"
+    ],
+    "start": [
+     "druida-mayor",
+     "No despierta. ¿Qué le falta?"
+    ],
+    "hint": {
+     "sage": [
+      "heroe",
+      "Tiene la cáscara arrugada, como una pasa."
+     ],
+     "healer": [
+      "heroe",
+      "Respira muy despacio. ¡Que no le falte aire!"
+     ],
+     "scout": [
+      "heroe",
+      "Las bellotas brotan bajo hojas húmedas."
+     ],
+     "protector": [
+      "heroe",
+      "Está fría como una piedra."
+     ]
+    },
+    "again": [
+     "druida-mayor",
+     "Prueba otra cosa."
+    ],
+    "again_flooded": [
+     "druida-mayor",
+     "¡Quita el agua!"
+    ],
+    "woke": [
+     [
+      "druida-mayor",
+      "¡La raíz primero! Yo apostaba por el tallo."
+     ],
+     [
+      "druida-mayor",
+      "No quería luz. Para crecer, sí."
+     ]
+    ],
+    "hello": [
+     "heroe",
+     "¡Hola!"
+    ]
+   },
+   "next": "nace"
+  },
+  "nace": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "nido.bellota"
+    }
+   ],
+   "sight": "La criatura toma el brote con la boca; la piedra del arroyo se enciende"
+  }
+ },
+ "code": "L1-nido",
+ "adventure": {
+  "place": "claro-abierto",
+  "title": "El Nido",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    470
+   ],
+   [
+    620,
+    468
+   ],
+   [
+    1060,
+    450
+   ],
+   [
+    1440,
+    470
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   982,
+   772
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    360,
+    528
+   ],
+   "tall": 170,
+   "face": 1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {
+   "lombriz": "lombriz",
+   "seta": "seta",
+   "musgo": "musgo",
+   "bellota": "bellota",
+   "rana": "rana",
+   "cristal": "cristal",
+   "pluma": "pluma",
+   "burbuja": "burbuja",
+   "caracol": "caracol",
+   "moho": "moho"
+  },
+  "nodes": {
+   "nido": {
+    "play": "nest",
+    "awaken": true,
+    "goal": "¿Qué le falta?",
+    "hatch": true,
+    "bring": true,
+    "autoPlace": true,
+    "seedModel": "creature.acorn",
+    "seedTall": 90,
+    "spots": {
+     "seed": [
+      717,
+      626
+     ],
+     "aside": [
+      280,
+      588
+     ]
+    },
+    "rim": [
+     575,
+     646
+    ],
+    "pour": "hoja",
+    "wait": {
+     "charca": [
+      440,
+      790
+     ],
+     "hojas": [
+      995,
+      690
+     ],
+     "terron": [
+      700,
+      800
+     ],
+     "abono": [
+      905,
+      790
+     ],
+     "hoja": [
+      585,
+      796
+     ]
+    },
+    "pictures": {
+     "charca": "thing.charca",
+     "hojas": "thing.hojarasca",
+     "terron": "thing.terron",
+     "abono": "thing.saquito"
+    },
+    "tall": {
+     "charca": 92,
+     "hojas": 104,
+     "terron": 66,
+     "abono": 78,
+     "hoja": 46
+    },
+    "layers": {
+     "layer.claro-abierto.nido.inundado": [
+      460,
+      480,
+      520,
+      280
+     ],
+     "layer.claro-abierto.nido.escurre": [
+      460,
+      480,
+      520,
+      280
+     ]
+    },
+    "flooded": "layer.claro-abierto.nido.inundado",
+    "drained": "layer.claro-abierto.nido.escurre",
+    "blanket": "thing.manta-hojas",
+    "load": {
+     "layer.claro-abierto.nido.inundado": "layer.claro-abierto.nido.inundado",
+     "layer.claro-abierto.nido.escurre": "layer.claro-abierto.nido.escurre",
+     "thing.manta-hojas": "thing.manta-hojas",
+     "being.hoja": "thing.hoja-cuenco"
+    }
+   }
+  }
+ }
+}

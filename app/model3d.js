@@ -635,10 +635,13 @@
       return false;
     }
     at = at || [0, -0.135, 0];
+    // What is held may be held smaller than it stands (the seed of the sample in the arms of the children who hug it:
+    // extras.sostener.escala), hung from the same point.
+    var k = Number((((other.extras || {}).sostener) || {}).escala) || 1;
     bone.add(other.root);
     other.root.position.set(at[0], at[1], at[2]);
     other.root.rotation.set(0, 0, 0);
-    other.root.scale.set(1, 1, 1);
+    other.root.scale.set(k, k, k);
     other.heldBy = this;
     return true;
   };

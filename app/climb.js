@@ -591,6 +591,8 @@
         place.remove();
         if (state.hero) {
           path();
+        } else if (claro()) {
+          openingClaro(v);
         } else {
           opening(v);
         }
@@ -1064,113 +1066,7 @@
 
     // Seconds 40 to 62: who are you? Four heroes; the one chosen steps forward; its two figures; one takes the seed.
     var heroes = function(seed) {
-      var stage = document.createElement('div');
-      stage.className = 'op-claro op-heroes';
-      paintClearing(stage);
-      app.appendChild(stage);
-      var row = document.createElement('div');
-      row.className = 'op-fila';
-      stage.appendChild(row);
-      var said = beat(8).say || {};
-      var roles = ['sage', 'healer', 'scout', 'protector'];
-      var heard = {};
-      var forms = {sage: 'f', healer: 'm', scout: 'f', protector: 'm'};
-      var stopWho = function() {
-        return null;
-      };
-      return chain(beat(7).say).then(function() {
-        stopWho = nudge(beat(7).again);
-        return new Promise(function(chosen) {
-          var last = null;
-          roles.forEach(function(role) {
-            // Not named on the first day: each one is what it says.
-            var b = figure(row, 'op-heroe', heroKeys(role, forms[role]), 'button',
-              (said[role] || [])[1] || role);
-            b.dataset.role = role;
-            b.onclick = function() {
-              if (last === role) {
-                chosen(role);
-                return;
-              }
-              stopWho();
-              last = role;
-              heard[role] = true;
-              row.querySelectorAll('.op-heroe').forEach(function(o) {
-                o.classList.toggle('op-tocado', o === b);
-              });
-              // «That's me», under the one touched: choosing it is said, not a second touch that nobody explained.
-              var me = row.querySelector('.op-soyyo');
-              if (me) {
-                me.remove();
-              }
-              me = document.createElement('button');
-              me.type = 'button';
-              me.className = 'btn btn-main op-soyyo';
-              me.textContent = t('app_climb_its_me');
-              me.onclick = function() {
-                chosen(role);
-              };
-              // Under the hero, in the row (a button does not go inside another).
-              me.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px';
-              row.appendChild(me);
-              state.hero = {role: role, nameform: forms[role], trying: true};
-              say(said[role]).then(function() {
-                subtitle('', '');
-              });
-            };
-          });
-        });
-      }).then(function(role) {
-        // The heroes heard, by their first letter (sage, healer, scout, protector: s, h, c, p).
-        note('heard', roles.filter(function(r) {
-          return heard[r];
-        }).map(function(r) {
-          return {sage: 's', healer: 'h', scout: 'c', protector: 'p'}[r];
-        }).join(''));
-        row.querySelectorAll('.op-heroe').forEach(function(o) {
-          o.classList.toggle('op-aparta', o.dataset.role !== role);
-        });
-        T.fx.sound('choose');
-        return wait(900).then(function() {
-          row.innerHTML = '';
-          T.fx.sound('chime');
-          return new Promise(function(picked) {
-            // The two come in at once, side by side, each with its bounce, and the druid asks which one: nothing says
-            // the one touched before is chosen.
-            ['m', 'f'].forEach(function(form) {
-              var b = figure(row, 'op-heroe op-figura op-entra', heroKeys(role, form), 'button',
-                t('app_climb_figure_' + form));
-              b.dataset.form = form;
-              b.onclick = function() {
-                done = true;
-                stopWhich();
-                picked([role, form]);
-              };
-            });
-            var done = false;
-            var stopWhich = function() {
-              return null;
-            };
-            chain(beat(9).say).then(function() {
-              if (!done) {
-                stopWhich = nudge(beat(9).again);
-              }
-            });
-          });
-        });
-      }).then(function(pick) {
-        row.querySelectorAll('.op-figura').forEach(function(o) {
-          o.classList.toggle('op-aparta', o.dataset.form !== pick[1]);
-          if (o.dataset.form === pick[1]) {
-            // The seed goes to its hands.
-            seed.classList.add('op-manos');
-          }
-        });
-        return keep('climb_act', {action: 'hero', role: pick[0], nameform: pick[1]});
-      }).then(function() {
-        sendWaiting();
-        return wait(1200);
-      }).then(function() {
+      return chooseHero({who: beat(7), said: beat(8), which: beat(9)}, seed).then(function(stage) {
         stage.remove();
         seed.remove();
         return nest();
@@ -1189,6 +1085,1048 @@
       }
       return Promise.resolve();
     };
+  }
+
+  /* ---------- The Claro with the energy (climb.style claro): its first minute, its lantern and its close ---------- */
+
+  /**
+   * Whether the mission is the Claro of the energy.
+   *
+   * @return {boolean}
+   */
+  function claro() {
+    return !!state && (state.climb || {}).style === 'claro';
+  }
+
+  /**
+   * A beat of the first minute, by its name (the Claro names them).
+   *
+   * @param {string} id
+   * @return {Object}
+   */
+  function beatOf(id) {
+    return (state.climb.opening || []).filter(function(b) {
+      return b.id === id;
+    })[0] || {};
+  }
+
+  /**
+   * Where a drawing of the pencil pieces of the Claro is (the notebook, the bubbles and the postcard): ui.claro.<name>.
+   *
+   * @param {string} name
+   * @return {string}
+   */
+  function pencil(name) {
+    return T.artUrl(['ui.claro.' + name]) || '';
+  }
+
+  /**
+   * A box of the size of a painting (1440 × 810, or taller), laid over the screen as the painting covers it: what goes
+   * in it is placed in pixels of the painting.
+   *
+   * @param {HTMLElement} host
+   * @param {number} [tall] Its height in pixels of the painting (810; taller for the crown of the oak over the clearing).
+   * @return {Object} box, k (pixels of the screen per pixel of the painting), dy (where the bottom 810 start).
+   */
+  function paintingBox(host, tall) {
+    tall = tall || 810;
+    var k = Math.max(window.innerWidth / 1440, window.innerHeight / 810);
+    var box = document.createElement('div');
+    box.className = 'cl-lienzo';
+    box.style.width = '1440px';
+    box.style.height = tall + 'px';
+    box.style.transform = 'translate(' + ((window.innerWidth - 1440 * k) / 2) + 'px,' +
+      ((window.innerHeight - 810 * k) / 2 - (tall - 810) * k) + 'px) scale(' + k + ')';
+    host.appendChild(box);
+    return {box: box, k: k};
+  }
+
+  /**
+   * A picture of the packs in a painting box, at (x, y) in its pixels, w × h.
+   *
+   * @param {HTMLElement} box
+   * @param {string|string[]} key
+   * @param {number[]} r x, y, w, h.
+   * @param {string} [cls]
+   * @return {HTMLImageElement}
+   */
+  function inBox(box, key, r, cls) {
+    var img = document.createElement('img');
+    img.className = 'cl-pieza ' + (cls || '');
+    img.alt = '';
+    img.src = T.artUrl([].concat(key)) || '';
+    img.style.left = r[0] + 'px';
+    img.style.top = r[1] + 'px';
+    img.style.width = r[2] + 'px';
+    if (r[3]) {
+      img.style.height = r[3] + 'px';
+    }
+    box.appendChild(img);
+    return img;
+  }
+
+  /**
+   * The first minute of the Claro: the Embrollo rolls across the clearing and trips over its own
+   * thread when it is touched (or over a root at second 5), puts the six lanterns out, and the path is drawn; the druid
+   * comes in with her notebook; who are you; at the foot of the big oak the camera climbs to its crown and the druid asks
+   * where it gets all it weighs; the child bets in her notebook; an acorn falls from the crown, bounces and rolls, and
+   * the child catches it: into the Nest.
+   *
+   * @param {Object} v The valley of the way in.
+   */
+  function openingClaro(v) {
+    var c = state.climb.valley || {};
+    var pts = c.path || [];
+    var layers = (c.lanterns || []).map(function(xy, i) {
+      return layer(v.map, i, false);
+    });
+    var veil = v.scene.querySelector('.pl-velo');
+    if (veil) {
+      veil.remove();
+    }
+    // Second 1: it rolls in across the clearing; the hand points at it.
+    var ball = figure(v.map, 'pl-marca op-embrollo cl-rueda', 'figure.embrollo', 'button', t('app_climb_embrollo'));
+    var from = pts[0] || [445, 905];
+    at(ball, [from[0] - 260, from[1] + 40]);
+    T.fx.sound('giggle');
+    void ball.offsetWidth;
+    ball.classList.add('cl-cruza');
+    at(ball, from);
+    var hand = document.createElement('span');
+    hand.className = 'pl-marca op-mano';
+    hand.innerHTML = HAND;
+    v.map.appendChild(at(hand, [from[0] + 40, from[1] + 30]));
+    var tripped = null;
+    var trip = new Promise(function(done) {
+      tripped = function(byTouch) {
+        if (!tripped) {
+          return;
+        }
+        tripped = null;
+        hand.remove();
+        if (byTouch) {
+          note('first', Math.round((Date.now() - enteredAt) / 1000));
+        }
+        ball.classList.remove('cl-rueda');
+        ball.classList.add('cl-tropieza');
+        T.fx.sound('tap');
+        done();
+      };
+    });
+    ball.onclick = function() {
+      if (tripped) {
+        tripped(true);
+      }
+    };
+    setTimeout(function() {
+      if (tripped) {
+        tripped(false);
+      }
+    }, still ? 0 : Math.max(0, 5000 - (Date.now() - enteredAt)));
+    var climbUp = function(ms) {
+      return new Promise(function(done) {
+        var outAt = (c.lanterns || []).map(nearest);
+        if (still || !pts.length) {
+          layers.forEach(function(l) {
+            if (l) {
+              l.style.opacity = '0';
+            }
+          });
+          at(ball, c.beacon || [1342, 152]);
+          done();
+          return;
+        }
+        ball.classList.remove('cl-tropieza');
+        ball.classList.add('cl-rueda');
+        var t0 = 0;
+        requestAnimationFrame(function step(now) {
+          t0 = t0 || now;
+          var k = Math.min(1, (now - t0) / ms);
+          var i = Math.min(pts.length - 1, Math.floor(k * (pts.length - 1)));
+          at(ball, pts[i]);
+          outAt.forEach(function(j, n) {
+            var l = layers[n];
+            if (l && i >= j && l.style.opacity !== '0') {
+              l.style.transition = 'opacity .5s ease';
+              l.style.opacity = '0';
+              T.fx.sound('tap');
+            }
+          });
+          if (k < 1) {
+            requestAnimationFrame(step);
+          } else {
+            done();
+          }
+        });
+      });
+    };
+    trip.then(function() {
+      return wait(700);
+    }).then(function() {
+      return chain(beatOf('embrollo').say);
+    }).then(function() {
+      // Second 7: up the path, putting the six lanterns out; the path is drawn, with its counter.
+      return Promise.all([climbUp(5500), chain(beatOf('challenge').say)]);
+    }).then(function() {
+      ball.remove();
+      var line = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      var m = master();
+      line.setAttribute('class', still ? 'pl-sendero quieto' : 'pl-sendero');
+      line.setAttribute('viewBox', '0 0 ' + m[0] + ' ' + m[1]);
+      line.setAttribute('preserveAspectRatio', 'none');
+      line.innerHTML = '<path d="M' + pts.map(function(xy) {
+        return xy[0] + ' ' + xy[1];
+      }).join(' L') + '"/>';
+      v.map.appendChild(line);
+      line.style.setProperty('--largo', Math.ceil(line.querySelector('path').getTotalLength()));
+      counter(0);
+      T.fx.sound('path');
+      var top = figure(v.map, 'pl-marca op-embrollo op-arriba', 'figure.embrollo');
+      at(top, c.beacon || [1342, 152]);
+      return chain(beatOf('top').say).then(function() {
+        top.remove();
+      });
+    }).then(function() {
+      // Seconds 12 to 40: the druid comes in at a quick pace, with her notebook; who are you.
+      return chooseHero({who: beatOf('who'), said: beatOf('said'), which: beatOf('which')}, null);
+    }).then(function(stage) {
+      stage.remove();
+      return hook();
+    }).catch(failed);
+  }
+
+  /** @var {string[]} The first bet of the child, kept on the page for the second one. */
+  var firstBet = [];
+
+  /**
+   * The hook and the first bet, and the acorn: at the foot of the big oak the camera climbs the trunk to its
+   * crown and comes down; the druid asks; her notebook opens to the child; then an acorn falls from the crown, bounces
+   * and rolls, and is caught.
+   *
+   * @return {Promise}
+   */
+  function hook() {
+    var stage = document.createElement('div');
+    stage.className = 'op-claro cl-gancho';
+    app.appendChild(stage);
+    var cl = state.climb.clearing || {};
+    var made = paintingBox(stage, 1620);
+    var box = made.box;
+    // The crown over the clearing: its layer (1440 × 930 at y -810 of the clearing).
+    inBox(box, 'scene.claro-abierto', [0, 810, 1440, 810]);
+    inBox(box, 'layer.claro-abierto.alto', [0, 0, 1440, 930]);
+    var druid = figure(box, 'cl-pieza cl-druida', 'figure.druida-mayor');
+    var dxy = cl.druid || [360, 528];
+    druid.style.left = (dxy[0] - 60) + 'px';
+    druid.style.top = (810 + dxy[1] - (cl.druidTall || 170)) + 'px';
+    druid.style.height = (cl.druidTall || 170) + 'px';
+    var lift = function(up, ms) {
+      box.style.transition = still ? 'none' : 'transform ' + ms + 'ms ease-in-out';
+      var base = box.style.transform.replace(/translate\([^)]*\)/, '');
+      var tx = (window.innerWidth - 1440 * made.k) / 2;
+      var ty = (window.innerHeight - 810 * made.k) / 2 - (up ? 0 : 810 * made.k);
+      box.style.transform = 'translate(' + tx + 'px,' + ty + 'px)' + base;
+      return wait(ms);
+    };
+    return wait(500).then(function() {
+      // Up the trunk to the crown, and down again, while she asks.
+      return Promise.all([lift(true, 2600).then(function() {
+        return wait(900);
+      }).then(function() {
+        return lift(false, 2200);
+      }), wait(1200).then(function() {
+        return chain(beatOf('hook').say);
+      })]);
+    }).then(function() {
+      // Her notebook, open to the child: the oak and four drawings.
+      var marco = document.createElement('div');
+      marco.className = 'cl-marco';
+      stage.appendChild(marco);
+      var book = window.CL && window.CL.cuaderno ? window.CL.cuaderno(marco, {tipo: 'roble', dibujos: pencil, elegidos: [],
+        textos: claroWords().book, alCambiar: function(list) {
+          firstBet = list.slice();
+        }}) : null;
+      if (!book) {
+        marco.remove();
+        return null;
+      }
+      var stop = function() {
+        return null;
+      };
+      chain(beatOf('bet').say).then(function() {
+        if (!firstBet.length) {
+          stop = nudge(beatOf('bet').again);
+        }
+      });
+      return book.abre().then(function(list) {
+        stop();
+        firstBet = (list || firstBet).slice();
+        note('betstart', firstBet.map(function(k) {
+          return {sol: 's', gota: 'a', aire: 'i', terron: 't'}[k] || '';
+        }).join('') || 'none');
+        book.cierra();
+        marco.remove();
+      });
+    }).then(function() {
+      return acorn(stage, box);
+    }).then(function() {
+      stage.remove();
+      var first = state.scenes.filter(function(s) {
+        return s.code === (beatOf('nest').scene || '');
+      })[0] || state.scenes[0];
+      path();
+      if (first) {
+        play(first);
+      }
+    });
+  }
+
+  /**
+   * The acorn falls from the crown, bounces on a root, rolls towards the nest and lies there; «¡Atrápala!»: touched, it
+   * jumps to the bottom of the screen, to the hands of who plays (the place takes it from there to the hero's).
+   *
+   * @param {HTMLElement} stage
+   * @param {HTMLElement} box
+   * @return {Promise}
+   */
+  function acorn(stage, box) {
+    var nut = document.createElement('button');
+    nut.type = 'button';
+    nut.className = 'cl-pieza cl-bellota';
+    nut.setAttribute('aria-label', t('app_climb_acorn'));
+    // Its sheets (fall, bounce, roll, settle, lie), at 90 px of the clearing; its drawing where they do not come.
+    var sheet = document.createElement('span');
+    sheet.className = 'cl-bellota-hoja';
+    var k = 0.75;
+    sheet.style.left = (32 - 128 * k) + 'px';
+    sheet.style.top = (96 - 202 * k) + 'px';
+    nut.appendChild(sheet);
+    var drawn = T.artUrl(['spr.creature.acorn.fall.f']);
+    if (!drawn) {
+      nut.innerHTML = '<img src="' + esc(T.artUrl(['creature.acorn', 'being.bellota']) || '') + '" alt="">';
+    }
+    var play = function(gesture, loop) {
+      return drawn ? domSheet(sheet, 'spr.creature.acorn.' + gesture + '.f', {loop: loop, scale: k}) : Promise.resolve();
+    };
+    // From the end of its stalk in the crown (721, -193 of the clearing), out of sight above, down to the grass.
+    nut.style.left = '700px';
+    nut.style.top = (810 + 540 - 96) + 'px';
+    nut.classList.add('cl-arriba');
+    box.appendChild(nut);
+    // It can be caught from the moment it falls: a touch while it falls or rolls is the catch.
+    var early = false;
+    var touch = new Promise(function(done) {
+      nut.onclick = function() {
+        nut.onclick = null;
+        early = true;
+        done();
+      };
+    });
+    void nut.offsetWidth;
+    play('fall', true);
+    nut.classList.add('cl-suelo');
+    T.fx.sound('drop');
+    var fell = wait(1250).then(function() {
+      // «Toc» on a root, a hop, and it rolls a little towards the nest; then it lies there.
+      T.fx.sound('tap');
+      return play('bounce', false);
+    }).then(function() {
+      nut.classList.add('cl-rodando');
+      play('roll', true);
+      return wait(800);
+    }).then(function() {
+      return play('settle', false);
+    }).then(function() {
+      play('lie', true);
+    });
+    return Promise.race([fell, touch]).then(function() {
+      var hand = document.createElement('span');
+      hand.className = 'op-mano cl-mano-bellota';
+      hand.innerHTML = HAND;
+      if (!early) {
+        nut.appendChild(hand);
+      }
+      var stop = function() {
+        return null;
+      };
+      if (!early) {
+        chain(beatOf('acorn').say).then(function() {
+          if (!early) {
+            stop = nudge(beatOf('acorn').again, 8000);
+          }
+        });
+      }
+      return touch.then(function() {
+        stop();
+        hand.remove();
+        T.fx.sound('chime');
+        nut.classList.add('cl-atrapada');
+        return wait(900);
+      });
+    });
+  }
+
+  /**
+   * The lantern of the Claro, on the other bank: the light climbs the post and the lantern lights, with its knots
+   * if the duel was lost; the creature learns to smell what each one lives on, and smells three beings, a bubble over
+   * each. Then, with the lantern lit, the bank is the child's for a while (the hummingbird and the oak have their
+   * secrets), and «Seguir» goes to the second bet.
+   *
+   * @param {Object} v The valley.
+   */
+  function lanternClaro(v) {
+    var says = state.climb.lantern || {};
+    call('climb_act', {action: 'light'}).then(function() {
+      layer(v.map, 0, true);
+      var stage = document.createElement('div');
+      stage.className = 'op-claro cl-orilla';
+      app.appendChild(stage);
+      var box = paintingBox(stage).box;
+      inBox(box, 'scene.claro-orilla', [0, 0, 1440, 810]);
+      var flags = state.flags || [];
+      var level = flags.indexOf('cumbre.mirador') >= 0 ? 3 : flags.indexOf('ladera.escalones') >= 0 ? 2 : 1;
+      var oak = inBox(box, 'layer.claro-orilla.roble.' + level, [0, 0, 1440, 810], 'cl-roble');
+      inBox(box, 'layer.claro-orilla.estaca', [0, 0, 1440, 810]);
+      var light = inBox(box, 'layer.claro-orilla.luz', [0, 0, 1440, 810], 'cl-luz');
+      if (flags.indexOf('duelo.nudos') >= 0) {
+        inBox(box, 'layer.claro-orilla.nudo.1', [0, 0, 1440, 810]);
+        inBox(box, 'layer.claro-orilla.nudo.2', [0, 0, 1440, 810]);
+      }
+      var beings = (says.sniff || []).map(function(s) {
+        return s.art ? inBox(box, s.art, [s.place[0] - 60, s.place[1] - 120, 120, 120], 'cl-ser') : null;
+      });
+      void light.offsetWidth;
+      light.classList.add('cl-encendida');
+      T.fx.sound('lantern');
+      T.fx.sound('fanfare.lantern');
+      T.fx.confetti();
+      counter(lit());
+      return wait(1400).then(function() {
+        return chain(says.say);
+      }).then(function() {
+        // It smells the three, one after the other: a bubble over each, with what feeds it.
+        return (says.sniff || []).reduce(function(p, s) {
+          return p.then(function() {
+            var b = window.CL && window.CL.olfato ? window.CL.olfato(box, {x: s.top[0], y: s.top[1], dibujos: s.drawings,
+              ruta: pencil, texto: s.text}) : null;
+            if (b) {
+              b.sale();
+            }
+            T.fx.sound('sniff');
+            return wait(1600);
+          });
+        }, Promise.resolve());
+      }).then(function() {
+        secrets(box, oak);
+        var go = document.createElement('div');
+        go.className = 'adventure-choices adventure-seguir cl-seguir';
+        go.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
+        stage.appendChild(go);
+        return new Promise(function(done) {
+          go.querySelector('button').onclick = function() {
+            done();
+          };
+        }).then(function() {
+          beings.length = 0;
+          stage.remove();
+          return betAgain();
+        });
+      });
+    }).then(function() {
+      path();
+      postcardClaro();
+    }, function(e) {
+      failed(e);
+      path();
+    });
+  }
+
+  /**
+   * The secrets of the other bank, with the lantern lit: the hummingbird at the flowers of the post (touched, it
+   * stops in the air, drinks, its chest glows amber and it darts off) and the oak of the child (three touches in a row,
+   * with 3 s at most between them: a mist rises from its crown and gathers in a little white cloud). Each one once, with
+   * the druid's line; no gems, no counter.
+   *
+   * @param {HTMLElement} box
+   * @param {HTMLElement} oak
+   */
+  function secrets(box, oak) {
+    var said = state.climb.secrets || {};
+    var bird = document.createElement('button');
+    bird.type = 'button';
+    bird.className = 'cl-pieza cl-colibri';
+    bird.setAttribute('aria-label', t('app_climb_secret_bird'));
+    bird.style.backgroundImage = 'url("' + (T.artUrl(['spr.colibri']) || '') + '")';
+    box.appendChild(bird);
+    bird.onclick = function() {
+      bird.onclick = null;
+      bird.classList.add('cl-libando');
+      note('secretbird', 'yes');
+      T.fx.sound('chime');
+      setTimeout(function() {
+        say(said.bird && said.bird.say).then(function() {
+          subtitle('', '');
+          bird.classList.add('cl-se-va');
+        });
+      }, still ? 0 : 1200);
+    };
+    // The creature, at the foot of the post: what the mist of the oak rains on.
+    var pet = {x: 985, y: 772, k: 0.73};
+    var still2 = inBox(box, ['creature.2.fur.sniff', 'creature.2.fur'], [pet.x - 55, pet.y - 110, 110, 110], 'cl-kapo');
+    var taps = 0;
+    var last = 0;
+    var zone = document.createElement('button');
+    zone.type = 'button';
+    zone.className = 'cl-pieza cl-copa';
+    zone.setAttribute('aria-label', t('app_climb_secret_oak'));
+    box.appendChild(zone);
+    // A sheet of effects of the packs (anim.fx.<name>: frame, cols, frames, fps), played once at a point of the box.
+    var gridFx = function(name, x, y, width) {
+      var meta = T.artUrl(['anim.fx.' + name]);
+      var pic = T.artUrl(['fx.' + name]);
+      if (!meta || !pic) {
+        return Promise.resolve();
+      }
+      return window.fetch(meta, {credentials: 'same-origin'}).then(function(r) {
+        return r.json();
+      }).then(function(m) {
+        var k = width / m.frame[0];
+        var el = document.createElement('span');
+        el.className = 'cl-pieza cl-fx';
+        el.style.width = width + 'px';
+        el.style.height = (m.frame[1] * k) + 'px';
+        el.style.left = (x - (m.anchor || [0.5, 1])[0] * width) + 'px';
+        el.style.top = (y - (m.anchor || [0.5, 1])[1] * m.frame[1] * k) + 'px';
+        el.style.backgroundImage = 'url("' + pic + '")';
+        el.style.backgroundSize = (m.cols * m.frame[0] * k) + 'px auto';
+        box.appendChild(el);
+        var i = still ? (m.still || m.frames - 1) : 0;
+        var show = function() {
+          el.style.backgroundPosition = (-(i % m.cols) * m.frame[0] * k) + 'px ' + (-Math.floor(i / m.cols) * m.frame[1] * k) + 'px';
+        };
+        show();
+        return new Promise(function(done) {
+          if (still) {
+            setTimeout(function() {
+              el.remove();
+              done();
+            }, 1200);
+            return;
+          }
+          var timer = setInterval(function() {
+            i++;
+            if (i >= m.frames) {
+              clearInterval(timer);
+              el.style.transition = 'opacity .5s ease';
+              el.style.opacity = '0';
+              setTimeout(function() {
+                el.remove();
+              }, 600);
+              done();
+              return;
+            }
+            show();
+          }, 1000 / (m.fps || 12));
+        });
+      }).catch(function() {
+        return null;
+      });
+    };
+    zone.onclick = function() {
+      var now = Date.now();
+      taps = now - last > 3000 ? 1 : taps + 1;
+      last = now;
+      oak.classList.remove('cl-mece');
+      void oak.offsetWidth;
+      oak.classList.add('cl-mece');
+      if (taps < 3) {
+        return;
+      }
+      zone.onclick = null;
+      note('secretoak', 'yes');
+      var level = /roble\.(\d)/.exec(oak.src || '') ? /roble\.(\d)/.exec(oak.src)[1] : '1';
+      var place = {1: [0.1562, 0.2062, 0.1889], 2: [0.175, 0.1383, 0.2361], 3: [0.1736, 0.1506, 0.2361]}[level] ||
+        [0.1562, 0.2062, 0.1889];
+      // The mist rises from the crown and gathers in a little white cloud of vapour, which flies to the creature.
+      gridFx('roble.niebla', place[0] * 1440, place[1] * 810, place[2] * 1440);
+      var cloud = document.createElement('span');
+      cloud.className = 'cl-pieza cl-nube';
+      cloud.style.backgroundImage = 'url("' + (T.artUrl(['spr.nube.vapor']) || '') + '")';
+      cloud.style.left = (place[0] * 1440 - 90) + 'px';
+      cloud.style.top = (place[1] * 810 - 110) + 'px';
+      box.appendChild(cloud);
+      wait(1730).then(function() {
+        cloud.classList.add('cl-vista');
+        return wait(500);
+      }).then(function() {
+        cloud.style.left = (pet.x - 90) + 'px';
+        cloud.style.top = (pet.y - 330) + 'px';
+        return wait(1600);
+      }).then(function() {
+        // Three drops on the creature, one after the other.
+        [0, 220, 440].forEach(function(ms) {
+          setTimeout(function() {
+            var drop = document.createElement('span');
+            drop.className = 'cl-pieza cl-gota';
+            drop.style.backgroundImage = 'url("' + (T.artUrl(['spr.gota']) || '') + '")';
+            drop.style.left = (pet.x - 8 + (ms / 22 - 10)) + 'px';
+            drop.style.top = (pet.y - 245) + 'px';
+            box.appendChild(drop);
+            void drop.offsetWidth;
+            drop.style.top = (pet.y - 125) + 'px';
+            setTimeout(function() {
+              drop.remove();
+            }, 500);
+          }, still ? 0 : ms);
+        });
+        return wait(420);
+      }).then(function() {
+        // It shakes itself, and the drops spray from its feet.
+        var sheet = document.createElement('span');
+        sheet.className = 'cl-pieza cl-kapo-hoja';
+        sheet.style.left = (pet.x - 160 * pet.k) + 'px';
+        sheet.style.top = (pet.y - 232 * pet.k) + 'px';
+        box.appendChild(sheet);
+        still2.style.visibility = 'hidden';
+        setTimeout(function() {
+          gridFx('criatura.sacude', pet.x, pet.y, 1.2 * 110 / 0.54 * 0.54);
+        }, still ? 0 : 290);
+        return domSheet(sheet, 'spr.creature.2.fur.shake.d', {loop: false, scale: pet.k}).then(function(ok) {
+          sheet.remove();
+          still2.style.visibility = '';
+          return ok;
+        });
+      }).then(function() {
+        cloud.classList.add('cl-se-va');
+        return say(said.oak && said.oak.say);
+      }).then(function() {
+        subtitle('', '');
+        cloud.remove();
+      });
+    };
+  }
+
+  /**
+   * The second bet: the same page, with the drawings where the child left them; then the druid turns her page
+   * round and laughs: she had bet on the soil.
+   *
+   * @return {Promise}
+   */
+  function betAgain() {
+    var bets = state.climb.bets || {};
+    if (!window.CL || !window.CL.cuaderno) {
+      return Promise.resolve();
+    }
+    var stage = document.createElement('div');
+    stage.className = 'op-claro cl-apuesta';
+    paintClearing(stage);
+    app.appendChild(stage);
+    var marco = document.createElement('div');
+    marco.className = 'cl-marco';
+    stage.appendChild(marco);
+    var now = firstBet.slice();
+    var book = window.CL.cuaderno(marco, {tipo: 'roble', dibujos: pencil, elegidos: firstBet.slice(), textos: claroWords().book,
+      alCambiar: function(l) {
+      now = l.slice();
+    }});
+    say(bets.again).then(function() {
+      subtitle('', '');
+    });
+    return book.abre().then(function(list) {
+      note('betend', (list || now).map(function(k) {
+        return {sol: 's', gota: 'a', aire: 'i', terron: 't'}[k] || '';
+      }).join('') || 'none');
+      book.cierra();
+      marco.innerHTML = '';
+      var page = window.CL.cuaderno(marco, {tipo: 'druida', dibujos: pencil, textos: claroWords().book});
+      return page.abre().then(function() {
+        return chain([bets.druid]);
+      }).then(function() {
+        return wait(800);
+      }).then(function() {
+        page.cierra();
+        stage.remove();
+      });
+    });
+  }
+
+  /**
+   * The facts the child has won for the postcard of the Claro, by what won each one: a scene done, the lantern or
+   * a secret found (a mark of the path).
+   *
+   * @return {Object} id => {art, text, name}, as the postcard of the sample has its surprises.
+   */
+  function factsWon() {
+    var facts = (state.climb.postcard || {}).facts || {};
+    var data = (window.CL && window.CL.postal && window.CL.postal.datos) || {};
+    var out = {};
+    Object.keys(facts).forEach(function(id) {
+      var when = [].concat(facts[id].when || []);
+      var won = when.some(function(w) {
+        if (w === 'lantern') {
+          return !!state.paid;
+        }
+        if ((state.marks || []).indexOf(w) >= 0) {
+          return true;
+        }
+        return state.scenes.some(function(s) {
+          return s.code === w && s.done;
+        });
+      });
+      if (won && data[id]) {
+        out[id] = {art: 'ui.claro.' + ((data[id].dibujos || [])[0] || ''), text: data[id].dato, name: data[id].titulo};
+      }
+    });
+    return out;
+  }
+
+  /**
+   * The words of the pieces of the Claro, from the language strings: the notebook, the facts and the postcard.
+   *
+   * @return {Object} book (the notebook's), facts ({id: {titulo, dato}}) and card (the postcard's).
+   */
+  function claroWords() {
+    var facts = {};
+    ['nido', 'sendero', 'apuesta', 'ladera', 'colibri', 'cumbre'].forEach(function(id) {
+      facts[id] = {titulo: t('app_claro_fact_' + id), dato: t('app_claro_fact_' + id + '_text')};
+    });
+    var book = {};
+    ['apostado', 'sol', 'gota', 'aire', 'terron', 'mucho', 'poco', 'igual', 'roble', 'embrollo', 'druida'].forEach(function(k) {
+      book[k] = t('app_claro_book_' + k);
+    });
+    return {book: book, facts: facts, card: {titulo: t('app_claro_card_title'), texto: t('app_claro_card_text'),
+      frase: t('app_claro_card_fact'), probar: t('app_claro_card_try'), experimento: t('app_claro_card_experiment')}};
+  }
+
+  /**
+   * The postcard of the Claro: «What do you tell at home?», a big card for each fact won, then the postcard drawn with
+   * the fact chosen, the experiment of the two lentils and the child's name; saved as a picture.
+   */
+  function postcardClaro() {
+    var words = claroWords();
+    window.CL.postal.textos(words.facts);
+    var won = Object.keys(factsWon());
+    var card = state.climb.postcard || {};
+    app.innerHTML = '';
+    var bg = document.createElement('div');
+    bg.className = 'pl-postal-fondo';
+    bg.style.backgroundImage = 'url("' + (T.artUrl(['scene.claro-orilla', 'scene.claro-abierto']) || '') + '")';
+    app.appendChild(bg);
+    var main = document.createElement('main');
+    main.className = 'pl-postal';
+    main.innerHTML = '<section class="pl-elegir"><h1>' + esc(card.title || t('app_claro_card_choose')) +
+      '</h1><div class="pl-rejilla cl-datos"></div></section><section class="pl-hecha" hidden><canvas role="img"></canvas>' +
+      '<div class="pl-acciones"><a class="btn btn-main pl-guardar" download="' + esc(t('app_climb_postcard_file')) +
+      '" href="#">' + esc(t('app_climb_postcard_save')) + '</a><button type="button" class="btn pl-otra">' +
+      esc(t('app_climb_postcard_other')) + '</button><button type="button" class="btn btn-soft pl-cerrar">' +
+      esc(t('app_climb_postcard_done')) + '</button></div></section>';
+    app.appendChild(main);
+    var choose = main.querySelector('.pl-elegir');
+    var made = main.querySelector('.pl-hecha');
+    var canvas = made.querySelector('canvas');
+    var hero = state.hero || {};
+    var draw = function(id) {
+      note('surprise', id);
+      choose.hidden = true;
+      made.hidden = false;
+      var upright = window.innerHeight > window.innerWidth;
+      var box = ((state.climb.valley || {}).lit || [])[0];
+      window.CL.postal.pinta(canvas, {dato: id, nombre: cfg.firstname || '', heroe: hero.nameform === 'm' ? 'chico' : 'chica',
+        pintura: String((state.creature || {}).paint || '').replace(/^paint-/, ''), apaisada: !upright,
+        capas: box ? {'luz-1': {caja: box}} : null, textos: words.card, src: function(name) {
+          if (/^dibujo\./.test(name)) {
+            return pencil(name.slice(7));
+          }
+          return {valle: T.artUrl(['scene.valle']), luz: T.artUrl(['scene.valle.luz-1']),
+            criatura: T.artUrl(['creature.2.fur.sniff', 'creature.2.fur']), bellota: T.artUrl(['being.bellota']),
+            heroe: heroPicture(), estela: cfg.wwwroot + '/local/oksigeniatesape/app/scent.svg'}[name] || '';
+        }}).then(function() {
+        main.querySelector('.pl-guardar').href = canvas.toDataURL('image/png');
+        canvas.setAttribute('aria-label', t('app_climb_postcard_of', (window.CL.postal.datos[id] || {}).dato || ''));
+      });
+    };
+    main.querySelector('.pl-otra').onclick = function() {
+      made.hidden = true;
+      choose.hidden = false;
+    };
+    main.querySelector('.pl-cerrar').onclick = function() {
+      path();
+      dayEnds();
+    };
+    main.querySelector('.pl-guardar').addEventListener('click', function() {
+      note('saved', 'yes');
+    });
+    if (won.length > 1) {
+      window.CL.postal.elegir(main.querySelector('.pl-rejilla'), won, pencil, draw);
+    } else {
+      draw(won[0] || 'nido');
+    }
+  }
+
+  /**
+   * A sheet of frames of the packs played on the page (spr.<key>, its atlas spr.<key>.atlas): in an element sized to
+   * its cell, frame after frame at its speed; once, or looping. Without movement, its still frame.
+   *
+   * @param {HTMLElement} el
+   * @param {string} key
+   * @param {Object} [opts] loop, scale (pixels of the page per pixel of the cell).
+   * @return {Promise} When it ends (at once if it loops or does not come); its handle (stop) is el.sheetStop.
+   */
+  function domSheet(el, key, opts) {
+    opts = opts || {};
+    var pic = T.artUrl([key]);
+    var atlas = T.artUrl([key + '.atlas']);
+    if (el.sheetStop) {
+      el.sheetStop();
+    }
+    if (!pic || !atlas) {
+      return Promise.resolve(false);
+    }
+    return window.fetch(atlas, {credentials: 'same-origin'}).then(function(r) {
+      return r.json();
+    }).then(function(a) {
+      var meta = a.meta || {};
+      var names = Object.keys(a.frames || {}).sort();
+      var k = opts.scale || 1;
+      var cell = meta.cell || {w: 256, h: 256};
+      el.style.width = (cell.w * k) + 'px';
+      el.style.height = (cell.h * k) + 'px';
+      el.style.backgroundImage = 'url("' + pic + '")';
+      el.style.backgroundSize = ((meta.size || {}).w * k) + 'px ' + ((meta.size || {}).h * k) + 'px';
+      el.style.backgroundRepeat = 'no-repeat';
+      var show = function(i) {
+        var f = (a.frames[names[i]] || {}).frame || {x: 0, y: 0};
+        el.style.backgroundPosition = (-f.x * k) + 'px ' + (-f.y * k) + 'px';
+      };
+      if (still || !names.length) {
+        show(Math.min(names.length - 1, meta.still || 0));
+        return true;
+      }
+      var loop = opts.loop !== undefined ? opts.loop : !!meta.loop;
+      var i = 0;
+      show(0);
+      return new Promise(function(done) {
+        var timer = setInterval(function() {
+          i++;
+          if (i >= names.length) {
+            if (!loop) {
+              clearInterval(timer);
+              done(true);
+              return;
+            }
+            i = 0;
+          }
+          show(i);
+        }, 1000 / (meta.fps || 12));
+        el.sheetStop = function() {
+          clearInterval(timer);
+          done(false);
+        };
+        if (loop) {
+          done(true);
+        }
+      });
+    }).catch(function() {
+      return false;
+    });
+  }
+
+  /**
+   * The lookout of the crest (the third secret), once the crest is won: the valley seen from the top of the oak. Touched
+   * on the valley, what is not alive goes dark and a round wave lights all that lives from that point: the plants green,
+   * the animals amber, hidden in the landscape. The druid says the fact the first time; «Seguir» goes back to the path.
+   */
+  function lookout() {
+    var data = (state.climb.secrets || {}).vale || {};
+    var stage = document.createElement('div');
+    stage.className = 'op-claro cl-mirador';
+    app.appendChild(stage);
+    // The crest as the game draws it (its day over its soil, 1440 × 810), framed as every place; the layers of what lives
+    // over its day, the top 560 rows.
+    var box = paintingBox(stage).box;
+    var R = [0, 0, 1440, 560];
+    inBox(box, ['scene.cumbre', 'scene.cumbre.dia'], [0, 0, 1440, 810]);
+    var veil = inBox(box, 'layer.cumbre.vivo.velo', R, 'cl-vivo');
+    var green = inBox(box, 'layer.cumbre.vivo.verde', R, 'cl-vivo');
+    var amber = inBox(box, 'layer.cumbre.vivo.ambar', R, 'cl-vivo');
+    var zone = document.createElement('button');
+    zone.type = 'button';
+    zone.className = 'cl-pieza cl-valle-zona';
+    zone.setAttribute('aria-label', t('app_climb_secret_vale'));
+    box.appendChild(zone);
+    var said = false;
+    var lighting = false;
+    zone.onclick = function(ev) {
+      if (lighting) {
+        return;
+      }
+      lighting = true;
+      var r = zone.getBoundingClientRect();
+      var x = (ev.clientX - r.left) / r.width * 1440;
+      var y = (ev.clientY - r.top) / r.height * 230 + 330;
+      var far = Math.max(Math.hypot(x, y), Math.hypot(1440 - x, y), Math.hypot(x, 560 - y), Math.hypot(1440 - x, 560 - y)) + 60;
+      veil.style.transition = still ? 'none' : 'opacity 1s ease';
+      veil.style.opacity = '1';
+      var t0 = 0;
+      var wave = function(now) {
+        t0 = t0 || now;
+        var rad = still ? far : far * Math.min(1, (now - t0) / 1400);
+        var mask = 'radial-gradient(circle at ' + x + 'px ' + y + 'px, #000 ' + Math.max(0, rad - 60) + 'px, transparent ' +
+          (rad + 60) + 'px)';
+        [green, amber].forEach(function(l) {
+          l.style.opacity = '1';
+          l.style.webkitMaskImage = mask;
+          l.style.maskImage = mask;
+        });
+        if (rad < far) {
+          requestAnimationFrame(wave);
+          return;
+        }
+        if (!said) {
+          said = true;
+          note('secretvale', 'yes');
+          say(data.say).then(function() {
+            subtitle('', '');
+          });
+        }
+        setTimeout(function() {
+          [veil, green, amber].forEach(function(l) {
+            l.style.transition = still ? 'none' : 'opacity .8s ease';
+            l.style.opacity = '0';
+          });
+          lighting = false;
+        }, still ? 0 : 2600);
+      };
+      requestAnimationFrame(wave);
+    };
+    var go = document.createElement('div');
+    go.className = 'adventure-choices adventure-seguir cl-seguir';
+    go.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
+    stage.appendChild(go);
+    go.querySelector('button').onclick = function() {
+      stage.remove();
+      path();
+    };
+  }
+
+  /**
+   * Who are you? Four heroes on the clearing; the one touched says its line and «That's me» chooses it; then its two
+   * figures, and one is touched. The seed, if there is one, goes to its hands.
+   *
+   * @param {Object} B The beats: who (the question), said (each hero's line), which (the question of the figure).
+   * @param {HTMLElement|null} seed
+   * @return {Promise} The stage, once the hero is kept.
+   */
+  function chooseHero(B, seed) {
+    var stage = document.createElement('div');
+    stage.className = 'op-claro op-heroes';
+    paintClearing(stage);
+    app.appendChild(stage);
+    var row = document.createElement('div');
+    row.className = 'op-fila';
+    stage.appendChild(row);
+    var said = B.said.say || {};
+    var roles = ['sage', 'healer', 'scout', 'protector'];
+    var heard = {};
+    var forms = {sage: 'f', healer: 'm', scout: 'f', protector: 'm'};
+    var stopWho = function() {
+      return null;
+    };
+    return chain(B.who.say).then(function() {
+      stopWho = nudge(B.who.again);
+      return new Promise(function(chosen) {
+        var last = null;
+        roles.forEach(function(role) {
+          // Not named on the first day: each one is what it says.
+          var b = figure(row, 'op-heroe', heroKeys(role, forms[role]), 'button',
+            (said[role] || [])[1] || role);
+          b.dataset.role = role;
+          b.onclick = function() {
+            if (last === role) {
+              chosen(role);
+              return;
+            }
+            stopWho();
+            last = role;
+            heard[role] = true;
+            row.querySelectorAll('.op-heroe').forEach(function(o) {
+              o.classList.toggle('op-tocado', o === b);
+            });
+            // «That's me», under the one touched: choosing it is said, not a second touch that nobody explained.
+            var me = row.querySelector('.op-soyyo');
+            if (me) {
+              me.remove();
+            }
+            me = document.createElement('button');
+            me.type = 'button';
+            me.className = 'btn btn-main op-soyyo';
+            me.textContent = t('app_climb_its_me');
+            me.onclick = function() {
+              chosen(role);
+            };
+            // Under the hero, in the row (a button does not go inside another).
+            me.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px';
+            row.appendChild(me);
+            state.hero = {role: role, nameform: forms[role], trying: true};
+            say(said[role]).then(function() {
+              subtitle('', '');
+            });
+          };
+        });
+      });
+    }).then(function(role) {
+      // The heroes heard, by their first letter (sage, healer, scout, protector: s, h, c, p).
+      note('heard', roles.filter(function(r) {
+        return heard[r];
+      }).map(function(r) {
+        return {sage: 's', healer: 'h', scout: 'c', protector: 'p'}[r];
+      }).join(''));
+      row.querySelectorAll('.op-heroe').forEach(function(o) {
+        o.classList.toggle('op-aparta', o.dataset.role !== role);
+      });
+      T.fx.sound('choose');
+      return wait(900).then(function() {
+        row.innerHTML = '';
+        T.fx.sound('chime');
+        return new Promise(function(picked) {
+          // The two come in at once, side by side, each with its bounce, and the druid asks which one: nothing says
+          // the one touched before is chosen.
+          ['m', 'f'].forEach(function(form) {
+            var b = figure(row, 'op-heroe op-figura op-entra', heroKeys(role, form), 'button',
+              t('app_climb_figure_' + form));
+            b.dataset.form = form;
+            b.onclick = function() {
+              done = true;
+              stopWhich();
+              picked([role, form]);
+            };
+          });
+          var done = false;
+          var stopWhich = function() {
+            return null;
+          };
+          chain(B.which.say).then(function() {
+            if (!done) {
+              stopWhich = nudge(B.which.again);
+            }
+          });
+        });
+      });
+    }).then(function(pick) {
+      row.querySelectorAll('.op-figura').forEach(function(o) {
+        o.classList.toggle('op-aparta', o.dataset.form !== pick[1]);
+        if (o.dataset.form === pick[1] && seed) {
+          // The seed goes to its hands.
+          seed.classList.add('op-manos');
+        }
+      });
+      return keep('climb_act', {action: 'hero', role: pick[0], nameform: pick[1]});
+    }).then(function() {
+      sendWaiting();
+      return wait(1200);
+    }).then(function() {
+      return stage;
+    });
   }
 
   /**
@@ -1222,8 +2160,20 @@
       var how = s.done ? 'hecha' : s === now ? 'ahora' : s.quest && open(s) ? 'extra' : 'luego';
       var sign = SVG[/nido/.test(s.code) ? 'nest' : /duelo/.test(s.code) ? 'duel' : /rescate/.test(s.code) ? 'rescue' :
         /arroyo|ladera|cumbre/.test(s.code) ? 'oak' : 'hunt'];
-      var b = mark(v.map, 'pl-piedra ' + how, where, s.title + (s.done ? t('app_climb_done') : s === now ?
-        t('app_climb_now') : ''), sign);
+      var b;
+      if (claro() && window.CL && window.CL.camino) {
+        // The stones of the Claro: each with its sign and its name under it; the branch of the slope and the crest, its
+        // names on the left; a quest not open yet, with its padlock.
+        var signo = /nido/.test(s.code) ? 'nido' : /arroyo/.test(s.code) ? 'arroyo' : /duelo/.test(s.code) ? 'linterna' :
+          /ladera/.test(s.code) ? 'ladera' : 'cumbre';
+        b = window.CL.camino.piedra(v.map, {x: where[0], y: where[1], signo: signo, nombre: (c.names || {})[s.code] || s.title,
+          estado: how === 'extra' ?
+          'ahora' : s.quest && how === 'luego' ? 'cerrada' : how, lado: s.quest ? 'izq' : '', estadoTexto: s.done ?
+          t('app_climb_done').replace(/^[\s,·]+/, '') : s === now ? t('app_climb_now').replace(/^[\s,·]+/, '') : ''});
+      } else {
+        b = mark(v.map, 'pl-piedra ' + how, where, s.title + (s.done ? t('app_climb_done') : s === now ?
+          t('app_climb_now') : ''), sign);
+      }
       b.onclick = function() {
         if (s === now || s.done || how === 'extra') {
           play(s);
@@ -1233,11 +2183,13 @@
           b.classList.add('tiembla');
         }
       };
-      if (s === now) {
+      if (s === now && !claro()) {
         var tag = document.createElement('span');
         tag.className = 'pl-marca pl-piedra-nombre';
         tag.textContent = s.title;
         v.map.appendChild(at(tag, [where[0], where[1] - 44]));
+      }
+      if (s === now) {
         // The guide: if nothing is touched for a while, a drawn hand on the stone of now.
         clearTimeout(pointing);
         pointing = setTimeout(function() {
@@ -1250,12 +2202,20 @@
         }, 8000);
       }
     });
+    if (lit() && claro() && window.CL && window.CL.camino && (c.branch || []).length) {
+      // The branch of the slope and the crest, once the lantern is lit: dots of light up from the path.
+      window.CL.camino.rama(v.map, c.branch, {dibuja: !branchDrawn});
+      branchDrawn = true;
+    }
     if (lit()) {
-      var camp = mark(v.map, 'pl-campamento', c.camp || [735, 930], t('app_climb_camp'), T.artUrl(['thing.valle.tienda']) ?
-        '<img src="' + esc(T.artUrl(['thing.valle.tienda'])) + '" alt="">' : '');
-      camp.onclick = function() {
-        campsite();
-      };
+      // The camp comes with the second session in the Claro of the energy (its gems are shown there).
+      if (!claro()) {
+        var camp = mark(v.map, 'pl-campamento', c.camp || [735, 930], t('app_climb_camp'), T.artUrl(['thing.valle.tienda']) ?
+          '<img src="' + esc(T.artUrl(['thing.valle.tienda'])) + '" alt="">' : '');
+        camp.onclick = function() {
+          campsite();
+        };
+      }
       var next = mark(v.map, 'pl-siguiente', c.next || [1075, 735], t('app_climb_next'));
       next.onclick = function() {
         // The measure that decides: touched with nobody asking, and after how many seconds.
@@ -1282,12 +2242,18 @@
     }
     centre(v.scene, lit() ? 540 : 490);
     if (!now && !lit()) {
-      lantern(v);
+      if (claro()) {
+        lanternClaro(v);
+      } else {
+        lantern(v);
+      }
     }
   }
 
   /** @var {number} The hand that points at the stone of now, if nothing is touched. */
   var pointing = 0;
+  /** @var {boolean} The branch of the slope and the crest was drawn already on this page (it draws itself once). */
+  var branchDrawn = false;
   /** @var {boolean} What to do on the path was said (once a page, back from the first scene). */
   var pathSaid = false;
   /** @var {Function} Stops the second form of the path's line. */
@@ -1362,7 +2328,16 @@
       comfort(w);
       T.playScene({sceneid: s.id, world: world, bare: true, onclose: function() {
         playing = false;
-        call('get_climb').then(path, failed);
+        call('get_climb').then(function() {
+          // The crest won, in the Claro: the lookout, with its secret, before the path.
+          var crest = /cumbre/.test(s.code) && claro() && state.scenes.some(function(x) {
+            return x.code === s.code && x.done;
+          });
+          path();
+          if (crest) {
+            lookout();
+          }
+        }, failed);
       }});
     }).catch(function(e) {
       playing = false;
@@ -1831,7 +2806,7 @@
       }
     });
     var card = state.climb.postcard || {};
-    var surprises = card.surprises || {};
+    var surprises = claro() ? factsWon() : card.surprises || {};
     app.innerHTML = '';
     var bg = document.createElement('div');
     bg.className = 'pl-postal-fondo';
@@ -1841,7 +2816,7 @@
     main.className = 'pl-postal';
     var ask = (card.say || [])[0] || [];
     // The heading is the question of the druid: its last sentence, in any language.
-    var question = ((ask[1] || '').match(/[^.!?]*\?\s*$/) || [ask[1] || ''])[0].trim();
+    var question = card.title || ((ask[1] || '').match(/[^.!?]*\?\s*$/) || [ask[1] || ''])[0].trim();
     main.innerHTML = '<section class="pl-elegir"><h1>' + esc(question) +
       '</h1><div class="pl-rejilla"></div></section><section class="pl-hecha" hidden><canvas role="img"></canvas>' +
       '<div class="pl-acciones"><a class="btn btn-main pl-guardar" download="' + esc(t('app_climb_postcard_file')) +
@@ -1870,7 +2845,12 @@
       choose.hidden = false;
     };
     main.querySelector('.pl-cerrar').onclick = function() {
-      library();
+      if (claro()) {
+        path();
+        dayEnds();
+      } else {
+        library();
+      }
     };
     main.querySelector('.pl-guardar').addEventListener('click', function() {
       note('saved', 'yes');
@@ -2096,9 +3076,10 @@
    */
   function dayEnds() {
     var close = ((state.climb.next || {}).close || {}).say;
-    if (!close) {
+    if (!close && !claro()) {
       return;
     }
+    close = close || [];
     var home = /\/my\/?$/.test(cfg.courseurl);
     var card = document.createElement('div');
     card.className = 'pl-fin-dia';
@@ -2124,7 +3105,11 @@
   }, camp: function() {
     campsite();
   }, postcard: function() {
-    postcard();
+    if (claro()) {
+      postcardClaro();
+    } else {
+      postcard();
+    }
   }};
 
   /**

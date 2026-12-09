@@ -1,0 +1,405 @@
+// This file is part of Moodle - https://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+/**
+ * The notebook of the bets of the Claro: the oak with the sun, water, air and soil (a drawing touched jumps to the
+ * trunk with a pencil arrow), the stake (how much the soil goes down) and the druid's own page (the oak and a huge clod
+ * with her arrow into the trunk). It fits its frame, landscape or upright, and keeps still with less movement.
+ *
+ *   var c = CL.cuaderno(frame, {tipo: 'roble'|'estaca'|'druida', dibujos: folder or function(name), elegidos: [],
+ *     embrollo: null, textos: {}, alCambiar: fn});
+ *   c.abre().then(function(chosen) { … });   // resolved on «Apostado» (on the druid's page, once it is all drawn)
+ *   c.boton('sol');                          // the drawing, for the hand that points
+ *   c.cierra();
+ *
+ * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+(function () {
+  'use strict';
+  var CL = window.CL = window.CL || {};
+  /**
+   * Where a drawing is: in a folder (the sample pages) or where a function says (the game: by its key in the art packs).
+   *
+   * @param {string|Function} ruta
+   * @param {string} name
+   * @return {string}
+   */
+  CL.src = CL.src || function (ruta, name) {
+    return typeof ruta === 'function' ? ruta(name) : ruta + name + '.webp';
+  };
+  var NS = 'http://www.w3.org/2000/svg';
+
+  function menos() {
+    return document.documentElement.getAttribute('data-movimiento') === 'menos' ||
+      document.body.getAttribute('data-movimiento') === 'menos' ||
+      (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // The drawings of each kind, in order, with their words (the game passes its own strings in textos).
+  var CLAVES = {roble: ['sol', 'gota', 'aire', 'terron'], estaca: ['mucho', 'poco', 'igual'], druida: []};
+  var TEXTOS = {
+    apostado: 'Apostado', sol: 'Sol', gota: 'Agua', aire: 'Aire', terron: 'Tierra',
+    mucho: 'Baja mucho', poco: 'Baja un poco', igual: 'Sigue igual', roble: 'El roble', embrollo: 'La apuesta del Embrollo',
+    druida: 'La apuesta de la druida: un terrón enorme, con su flecha al roble'
+  };
+  var FICHEROS = {sol: 'sol', gota: 'gota', aire: 'aire', terron: 'terron', mucho: 'estaca-mucho', poco: 'estaca-poco',
+    igual: 'estaca-igual'};
+
+  /*
+   * The layouts, in page pixels. Each drawing: its home [x, y] (its centre), its bet place and, for the oak, the point of
+   * the trunk its arrow goes into. Sizes are of the drawing's box (its height; the width follows the drawing).
+   */
+  var PAGINAS = {
+    roble: {
+      ancho: {w: 960, h: 640, roble: {x: 480, y: 300, alto: 570}, casa: 140, apuesta: 100,
+        sitios: {
+          sol: {casa: [130, 150], apuesta: [300, 432], punta: [420, 430]},
+          gota: {casa: [830, 150], apuesta: [640, 432], punta: [516, 430]},
+          aire: {casa: [130, 480], apuesta: [355, 556], punta: [440, 482]},
+          terron: {casa: [830, 480], apuesta: [585, 556], punta: [500, 482]}
+        }},
+      alto: {w: 640, h: 960, roble: {x: 320, y: 430, alto: 700}, casa: 160, apuesta: 120,
+        sitios: {
+          sol: {casa: [140, 96], apuesta: [118, 600], punta: [250, 596]},
+          gota: {casa: [500, 96], apuesta: [522, 600], punta: [364, 596]},
+          aire: {casa: [140, 868], apuesta: [196, 742], punta: [280, 656]},
+          terron: {casa: [500, 868], apuesta: [430, 742], punta: [336, 656]}
+        }}
+    },
+    // The druid's page (2.8), the drawing and its places:
+    // the oak, the huge clod and her arrow into the trunk, where the child's sun goes in.
+    druida: {
+      ancho: {w: 960, h: 640, roble: {x: 640, y: 300, alto: 540}, terron: {x: 246, y: 392, alto: 290},
+        flecha: {desde: [410, 322], punta: [583, 423], curva: -.2}},
+      alto: {w: 640, h: 960, roble: {x: 392, y: 330, alto: 600}, terron: {x: 236, y: 772, alto: 300},
+        flecha: {desde: [304, 622], punta: [329, 467], curva: .2}}
+    },
+    estaca: {
+      ancho: {w: 960, h: 640, casa: 290,
+        sitios: {mucho: {casa: [172, 316]}, poco: {casa: [480, 316]}, igual: {casa: [788, 316]}}},
+      alto: {w: 640, h: 960, casa: 240,
+        sitios: {mucho: {casa: [320, 160]}, poco: {casa: [320, 480]}, igual: {casa: [320, 800]}}}
+    }
+  };
+
+  function el(tag, cls, padre) {
+    var e = document.createElement(tag);
+    if (cls) {
+      e.className = cls;
+    }
+    if (padre) {
+      padre.appendChild(e);
+    }
+    return e;
+  }
+
+  function svg(tag, attrs, padre) {
+    var e = document.createElementNS(NS, tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      e.setAttribute(k, attrs[k]);
+    });
+    if (padre) {
+      padre.appendChild(e);
+    }
+    return e;
+  }
+
+  // A hand-drawn arrow from a to b: a slight bow, and the head as two short strokes. Returns the path data.
+  function flecha(a, b, curva, cabeza) {
+    var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
+    var ux = dx / l, uy = dy / l, k = curva * l;
+    var c = [(a[0] + b[0]) / 2 - uy * k, (a[1] + b[1]) / 2 + ux * k];
+    // The head follows the curve's last direction.
+    var tx = b[0] - c[0], ty = b[1] - c[1], tl = Math.sqrt(tx * tx + ty * ty) || 1;
+    tx /= tl;
+    ty /= tl;
+    var h = cabeza || 20, s = Math.sin(.5), co = Math.cos(.5);
+    var h1 = [b[0] - h * (tx * co - ty * s), b[1] - h * (ty * co + tx * s)];
+    var h2 = [b[0] - h * (tx * co + ty * s), b[1] - h * (ty * co - tx * s)];
+    var r = function (p) {
+      return p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    };
+    return 'M' + r(a) + ' Q' + r(c) + ' ' + r(b) + ' M' + r(h1) + ' L' + r(b) + ' L' + r(h2);
+  }
+
+  // A pencil ring around a drawing: two loops that do not quite close, as a hand circles an answer.
+  function anillo(x, y, rx, ry) {
+    var p = [];
+    for (var i = 0; i <= 64; i++) {
+      var t = -2.2 + i / 64 * Math.PI * 2 * 1.12;
+      var w = 1 + .045 * Math.sin(t * 3 + 1) - i / 64 * .06;
+      p.push((x + Math.cos(t) * rx * w).toFixed(1) + ' ' + (y + Math.sin(t) * ry * w).toFixed(1));
+    }
+    return 'M' + p.join(' L');
+  }
+
+  // The Embrollo's wool around his bet: a loose violet loop with a tail, three turns.
+  function lana(x, y, rx, ry) {
+    var p = [];
+    for (var i = 0; i <= 120; i++) {
+      var t = .6 + i / 120 * Math.PI * 2 * 2.6;
+      var w = 1.04 + .07 * Math.sin(t * 2.3) + .05 * Math.cos(t * 5.1);
+      p.push((x + Math.cos(t) * rx * w).toFixed(1) + ' ' + (y + Math.sin(t) * ry * w).toFixed(1));
+    }
+    return 'M' + p.join(' L') + ' q 30 26 64 18';
+  }
+
+  CL.cuaderno = function (marco, op) {
+    op = op || {};
+    var tipo = op.tipo === 'estaca' || op.tipo === 'druida' ? op.tipo : 'roble';
+    var claves = CLAVES[tipo];
+    var textos = {};
+    Object.keys(TEXTOS).forEach(function (k) {
+      textos[k] = (op.textos && op.textos[k]) || TEXTOS[k];
+    });
+    var ruta = op.dibujos || 'dibujos/';
+    var elegidos = (op.elegidos || []).filter(function (k) {
+      return claves.indexOf(k) >= 0;
+    });
+    if (tipo === 'estaca') {
+      elegidos = elegidos.slice(0, 1);
+    }
+
+    var raiz = el('div', 'cl-cuaderno cl-tipo-' + tipo, marco);
+    raiz.hidden = true;
+    el('div', 'cl-cuaderno-velo', raiz);
+    var caja = el('div', 'cl-cuaderno-caja', raiz);
+    var hoja = el('div', 'cl-hoja', caja);
+    // The ruled paper, found as the drawings are.
+    hoja.style.backgroundImage = 'url("' + CL.src(ruta, 'pagina') + '")';
+    hoja.setAttribute('role', 'group');
+    var lienzo = svg('svg', {'class': 'cl-hoja-trazos', 'aria-hidden': 'true'}, hoja);
+    var defs = svg('defs', {}, lienzo);
+    // The pencil: a little grain shakes the edge of every stroke.
+    var filtro = svg('filter', {id: 'cl-lapiz-' + tipo, x: '-10%', y: '-10%', width: '120%', height: '120%'}, defs);
+    svg('feTurbulence', {type: 'fractalNoise', baseFrequency: '.8', numOctaves: '2', seed: '7', result: 'ruido'}, filtro);
+    svg('feDisplacementMap', {'in': 'SourceGraphic', in2: 'ruido', scale: '2.6', xChannelSelector: 'R', yChannelSelector: 'G'}, filtro);
+    var capa = svg('g', {filter: 'url(#cl-lapiz-' + tipo + ')'}, lienzo);
+
+    var roble = null, terron = null, suya = null;
+    if (tipo !== 'estaca') {
+      roble = el('img', 'cl-hoja-roble', hoja);
+      roble.src = CL.src(ruta, 'roble');
+      roble.alt = tipo === 'druida' ? '' : textos.roble;
+    }
+    if (tipo === 'druida') {
+      hoja.setAttribute('role', 'img');
+      hoja.setAttribute('aria-label', textos.druida);
+      terron = el('img', 'cl-hoja-roble', hoja);
+      terron.src = CL.src(ruta, 'terron-grande');
+      terron.alt = '';
+      suya = svg('path', {'class': 'cl-trazo cl-flecha cl-flecha-druida'}, capa);
+    }
+
+    var botones = {};
+    var trazos = {};
+    claves.forEach(function (k) {
+      var b = el('button', 'cl-dibujo', hoja);
+      b.type = 'button';
+      b.setAttribute('data-clave', k);
+      b.setAttribute('aria-pressed', 'false');
+      var img = el('img', '', b);
+      if (tipo === 'estaca') {
+        // the stakes stand on one ground line, each as tall as it is drawn (the tallest, «mucho», is 440 px)
+        img.onload = function () {
+          img.style.height = (img.naturalHeight / 440 * 76).toFixed(1) + '%';
+        };
+      }
+      img.src = CL.src(ruta, FICHEROS[k]);
+      img.alt = '';
+      el('span', 'cl-dibujo-palabra', b).textContent = textos[k];
+      b.onclick = function () {
+        toca(k);
+      };
+      botones[k] = b;
+      trazos[k] = svg('path', {'class': 'cl-trazo' + (tipo === 'estaca' ? ' cl-anillo' : ' cl-flecha')}, capa);
+    });
+    var lanaEl = null;
+    if (tipo === 'estaca' && op.embrollo && botones[op.embrollo]) {
+      lanaEl = svg('path', {'class': 'cl-lana'}, lienzo);
+      botones[op.embrollo].setAttribute('data-embrollo', '');
+      botones[op.embrollo].setAttribute('aria-description', textos.embrollo);
+    }
+
+    var pie = el('div', 'cl-cuaderno-pie', caja);
+    var apostado = el('button', 'btn btn-main cl-apostado', pie);
+    apostado.type = 'button';
+    apostado.textContent = textos.apostado;
+
+    var forma = null;
+    var resuelve = null;
+
+    // Where each drawing is now, in page pixels, for the layout of now.
+    function coloca(k, animar) {
+      var p = PAGINAS[tipo][forma];
+      var s = p.sitios[k];
+      var dentro = elegidos.indexOf(k) >= 0;
+      var en = dentro && s.apuesta ? s.apuesta : s.casa;
+      var alto = dentro && s.apuesta ? p.apuesta : p.casa;
+      var b = botones[k];
+      b.classList.toggle('sin-salto', !animar || menos());
+      b.style.left = en[0] + 'px';
+      b.style.top = en[1] + 'px';
+      b.style.setProperty('--alto', alto + 'px');
+      b.classList.toggle('elegido', dentro);
+      b.setAttribute('aria-pressed', dentro ? 'true' : 'false');
+      var t = trazos[k];
+      if (tipo === 'roble') {
+        // The arrow leaves the drawing's edge on the side of the trunk and goes into the trunk.
+        var dx = s.punta[0] - s.apuesta[0], dy = s.punta[1] - s.apuesta[1], l = Math.sqrt(dx * dx + dy * dy);
+        var r = p.apuesta * .5;
+        var desde = [s.apuesta[0] + dx / l * r, s.apuesta[1] + dy / l * r];
+        t.setAttribute('d', flecha(desde, s.punta, s.apuesta[1] < s.punta[1] ? -.18 : .18));
+      } else {
+        t.setAttribute('d', anillo(s.casa[0], s.casa[1] + 14, p.casa * .62, p.casa * .66));
+      }
+      dibuja(t, dentro, animar);
+    }
+
+    function dibuja(t, si, animar) {
+      var l = t.getTotalLength ? t.getTotalLength() : 600;
+      t.style.strokeDasharray = l + ' ' + l;
+      t.classList.toggle('sin-salto', !animar || menos());
+      // Shown: drawn from its start, a moment after the drawing lands; hidden: rubbed out at once.
+      t.style.transitionDelay = si && animar && !menos() ? (tipo === 'roble' ? '.32s' : '0s') : '0s';
+      t.style.strokeDashoffset = si ? '0' : String(l);
+      t.style.opacity = si ? '1' : '0';
+    }
+
+    function toca(k) {
+      if (tipo === 'estaca') {
+        elegidos = elegidos[0] === k ? [] : [k];
+      } else if (elegidos.indexOf(k) >= 0) {
+        elegidos = elegidos.filter(function (x) {
+          return x !== k;
+        });
+      } else {
+        elegidos = elegidos.concat([k]);
+      }
+      claves.forEach(function (x) {
+        coloca(x, true);
+      });
+      pie.classList.toggle('listo', elegidos.length > 0);
+      apostado.disabled = !elegidos.length;
+      if (op.alCambiar) {
+        op.alCambiar(elegidos.slice());
+      }
+    }
+
+    // The page fits its frame whole: the layout by the frame's shape, the scale by its size.
+    function ajusta() {
+      var w = marco.clientWidth, h = marco.clientHeight;
+      if (!w || !h) {
+        return;
+      }
+      var nueva = w >= h ? 'ancho' : 'alto';
+      var p = PAGINAS[tipo][nueva];
+      var pieAlto = tipo === 'druida' ? 24 : 128;
+      var k = Math.min(w * .94 / p.w, (h * .96) / (p.h + pieAlto));
+      caja.style.width = p.w + 'px';
+      caja.style.height = (p.h + pieAlto) + 'px';
+      caja.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(4) + ')';
+      if (nueva !== forma) {
+        forma = nueva;
+        raiz.setAttribute('data-forma', forma);
+        hoja.style.width = p.w + 'px';
+        hoja.style.height = p.h + 'px';
+        lienzo.setAttribute('viewBox', '0 0 ' + p.w + ' ' + p.h);
+        if (roble) {
+          roble.style.left = p.roble.x + 'px';
+          roble.style.top = p.roble.y + 'px';
+          roble.style.height = p.roble.alto + 'px';
+        }
+        claves.forEach(function (x) {
+          coloca(x, false);
+        });
+        if (terron) {
+          terron.style.left = p.terron.x + 'px';
+          terron.style.top = p.terron.y + 'px';
+          terron.style.height = p.terron.alto + 'px';
+          suya.setAttribute('d', flecha(p.flecha.desde, p.flecha.punta, p.flecha.curva, 34));
+          dibuja(suya, false, false);
+        }
+        if (lanaEl) {
+          var s = p.sitios[op.embrollo].casa;
+          lanaEl.setAttribute('d', lana(s[0], s[1] + 14, p.casa * .7, p.casa * .74));
+        }
+      }
+    }
+
+    var observa = window.ResizeObserver ? new ResizeObserver(ajusta) : null;
+
+    apostado.onclick = function () {
+      if (!elegidos.length) {
+        return;
+      }
+      raiz.classList.add('apostado');
+      var r = resuelve;
+      resuelve = null;
+      if (r) {
+        r(elegidos.slice());
+      }
+    };
+
+    return {
+      abre: function () {
+        raiz.hidden = false;
+        raiz.classList.remove('apostado');
+        forma = null;
+        ajusta();
+        if (observa) {
+          observa.observe(marco);
+        } else {
+          window.addEventListener('resize', ajusta);
+        }
+        pie.classList.toggle('listo', elegidos.length > 0);
+        apostado.disabled = !elegidos.length;
+        void raiz.offsetWidth;
+        raiz.classList.add('abierto');
+        if (tipo === 'druida') {
+          var quieta = menos();
+          return new Promise(function (ok) {
+            setTimeout(function () {
+              dibuja(suya, true, !quieta);
+              setTimeout(ok, quieta ? 0 : 600);
+            }, quieta ? 0 : 650);
+          });
+        }
+        return new Promise(function (ok) {
+          resuelve = ok;
+        });
+      },
+      cierra: function () {
+        raiz.classList.remove('abierto');
+        if (observa) {
+          observa.disconnect();
+        } else {
+          window.removeEventListener('resize', ajusta);
+        }
+        setTimeout(function () {
+          raiz.hidden = true;
+        }, menos() ? 0 : 320);
+      },
+      boton: function (k) {
+        return botones[k] || null;
+      },
+      elegidos: function () {
+        return elegidos.slice();
+      },
+      elemento: raiz
+    };
+  };
+})();

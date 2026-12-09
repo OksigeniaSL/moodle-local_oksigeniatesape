@@ -1,0 +1,473 @@
+{
+ "id": "L1-duelo",
+ "mission": "claro",
+ "chapter": "claro",
+ "step": 0,
+ "title": "El duelo de la otra orilla",
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 2,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "proof": true,
+   "objective": "SV-01",
+   "lose": 2,
+   "decoy": "saco",
+   "goal": "Enséñale la prueba",
+   "sight": "La linterna en su poste, enredada en tres hilos; el Embrollo, sentado encima; la roca con musgo, la maceta tapada con lana, el saco de abono y, al otro lado del arroyo, el roble con la estaca",
+   "claims": [
+    {
+     "id": "verde",
+     "proof": "musgo",
+     "shows": "moss",
+     "say": [
+      "embrollo",
+      "¡Sin tierra no hay ni una hoja verde!"
+     ]
+    },
+    {
+     "id": "maceta",
+     "proof": "maceta",
+     "shows": "cover",
+     "say": [
+      "embrollo",
+      "¡Mi planta tiene tierra de sobra! ¡Mírala!"
+     ]
+    },
+    {
+     "id": "orilla",
+     "proof": "estaca",
+     "shows": "stake",
+     "say": [
+      "embrollo",
+      "¡Tu roble se ha comido media orilla!"
+     ]
+    }
+   ],
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "¡Bah! ¡Comen tierra, y te lo demuestro!"
+     ],
+     [
+      "druida-mayor",
+      "¡Enséñale la prueba!"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "¡Busca la prueba!"
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "knot": [
+     "embrollo",
+     "¡Ja! ¡Un nudo para tu linterna!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "¡Dos nudos! ¡Tu linterna, enredada!"
+     ],
+     [
+      "druida-mayor",
+      "¡Se enciende igual! Con nudos, pero se enciende."
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "pierde"
+  },
+  "pierde": {
+   "type": "story",
+   "sight": "Dos nudos de lana en la linterna; el Embrollo se ríe",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "¿Revancha? Ahora tu criatura te ayuda."
+     ],
+     [
+      "embrollo",
+      "¿Revancha? ¡Mis hilos no se rinden!"
+     ]
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "gana"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "duelo.ganado"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "El ovillo del Embrollo se deshace y sube rodando por la ladera; la linterna se enciende sin nudos"
+  }
+ },
+ "code": "L1-duelo",
+ "adventure": {
+  "place": "claro-orilla",
+  "title": "El duelo de la otra orilla",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    705
+   ],
+   [
+    1440,
+    705
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   960,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1360,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.claro-orilla.roble.1",
+    "if": "arroyo.puente",
+    "unless": [
+     "ladera.escalones",
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.2",
+    "if": "ladera.escalones",
+    "unless": [
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.3",
+    "if": "cumbre.mirador"
+   },
+   {
+    "key": "layer.claro-orilla.estaca"
+   }
+  ],
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Enséñale la prueba",
+    "embrollo": [
+     1212,
+     260
+    ],
+    "embrolloTall": 150,
+    "layers": {
+     "threads": [
+      "layer.claro-orilla.hilo.1",
+      "layer.claro-orilla.hilo.2",
+      "layer.claro-orilla.hilo.3"
+     ],
+     "cover": "layer.claro-orilla.maceta-tapada",
+     "moss": "layer.claro-orilla.musgo",
+     "knots": [
+      "layer.claro-orilla.nudo.1",
+      "layer.claro-orilla.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       1159,
+       220
+      ],
+      [
+       1150,
+       252
+      ],
+      [
+       1142,
+       288
+      ],
+      [
+       1131,
+       307
+      ],
+      [
+       1105,
+       311
+      ],
+      [
+       1080,
+       310
+      ],
+      [
+       1059,
+       311
+      ],
+      [
+       1048,
+       325
+      ],
+      [
+       1046,
+       350
+      ],
+      [
+       1046,
+       380
+      ],
+      [
+       1046,
+       402
+      ]
+     ],
+     "hit": [
+      1176,
+      186
+     ]
+    },
+    "zones": {
+     "musgo": [
+      220,
+      596,
+      110
+     ],
+     "maceta": [
+      618,
+      626,
+      110
+     ],
+     "estaca": [
+      267,
+      353,
+      70
+     ],
+     "saco": [
+      806,
+      676,
+      90
+     ]
+    },
+    "puffs": [
+     [
+      125,
+      546
+     ],
+     [
+      210,
+      524
+     ],
+     [
+      300,
+      538
+     ]
+    ],
+    "stake": "estaca",
+    "load": {
+     "layer.claro-orilla.hilo.1": "layer.claro-orilla.hilo.1",
+     "layer.claro-orilla.hilo.2": "layer.claro-orilla.hilo.2",
+     "layer.claro-orilla.hilo.3": "layer.claro-orilla.hilo.3",
+     "layer.claro-orilla.maceta-tapada": "layer.claro-orilla.maceta-tapada",
+     "layer.claro-orilla.musgo": "layer.claro-orilla.musgo",
+     "layer.claro-orilla.nudo.1": "layer.claro-orilla.nudo.1",
+     "layer.claro-orilla.nudo.2": "layer.claro-orilla.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana"
+    }
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "",
+    "embrollo": [
+     1212,
+     260
+    ],
+    "embrolloTall": 150,
+    "layers": {
+     "threads": [
+      "layer.claro-orilla.hilo.1",
+      "layer.claro-orilla.hilo.2",
+      "layer.claro-orilla.hilo.3"
+     ],
+     "cover": "layer.claro-orilla.maceta-tapada",
+     "moss": "layer.claro-orilla.musgo",
+     "knots": [
+      "layer.claro-orilla.nudo.1",
+      "layer.claro-orilla.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       1159,
+       220
+      ],
+      [
+       1150,
+       252
+      ],
+      [
+       1142,
+       288
+      ],
+      [
+       1131,
+       307
+      ],
+      [
+       1105,
+       311
+      ],
+      [
+       1080,
+       310
+      ],
+      [
+       1059,
+       311
+      ],
+      [
+       1048,
+       325
+      ],
+      [
+       1046,
+       350
+      ],
+      [
+       1046,
+       380
+      ],
+      [
+       1046,
+       402
+      ]
+     ],
+     "hit": [
+      1176,
+      186
+     ]
+    },
+    "zones": {
+     "musgo": [
+      220,
+      596,
+      110
+     ],
+     "maceta": [
+      618,
+      626,
+      110
+     ],
+     "estaca": [
+      267,
+      353,
+      70
+     ],
+     "saco": [
+      806,
+      676,
+      90
+     ]
+    },
+    "puffs": [
+     [
+      125,
+      546
+     ],
+     [
+      210,
+      524
+     ],
+     [
+      300,
+      538
+     ]
+    ],
+    "stake": "estaca",
+    "load": {
+     "layer.claro-orilla.hilo.1": "layer.claro-orilla.hilo.1",
+     "layer.claro-orilla.hilo.2": "layer.claro-orilla.hilo.2",
+     "layer.claro-orilla.hilo.3": "layer.claro-orilla.hilo.3",
+     "layer.claro-orilla.maceta-tapada": "layer.claro-orilla.maceta-tapada",
+     "layer.claro-orilla.musgo": "layer.claro-orilla.musgo",
+     "layer.claro-orilla.nudo.1": "layer.claro-orilla.nudo.1",
+     "layer.claro-orilla.nudo.2": "layer.claro-orilla.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana"
+    }
+   }
+  }
+ }
+}

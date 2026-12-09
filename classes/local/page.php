@@ -33,7 +33,7 @@ final class page {
         // The climb to the tower: the engine of the places and the scenes, and its own path instead of the map.
         'climb' => ['fx', 'critters', 'scene', 'minigame', 'nest', 'errors', 'whack', 'venn', 'whoami', 'guesswho', 'terrarium',
             'leaf', 'chain', 'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'grow', 'sceneworld',
-            'nestworld', 'exercises', 'climb'],
+            'nestworld', 'exercises', 'claro/cuaderno', 'claro/olfato', 'claro/camino', 'claro/postal', 'climb'],
         'teach' => ['fx', 'scene', 'workshop', 'author', 'teach'],
         'board' => ['fx', 'critters', 'scene', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'sceneworld', 'battleworld', 'exercises',
             'board'],
@@ -120,7 +120,8 @@ final class page {
         }
         $access = $app === 'board' ? '' : self::access();
         // The climb brings its own pieces over the colours of the game.
-        $styles = $app === 'climb' ? '<link rel="stylesheet" href="' . $base . 'climb.css?v=' . $version . '">' . "\n" : '';
+        $styles = $app === 'climb' ? '<link rel="stylesheet" href="' . $base . 'climb.css?v=' . $version . '">' . "\n" .
+            '<link rel="stylesheet" href="' . $base . 'claro/claro.css?v=' . $version . '">' . "\n" : '';
         // «Sugerencias», the common piece of the tools, where the page carries its button: its sheet goes before the
         // colours of the game, which dress it; its texts and its script, as files, at the end.
         $proposal = ['css' => '', 'js' => ''];

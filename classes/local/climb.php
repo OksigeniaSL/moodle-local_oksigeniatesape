@@ -37,7 +37,8 @@ final class climb {
 
 
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
-    private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute'];
+    private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute', 'betstart', 'betend', 'secretbird',
+        'secretoak', 'secretvale'];
 
     /**
      * The mission of the game, if it brings a climb.
@@ -124,6 +125,9 @@ final class climb {
             'paints' => $paints,
             // What was noted already (the client does not send it again).
             'marks' => array_values(array_map(fn($code) => strstr($code, '=', true), array_keys($found['mark'] ?? []))),
+            // The flags of the mission it carries (the oak of the stream as big as the highest level won, the knots of
+            // the duel lost): what the path shows of what was done.
+            'flags' => array_values(array_map('strval', array_keys($found['flag'] ?? []))),
         ];
     }
 

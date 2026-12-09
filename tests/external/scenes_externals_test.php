@@ -68,7 +68,7 @@ final class scenes_externals_test extends \advanced_testcase {
 
         $missions = $this->call('get_missions', $teacher, [$course->id]);
         $this->assertArrayNotHasKey('installed', $missions);
-        $pilot = $missions['packages'][0];
+        $pilot = array_values(array_filter($missions['packages'], fn($p) => $p['code'] === 'livingthings'))[0];
         $this->assertSame('livingthings', $pilot['code']);
         $this->assertSame(31, $pilot['scenes']);
         $this->assertSame(['valley', 'azara'], array_column($pilot['skins'], 'code'));

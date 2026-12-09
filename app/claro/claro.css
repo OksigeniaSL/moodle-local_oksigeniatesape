@@ -1,0 +1,274 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The pieces of the Claro: the notebook of the bets, the bubbles of the smell, the stones of the path and the postcard,
+ * with the colours, the letters and the buttons of the game, in light and dark, and with less movement. */
+/* --- The bet notebook (cuaderno.js). It covers its frame; the page and «Apostado» are scaled whole by the script. */
+.cl-cuaderno { position: absolute; inset: 0; z-index: 30; overflow: hidden; }
+.cl-cuaderno[hidden] { display: none; }
+.cl-cuaderno-velo { position: absolute; inset: 0; background: rgba(5, 10, 18, .58); opacity: 0; transition: opacity .3s ease; }
+[data-theme="day"] .cl-cuaderno-velo { background: rgba(19, 40, 58, .34); }
+.cl-cuaderno.abierto .cl-cuaderno-velo { opacity: 1; }
+.cl-cuaderno-caja { position: absolute; left: 50%; top: 50%; transform-origin: 50% 50%; }
+
+/* the page: the paper with the edges of the pages under it, tilted a little, as the druid holds it out */
+.cl-hoja { position: relative; border-radius: 5px; background: #f3ead6 center / cover;
+  box-shadow: 0 2px 0 #e2d6bc, 0 5px 0 #d3c5a7, 0 8px 0 #c3b493, 0 26px 50px rgba(0, 0, 0, .5);
+  transform: rotate(-1.2deg) translateY(40px) scale(.94); opacity: 0;
+  transition: transform .38s cubic-bezier(.2, 1.25, .4, 1), opacity .25s ease; }
+.cl-cuaderno.abierto .cl-hoja { transform: rotate(-1.2deg); opacity: 1; }
+.cl-cuaderno.apostado .cl-hoja { transform: rotate(-1.2deg) scale(.985); }
+
+.cl-hoja-roble { position: absolute; transform: translate(-50%, -50%); width: auto; display: block; pointer-events: none;
+  user-select: none; }
+
+/* a drawing: a square to touch, the drawing and its word under it */
+.cl-dibujo { position: absolute; width: var(--alto); height: var(--alto); transform: translate(-50%, -50%); padding: 0;
+  border: 0; border-radius: 22px; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: left .44s cubic-bezier(.3, 1.3, .5, 1), top .44s cubic-bezier(.25, .6, .45, 1.5), width .44s ease, height .44s ease; }
+.cl-dibujo img { position: absolute; left: 50%; top: 44%; max-width: 100%; height: 80%; transform: translate(-50%, -50%);
+  display: block; pointer-events: none; user-select: none; }
+.cl-dibujo-palabra { position: absolute; left: 50%; top: 88%; transform: translateX(-50%); white-space: nowrap;
+  font: 600 25px/1 var(--f-text); color: #4a4036; letter-spacing: 0; transition: font-size .44s ease, opacity .3s ease; }
+.cl-dibujo.elegido .cl-dibujo-palabra { font-size: 21px; }
+.cl-dibujo:focus-visible { outline: 3px dashed #4a4036; outline-offset: 6px; }
+.cl-dibujo.sin-salto { transition: none; }
+/* what can be touched breathes, each one at its own moment; chosen, it rests */
+.cl-dibujo:not(.elegido) img { animation: cl-respira 2.8s ease-in-out infinite; }
+.cl-dibujo:nth-of-type(2) img { animation-delay: -.7s; }
+.cl-dibujo:nth-of-type(3) img { animation-delay: -1.4s; }
+.cl-dibujo:nth-of-type(4) img { animation-delay: -2.1s; }
+@keyframes cl-respira { 50% { transform: translate(-50%, -50%) scale(1.05) rotate(-1.5deg); } }
+.cl-dibujo.elegido img { animation: cl-aterriza .44s ease-out; }
+@keyframes cl-aterriza { 0% { transform: translate(-50%, -50%) rotate(-8deg); } 70% { transform: translate(-50%, -50%) rotate(3deg); } }
+
+/* the pencil strokes over the page: the arrows into the trunk, the ring, the Embrollo's wool */
+.cl-hoja-trazos { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.cl-trazo { fill: none; stroke: #39342e; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0;
+  transition: stroke-dashoffset .36s ease-out, opacity .15s ease; }
+.cl-anillo { stroke-width: 4.6; transition-duration: .5s, .15s; }
+.cl-trazo.sin-salto { transition: none; }
+.cl-lana { fill: none; stroke: #b9a6ff; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; opacity: .95;
+  filter: drop-shadow(0 0 1.5px #4d389f) drop-shadow(0 2px 0 rgba(77, 56, 159, .55)); }
+.cl-dibujo[data-embrollo] .cl-dibujo-palabra { color: #4d389f; }
+
+/* the estaca: three bigger drawings in a row (or a column), each with its word */
+.cl-tipo-estaca .cl-dibujo-palabra, .cl-tipo-estaca .cl-dibujo.elegido .cl-dibujo-palabra { font-size: 30px; top: 90%; }
+/* the stakes stand on one ground line, just over their word */
+.cl-tipo-estaca .cl-dibujo img { top: auto; bottom: 16%; height: 76%; transform: translateX(-50%); transform-origin: 50% 100%; }
+.cl-tipo-estaca .cl-dibujo:not(.elegido) img { animation-name: cl-respira-pie; }
+.cl-tipo-estaca .cl-dibujo.elegido img { animation-name: cl-aterriza-pie; }
+@keyframes cl-respira-pie { 50% { transform: translateX(-50%) scale(1.04) rotate(-1deg); } }
+@keyframes cl-aterriza-pie { 0% { transform: translateX(-50%) rotate(-6deg); } 70% { transform: translateX(-50%) rotate(2deg); } }
+
+/* «Apostado»: it shows once something is chosen */
+.cl-cuaderno-pie { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; display: flex; align-items: flex-end;
+  justify-content: center; }
+.cl-apostado { min-height: 92px; padding: 0 60px; font-family: var(--f-title); font-size: 42px; font-weight: 700;
+  opacity: 0; transform: translateY(18px); pointer-events: none; transition: opacity .25s ease, transform .3s cubic-bezier(.2, 1.3, .4, 1); }
+.cl-cuaderno-pie.listo .cl-apostado { opacity: 1; transform: none; pointer-events: auto; }
+/* the game's disabled button is half-seen; here, until something is chosen, it is not there at all */
+.cl-cuaderno-pie:not(.listo) .cl-apostado { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-hoja, .cl-cuaderno-velo, .cl-dibujo, .cl-trazo, .cl-apostado { transition: none; }
+  .cl-dibujo img, .cl-dibujo.elegido img { animation: none; }
+}
+[data-movimiento="menos"] .cl-hoja, [data-movimiento="menos"] .cl-cuaderno-velo, [data-movimiento="menos"] .cl-dibujo,
+[data-movimiento="menos"] .cl-trazo, [data-movimiento="menos"] .cl-apostado { transition: none; }
+[data-movimiento="menos"] .cl-dibujo img { animation: none; }
+
+/* --- The smell's bubbles (olfato.js), in the scene's pixels: the scent rises from the being's top (--x, --y) in a curl
+   and opens into a bubble with what it lives on. The colours are the creature's trail (app/scent.svg). */
+.cl-olfato { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; z-index: 12; pointer-events: none; }
+.cl-olfato[hidden] { display: none; }
+.cl-voluta { position: absolute; left: -32px; bottom: 0; width: 64px; height: 120px; overflow: visible;
+  transform-origin: 50% 100%; transform: scaleY(0); transition: transform .45s ease-out; }
+.cl-voluta-cinta, .cl-voluta circle { fill: #fff0c2; stroke: #c9862a; stroke-width: 2.4; stroke-linejoin: round; }
+.cl-burbuja { position: absolute; left: calc(var(--ancho) / -2); bottom: 108px; width: var(--ancho); height: 150px;
+  transform-origin: 50% 100%; transform: scale(.2); opacity: 0;
+  transition: transform .42s cubic-bezier(.2, 1.5, .4, 1) .3s, opacity .2s ease .3s; }
+.cl-burbuja-forma { position: absolute; left: -8px; top: -14px; width: calc(100% + 16px); height: calc(100% + 28px); overflow: visible;
+  filter: drop-shadow(0 0 16px rgba(255, 200, 87, .55)) drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+.cl-burbuja-forma path { fill: #fff3d2; stroke: #c9862a; stroke-width: 4; stroke-linejoin: round; }
+.cl-burbuja-dibujos { position: absolute; left: 30px; right: 30px; top: 22px; bottom: 22px; display: flex; align-items: center;
+  justify-content: center; gap: 8px; }
+.cl-burbuja-dibujos img { display: block; height: 100%; max-width: 100%; min-width: 0; object-fit: contain; flex: 0 1 auto;
+  opacity: 0; transform: scale(.6); transition: opacity .25s ease, transform .35s cubic-bezier(.2, 1.4, .4, 1);
+  transition-delay: calc(.6s + var(--i) * .22s); }
+.cl-olfato.fuera .cl-voluta { transform: none; }
+.cl-olfato.fuera .cl-burbuja { transform: none; opacity: 1; }
+.cl-olfato.fuera .cl-burbuja-dibujos img { opacity: 1; transform: none; }
+/* the drawings breathe a little, as the scent does */
+.cl-olfato.fuera .cl-voluta { animation: cl-voluta 2.6s ease-in-out 1s infinite; }
+@keyframes cl-voluta { 50% { transform: skewX(-4deg) scaleY(.96); } }
+@media (prefers-reduced-motion: reduce) {
+  .cl-voluta, .cl-burbuja, .cl-burbuja-dibujos img { transition: none; }
+  .cl-olfato.fuera .cl-voluta { animation: none; }
+}
+[data-movimiento="menos"] .cl-voluta, [data-movimiento="menos"] .cl-burbuja, [data-movimiento="menos"] .cl-burbuja-dibujos img { transition: none; }
+[data-movimiento="menos"] .cl-olfato.fuera .cl-voluta { animation: none; }
+
+/* --- The path's stones with their names, and the branch of the Ladera and the Cumbre (camino.js), over the climb's own
+   stones (app/climb.css). The stones grow to 5 % of the master, 96 px, the least for a touch. */
+.pl-piedra { width: 5%; }
+.cl-rotulo { transform: translate(-50%, 0); padding: 3px 12px 4px; border-radius: 999px; white-space: nowrap;
+  pointer-events: none; font: 700 clamp(.8rem, 1.05vw, 1.08rem)/1.2 var(--f-text); color: #c9d7e2;
+  text-shadow: 0 1px 2px #05090f, 0 0 6px rgba(5, 9, 15, .95), 0 0 14px rgba(5, 9, 15, .75); }
+.cl-rotulo.izq { transform: translate(-100%, -50%); }
+.cl-rotulo.hecha { color: #ffe2a0; }
+.cl-rotulo.luego, .cl-rotulo.cerrada { color: #9fb3c3; }
+/* the step of now: its name on the game's tag (the one that went over the stone) */
+.cl-rotulo.ahora { color: var(--lantern-text); background: rgba(var(--night-rgb), .9); border: 2px solid var(--lantern);
+  text-shadow: none; box-shadow: 0 4px 14px rgba(0, 0, 0, .45); }
+[data-theme="day"] .cl-rotulo.ahora { background: rgba(255, 255, 255, .95); border-color: var(--lantern-deep); }
+/* a stone not open yet: dimmer, with its padlock on the edge, where the knot of a step goes */
+.pl-piedra.cerrada { cursor: default; filter: saturate(.4) brightness(.7); }
+.cl-candado { position: absolute; right: -10%; top: -10%; width: 40%; height: 40%; border-radius: 50%; display: grid;
+  place-items: center; background: #16304a; color: #ffd77a; box-shadow: 0 0 0 2px #ffc857, 0 3px 8px rgba(0, 0, 0, .5); }
+.cl-candado svg { width: 66%; height: 66%; }
+/* the branch: a dotted line of light leaving the path; it draws itself once, when the lantern lights */
+.cl-rama { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+.cl-rama path { fill: none; stroke: #ffd77a; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 18;
+  filter: drop-shadow(0 0 7px rgba(255, 200, 87, .95)); opacity: .9; }
+.cl-rama.dibuja path { animation: cl-rama 1.6s ease-out both; }
+@keyframes cl-rama { from { opacity: 0; stroke-dashoffset: 340; } to { opacity: .9; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .cl-rama.dibuja path { animation: none; } }
+[data-movimiento="menos"] .cl-rama.dibuja path { animation: none; }
+
+/* --- The postcard (postal.js): the choice of the fact, big cards with their pencil drawing, on the parchment of the
+   postcard of «La primera linterna»; then the postcard, as big as the screen lets it be. */
+.cl-postal { position: fixed; inset: 0; display: grid; place-items: center; overflow: auto;
+  padding: calc(max(14px, env(safe-area-inset-top)) + 16px) 18px calc(max(14px, env(safe-area-inset-bottom)) + 18px); }
+.cl-postal-fondo { position: fixed; inset: 0; background: #0b1724 center / cover no-repeat; filter: brightness(.5) saturate(.8); }
+.cl-elegir { position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 26px 28px 30px;
+  border-radius: 26px; background: #f3ead4; color: #2a2219; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+.cl-elegir[hidden], .cl-hecha[hidden] { display: none; }
+.cl-elegir h1 { margin: 0; font-family: var(--f-title); font-size: clamp(1.5rem, 2.8vw, 2.2rem); color: #16304a; text-align: center; }
+.cl-datos { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+.cl-dato { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 10px; width: 200px;
+  min-height: 200px; padding: 16px 12px 14px; border: 2px solid rgba(156, 101, 12, .35); border-radius: 20px;
+  background: #fbf5e6; cursor: pointer; font: inherit; color: #2a2219; -webkit-tap-highlight-color: transparent;
+  transition: transform .12s ease, border-color .2s ease; }
+.cl-dato:hover { border-color: #c99a3c; }
+.cl-dato:active { transform: scale(.97); }
+.cl-dato:focus-visible { outline: 4px solid #e9a92b; outline-offset: 3px; }
+.cl-dato-dibujo { display: flex; align-items: center; justify-content: center; gap: 4px; height: 104px; }
+.cl-dato-dibujo img { display: block; height: 100%; max-width: 100%; object-fit: contain; }
+.cl-dato-dibujo img + img { height: 76%; }
+.cl-dato-titulo { font-size: 1.08rem; font-weight: 700; line-height: 1.25; text-align: center; }
+.cl-hecha { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
+.cl-hecha canvas { display: block; width: min(100%, calc((100vh - 170px) * 1.6)); height: auto; border-radius: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, .55); }
+.cl-acciones { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.cl-acciones .btn { min-height: 56px; font-size: 1.1rem; }
+.cl-otra { background: rgba(var(--night-rgb), .9); color: var(--text); border: 1px solid var(--line); }
+@media (orientation: portrait) and (max-width: 700px) {
+  .cl-postal { place-items: start center; }
+  .cl-hecha canvas { width: 100%; }
+  .cl-dato { width: calc(50% - 8px); min-height: 180px; }
+  .cl-elegir { padding: 20px 14px 22px; }
+}
+
+/* the druid's page (cuaderno.js, tipo 'druida'): she turns it over towards the child, tilted the other way; her arrow
+   is heavier, as her clod is huge */
+.cl-tipo-druida .cl-cuaderno-caja { perspective: 1800px; }
+.cl-tipo-druida .cl-hoja { transform: rotate(1.4deg) rotateY(-88deg); transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.3, 1.2, .5, 1), opacity .2s ease; }
+.cl-tipo-druida.abierto .cl-hoja { transform: rotate(1.4deg); opacity: 1; }
+.cl-tipo-druida .cl-cuaderno-pie { display: none; }
+.cl-flecha-druida { stroke-width: 6; }
+[data-movimiento="menos"] .cl-tipo-druida .cl-hoja { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cl-tipo-druida .cl-hoja { transition: none; } }
+
+/* ---------- In the game: the painting boxes of the Claro (app/climb.js, style claro) ---------- */
+
+/* A box of the size of a painting, laid over the screen as the painting covers it; what is in it goes in its pixels. */
+.cl-lienzo { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: visible; }
+.cl-pieza { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
+.op-claro.cl-gancho, .op-claro.cl-orilla, .op-claro.cl-apuesta { overflow: hidden; }
+.cl-marco { position: absolute; inset: 0; z-index: 20; }
+
+/* The Embrollo rolls in across the clearing, and trips over its thread. */
+.pl-marca.cl-cruza { transition: left 3.8s ease-out, top 3.8s ease-out; }
+.pl-marca.cl-rueda img, .pl-marca.cl-rueda { animation: cl-rueda .7s linear infinite; }
+.pl-marca.cl-tropieza { animation: cl-tropieza .9s ease-out 1 both; }
+@keyframes cl-rueda { to { rotate: 360deg; } }
+@keyframes cl-tropieza { 0% { translate: 0 0; rotate: 0deg; } 30% { translate: 18px -38px; rotate: 40deg; }
+  60% { translate: 26px 0; rotate: -12deg; } 80% { translate: 24px -8px; rotate: 4deg; } 100% { translate: 24px 0; rotate: 0deg; } }
+
+/* The acorn: it falls from the crown, bounces on a root, rolls towards the nest and lies; caught, it goes to the hands. */
+.cl-bellota { width: 64px; height: 96px; padding: 0; border: 0; background: none; cursor: pointer; }
+.cl-bellota img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.cl-bellota { overflow: visible; }
+.cl-bellota-hoja { position: absolute; display: block; pointer-events: none; }
+.cl-bellota.cl-arriba { transform: translate(0, -540px); }
+.cl-bellota.cl-arriba.cl-suelo { transform: none; transition: transform 1.25s cubic-bezier(.45, 0, 1, 1); }
+.cl-bellota.cl-arriba.cl-suelo.cl-rodando { transform: translate(-46px, 22px); transition: transform .8s ease-out; }
+.cl-bellota.cl-atrapada, .cl-bellota.cl-arriba.cl-suelo.cl-rodando.cl-atrapada { transition: transform .8s ease-in, opacity .8s ease-in; transform: translate(0, 700px) scale(1.6);
+  opacity: 0; }
+.cl-mano-bellota { position: absolute; left: 40px; top: 50px; width: 64px; pointer-events: none; }
+
+/* The druid at the foot of the oak, in the hook. */
+.cl-druida { width: auto; }
+
+/* The lantern lights on the other bank; the oak of the child sways when touched. */
+.cl-luz { opacity: 0; transition: opacity 1.6s ease; }
+.cl-luz.cl-encendida { opacity: 1; }
+.cl-roble { transform-origin: 30% 50%; pointer-events: none; }
+.cl-roble.cl-mece { animation: cl-mece .9s ease-out 1; }
+@keyframes cl-mece { 20% { transform: skewX(1.2deg); } 45% { transform: skewX(-0.9deg); } 70% { transform: skewX(.5deg); }
+  100% { transform: none; } }
+.cl-copa { left: 60px; top: 110px; width: 700px; height: 280px; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.cl-ser { pointer-events: none; }
+.cl-seguir { z-index: 30; }
+
+/* The hummingbird at the flowers of the post (its sheet: 4 × 2 frames of 160 × 112, the beak at 6 % and 46 %): it hovers
+   before the high flower and the low one; touched, it drinks, its chest glows amber and it darts off. */
+.cl-colibri { left: 1263px; top: 466px; width: 160px; height: 112px; border: 0; padding: 0; cursor: pointer;
+  background-color: transparent; background-repeat: no-repeat; background-size: 400% 200%; background-position: 0 0;
+  animation: cl-colibri-alas .19s steps(3) infinite, cl-colibri-ronda 3.7s ease-in-out infinite; }
+@keyframes cl-colibri-alas { from { background-position-x: 0%; } to { background-position-x: 100%; } }
+@keyframes cl-colibri-ronda { 0%, 40% { translate: 0 0; } 50%, 90% { translate: 5px 66px; } 100% { translate: 0 0; } }
+.cl-colibri.cl-libando { animation: cl-colibri-alas .19s steps(3) infinite; translate: -8px 0;
+  filter: drop-shadow(0 6px 10px rgba(255, 184, 77, .9)); }
+.cl-colibri.cl-se-va { transition: transform .4s ease-in, opacity .4s ease-in; transform: translate(240px, -60px);
+  opacity: 0; }
+
+/* The little white cloud that the oak's mist gathers into. */
+.cl-niebla { left: 200px; top: 120px; width: 180px; height: 120px; background: no-repeat center / contain;
+  animation: cl-niebla 4s ease-out 1 both; pointer-events: none; }
+@keyframes cl-niebla { 0% { opacity: 0; transform: translateY(60px) scale(.6); } 40% { opacity: 1; transform: none; }
+  80% { opacity: 1; transform: translate(500px, 260px) scale(.8); } 100% { opacity: 0; transform: translate(560px, 300px) scale(.7); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .pl-marca.cl-rueda, .pl-marca.cl-rueda img, .pl-marca.cl-tropieza, .cl-bellota.cl-cae, .cl-colibri, .cl-niebla,
+  .cl-roble.cl-mece { animation: none; }
+}
+
+/* The Embrollo of the first minute of the Claro can be touched: a button with its drawing. */
+.pl-marca.op-embrollo.cl-rueda, .pl-marca.op-embrollo.cl-tropieza { pointer-events: auto; padding: 0; border: 0;
+  background: none; cursor: pointer; }
+.pl-marca.op-embrollo.cl-rueda img, .pl-marca.op-embrollo.cl-tropieza img { display: block; width: 100%; height: auto;
+  pointer-events: none; }
+
+/* A bubble with several drawings (the moss: the sun, water and air), the size of the others: the drawings closer. */
+.cl-olfato.muchos .cl-burbuja-dibujos { left: 20px; right: 20px; top: 36px; bottom: 36px; gap: 0; }
+.cl-olfato.muchos .cl-burbuja-dibujos img { height: 100%; flex: 1 1 0; }
+/* «Seguir» on the other bank, where the buttons of a place go: bottom right, out of the way of what is played. */
+.op-claro .cl-seguir { position: absolute; left: auto; top: auto; right: max(20px, 2vw); bottom: max(20px, 3vh);
+  transform: none; z-index: 30; }
+
+/* In a play whose things wait at the bottom of the place (the Nest that wakes, the duel of proofs), what is said goes
+   up, under the ribbon: nothing that can be touched is covered. */
+.stage-layer.decir-arriba .stage-say { top: max(74px, calc(env(safe-area-inset-top) + 66px)); bottom: auto; }
+
+/* The secret of the oak: the creature at the foot of the post, the cloud of vapour, the drops and the effects. */
+.cl-kapo { object-fit: contain; pointer-events: none; }
+.cl-kapo-hoja, .cl-fx { pointer-events: none; background-repeat: no-repeat; }
+.cl-nube { width: 180px; height: 120px; background: no-repeat center / contain; opacity: 0; transform: scale(.8);
+  transition: left 1.6s ease-in-out, top 1.6s ease-in-out, opacity .5s ease, transform .5s ease; pointer-events: none; }
+.cl-nube.cl-vista { opacity: 1; transform: none; }
+.cl-nube.cl-se-va { opacity: 0; transition: opacity .5s ease; }
+.cl-gota { width: 18px; height: 26px; background: no-repeat center / contain; transition: top .42s ease-in; pointer-events: none; }
+/* The lookout of the crest: the valley that lights up, and where it is touched. */
+.cl-vivo { opacity: 0; pointer-events: none; }
+.cl-valle-zona { left: 0; top: 330px; width: 1440px; height: 230px; border: 0; padding: 0; background: transparent;
+  cursor: pointer; }

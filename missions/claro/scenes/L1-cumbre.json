@@ -1,0 +1,92 @@
+{
+ "id": "L1-cumbre",
+ "mission": "claro",
+ "chapter": "claro",
+ "title": "La cumbre del viento",
+ "quest": true,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 5,
+ "start": "roble",
+ "nodes": {
+  "roble": {
+   "type": "grow",
+   "level": "cumbre",
+   "objective": "SV-01",
+   "goal": "Haz crecer el roble en la cumbre, tres bellotas",
+   "sight": "La cresta con viento; al fondo, la torre con su lana lila",
+   "next": "mirador"
+  },
+  "mirador": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "cumbre.mirador"
+    }
+   ],
+   "sight": "Desde lo alto del roble se ve la torre"
+  }
+ },
+ "code": "L1-cumbre",
+ "step": 0,
+ "adventure": {
+  "place": "cumbre",
+  "title": "La cumbre del viento",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    600
+   ],
+   [
+    1440,
+    600
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   430,
+   720
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    820,
+    690
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "roble": {
+    "play": "oak",
+    "goal": "Haz crecer el roble en la cumbre, tres bellotas"
+   },
+   "mirador": {
+    "told": true
+   }
+  }
+ }
+}

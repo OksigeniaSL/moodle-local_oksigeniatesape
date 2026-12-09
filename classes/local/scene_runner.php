@@ -125,6 +125,9 @@ final class scene_runner {
     /** @var array The plays of «Hoja a hoja»: node => level, games (the result of each play), bet, notes. */
     private array $grows = [];
 
+    /** @var array Seeds woken: node => first (thing tried first), tried (in order), idle (things that did nothing). */
+    private array $awakens = [];
+
     /**
      * @var array|null What the plays of «Hoja a hoja» need from the server: loss (the plays of the first level lost in a
      *     row before), first (never played) and sealed (whether a seed with its seal was given to this student here).
@@ -424,6 +427,7 @@ final class scene_runner {
                         'duels' => $this->duels,
                         'rescues' => $this->rescues,
                         'grows' => $this->grows,
+                        'awakens' => $this->awakens,
                     ];
                 default:
                     $this->fail('unknown type ' . $n['type']);
@@ -753,6 +757,10 @@ final class scene_runner {
      * @param array $n items (id, alive, objective), probes (4), guided (0), objective.
      */
     private function nest(string $node, array $n): void {
+        if (!empty($n['awaken'])) {
+            $this->awaken($node, $n);
+            return;
+        }
         $items = [];
         foreach ($n['items'] ?? [] as $item) {
             $items[(string) $item['id']] = $item;
@@ -878,6 +886,9 @@ final class scene_runner {
      */
     private function duel(string $node, array $n): string {
         $of = isset($n['of']) ? (string) $n['of'] : null;
+        if (!empty($n['proof']) || ($of !== null && !empty($this->scene['nodes'][$of]['proof']))) {
+            return $this->proof($node, $n);
+        }
         $before = $of !== null ? ($this->duels[$of] ?? null) : null;
         if ($of !== null && !$before) {
             $this->fail('a rematch of a duel not played: ' . $node);
@@ -921,6 +932,129 @@ final class scene_runner {
         // Won in the rematch, the Embrollo takes its knots with it: the lantern is clean.
         $knots = $of !== null && $won ? 0 : $knots;
         $this->duels[$node] = ['won' => $won, 'threads' => $threads, 'knots' => $knots, 'touched' => array_keys($touched)];
+        return (string) ($won ? $n['won'] : $n['lost']);
+    }
+
+    /**
+     * A seed that does not wake (the Nest of the energy): the student tries the things of the place on it, one at a
+     * time, in any order, and nothing punishes. What a thing `does`: water (it swells, but the nest floods and it gets no
+     * air), air (only with the nest flooded: the water runs off and the seed breathes), warm (the frost goes); light,
+     * soil and feed do nothing (it snores). It wakes once it has had water, warmth and air, with the nest drained.
+     *
+     * @param string $node
+     * @param array $n items (id, does), objective.
+     */
+    private function awaken(string $node, array $n): void {
+        $does = [];
+        foreach ($n['items'] ?? [] as $item) {
+            $does[(string) $item['id']] = (string) ($item['does'] ?? '');
+        }
+        $had = ['water' => false, 'air' => false, 'warm' => false];
+        $flooded = false;
+        $tried = [];
+        $idle = [];
+        while (!($had['water'] && $had['air'] && $had['warm'] && !$flooded)) {
+            if (count($tried) >= 60) {
+                $this->fail('too many tries in ' . $node);
+            }
+            $event = $this->take($node);
+            $id = (string) ($event['try'] ?? '');
+            if (!isset($does[$id])) {
+                $this->fail('not a thing to try in ' . $node);
+            }
+            $what = $does[$id];
+            if ($what === 'air' && !$flooded) {
+                $this->fail('the edge opens only with the nest flooded in ' . $node);
+            }
+            $tried[] = $id;
+            if ($what === 'water') {
+                $had['water'] = true;
+                $flooded = true;
+            } else if ($what === 'air') {
+                $had['air'] = true;
+                $flooded = false;
+            } else if ($what === 'warm') {
+                $had['warm'] = true;
+            } else if (!in_array($id, $idle, true)) {
+                $idle[] = $id;
+            }
+        }
+        // Trying is investigating: right at the first go if nothing that does nothing was tried.
+        $this->tally($n['objective'] ?? null, !$idle, $idle ? 'after' : ($this->helped($node) ? 'helped' : 'first'));
+        $this->points += $idle ? 3 : 4;
+        $this->awakens[$node] = ['first' => $tried[0], 'tried' => $tried, 'idle' => $idle];
+    }
+
+    /**
+     * The duel of proofs: the Embrollo says a lie, one of the claims of the node, and a thread crawls to the lantern; the
+     * student touches the proof of the place that gives the lie (the moss on the bare rock, the pot left in the dark, the
+     * stake): its thread goes back like a whip. The proof of another claim only trembles. The sack of the Embrollo, or
+     * the thread that gets there (`late`), ties a knot (with the aids, the first one does not). Every claim given the lie
+     * wins (`won`); as many knots as `lose` loses (`lost`), and the lantern lights all the same. A rematch (`of`) keeps
+     * what was given the lie, plays what is left and cannot be lost.
+     *
+     * @param string $node
+     * @param array $n claims (id, proof), decoy, lose (2), won, lost, of, objective.
+     * @return string Next node.
+     */
+    private function proof(string $node, array $n): string {
+        $of = isset($n['of']) ? (string) $n['of'] : null;
+        $before = $of !== null ? ($this->duels[$of] ?? null) : null;
+        if ($of !== null && !$before) {
+            $this->fail('a rematch of a duel not played: ' . $node);
+        }
+        $base = $of !== null ? $this->scene['nodes'][$of] : $n;
+        $claims = [];
+        foreach ($base['claims'] ?? [] as $claim) {
+            $claims[(string) $claim['id']] = (string) $claim['proof'];
+        }
+        $decoy = (string) ($base['decoy'] ?? '');
+        $cut = array_fill_keys($before['touched'] ?? [], true);
+        $threads = (int) ($before['threads'] ?? 0);
+        $knots = (int) ($before['knots'] ?? 0);
+        $lose = $of !== null ? PHP_INT_MAX : max(1, (int) ($n['lose'] ?? 2));
+        $tied = 0;
+        $warned = false;
+        $tries = 0;
+        $objective = $base['objective'] ?? null;
+        while (count($cut) < count($claims) && $tied < $lose) {
+            if (++$tries > 40) {
+                $this->fail('too many tries in ' . $node);
+            }
+            $event = $this->take($node);
+            $claim = (string) ($event['claim'] ?? '');
+            if (!isset($claims[$claim]) || isset($cut[$claim])) {
+                $this->fail('not a claim to answer in ' . $node);
+            }
+            $touch = (string) ($event['touch'] ?? '');
+            if ($touch === $claims[$claim]) {
+                $cut[$claim] = true;
+                $threads++;
+                $this->points += 2;
+                $this->tally($objective, true, $this->helped($node, $claim) ? 'helped' : 'first');
+                continue;
+            }
+            if ($touch !== '' && $touch !== $decoy) {
+                if (!in_array($touch, $claims, true)) {
+                    $this->fail('not a proof of the place in ' . $node);
+                }
+                // The proof of another claim: it trembles, and the thread goes on crawling.
+                continue;
+            }
+            if ($touch === '' && empty($event['late'])) {
+                $this->fail('neither a touch nor the thread arriving in ' . $node);
+            }
+            if ($of !== null || ($this->aided && !$warned)) {
+                $warned = true;
+                continue;
+            }
+            $tied++;
+            $knots++;
+            $this->tally($objective, false);
+        }
+        $won = count($cut) >= count($claims);
+        $knots = $of !== null && $won ? 0 : $knots;
+        $this->duels[$node] = ['won' => $won, 'threads' => $threads, 'knots' => $knots, 'touched' => array_keys($cut)];
         return (string) ($won ? $n['won'] : $n['lost']);
     }
 

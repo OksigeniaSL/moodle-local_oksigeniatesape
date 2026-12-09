@@ -351,6 +351,85 @@ final class scene_runner_test extends \advanced_testcase {
         ]];
     }
 
+    public function test_a_seed_wakes_with_water_warmth_and_air_and_trying_never_punishes(): void {
+        $scene = ['start' => 'nido', 'nodes' => [
+            'nido' => ['type' => 'nest', 'awaken' => true, 'objective' => 'energia', 'next' => 'fin', 'items' => [
+                ['id' => 'charca', 'does' => 'water'], ['id' => 'borde', 'does' => 'air'], ['id' => 'hojas', 'does' => 'warm'],
+                ['id' => 'baston', 'does' => 'light'], ['id' => 'terron', 'does' => 'soil'], ['id' => 'abono', 'does' => 'feed'],
+            ]],
+            'fin' => ['type' => 'ending', 'outcome' => 'success'],
+        ]];
+        $try = fn($id) => ['n' => 'nido', 'try' => $id];
+        // Straight to it: water floods the nest, the edge drains it, the leaves warm it.
+        $clean = (new scene_runner($scene))->run([$try('charca'), $try('borde'), $try('hojas')]);
+        $this->assertSame('fin', $clean['ending']);
+        $this->assertSame(
+            ['first' => 'charca', 'tried' => ['charca', 'borde', 'hojas'], 'idle' => []],
+            $clean['awakens']['nido']
+        );
+        $this->assertSame(['ok' => 1, 'total' => 1], self::scored($clean['objectives'])['energia']);
+        // The light and the soil first: it snores, nothing is lost, and the teacher sees what was tried.
+        $tried = (new scene_runner($scene))->run([$try('baston'), $try('terron'), $try('hojas'), $try('charca'),
+            $try('baston'), $try('borde')]);
+        $this->assertSame('fin', $tried['ending']);
+        $this->assertSame(['baston', 'terron'], $tried['awakens']['nido']['idle']);
+        $this->assertSame(['ok' => 0, 'total' => 1], self::scored($tried['objectives'])['energia']);
+        // Flooded again after draining, it has to be drained again before it wakes.
+        $twice = (new scene_runner($scene))->run([$try('charca'), $try('borde'), $try('charca'), $try('hojas'),
+            $try('borde')]);
+        $this->assertSame('fin', $twice['ending']);
+        // Not woken without air, the edge only with the nest flooded, nor with a thing that is not there.
+        foreach ([[$try('charca'), $try('hojas')], [$try('borde')], [$try('piedra')]] as $i => $bad) {
+            try {
+                (new scene_runner($scene))->run($bad);
+                $this->fail('A seed woken wrong: ' . $i);
+            } catch (\moodle_exception $e) {
+                $this->assertSame('invalidscenepath', $e->errorcode, (string) $i);
+            }
+        }
+    }
+
+    public function test_the_duel_of_proofs_whips_the_threads_back_and_the_rematch_cannot_be_lost(): void {
+        $scene = ['start' => 'duelo', 'nodes' => [
+            'duelo' => ['type' => 'duel', 'proof' => true, 'objective' => 'energia', 'lose' => 2, 'decoy' => 'saco',
+                'won' => 'gana', 'lost' => 'pierde', 'claims' => [['id' => 'verde', 'proof' => 'musgo'],
+                    ['id' => 'maceta', 'proof' => 'maceta'], ['id' => 'orilla', 'proof' => 'estaca']]],
+            'revancha' => ['type' => 'duel', 'of' => 'duelo', 'won' => 'gana', 'lost' => 'gana'],
+            'pierde' => ['type' => 'story', 'next' => 'revancha'],
+            'gana' => ['type' => 'ending', 'outcome' => 'success'],
+        ]];
+        $ev = fn($claim, $touch = '', $late = 0) => ['n' => 'duelo', 'claim' => $claim, 'touch' => $touch] +
+            ($late ? ['late' => 1] : []);
+        $re = fn($claim, $touch = '', $late = 0) => ['n' => 'revancha', 'claim' => $claim, 'touch' => $touch] +
+            ($late ? ['late' => 1] : []);
+        // The three proofs, one after the other; the proof of another claim only trembles.
+        $won = (new scene_runner($scene))->run([$ev('maceta', 'musgo'), $ev('maceta', 'maceta'), $ev('verde', 'musgo'),
+            $ev('orilla', 'estaca')]);
+        $this->assertSame('gana', $won['ending']);
+        $this->assertSame(
+            ['won' => true, 'threads' => 3, 'knots' => 0, 'touched' => ['maceta', 'verde', 'orilla']],
+            $won['duels']['duelo']
+        );
+        // The sack and a thread that gets there: two knots, lost; the rematch plays what is left and cannot be lost.
+        $lost = (new scene_runner($scene))->run([$ev('verde', 'musgo'), $ev('maceta', 'saco'), $ev('orilla', '', 1),
+            $re('maceta', '', 1), $re('maceta', 'maceta'), $re('orilla', 'estaca')]);
+        $this->assertSame('gana', $lost['ending']);
+        $this->assertFalse($lost['duels']['duelo']['won']);
+        $this->assertSame(
+            ['won' => true, 'threads' => 3, 'knots' => 0, 'touched' => ['verde', 'maceta', 'orilla']],
+            $lost['duels']['revancha']
+        );
+        // Nobody wins by sending what is not there: a claim twice, a thing that is not a proof, nothing at all.
+        foreach ([[$ev('verde', 'musgo'), $ev('verde', 'musgo')], [$ev('verde', 'piedra')], [$ev('verde')]] as $i => $bad) {
+            try {
+                (new scene_runner($scene))->run($bad);
+                $this->fail('A duel of proofs played wrong: ' . $i);
+            } catch (\moodle_exception $e) {
+                $this->assertSame('invalidscenepath', $e->errorcode, (string) $i);
+            }
+        }
+    }
+
     public function test_the_rescue_sets_the_living_free_and_the_ones_left_wait(): void {
         $scene = self::rescue_scene();
         $smell = fn($id) => ['n' => 'rescate', 'smell' => $id];

@@ -38,7 +38,7 @@
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
-      'criatura.estornudo'],
+      'criatura.estornudo', 'nido.chorro', 'nido.escurre', 'nido.burbujas', 'nido.tierra', 'nido.granos'],
     hunt: ['hallazgo.dorado', 'hallazgo.claro'],
     duel: ['nudo'],
     freeing: ['criatura.estela', 'criatura.estornudo']
@@ -795,7 +795,423 @@
        * @param {Object} run
        * @param {Function} go
        */
+      /**
+       * The Nest of the energy (a nest with `awaken`): the seed does not wake, and the student finds out what it lacks
+       * by trying the things of the place on it, one at a time, in any order; nothing punishes and there is no clock.
+       * What each thing `does`: water (a leaf pours it: the seed swells and goes smooth, but the nest floods and it gets
+       * no air), air (the edge of the flooded nest opens: the water runs off and a row of bubbles comes up), warm (the
+       * dry leaves tuck it in: the frost goes); light (the druid's staff), soil and feed (the Embrollo's sack) do nothing:
+       * it snores. With water, warmth and air, the nest drained, it lies down and cracks: the root first, then the
+       * shoot, and the creature peeps out and is born. Each try goes as an event, {n, try}; the server plays it again.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var awaken = function(id, n, how, run, go) {
+        var lines = n.say || {};
+        // What is touched waits at the bottom of the place: what is said goes up.
+        moment.layer.classList.add('decir-arriba');
+        var does = {};
+        n.items.forEach(function(it) {
+          does[it.id] = it.does;
+        });
+        var st = {water: false, air: false, warm: false, flooded: false, tried: {}, said: {}};
+        var fig = S.figures && S.figures.seed;
+        var sd = S.seed;
+        var nestAt = point(how.spots.seed);
+        var rim = point(how.rim || [how.spots.seed[0] - 190, how.spots.seed[1] + 10]);
+        var layers = {};
+        var glows = {};
+        var lastTouch = Date.now();
+        // An effect of the nest where its sheet says it goes on this painting (places), else where it is given.
+        var nestFx = function(name, x, y, w, opts) {
+          var meta = S.cache.json.get('anim.fx.' + name) || {};
+          var at = ((meta.places || {})['scene.' + (q.place || '')]) || null;
+          return S.fxPlay(name, at ? at.at[0] * W : x, at ? at.at[1] * H : y, at ? at.width * W : w,
+            Object.assign({depth: nestAt.y + 30}, opts || {}));
+        };
+        var hints = 0;
+        var speak = function(pair, end) {
+          if (pair && Array.isArray(pair[0])) {
+            var rest = pair.slice(1);
+            speak(pair[0], function() {
+              speak(rest.length ? rest : null, end);
+            });
+            return;
+          }
+          if (!pair || !pair[1]) {
+            if (end) {
+              end();
+            }
+            return;
+          }
+          say(pair[0] === 'heroe' ? 'hero' : pair[0], pair[1], end);
+        };
+        // The state of the seed's shell: wrinkled or smooth, with frost or without.
+        var shell = function() {
+          return (st.water ? 'lisa' : 'seca') + (st.warm ? '' : '.fria');
+        };
+        // What it does when nothing happens: dry, it sleeps; flooded, it sinks and hardly breathes; drained, it breathes.
+        var rest = function() {
+          return st.flooded ? 'encharcada' : st.water ? 'breathe' : 'idle';
+        };
+        // Without 3D the acorn is its sheets, and its state is in their names (creature.acorn.<gesture>,
+        // .seca.<gesture>, .lisa-fria.<gesture>, .lisa.<gesture>): a gesture is asked for under the state it is in.
+        var is3d = !!(fig && fig.puppet && T.model && T.model.is(fig.puppet));
+        var named = function(clip, state) {
+          if (is3d) {
+            return clip;
+          }
+          return ({'seca.fria': '', 'seca': 'seca.', 'lisa.fria': 'lisa-fria.', 'lisa': 'lisa.'}[state || shell()] || '') + clip;
+        };
+        // The state a gesture starts from: soaking starts dry, warming starts cold.
+        var before = function(clip) {
+          if (clip === 'soak') {
+            return 'seca' + (st.warm ? '' : '.fria');
+          }
+          if (clip === 'warm') {
+            return (st.water ? 'lisa' : 'seca') + '.fria';
+          }
+          return shell();
+        };
+        var gesture = function(clip, secs, then) {
+          if (fig && fig.puppet && !moment.still) {
+            fig.pose = named(rest(), before(clip));
+            fig.puppet.play(named(clip, before(clip)), true);
+          }
+          setTimeout(function() {
+            if (fig && fig.puppet) {
+              if (fig.puppet.state) {
+                fig.puppet.state(shell());
+              }
+              fig.pose = named(rest());
+            }
+            if (then) {
+              then();
+            }
+          }, moment.still ? 0 : secs * 1000);
+        };
+        // A layer of the nest (flooded, drained), over the painting and under the seed.
+        var nestLayer = function(key, show) {
+          var spec = (how.layers || {})[key];
+          if (!spec || !S.textures.exists(key)) {
+            return;
+          }
+          if (!layers[key]) {
+            layers[key] = S.add.image(spec[0], spec[1], key).setOrigin(0, 0).setDepth(nestAt.y - 2).setAlpha(0);
+            layers[key].setDisplaySize(spec[2], spec[3]);
+          }
+          S.tweens.add({targets: layers[key], alpha: show ? 1 : 0, duration: moment.still ? 0 : 600});
+        };
+        // A soft light that breathes over what can be touched and is not a drawing (the edge, the staff).
+        var glow = function(name, at, w, h, on) {
+          if (on && !glows[name]) {
+            var g = S.add.ellipse(at.x, at.y, w, h, 0xffd27a, 0.32).setDepth(at.y + 40);
+            glows[name] = {g: g, tw: moment.still ? null : S.tweens.add({targets: g, alpha: 0.1, duration: 900, yoyo: true,
+              repeat: -1})};
+          } else if (!on && glows[name]) {
+            if (glows[name].tw) {
+              glows[name].tw.stop();
+            }
+            glows[name].g.destroy();
+            delete glows[name];
+          }
+        };
+        var staff = function() {
+          var sp = S.speaker;
+          if (!sp) {
+            return null;
+          }
+          var tall = sp.sprite ? sp.sprite.displayHeight : 170;
+          return {x: sp.x + (sp.facing || 1) * tall * 0.22, y: sp.y - tall * 0.92};
+        };
+        var ribbon = function() {
+          goal(how.goal, [st.water, st.warm, st.air], ribbonMarks('nest', {gaps: 3, filled: [st.water, st.warm, st.air]
+            .filter(Boolean).length, of: 0, left: 0}));
+        };
+        var done = function() {
+          return st.water && st.warm && st.air && !st.flooded;
+        };
+        // A thing flies from where it waits to over the seed, and goes back.
+        var flyTo = function(b, then) {
+          if (!b || moment.still) {
+            then();
+            return;
+          }
+          S.tweens.add({targets: b.sprite, x: nestAt.x + 40, y: nestAt.y - 90, duration: 520, ease: 'Sine.easeInOut',
+            onComplete: function() {
+              then();
+              S.tweens.add({targets: b.sprite, x: b.home.x, y: b.home.y, duration: 600, delay: 900, ease: 'Sine.easeInOut'});
+            }});
+        };
+        var tryIt = function(thing) {
+          if (state.phase !== 'explore') {
+            return;
+          }
+          var what = does[thing];
+          if (what === 'air' && !st.flooded) {
+            return;
+          }
+          state.phase = 'busy';
+          lastTouch = Date.now();
+          st.tried[thing] = true;
+          run.events.push({n: id, try: thing});
+          var after = function(pair) {
+            ribbon();
+            if (done()) {
+              wake();
+              return;
+            }
+            var go2 = function() {
+              state.phase = 'explore';
+              lastTouch = Date.now();
+            };
+            if (pair && pair[1] && !st.said[pair[1]]) {
+              st.said[pair[1]] = true;
+              speak(pair, go2);
+            } else {
+              go2();
+            }
+          };
+          if (what === 'water') {
+            var leaf = S.beings[how.pour || ''];
+            flyTo(leaf, function() {
+              nestFx('nido.chorro', nestAt.x - 80, nestAt.y - 100, 81);
+              sound('splash', 'tap');
+              st.water = true;
+              st.flooded = true;
+              nestLayer(how.flooded, true);
+              gesture('soak', 1.58, function() {
+                glow('rim', rim, 150, 70, true);
+                after(lines.flooded);
+              });
+            });
+          } else if (what === 'air') {
+            st.air = true;
+            st.flooded = false;
+            glow('rim', rim, 0, 0, false);
+            nestLayer(how.flooded, false);
+            nestLayer(how.drained, true);
+            var flow = nestFx('nido.escurre', rim.x, rim.y, 85, {loop: true, keep: true});
+            setTimeout(function() {
+              if (flow && flow.active) {
+                S.tweens.add({targets: flow, alpha: 0, duration: 600, onComplete: function() {
+                  flow.destroy();
+                }});
+              }
+            }, moment.still ? 0 : 3200);
+            sound('pour', 'tap');
+            gesture('breathe', 2.5, function() {
+              nestFx('nido.burbujas', nestAt.x, nestAt.y - 80, 77);
+              after(lines.drained);
+            });
+          } else if (what === 'warm') {
+            var blanket = how.blanket && S.textures.exists(how.blanket) ? S.add.image(S.beings[thing].x, S.beings[thing].y,
+              how.blanket).setOrigin(0.5, 1).setDepth(nestAt.y + 20) : null;
+            if (blanket) {
+              blanket.setScale(110 / blanket.height);
+              S.tweens.add({targets: blanket, x: nestAt.x, y: nestAt.y + 10, duration: moment.still ? 0 : 700,
+                ease: 'Sine.easeInOut', onComplete: function() {
+                  S.tweens.add({targets: blanket, alpha: 0, delay: moment.still ? 0 : 1800, duration: 600, onComplete:
+                    function() {
+                      blanket.destroy();
+                    }});
+                }});
+            }
+            sound('rustle', 'tap');
+            st.warm = true;
+            gesture('warm', 1.58, function() {
+              after(lines.warmed);
+            });
+          } else {
+            // Light, soil or feed: it snores. The staff bathes it in light; the clod and the grains fall on the nest.
+            if (what === 'light') {
+              var at = staff();
+              if (at) {
+                S.sparks.explode(12, at.x, at.y);
+              }
+              var bath = S.add.ellipse(nestAt.x, nestAt.y - 40, 220, 160, 0xfff0b0, 0.45).setDepth(nestAt.y + 25);
+              S.tweens.add({targets: bath, alpha: 0, duration: moment.still ? 0 : 1600, onComplete: function() {
+                bath.destroy();
+              }});
+              sound('chime', 'tap');
+            } else if (what === 'soil') {
+              flyTo(S.beings[thing], function() {
+                nestFx('nido.tierra', nestAt.x - 40, nestAt.y, 144);
+              });
+              sound('thud', 'tap');
+            } else {
+              flyTo(S.beings[thing], function() {
+                nestFx('nido.granos', nestAt.x - 30, nestAt.y, 144);
+              });
+              sound('giggle', 'tap');
+            }
+            gesture('snore', 2.42, function() {
+              after((lines.nothing || {})[what]);
+            });
+          }
+        };
+        // The seed wakes: it lies down and cracks (the root first, then the shoot), the creature peeps out and is born.
+        var wake = function() {
+          clearInterval(idle);
+          S.onTouch = null;
+          S.onNestPlace = null;
+          glow('staff', null, 0, 0, false);
+          state.phase = 'busy';
+          sound('grow', 'chime');
+          gesture('crack', 4, function() {
+            if (fig) {
+              fig.pose = named('brotada');
+            }
+            speak(lines.woke, function() {
+              gesture('peep', 2.58, function() {
+                if (S.pet && sd) {
+                  var h = (S.figures && S.figures.seed && S.figures.seed.puppet && S.figures.seed.puppet.tall) ||
+                    sd.displayHeight || 90;
+                  S.pet.x = nestAt.x + h * 1.47;
+                  S.pet.y = nestAt.y + h * 0.17;
+                  S.pet.facing = 1;
+                  if (!T.cast.act(S.pet, 'hatch.bellota') && !T.cast.act(S.pet, 'hatch')) {
+                    S.hop(S.pet);
+                  }
+                  setTimeout(function() {
+                    if (T.cast.act(S.pet, 'sneeze')) {
+                      sound('sneeze', '');
+                    }
+                    S.pet.mode = 'follow';
+                  }, moment.still ? 0 : 2300);
+                }
+                S.cheer(true);
+                setTimeout(function() {
+                  speak(lines.hello, function() {
+                    speak(lines.born, function() {
+                      S.tally = {text: t('app_adventure_tally_awaken'), dots: 3, knot: false};
+                      moment.layer.classList.remove('decir-arriba');
+                      go(n.next);
+                    });
+                  });
+                }, moment.still ? 0 : 2600);
+              });
+            });
+          });
+        };
+        n.items.forEach(function(it) {
+          if (it.art !== false && does[it.id] !== 'air' && does[it.id] !== 'light') {
+            S.addBeing(it, how);
+          }
+        });
+        // The leaf that pours the water waits on the edge of the pond.
+        if (how.pour && how.wait[how.pour]) {
+          S.addBeing({id: how.pour, label: ''}, how);
+          S.beings[how.pour].state = 'tool';
+        }
+        if (how.hatch) {
+          S.pet.mode = 'still';
+          S.pet.x = -400;
+          S.pet.y = 700;
+        }
+        if (fig && fig.puppet && fig.puppet.state) {
+          fig.puppet.state(shell());
+        }
+        S.touchable = ['wait'];
+        S.mode = {kind: 'nest'};
+        // What is touched, once the seed is in the nest (bring() uses the touch of the place until then).
+        var listen = function() {
+          S.onTouch = function(b) {
+            if (state.phase === 'explore' && does[b.id]) {
+              tryIt(b.id);
+            }
+          };
+          // The place itself (the edge of the nest, the staff): the nest hands it what is not a thing.
+          S.onNestPlace = onTouchAt;
+        };
+        var onTouchAt = function(x, y) {
+          if (state.phase !== 'explore') {
+            return true;
+          }
+          if (st.flooded && Math.hypot(x - rim.x, (y - rim.y) * 1.6) < 120) {
+            tryIt(Object.keys(does).filter(function(k) {
+              return does[k] === 'air';
+            })[0]);
+            return true;
+          }
+          var at = staff();
+          var light = Object.keys(does).filter(function(k) {
+            return does[k] === 'light';
+          })[0];
+          if (at && light && Math.hypot(x - at.x, y - at.y) < 100) {
+            tryIt(light);
+            return true;
+          }
+          return false;
+        };
+        // The help, by steps and without giving the rule: the hand on a thing not tried yet after a while, then the
+        // line in other words; with the nest flooded, the hand on the edge.
+        var idle = setInterval(function() {
+          if (!S || ended) {
+            clearInterval(idle);
+            return;
+          }
+          if (state.phase !== 'explore') {
+            return;
+          }
+          var still = Date.now() - lastTouch;
+          if (still > 8000 && hints < 1 + Object.keys(st.tried).length) {
+            hints++;
+            if (st.flooded) {
+              S.handAt(rim.x, rim.y - 10, 4500);
+            } else {
+              var useful = n.items.filter(function(it) {
+                return !st.tried[it.id] && ['water', 'warm'].indexOf(it.does) >= 0 && S.beings[it.id];
+              })[0];
+              if (useful) {
+                var b = S.beings[useful.id];
+                S.handAt(b.x, b.y - b.sprite.displayHeight * 0.6, 4500);
+              }
+            }
+          }
+          if (still > 16000) {
+            lastTouch = Date.now();
+            speak(st.flooded ? lines.again_flooded : lines.again);
+          }
+        }, 1000);
+        var begin = function() {
+          // Out of the way of the nest and its edge, on the side of the leaves.
+          if (S.hero) {
+            S.walkTo(P.onGround(place, how.heroAside ? how.heroAside[0] : 1180, how.heroAside ? how.heroAside[1] : 745),
+              function() {
+                S.hero.facing = -1;
+              });
+          }
+          // The seed in the nest: someone inside opens its eyes and closes them; the hero says so.
+          gesture('peek', 2.42, function() {
+            speak(lines.inside, function() {
+              ribbon();
+              var at = staff();
+              if (at) {
+                glow('staff', at, 70, 70, true);
+              }
+              speak(lines.start, function() {
+                speak((lines.hint || {})[role], function() {
+                  listen();
+                  state.phase = 'explore';
+                  lastTouch = Date.now();
+                });
+              });
+            });
+          });
+        };
+        bring(how, begin, 0, null);
+      };
+
       var nest = function(id, n, how, run, go) {
+        if (how.awaken) {
+          awaken(id, n, how, run, go);
+          return;
+        }
         var items = {};
         n.items.forEach(function(it) {
           items[it.id] = it;
@@ -1954,13 +2370,16 @@
         fig.lift = 0;
         hero.pose = 'carry';
         holder.play('receive', true);
-        var held = (seedModel.metres || 0.3) * holder.perMetre();
+        // Held perhaps smaller than it stands (extras.sostener.escala), and the arms out before it flies: the gesture
+        // starts 0.3 s before the flight, so that the hands are there when it comes.
+        var held = (seedModel.metres || 0.3) * holder.perMetre() *
+          (Number((((seedModel.extras || {}).sostener) || {}).escala) || 1);
         var hands = holder.hands();
         // Its ground stays just in front of the hero's feet and the height of the hands goes in its lift: what is in
         // front is what stands lower on the screen, so a seed at the height of the hands went behind the body.
         var front = hero.y + 6;
         S.tweens.add({targets: fig, x: hands.x, y: front, lift: hands.y + held * 0.45 - front,
-          duration: clip('receive', 'catch', 1) * 1000,
+          duration: clip('receive', 'catch', 1) * 1000, delay: 300,
           ease: 'Sine.easeOut', onUpdate: function(tw) {
             seedModel.tall = rest + (held - rest) * tw.progress;
           }, onComplete: function() {
@@ -1975,7 +2394,9 @@
                 say(pair[0], pair[1]);
               }
             };
-            tell((carry || [])[0]);
+            if (!how.autoPlace) {
+              tell((carry || [])[0]);
+            }
             // The guide, by steps: the hand on the nest after a while, then the line in other words.
             var pointing = setTimeout(function() {
               if (S && S.waitNest && S.handAt) {
@@ -2027,6 +2448,14 @@
                 }, clip('place', 'release', 1.35) * 1000);
               });
             };
+            if (how.autoPlace) {
+              // The hero catches it and leaves it in the nest by themself (the acorn of the Claro): no touch asked.
+              setTimeout(function() {
+                if (S && S.onTouchAt) {
+                  S.onTouchAt(home.x, home.y);
+                }
+              }, moment.still ? 0 : 500);
+            }
           }});
       };
 
@@ -2059,8 +2488,78 @@
        * @param {Object} run
        * @param {Function} go
        */
+      /**
+       * The shoot of the Nest planted on the bank of the stream, before its game: the spot shines with a hand on it;
+       * touched (or anywhere near), the hero walks there, bends to leave it, and the shoot is in the ground.
+       *
+       * @param {Object} how plant: {at: [x, y], picture, say: [who, text] (the second form)}.
+       * @param {Function} done
+       */
+      var plant = function(how, done) {
+        var p = how.plant;
+        var at = point(p.at || [470, 700]);
+        var glow = S.add.ellipse(at.x, at.y - 6, 120, 44, 0xffd27a, 0.4).setDepth(at.y - 1);
+        var shine = moment.still ? null : S.tweens.add({targets: glow, alpha: 0.12, duration: 900, yoyo: true, repeat: -1});
+        var pointing = setTimeout(function() {
+          if (S && S.handAt) {
+            S.handAt(at.x, at.y - 20, 4500);
+          }
+        }, 1200);
+        var again = setTimeout(function() {
+          if (p.say) {
+            say(p.say[0] === 'heroe' ? 'hero' : p.say[0], p.say[1]);
+          }
+        }, 16000);
+        S.waitNest = at;
+        // The spot in sight on a narrow screen too: the camera looks at it, not at the hero, until it is planted.
+        S.camFocus = {x: at.x, y: at.y - 160};
+        state.phase = 'explore';
+        S.onTouchAt = function(x, y) {
+          if (Math.hypot(x - at.x, (y - at.y) * 1.6) > 160) {
+            return;
+          }
+          clearTimeout(pointing);
+          clearTimeout(again);
+          S.onTouchAt = null;
+          S.waitNest = null;
+          S.camFocus = null;
+          state.phase = 'busy';
+          if (shine) {
+            shine.stop();
+          }
+          glow.destroy();
+          S.walkTo(P.onGround(place, at.x + 70, at.y + 30), function() {
+            S.hero.facing = -1;
+            var bent = S.hero.puppet && S.hero.puppet.play && S.hero.puppet.play('place', true);
+            setTimeout(function() {
+              if (S.textures.exists('plant.shoot')) {
+                var shoot = S.add.image(at.x, at.y, 'plant.shoot').setOrigin(0.5, 0.95).setDepth(at.y);
+                shoot.setScale(64 / (shoot.height || 64));
+                if (!moment.still) {
+                  shoot.setScale(0.01);
+                  S.tweens.add({targets: shoot, scale: 64 / (shoot.height || 64), duration: 500, ease: 'Back.easeOut'});
+                }
+              }
+              // Where the painting already has its shoot, the shoot planted is that one: a sparkle over it.
+              S.sparks.explode(moment.still ? 4 : 12, at.x, at.y - 24);
+              sound('plant', 'tap');
+              S.planted = true;
+              setTimeout(done, moment.still ? 0 : 700);
+            }, moment.still || !bent ? 0 : 1200);
+          });
+        };
+      };
+
       var oak = function(id, n, how, run, go) {
         state.phase = 'busy';
+        // Before the game, the shoot of the acorn is planted on the bank: a hand on the spot; touched, the hero goes
+        // and plants it; «Plántala aquí» if nothing is touched for a while.
+        if (how.plant && !S.planted) {
+          plant(how, function() {
+            oak(id, n, how, run, go);
+          });
+          return;
+        }
         // What who lives here says before the game, when its stone is touched (the invitation to the slope).
         if (how.say && !how.said) {
           how.said = true;
@@ -3144,9 +3643,459 @@
        * @param {Object} run
        * @param {Function} go
        */
+      /**
+       * The duel of proofs (a duel with `proof`, on the other bank of the stream): the Embrollo sits on the post of the
+       * lantern, wrapped in three of its threads, and says a lie; one thread crawls to the glass of the lantern in six
+       * seconds, by five pulls, like a caterpillar. The student touches the proof of the place that gives it the lie (the
+       * moss on the bare rock, the pot under its wool, the stake on the other bank): the thread goes back like a whip and
+       * hits it, and one of the three comes off the lantern. The proof of another lie only trembles; the sack, or the
+       * thread that gets there, ties a knot (a layer of wool on the lantern). Every lie given the lie wins; as many knots
+       * as `lose` loses, and the lantern lights all the same. Each try goes as {n, claim, touch}, the thread that gets
+       * there as {n, claim, late}; the server plays it again. With less movement the thread waits half way.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var proof = function(id, n, how, run, go) {
+        var rematch = !!n.of;
+        var base = rematch ? sc.nodes[n.of] : n;
+        var lines = n.say || {};
+        var claims = base.claims || [];
+        var decoy = base.decoy || '';
+        var page = S.proofPage || (S.proofPage = {cut: {}, knots: 0, order: null});
+        var lose = rematch ? Infinity : base.lose || 2;
+        var tied = 0;
+        var lay = how.layers || {};
+        var route = (how.thread || {}).route || [];
+        var hit = point((how.thread || {}).hit || [1176, 186]);
+        var timers = [];
+        var later = function(fn, ms) {
+          timers.push(setTimeout(fn, moment.still ? 0 : ms));
+        };
+        var speak = function(pair, end) {
+          if (pair && Array.isArray(pair[0])) {
+            var rest = pair.slice(1);
+            speak(pair[0], function() {
+              speak(rest.length ? rest : null, end);
+            });
+            return;
+          }
+          if (!pair || !pair[1]) {
+            if (end) {
+              end();
+            }
+            return;
+          }
+          say(pair[0] === 'heroe' ? 'hero' : pair[0], pair[1], end);
+        };
+        // The layers of the bank, whole over the painting at (0, 0): the threads, the cover of the pot, the knots.
+        var layer = function(key, depth) {
+          if (!key || !S.textures.exists(key)) {
+            return null;
+          }
+          var im = S.add.image(0, 0, key).setOrigin(0, 0).setDepth(depth);
+          im.setDisplaySize(W, H);
+          return im;
+        };
+        S.proofLayers = S.proofLayers || {};
+        var L = S.proofLayers;
+        if (!L.threads) {
+          L.threads = (lay.threads || []).map(function(key) {
+            return layer(key, 6);
+          });
+          L.cover = layer(lay.cover, 7);
+          L.moss = layer(lay.moss, 5);
+          if (L.moss) {
+            L.moss.setAlpha(0.001);
+          }
+          L.knots = [];
+        }
+        var cutCount = function() {
+          return Object.keys(page.cut).length;
+        };
+        // The threads still on the lantern: they go in the order 1, 2, 3, whatever the proof.
+        var showThreads = function() {
+          L.threads.forEach(function(im, i) {
+            if (im) {
+              im.setVisible(i >= cutCount());
+            }
+          });
+        };
+        showThreads();
+        var knotOn = function() {
+          var key = (lay.knots || [])[page.knots - 1];
+          var im = layer(key, 8);
+          if (im) {
+            im.setAlpha(0);
+            S.tweens.add({targets: im, alpha: 1, duration: moment.still ? 0 : 300});
+            L.knots.push(im);
+          }
+          sound('knot', 'wrong');
+        };
+        // The Embrollo, sat on the post of the lantern.
+        var emb = S.figures && S.figures.embrollo;
+        var at = point(how.embrollo || [1212, 260]);
+        // Its feet stand on the ground at the foot of the post and it is lifted to the top: up the screen the place makes
+        // everything smaller (farther), and on the post it would be a speck.
+        var foot = point(how.embrolloFoot || [at.x, 600]);
+        if (!emb && S.embrolloRig) {
+          var puppet = T.puppet.make(S, 'puppet.embrollo', moment.still);
+          if (puppet) {
+            emb = {x: at.x, y: foot.y, sprite: puppet.container, puppet: puppet, shadow: S.add.ellipse(0, 0, 10, 10, 0x0b1a10,
+              0), base: (how.embrolloTall || 150) / (puppet.container.height || 896), walk: 0, moving: false, facing: -1,
+              lift: at.y - foot.y, tilt: 0, pose: null};
+            S.figures = S.figures || {};
+            S.figures.embrollo = emb;
+            // A model is as tall as it is given (its own metres would make a ball of wool a speck).
+            if (T.model && T.model.is(puppet)) {
+              puppet.tall = how.embrolloTall || 150;
+              emb.base = 1;
+            }
+            puppet.play('idle', true);
+          }
+        }
+        if (!emb && S.textures.exists('figure.embrollo')) {
+          var sprite = S.add.image(at.x, at.y, 'figure.embrollo').setOrigin(0.5, 0.92).setDepth(at.y + 20);
+          sprite.setScale((how.embrolloTall || 150) / (sprite.height || 150));
+          emb = {x: at.x, y: at.y, sprite: sprite, base: sprite.scale};
+          S.figures = S.figures || {};
+          S.figures.embrollo = emb;
+        }
+        var gesture = function(name, loop) {
+          return !!(emb && emb.puppet && emb.puppet.play && emb.puppet.play(name, loop));
+        };
+        // The thread that crawls: a rope with the wool of the bank, from under the Embrollo to the glass.
+        var lengths = [0];
+        for (var i = 1; i < route.length; i++) {
+          lengths.push(lengths[i - 1] + Math.hypot(route[i][0] - route[i - 1][0], route[i][1] - route[i - 1][1]));
+        }
+        var total = lengths[lengths.length - 1] || 1;
+        var along = function(s) {
+          var pts = [{x: route[0][0], y: route[0][1]}];
+          for (var j = 1; j < route.length; j++) {
+            if (lengths[j] <= s) {
+              pts.push({x: route[j][0], y: route[j][1]});
+            } else {
+              var k = (s - lengths[j - 1]) / ((lengths[j] - lengths[j - 1]) || 1);
+              pts.push({x: route[j - 1][0] + (route[j][0] - route[j - 1][0]) * k,
+                y: route[j - 1][1] + (route[j][1] - route[j - 1][1]) * k});
+              break;
+            }
+          }
+          return pts;
+        };
+        var thick = 28 / 64;
+        var rope = null;
+        var draw = function(pts) {
+          if (!S.add.rope || !S.textures.exists('tex.hilo.lana') || pts.length < 2) {
+            return;
+          }
+          var local = pts.map(function(p) {
+            return {x: p.x / thick, y: p.y / thick};
+          });
+          if (!rope) {
+            rope = S.add.rope(0, 0, 'tex.hilo.lana', null, local, true).setScale(thick).setDepth(at.y - 5);
+          } else {
+            rope.setPoints(local);
+          }
+        };
+        var drop = function() {
+          if (rope) {
+            rope.destroy();
+            rope = null;
+          }
+        };
+        var claim = null;
+        var crawl = null;
+        var head = 0;
+        var crawlFrom = function() {
+          head = 0;
+          var prog = {x: 0};
+          // Five pulls in six seconds; with less movement, it stops half way and waits.
+          crawl = S.tweens.add({targets: prog, x: moment.still ? 0.6 : 1, duration: moment.still ? 1 : 6000,
+            ease: 'Linear', onUpdate: function() {
+              var x = prog.x;
+              head = total * Math.min(1, x + 0.7 * Math.sin(10 * Math.PI * x) / (10 * Math.PI));
+              draw(along(head));
+            }, onComplete: function() {
+              crawl = null;
+              if (!moment.still && claim && state.phase === 'explore') {
+                late();
+              }
+            }});
+        };
+        var stopCrawl = function() {
+          if (crawl) {
+            crawl.stop();
+            crawl = null;
+          }
+        };
+        // Right: the thread goes back like a whip, up in an arc to its face; sparks, and a band of it comes off.
+        var whip = function(then) {
+          stopCrawl();
+          var from = along(head);
+          var tip = from[from.length - 1];
+          var ctl = {x: 1095, y: 150};
+          var prog = {k: 0};
+          S.tweens.add({targets: prog, k: 1, duration: moment.still ? 1 : 360, ease: 'Linear', onUpdate: function() {
+            var k = Math.pow(prog.k, 1.7);
+            var pts = from.slice(0, Math.max(2, from.length - 1));
+            for (var q2 = 1; q2 <= 6; q2++) {
+              var u = k * q2 / 6;
+              pts.push({x: (1 - u) * (1 - u) * tip.x + 2 * (1 - u) * u * ctl.x + u * u * hit.x,
+                y: (1 - u) * (1 - u) * tip.y + 2 * (1 - u) * u * ctl.y + u * u * hit.y});
+            }
+            if (rope && prog.k > 0.5) {
+              rope.setDepth(foot.y + 40);
+            }
+            draw(pts);
+          }, onComplete: function() {
+            S.sparks.explode(moment.still ? 4 : 16, hit.x, hit.y);
+            sound('whip', 'tap');
+            gesture('lose.' + Math.min(5, 2 * cutCount() - 1));
+            later(function() {
+              drop();
+              then();
+            }, 140);
+          }});
+        };
+        var zones = how.zones || {};
+        var zoneAt = function(x, y) {
+          var best = null;
+          var bd = Infinity;
+          Object.keys(zones).forEach(function(k) {
+            var z = zones[k];
+            var d = Math.hypot(x - z[0], y - z[1]);
+            if (d < Math.max(60, z[2] || 70) && d < bd) {
+              bd = d;
+              best = k;
+            }
+          });
+          return best;
+        };
+        // What the world shows of each proof, the first time it is the right one.
+        var shows = {
+          moss: function() {
+            if (L.moss) {
+              S.tweens.add({targets: L.moss, alpha: 1, duration: moment.still ? 0 : 400, yoyo: true, hold: 1200});
+            }
+            (how.puffs || []).forEach(function(p) {
+              S.sparks.explode(6, p[0], p[1]);
+            });
+          },
+          cover: function() {
+            if (L.cover) {
+              S.tweens.add({targets: L.cover, y: -140, alpha: 0, duration: moment.still ? 0 : 700, ease: 'Back.easeIn'});
+            }
+          },
+          stake: function() {
+            var z = zones[how.stake || 'estaca'];
+            var cam = S.cameras.main;
+            if (!z || moment.still) {
+              return;
+            }
+            var was = cam.zoom;
+            S.camFocus = {x: z[0], y: z[1] - 40};
+            cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
+            later(function() {
+              S.camFocus = frame();
+              cam.zoomTo(was, 700, 'Sine.easeInOut');
+            }, 2200);
+          }
+        };
+        // Where the camera looks during the duel: the middle, or as far left as a narrow screen needs to show the proofs.
+        var frame = function() {
+          var view = S.cameras.main.worldView.width || W;
+          var left = Math.min.apply(null, Object.keys(zones).map(function(k) {
+            return zones[k][0] - (zones[k][2] || 70) - 70;
+          }));
+          return {x: view < W - 2 ? Math.min(W / 2, Math.max(view / 2, left + view / 2)) : W / 2, y: H / 2};
+        };
+        var trembled = function(k) {
+          var z = zones[k];
+          if (z) {
+            S.sparks.explode(4, z[0], z[1]);
+          }
+          sound('wrong', 'tap');
+        };
+        var nextClaim = function() {
+          if (cutCount() >= claims.length) {
+            finish(true);
+            return;
+          }
+          if (!page.order) {
+            page.order = claims.map(function(c) {
+              return c.id;
+            });
+            for (var a = page.order.length - 1; a > 0; a--) {
+              var b = Math.floor(Math.random() * (a + 1));
+              var tmp = page.order[a];
+              page.order[a] = page.order[b];
+              page.order[b] = tmp;
+            }
+          }
+          var cid = page.order.filter(function(c) {
+            return !page.cut[c];
+          })[0];
+          claim = claims.filter(function(c) {
+            return c.id === cid;
+          })[0];
+          state.phase = 'busy';
+          gesture('laugh');
+          speak(claim.say, function() {
+            state.phase = 'explore';
+            crawlFrom();
+            if (rematch && S.pet) {
+              // In the rematch the creature leaves a trail of scent to the right proof.
+              var z = zones[claim.proof];
+              if (z) {
+                S.pet.mode = 'still';
+                stroll(S.pet, point([z[0] - 50, Math.max(z[1] + 40, 640)]), 1, function() {
+                  S.handAt(z[0], z[1], 3000);
+                });
+              }
+            }
+          });
+        };
+        var late = function() {
+          if (!claim) {
+            return;
+          }
+          run.events.push({n: id, claim: claim.id, touch: '', late: 1});
+          tie();
+        };
+        var tie = function() {
+          stopCrawl();
+          drop();
+          state.phase = 'busy';
+          if (rematch) {
+            // In the rematch it only laughs, and crawls again.
+            gesture('laugh');
+            later(function() {
+              state.phase = 'explore';
+              crawlFrom();
+            }, 900);
+            return;
+          }
+          tied++;
+          page.knots++;
+          knotOn();
+          speak(lines.knot, function() {
+            if (tied >= lose) {
+              finish(false);
+            } else {
+              state.phase = 'explore';
+              crawlFrom();
+            }
+          });
+        };
+        S.onTouchAt = function(x, y) {
+          if (state.phase !== 'explore' || !claim) {
+            return;
+          }
+          var k = zoneAt(x, y);
+          if (!k) {
+            return;
+          }
+          S.last = S.time.now;
+          if (k === claim.proof) {
+            state.phase = 'busy';
+            run.events.push({n: id, claim: claim.id, touch: k});
+            page.cut[claim.id] = true;
+            var first = cutCount() === 1;
+            var what = (claims.filter(function(c) {
+              return c.id === claim.id;
+            })[0] || {}).shows;
+            whip(function() {
+              showThreads();
+              goal(how.goal, claims.map(function(c) {
+                return !!page.cut[c.id];
+              }));
+              if (shows[what]) {
+                shows[what]();
+              }
+              S.cheer(false);
+              speak(first ? lines.hit : lines.hit_again, function() {
+                later(nextClaim, 600);
+              });
+            });
+            return;
+          }
+          if (k === decoy) {
+            run.events.push({n: id, claim: claim.id, touch: k});
+            tie();
+            return;
+          }
+          run.events.push({n: id, claim: claim.id, touch: k});
+          trembled(k);
+        };
+        var finish = function(won) {
+          stopCrawl();
+          drop();
+          state.phase = 'busy';
+          S.onTouchAt = null;
+          S.mode = null;
+          S.camFocus = null;
+          timers.forEach(clearTimeout);
+          var done = function(next) {
+            moment.layer.classList.remove('decir-arriba');
+            go(next);
+          };
+          if (S.pet) {
+            S.pet.mode = 'follow';
+          }
+          var knots = won && rematch ? 0 : page.knots;
+          S.tally = {text: t('app_adventure_tally_proof', {lies: cutCount(), knots: knots ? t(knots === 1 ?
+            'app_adventure_tally_knot' : 'app_adventure_tally_knots', knots) : t('app_adventure_tally_noknots')}),
+          dots: cutCount(), knot: knots > 0};
+          if (won) {
+            if (T.fx && T.fx.confetti) {
+              T.fx.confetti();
+            }
+            if (won && rematch) {
+              L.knots.forEach(function(im) {
+                S.tweens.add({targets: im, alpha: 0, duration: 500});
+              });
+            }
+            if (emb) {
+              gesture('flee', true);
+              S.tweens.add({targets: emb, x: -200, y: emb.y + 80, duration: moment.still ? 1 : 1800, ease: 'Cubic.easeIn'});
+            }
+            S.cheer(true);
+            speak(lines.won, function() {
+              done(n.won || n.next);
+            });
+          } else {
+            gesture('laugh');
+            speak(lines.lost, function() {
+              done(n.lost || n.next);
+            });
+          }
+        };
+        S.mode = {kind: 'proof'};
+        // The bank in sight, not the hero, and on a narrow screen its left part: the three proofs (the moss on its rock,
+        // the pot, the stake on the other bank) and the lantern are all there; what is said goes up.
+        S.camFocus = frame();
+        moment.layer.classList.add('decir-arriba');
+        state.phase = 'busy';
+        goal(how.goal, claims.map(function(c) {
+          return !!page.cut[c.id];
+        }));
+        speak(lines.start, function() {
+          later(nextClaim, 300);
+        });
+      };
+
       var duel = function(id, n, how, run, go) {
         var rematch = !!n.of;
         var base = rematch ? sc.nodes[n.of] : n;
+        if (base.proof) {
+          proof(id, n, how, run, go);
+          return;
+        }
         var lines = n.say || {};
         var all = (base.lines || []).slice();
         var lies = all.filter(function(l) {
@@ -3727,6 +4676,14 @@
                     }
                   });
                 }
+                // Other pictures a play asks for by key (the nest of the energy: its layers, the leaf that pours, the
+                // blanket of leaves; the bank of the duel of proofs: its threads, knots and the pot): texture => art key.
+                Object.keys(how.load || {}).forEach(function(key) {
+                  var pic = T.artUrl([].concat(how.load[key]));
+                  if (pic && !L.textures.exists(key)) {
+                    L.load.image(key, pic);
+                  }
+                });
                 // Who hides in a search comes out at the end.
                 if (node.type === 'hunt' && node.answer) {
                   var found = T.artUrl([].concat(node.art || [], 'being.' + node.answer));
@@ -3739,11 +4696,19 @@
               var nests = Object.keys(q.nodes).some(function(nid) {
                 return q.nodes[nid].play === 'nest';
               });
-              if (nests && T.artUrl(['creature.seed'])) {
-                L.load.image('seed', T.artUrl(['creature.seed']));
+              // Which seed: the one of the sample, or another the nest names (the acorn of the Claro).
+              var seedId = 'creature.seed';
+              Object.keys(q.nodes).forEach(function(nid) {
+                if (q.nodes[nid].play === 'nest' && q.nodes[nid].seedModel) {
+                  seedId = q.nodes[nid].seedModel;
+                }
+              });
+              var seedPic = T.artUrl([seedId, 'creature.seed']);
+              if (nests && seedPic) {
+                L.load.image('seed', seedPic);
               }
               // The seed in live 3D, where the packs bring it: it beats, shivers, leans and opens.
-              var seedRig = nests && T.puppet ? T.puppet.find('creature.seed', 'creature') : null;
+              var seedRig = nests && T.puppet ? T.puppet.find(seedId, 'creature') : null;
               L.seedRig = seedRig;
               if (seedRig) {
                 T.puppet.load(L, 'puppet.seed', seedRig);
@@ -4771,7 +5736,7 @@
           if (state.phase !== 'explore' || !S.mode) {
             // A thing touched while something is said or done, in a game of the place, is kept a moment and taken when
             // the place is free: a child taps the next thing while the druid is still speaking, and nothing happened.
-            if (S.mode && ['freeing', 'nest', 'hunt'].indexOf(S.mode.kind) >= 0) {
+            if (S.mode && ['freeing', 'nest', 'hunt', 'proof'].indexOf(S.mode.kind) >= 0) {
               S.pendingTouch = {x: pointer.worldX, y: pointer.worldY, at: Date.now()};
             }
             return;
@@ -4787,7 +5752,7 @@
             return;
           }
           // Where the place itself is touched (the trails of someone hiding), the play says what was touched.
-          if (S.onTouchAt && S.mode.kind === 'hunt') {
+          if (S.onTouchAt && (S.mode.kind === 'hunt' || S.mode.kind === 'proof')) {
             S.onTouchAt(x, y);
             return;
           }
@@ -4829,7 +5794,7 @@
           var hit = S.beingAt(pt.x, pt.y);
           if (S.onPress && S.mode.kind === 'freeing' && hit) {
             S.onPress(pt.x, pt.y, hit);
-          } else if (S.onTouchAt && S.mode.kind === 'hunt') {
+          } else if (S.onTouchAt && (S.mode.kind === 'hunt' || S.mode.kind === 'proof')) {
             S.onTouchAt(pt.x, pt.y);
           } else if (S.onTouch && S.mode.kind === 'nest' && hit) {
             S.onTouch(hit);
@@ -5015,6 +5980,11 @@
             var focus = S.press && S.press.drag ? S.press.b : S.carried || S.hero;
             var fx = S.riders && S.riders.length ? S.boat.x : focus.x;
             var fy = S.riders && S.riders.length ? S.boat.y : focus.y - 120;
+            // A play that needs the whole place in sight (the duel of proofs) says where to look.
+            if (S.camFocus) {
+              fx = S.camFocus.x;
+              fy = S.camFocus.y;
+            }
             var k = 1 - Math.exp(-4 * dt);
             S.camAt.x += (fx - S.camAt.x) * k;
             S.camAt.y += (fy - S.camAt.y) * k;

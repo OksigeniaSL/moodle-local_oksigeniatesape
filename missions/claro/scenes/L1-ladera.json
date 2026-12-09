@@ -1,0 +1,99 @@
+{
+ "id": "L1-ladera",
+ "mission": "claro",
+ "chapter": "claro",
+ "title": "La ladera seca",
+ "quest": true,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 5,
+ "start": "roble",
+ "nodes": {
+  "roble": {
+   "type": "grow",
+   "level": "ladera",
+   "objective": "SV-01",
+   "goal": "Haz crecer el roble en la ladera, tres bellotas",
+   "say": [
+    "druida-mayor",
+    "¿Subimos a la Ladera? Allí baja el agua."
+   ],
+   "sight": "Una cuesta seca y pedregosa; el agua del suelo baja antes y el Embrollo se bebe el charco del pedrusco",
+   "next": "escalones"
+  },
+  "escalones": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "ladera.escalones"
+    }
+   ],
+   "sight": "Las raíces del roble salen como escalones que sujetan la cuesta"
+  }
+ },
+ "code": "L1-ladera",
+ "step": 0,
+ "adventure": {
+  "place": "ladera",
+  "title": "La ladera seca",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    600
+   ],
+   [
+    1440,
+    600
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   430,
+   720
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    820,
+    690
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "roble": {
+    "play": "oak",
+    "goal": "Haz crecer el roble en la ladera, tres bellotas",
+    "say": [
+     "¿Subimos a la Ladera? Allí baja el agua."
+    ]
+   },
+   "escalones": {
+    "told": true
+   }
+  }
+ }
+}
