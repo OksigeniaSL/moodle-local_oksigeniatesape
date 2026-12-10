@@ -1,0 +1,65 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The close look of the duel «El impostor» (intruder.js): the showcase at the front, its plates, the plate that jumps
+ * with its being, and what the world answers. In pixels of the painting (1440 × 810), over the canvas of the place; the
+ * lenses and the pencil are the Library's pieces (claro/lupa.js, claro/biblioteca.css). Still with less movement. */
+
+.stage-ui > .int-lienzo { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0;
+  pointer-events: none; z-index: 1; }
+.int-velo { position: absolute; inset: -400px; background: radial-gradient(ellipse at 34% 46%, rgba(8, 6, 4, .25),
+  rgba(8, 6, 4, .66) 70%); opacity: 0; transition: opacity .45s ease; }
+.int-lienzo.estrecha .int-velo { background: rgba(8, 6, 4, .6); }
+.int-lienzo.abierta .int-velo { opacity: 1; }
+
+/* The showcase: from its place in the gallery to the front (the camera that comes close). */
+.int-vitrina { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: auto;
+  transition: transform .7s cubic-bezier(.3, .9, .3, 1), opacity .35s ease, filter .35s ease;
+  filter: drop-shadow(0 24px 30px rgba(0, 0, 0, .55)); }
+.int-lienzo.cerrando .int-vitrina { opacity: 0; }
+.int-lienzo.con-alzada .int-vitrina { opacity: .38; filter: blur(1.5px) drop-shadow(0 24px 30px rgba(0, 0, 0, .55)); }
+.int-vitrina-dibujo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.int-cristal { position: absolute; pointer-events: none; }
+
+/* A plate: a button over its picture, the whole of it touched (131 × 164 of the showcase: more than 96 at the front). */
+.int-lamina { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 6px;
+  -webkit-tap-highlight-color: transparent; transition: transform .2s ease; }
+.int-lamina img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.int-lamina:focus-visible { outline: 6px dashed #fff1bd; outline-offset: 6px; }
+.int-lamina:active { transform: scale(.96); }
+.int-lamina.tiembla { animation: int-tiembla .45s ease; }
+@keyframes int-tiembla { 20% { transform: rotate(-4deg); } 45% { transform: rotate(3.5deg); } 70% { transform: rotate(-2deg); }
+  100% { transform: none; } }
+.int-lamina.alzada { visibility: hidden; }
+/* the rematch: the creature has looked closer, and the intruder shines */
+.int-lamina.brilla { animation: int-brilla 1.6s ease-in-out infinite; }
+@keyframes int-brilla { 50% { box-shadow: 0 0 0 6px #fff1bd, 0 0 34px 12px rgba(255, 233, 160, .85); } }
+.cl-lupa-boton.brilla .cl-cristal { animation: int-brilla-lente 1.6s ease-in-out infinite; border-radius: 50%; }
+@keyframes int-brilla-lente { 50% { box-shadow: 0 0 0 7px #c9a24a, 0 0 0 12px #fff1bd, 0 0 40px 16px rgba(255, 233, 160, .8); } }
+
+/* The plate that jumps: the card of the notebook, with the being moving in a square of its own. */
+.int-alzada { position: absolute; border-radius: 12px; background: #f3ead6; pointer-events: none;
+  box-shadow: 0 0 0 10px #8a5a2c, 0 0 0 13px #3a2a14, 0 26px 50px rgba(0, 0, 0, .55);
+  transform: translate(var(--dx, 0), var(--dy, 0)) scale(var(--s, .4)) rotate(-1.5deg); opacity: 0;
+  transition: transform .5s cubic-bezier(.2, 1.25, .4, 1), opacity .2s ease; }
+.int-alzada.fuera { transform: rotate(-1.5deg); opacity: 1; }
+.int-alzada.int-familia.fuera { transform: rotate(2deg); }
+.int-alzada.se-va { transform: translate(360px, -260px) scale(.2) rotate(20deg); opacity: 0;
+  transition: transform .7s ease-in, opacity .7s ease-in; }
+.int-ser { position: absolute; left: 50%; top: 50%; width: 92%; aspect-ratio: 1; transform: translate(-50%, -50%); }
+.int-alzada .int-ser { width: auto; height: 94%; }
+.int-ser img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+.int-ser img.nueva { opacity: 0; transition: opacity .25s ease; }
+.int-ser img.nueva.vista { opacity: 1; }
+/* it moves in its card while the lenses wait; it stops to answer */
+.int-alzada.fuera:not(.responde) .int-ser { animation: int-vive 1.8s ease-in-out infinite; }
+@keyframes int-vive { 50% { transform: translate(-50%, -53%) rotate(-2deg) scale(1.02); } }
+.int-alzada.responde .int-ser { animation: int-responde .5s ease-out; }
+@keyframes int-responde { 40% { transform: translate(-50%, -50%) scale(1.06); } }
+
+.int-lienzo.quieta .int-lamina, .int-lienzo.quieta .cl-lupa-boton { cursor: default; }
+
+[data-movimiento="menos"] .int-vitrina, [data-movimiento="menos"] .int-alzada, [data-movimiento="menos"] .int-velo { transition: none; }
+[data-movimiento="menos"] .int-alzada .int-ser, [data-movimiento="menos"] .int-lamina { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .int-vitrina, .int-alzada, .int-velo { transition: none; }
+  .int-alzada .int-ser, .int-lamina { animation: none !important; }
+}

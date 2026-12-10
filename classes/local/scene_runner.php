@@ -31,6 +31,8 @@ namespace local_oksigeniatesape\local;
  *   won, and before the first one, where the node has the bet, {"n": node, "bet": 0, 1 or 2} (see grow()).
  * - {"n": node, "fly": {v, level, steps, log, seed, seal, notes}} for each play of «Sin parar» in a fly node, lost or
  *   won (see fly()).
+ * - {"n": node, "shelf": {v, level, log, seed, seal, calm, notes}} for each play of «Estantes revueltos» in a shelf node,
+ *   lost or won (see shelf()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -129,6 +131,14 @@ final class scene_runner {
 
     /** @var array The plays of «Sin parar»: node => level, games (the result of each play), notes. */
     private array $flies = [];
+    /** @var array The plays of «Estantes revueltos»: node => level, games (the result of each play), notes. */
+    private array $shelves = [];
+
+    /**
+     * @var array|null What the plays of «Estantes revueltos» need from the server: loss (the plays of the big room lost
+     *     in a row before) and sealed (whether a seed with its seal was given to this student here).
+     */
+    private ?array $shelving = null;
 
     /** @var array Seeds woken: node => first (thing tried first), tried (in order), idle (things that did nothing). */
     private array $awakens = [];
@@ -234,6 +244,18 @@ final class scene_runner {
      */
     public function flying(array $loss, bool $first, callable $sealed): self {
         $this->flying = ['loss' => $loss, 'first' => $first, 'sealed' => $sealed];
+        return $this;
+    }
+
+    /**
+     * What the plays of «Estantes revueltos» need from the server, for a scene that has the game.
+     *
+     * @param int $loss Plays of the big room lost in a row before this play.
+     * @param callable $sealed fn(int $seed, string $seal): bool, whether this server gave that seed to this student here.
+     * @return self
+     */
+    public function shelving(int $loss, callable $sealed): self {
+        $this->shelving = ['loss' => $loss, 'sealed' => $sealed];
         return $this;
     }
 
@@ -434,6 +456,9 @@ final class scene_runner {
                 case 'fly':
                     $node = $this->fly($node, $n);
                     break;
+                case 'shelf':
+                    $node = $this->shelf($node, $n);
+                    break;
                 case 'ending':
                     if ($this->events) {
                         $this->fail('events left after the ending');
@@ -459,6 +484,7 @@ final class scene_runner {
                         'rescues' => $this->rescues,
                         'grows' => $this->grows,
                         'flies' => $this->flies,
+                        'shelves' => $this->shelves,
                         'awakens' => $this->awakens,
                     ];
                 default:
@@ -1025,8 +1051,14 @@ final class scene_runner {
      * wins (`won`); as many knots as `lose` loses (`lost`), and the lantern lights all the same. A rematch (`of`) keeps
      * what was given the lie, plays what is left and cannot be lost.
      *
+     * With `intruder` (El impostor, in the library): each claim is a case of three beings, one of them an intruder that
+     * is not of the family the Embrollo says. The student first picks the intruder ({"pick": being}; another being of
+     * the case only trembles), and then touches one of its two bubbles: its trait (`proof`) whips the thread back, how it
+     * moves (`lie`, the Embrollo's way) ties a knot, as the thread that arrives does.
+     *
      * @param string $node
-     * @param array $n claims (id, proof), decoy, lose (2), won, lost, of, objective.
+     * @param array $n claims (id, proof; with intruder: beings, intruder, lie), decoy, intruder, lose (2), won, lost, of,
+     *     objective.
      * @return string Next node.
      */
     private function proof(string $node, array $n): string {
@@ -1037,9 +1069,15 @@ final class scene_runner {
         }
         $base = $of !== null ? $this->scene['nodes'][$of] : $n;
         $claims = [];
+        $cases = [];
         foreach ($base['claims'] ?? [] as $claim) {
             $claims[(string) $claim['id']] = (string) $claim['proof'];
+            if (!empty($base['intruder'])) {
+                $cases[(string) $claim['id']] = ['beings' => array_map('strval', (array) ($claim['beings'] ?? [])),
+                    'intruder' => (string) ($claim['intruder'] ?? ''), 'lie' => (string) ($claim['lie'] ?? '')];
+            }
         }
+        $opened = [];
         $decoy = (string) ($base['decoy'] ?? '');
         $cut = array_fill_keys($before['touched'] ?? [], true);
         $threads = (int) ($before['threads'] ?? 0);
@@ -1057,6 +1095,30 @@ final class scene_runner {
             $claim = (string) ($event['claim'] ?? '');
             if (!isset($claims[$claim]) || isset($cut[$claim])) {
                 $this->fail('not a claim to answer in ' . $node);
+            }
+            if ($cases) {
+                // El impostor: the intruder is picked first; another being of the case only trembles.
+                if (array_key_exists('pick', $event)) {
+                    $being = (string) $event['pick'];
+                    if (!in_array($being, $cases[$claim]['beings'], true)) {
+                        $this->fail('not a being of the case in ' . $node);
+                    }
+                    if ($being === $cases[$claim]['intruder']) {
+                        $opened[$claim] = true;
+                    }
+                    continue;
+                }
+                $touch = (string) ($event['touch'] ?? '');
+                if ($touch !== '' && empty($opened[$claim])) {
+                    $this->fail('a bubble before its intruder in ' . $node);
+                }
+                if ($touch !== '' && $touch !== $claims[$claim] && $touch !== $cases[$claim]['lie']) {
+                    $this->fail('not a bubble of the intruder in ' . $node);
+                }
+                if ($touch === $cases[$claim]['lie']) {
+                    // How it moves: the Embrollo's way, a knot (as his sack in the proofs of the Claro).
+                    $event = ['claim' => $claim, 'touch' => $decoy !== '' ? $decoy : '', 'late' => 1];
+                }
             }
             $touch = (string) ($event['touch'] ?? '');
             if ($touch === $claims[$claim]) {
@@ -1299,6 +1361,62 @@ final class scene_runner {
         $this->points += 2;
         $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
         $this->flies[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
+        return (string) $n['next'];
+    }
+
+    /**
+     * «Estantes revueltos»: the student drops each being of a sack next to its kin, in a room of the library of the node
+     * (sala, sotano or atico). Each play the browser sends is played again here from its log (shelfsim), with the seed
+     * this server gave for the scene, the plays before it in the node (the k-th play has its own seed) and the help of
+     * the big room after plays lost in a row; the browser does not say who won. «Sin prisa» (calm) is the student's
+     * setting and goes with the play. The node goes on to `next` once a play is won; the plays lost before it are kept
+     * too, and so are those played again after it, to better the mark. `creaturecheers` is the client's: in the first
+     * play the creature cheers the chains instead of the druid.
+     *
+     * @param string $node
+     * @param array $n level, next, objective.
+     * @return string Next node.
+     */
+    private function shelf(string $node, array $n): string {
+        $level = (string) ($n['level'] ?? '');
+        if (!in_array($level, shelfsim::NAMES, true) || $this->shelving === null) {
+            $this->fail('no game of shelves in ' . $node);
+        }
+        $lost = $this->shelving['loss'];
+        $games = [];
+        $notes = [];
+        $won = 0;
+        while (!$won || ($this->events && ($this->events[0]['n'] ?? null) === $node)) {
+            $event = $this->take($node);
+            $play = $event['shelf'] ?? null;
+            $log = is_array($play) ? ($play['log'] ?? null) : null;
+            if (!is_string($log) || strlen($log) > shelfsim::LOGMAX || count($games) >= shelf::GAMESMAX) {
+                $this->fail('not a play of ' . $node);
+            }
+            if ((int) ($play['v'] ?? 0) !== shelfsim::V || ($play['level'] ?? '') !== $level) {
+                $this->fail('a play of another game in ' . $node);
+            }
+            $seed = (int) ($play['seed'] ?? 0);
+            if (!($this->shelving['sealed'])($seed, (string) ($play['seal'] ?? ''))) {
+                $this->fail('a seed not given in ' . $node);
+            }
+            $calm = empty($play['calm']) ? 0 : 1;
+            $ease = shelf::ease($level, $lost);
+            $result = shelfsim::replay($level, shelf::seed($seed, count($games)), $log, ['ease' => $ease, 'calm' => $calm]);
+            $games[] = $result + ['ease' => $ease, 'calm' => $calm];
+            if (isset($play['notes']) && is_array($play['notes'])) {
+                $notes = $play['notes'];
+            }
+            if ($result['won'] === 1) {
+                $won = $won ?: count($games);
+                $lost = 0;
+            } else if (!$won) {
+                $lost++;
+            }
+        }
+        $this->points += 2;
+        $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
+        $this->shelves[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
         return (string) $n['next'];
     }
 

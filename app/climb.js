@@ -369,7 +369,111 @@
    * @return {number}
    */
   function lit() {
-    return state.paid ? 1 : 0;
+    return Math.max(state.paid ? 1 : 0, (state.lanterns || []).length);
+  }
+
+  /**
+   * The Library, the second place of the path, where the mission has it (`library` of the climb, with its chapter).
+   *
+   * @return {Object|null}
+   */
+  function lib() {
+    return claro() && (state.climb || {}).library && T.library ? state.climb.library : null;
+  }
+
+  /**
+   * Whether a step is of the Library (its chapter).
+   *
+   * @param {Object} s
+   * @return {boolean}
+   */
+  function ofLibrary(s) {
+    return !!lib() && s.chapter === lib().chapter;
+  }
+
+  /**
+   * Whether the Library is open: the meadow of the Claro's second day won (its flag), or that day done.
+   *
+   * @return {boolean}
+   */
+  function libraryOpen() {
+    return !!lib() && ((state.flags || []).indexOf(lib().opens) >= 0 || secondDone());
+  }
+
+  /**
+   * Whether the child has been into the Library: its arrival and first bet, or a step of it done.
+   *
+   * @return {boolean}
+   */
+  function libraryIn() {
+    return !!lib() && ((state.marks || []).indexOf('bibbetstart') >= 0 || state.scenes.some(function(x) {
+      return ofLibrary(x) && x.done;
+    }));
+  }
+
+  /**
+   * Whether the lantern of the Library is lit.
+   *
+   * @return {boolean}
+   */
+  function libraryLit() {
+    return !!lib() && (state.lanterns || []).indexOf(lib().chapter) >= 0;
+  }
+
+  /**
+   * A step of the Library by its code.
+   *
+   * @param {string} code
+   * @return {Object|null}
+   */
+  function libraryStep(code) {
+    return state.scenes.filter(function(x) {
+      return ofLibrary(x) && x.code === code;
+    })[0] || null;
+  }
+
+  /**
+   * Into the Library (biblioteca.md, 2.1 to 2.3): the bat, the hook and the first bet, the room turned upside down; then
+   * its big room is played.
+   */
+  function enterLibrary() {
+    stopPath();
+    clearTimeout(pointing);
+    libraryBusy = true;
+    T.library.arrive(kit()).then(function() {
+      return call('get_climb');
+    }).then(function() {
+      libraryBusy = false;
+      path();
+      var room = libraryStep((lib().jumble || {}).scene || '');
+      if (room) {
+        play(room);
+      }
+    }).catch(failed);
+  }
+
+  /**
+   * The lantern of the Library (2.7 to 2.9), once its big room and its duel are done: the light and the creature that
+   * looks closer, the secrets of the room, the second bet, the postcard and the close.
+   */
+  function libraryLantern() {
+    var K = kit();
+    libraryBusy = true;
+    K.call('climb_act', {action: 'light', chapter: lib().chapter}).then(function() {
+      return T.library.lantern(K);
+    }).then(function() {
+      return T.library.betAgain(K);
+    }).then(function() {
+      T.library.postcard(K, function() {
+        libraryBusy = false;
+        path();
+        dayEnds(t('app_biblio_stay'));
+      });
+    }).catch(function(e) {
+      libraryBusy = false;
+      failed(e);
+      path();
+    });
   }
 
   /**
@@ -557,17 +661,19 @@
     v.scene.appendChild(veil);
     document.querySelector('.pl-contador').remove();
     var first = (state.climb.opening || [])[0] || {};
+    // Back with the Library open and not entered yet: the way in is the Library's (biblioteca.md, 2.1).
+    var library = libraryOpen() && !libraryIn();
     var place = document.createElement('div');
     place.className = 'pl-entrar-sitio';
-    place.innerHTML = '<button type="button" class="btn btn-main pl-entrar">' + esc(first.button || t('app_climb_enter')) +
-      '</button>';
+    place.innerHTML = '<button type="button" class="btn btn-main pl-entrar">' + esc(library ? lib().enter ||
+      t('app_climb_enter') : first.button || t('app_climb_enter')) + '</button>';
     app.appendChild(place);
     centre(v.scene, 1230);
     place.querySelector('button').onclick = function() {
       this.classList.add('pl-fuera');
       v.scene.classList.add('pl-dentro');
       enteredAt = Date.now();
-      T.fx.ambient('night', 'claro');
+      T.fx.ambient('night', library ? 'biblioteca' : 'claro');
       // The voices of the first minute, asked for now, before the short sounds of the page: on the network of a
       // classroom the first ones would come too late and not be said.
       setTimeout(function() {
@@ -589,7 +695,10 @@
       }, 50);
       setTimeout(function() {
         place.remove();
-        if (state.hero) {
+        if (library && state.hero) {
+          path();
+          enterLibrary();
+        } else if (state.hero) {
           path();
         } else if (claro()) {
           openingClaro(v);
@@ -2143,23 +2252,27 @@
       glow.className = 'pl-lugar';
       v.map.appendChild(at(glow, c.place || [445, 905]));
     }
+    // The Library's steps wait for the child to go in (through its door, the next place of the Claro).
     var now = state.scenes.filter(function(s) {
-      return !s.done && !s.quest && session(s) <= (lit() ? 2 : 1);
+      return !s.done && !s.quest && session(s) <= (lit() ? 2 : 1) && (!ofLibrary(s) || libraryIn());
     })[0] || null;
     // The quests of the place (the way up of «Hoja a hoja», and of «Sin parar») come out once its lantern is lit: each
     // one open when the steps of its session before it are done, and nobody asks to play them.
     var open = function(s) {
       var before = state.scenes.slice(0, state.scenes.indexOf(s)).filter(function(x) {
-        return session(x) === session(s);
+        return session(x) === session(s) && x.chapter === s.chapter;
       });
-      return lit() && before.every(function(x) {
+      return (ofLibrary(s) ? libraryLit() : lit()) && before.every(function(x) {
         return x.done;
       });
     };
+    var L = lib() || {};
     state.scenes.forEach(function(s) {
-      var where = (c.steps || {})[s.code];
-      // The steps of the second session come out with the lantern lit.
-      if (!where || ((s.quest || session(s) > 1) && !lit())) {
+      var where = (c.steps || {})[s.code] || (ofLibrary(s) ? (L.steps || {})[s.code] : null);
+      // The steps of the second session come out with the lantern lit; the Library's, once the child went in, and its
+      // cellar and attic with its own lantern lit.
+      if (!where || ((s.quest || session(s) > 1) && !lit()) ||
+          (ofLibrary(s) && (!libraryIn() || (s.quest && !libraryLit())))) {
         return;
       }
       var how = s.done ? 'hecha' : s === now ? 'ahora' : s.quest && open(s) ? 'extra' : 'luego';
@@ -2171,8 +2284,10 @@
         // names on the left; a quest not open yet, with its padlock.
         var signo = /nido/.test(s.code) ? 'nido' : /arroyo/.test(s.code) ? 'arroyo' : /duelo/.test(s.code) ? 'linterna' :
           /ladera/.test(s.code) ? 'ladera' : /prado/.test(s.code) ? 'colibri' : /bosque/.test(s.code) ? 'bosque' :
-          /viento/.test(s.code) ? 'viento' : 'cumbre';
-        b = window.CL.camino.piedra(v.map, {x: where[0], y: where[1], signo: signo, nombre: (c.names || {})[s.code] || s.title,
+          /viento/.test(s.code) ? 'viento' : /estantes/.test(s.code) ? 'estantes' : /sotano/.test(s.code) ? 'sotano' :
+          /atico/.test(s.code) ? 'atico' : 'cumbre';
+        b = window.CL.camino.piedra(v.map, {x: where[0], y: where[1], signo: signo,
+          nombre: (c.names || {})[s.code] || (L.names || {})[s.code] || s.title,
           estado: how === 'extra' ?
           'ahora' : s.quest && how === 'luego' ? 'cerrada' : how, lado: s.quest && session(s) === 1 ? 'izq' : '',
           estadoTexto: s.done ?
@@ -2223,6 +2338,11 @@
       window.CL.camino.rama(v.map, c.branch2, {dibuja: !branch2Drawn});
       branch2Drawn = true;
     }
+    if (libraryLit() && window.CL && window.CL.camino && (L.branch || []).length) {
+      // The branch of the cellar and the attic of the Library, once its lantern is lit.
+      window.CL.camino.rama(v.map, L.branch, {dibuja: !branch3Drawn});
+      branch3Drawn = true;
+    }
     if (lit()) {
       // The camp: in the Claro of the energy it comes with the second session, where its gems are shown.
       if (!claro() || state.climb.camp) {
@@ -2236,12 +2356,24 @@
       var opened = claro() && secondDone() && state.scenes.some(function(x) {
         return session(x) > 1;
       });
-      var next = mark(v.map, 'pl-siguiente' + (opened ? ' abierta' : ''), c.next || [1075, 735], t('app_climb_next'));
+      // With the Library lit, the next place is the third one, asleep: it does not open today.
+      var further = libraryLit() && L.next;
+      var next = mark(v.map, 'pl-siguiente' + (opened && !further ? ' abierta' : ''), further ? L.next.at : c.next ||
+        [1075, 735], t('app_climb_next'));
       next.onclick = function() {
         // The measure that decides: touched with nobody asking, and after how many seconds.
         if (invitedAt) {
-          note('next', Math.round((Date.now() - invitedAt) / 1000));
+          note(further ? 'bibnext' : 'next', Math.round((Date.now() - invitedAt) / 1000));
           note('mute', T.fx.muted && T.fx.muted() ? 'yes' : 'no');
+        }
+        if (further) {
+          chain((L.next.touch || {}).say);
+          return;
+        }
+        // The door of the Library, open: in, the first time.
+        if (opened && libraryOpen() && !libraryIn()) {
+          enterLibrary();
+          return;
         }
         chain(((state.climb.next || {})[opened ? 'open' : 'touch'] || ((state.climb.next || {}).touch) || {}).say);
       };
@@ -2249,7 +2381,7 @@
     awake(v);
     // Back from the first scene, once: what to do on the path, and in other words if no stone is touched.
     var said = (state.climb.valley || {}).say || [];
-    if (now && !pathSaid && said.length && state.scenes.some(function(x) {
+    if (now && !pathSaid && !libraryBusy && said.length && state.scenes.some(function(x) {
       return x.done;
     })) {
       pathSaid = true;
@@ -2268,6 +2400,12 @@
         lantern(v);
       }
     }
+    // The Library's big room and its duel done: its lantern lights.
+    if (libraryIn() && !libraryLit() && !state.scenes.some(function(x) {
+      return ofLibrary(x) && !x.done && !x.quest;
+    })) {
+      libraryLantern();
+    }
   }
 
   /** @var {number} The hand that points at the stone of now, if nothing is touched. */
@@ -2276,6 +2414,10 @@
   var branchDrawn = false;
   /** @var {boolean} The branch of the wood and the wind, the same. */
   var branch2Drawn = false;
+  /** @var {boolean} The branch of the cellar and the attic of the Library, the same. */
+  var branch3Drawn = false;
+  /** @var {boolean} A moment of the Library goes on (its arrival, the passage, its lantern): the path keeps quiet. */
+  var libraryBusy = false;
 
   /**
    * The session of a step of the place: 1, or 2 for those that come out once its lantern is lit (`session` of the scene).
@@ -2379,8 +2521,18 @@
           var crest = /cumbre/.test(s.code) && claro() && state.scenes.some(function(x) {
             return x.code === s.code && x.done;
           });
+          var room = ofLibrary(s) && s.code === ((lib() || {}).jumble || {}).scene;
+          var duel = libraryStep(((lib() || {}).passage || {}).scene || '');
+          var through = room && libraryStep(s.code).done && duel && !duel.done;
+          libraryBusy = libraryBusy || through;
           path();
-          if (crest) {
+          if (through) {
+            // Won the big room, through the arch, without words, to the duel.
+            T.library.passage(kit()).then(function() {
+              libraryBusy = false;
+              play(duel);
+            });
+          } else if (crest) {
             lookout();
           } else if (claro() && session(s) > 1 && secondDone() && (state.marks || []).indexOf('surprise2') < 0 &&
               state.climb.postcard2) {
@@ -2461,11 +2613,12 @@
    *
    * @return {Promise}
    */
-  function gems() {
-    var says = state.climb.gems || {};
+  function gems(place) {
+    var says = place ? {} : state.climb.gems || {};
+    // Of a place (the Library): its own steps and its lantern; else all of them, with the first lantern.
     var from = state.scenes.reduce(function(n, s) {
-      return n + s.gems;
-    }, 0) + (state.paid ? (says.from || {}).lantern || 0 : 0);
+      return n + (!place || s.chapter === place.chapter ? s.gems : 0);
+    }, 0) + ((place ? libraryLit() : state.paid) ? ((state.climb.gems || {}).from || {}).lantern || 0 : 0);
     var bag = document.createElement('div');
     bag.className = 'pl-bolsa-dia';
     bag.setAttribute('role', 'status');
@@ -3134,7 +3287,7 @@
    * The day closes, back on the path after the next place: the druid says so, and the way back to the course is
    * offered big, or staying in the clearing (to go back to the camp, undo a knot or play a step again).
    */
-  function dayEnds() {
+  function dayEnds(stay) {
     var close = ((state.climb.next || {}).close || {}).say;
     if (!close && !claro()) {
       return;
@@ -3147,7 +3300,7 @@
     card.setAttribute('aria-label', (close[0] || [])[1] || '');
     card.innerHTML = '<p>' + esc((close[0] || [])[1] || '') + '</p><div class="pl-fin-botones"><a class="btn btn-main" href="' +
       esc(cfg.courseurl) + '">' + T.icon('exit') + '<span>' + esc(t(home ? 'app_exit_my' : 'app_exit')) + '</span></a>' +
-      '<button type="button" class="btn btn-soft" data-quedar>' + esc(t('app_climb_stay')) + '</button></div>';
+      '<button type="button" class="btn btn-soft" data-quedar>' + esc(stay || t('app_climb_stay')) + '</button></div>';
     chain(close).then(function() {
       document.body.appendChild(card);
       card.querySelector('.btn-main').focus();
@@ -3157,8 +3310,30 @@
     });
   }
 
+  /**
+   * What the moments of another place of the path take from the climb (app/library.js, the Library): its pieces of the
+   * page, the voices and what is noted, called each time so that they read the page as it is.
+   *
+   * @return {Object}
+   */
+  function kit() {
+    return {
+      app: app,
+      // The state as it is when it is read (a call to the server replaces it).
+      get state() {
+        return state;
+      },
+      still: still, hand: HAND, say: say, chain: chain, nudge: nudge, wait: wait, note: note, call: call,
+      subtitle: subtitle, paintingBox: paintingBox, inBox: inBox, figure: figure, pencil: pencil, counter: counter,
+      gems: function() {
+        return gems(lib());
+      },
+      failed: failed, heroPicture: heroPicture, lit: lit, entered: enteredAt
+    };
+  }
+
   // For the tests of the browser.
-  T.climb = {state: function() {
+  T.climb = {kit: kit, state: function() {
     return state;
   }, path: function() {
     path();

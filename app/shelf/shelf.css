@@ -1,0 +1,321 @@
+/* «Estantes revueltos» (app/shelf/game.js): the page apart's frame and its interface (9-12-2026), every rule under
+   .tesape-shelf, the layer of the game over the moment of its place. The canvas is the engine of the place, which the
+   game sizes and puts under the frame (as «Hoja a hoja» does).
+   @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+   @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later */
+.tesape-shelf { position: absolute; inset: 0; z-index: 5; overflow: hidden; touch-action: none; user-select: none;
+  -webkit-user-select: none; }
+.stage-layer.shelf-on .stage-ui { display: none; }
+.stage-layer.shelf-on .stage-world { position: absolute; }
+.stage-layer.shelf-on .stage-world canvas.model-layer { visibility: hidden; }
+/* «Estantes revueltos», the page apart: the scene is 1440 × 810 and the page scales it whole (--k). */
+.tesape-shelf [hidden] { display: none !important; }
+.tesape-shelf { font-family: var(--f-text); color: #f6ead2; pointer-events: none; }
+.tesape-shelf .es-escena,
+.tesape-shelf .es-escena button { color: #f6ead2; }
+.tesape-shelf .es-escena .btn-main { color: #2b1a00; }
+.tesape-shelf #sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.tesape-shelf #marco { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; overflow: hidden; pointer-events: none; }
+.tesape-shelf .es-escena { position: absolute; left: 0; top: 0; width: 1440px; height: 810px; transform-origin: 0 0; }
+.tesape-shelf .es-escena { pointer-events: none; }
+.tesape-shelf .es-escena button,
+.tesape-shelf .es-escena .es-tarjeta,
+.tesape-shelf #panel-ajustes,
+.tesape-shelf #final,
+.tesape-shelf .es-entrada { pointer-events: auto; }
+
+.tesape-shelf .jg-esquina { position: absolute; top: 20px; font-size: 18px; background: rgba(28, 18, 10, .8); color: inherit; gap: 8px; }
+.tesape-shelf #volver { left: 20px; }
+.tesape-shelf #ajustes { right: 20px; }
+.tesape-shelf #panel-ajustes { position: absolute; right: 20px; top: 82px; display: flex; flex-direction: column; gap: 10px;
+  background: rgba(28, 18, 10, .94); padding: 16px; border-radius: 18px; z-index: 8; }
+.tesape-shelf .jg-interruptor { justify-content: space-between; min-width: 260px; background: rgba(255, 255, 255, .06); color: inherit; }
+.tesape-shelf .jg-interruptor i { width: 44px; height: 24px; border-radius: 12px; background: rgba(255, 255, 255, .2); }
+.tesape-shelf .jg-interruptor[aria-pressed="true"] i { background: #3f9e4a; }
+
+.tesape-shelf #gira { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .tesape-shelf #gira { display: grid; place-items: center; position: absolute; inset: 0; background: #1a120c; pointer-events: auto; z-index: 9; }
+}
+
+/* The cards: the way in and the end. */
+.tesape-shelf .es-entrada { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto; z-index: 7; }
+
+.tesape-shelf #medidas { position: absolute; left: 10px; bottom: 10px; margin: 0; padding: 8px; font: 13px monospace;
+  background: rgba(0, 0, 0, .6); color: #cfe; pointer-events: none; }
+.tesape-shelf.menos * { animation: none !important; transition: none !important; }
+
+/* «Estantes revueltos», the interface (9 December 2026). Everything in pixels of the 1440 × 810 scene, which the
+   page scales whole. What is touched measures 96 scene px at least. The library's wood and brass; the druid in green,
+   the Embrollo in purple. Fonts and tokens from comun/tesape.css. Licence: GPL v3 or later. */
+
+.tesape-shelf { --es-madera: #2a1b10; --es-madera-borde: #6e4421; --es-laton: #c79a4a; --es-oro: #f3d79a; --es-papel: #f3e6c8;
+  --es-tinta: #2b1a00; --es-crema: #f6ead2; --es-vert-a: #f6d38c; --es-vert-b: #d79a3f; --es-vert-c: #a8692a;
+  --es-inv-a: #cfe8a0; --es-inv-b: #84b44f; --es-inv-c: #557d2f; --es-druida: #3f9e4a; --es-embrollo: #8a72e8; }
+
+/* ---------- The books of the room, on the wall at the left: one hollow per book; the book, when it is placed ---------- */
+.tesape-shelf .es-libros { position: absolute; left: 36px; top: 92px; width: 330px; }
+.tesape-shelf .es-libros-cabeza { display: flex; align-items: baseline; justify-content: space-between; margin: 0 4px 14px 2px; }
+.tesape-shelf .es-libros-cabeza h2 { margin: 0; font: 700 30px/1 var(--f-title); color: var(--es-oro); }
+.tesape-shelf .es-libros-van { padding: 4px 14px; border-radius: 16px; background: rgba(0, 0, 0, .3); border: 2px solid rgba(243, 215, 154, .3);
+  font: 600 20px/1.2 var(--f-text); color: rgba(246, 234, 210, .8); white-space: nowrap; }
+.tesape-shelf .es-libros-van b { font-weight: 800; color: var(--es-oro); }
+.tesape-shelf .es-libros[data-lleno] .es-libros-van { background: var(--es-oro); border-color: var(--es-oro); color: var(--es-tinta); }
+.tesape-shelf .es-libros[data-lleno] .es-libros-van b { color: var(--es-tinta); }
+
+.tesape-shelf .es-estante { --alto: 56px; display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.tesape-shelf .es-estante[data-n="8"] { --alto: 47px; gap: 8px; }
+.tesape-shelf .es-estante[data-n="10"] { --alto: 40px; gap: 6px; }
+/* every book is its drawn spine lying down (330 × 56, libros/icon.shelf.book.*), whole and smaller when the room has more */
+.tesape-shelf .es-libro { position: relative; width: calc(var(--alto) * 330 / 56); height: var(--alto); }
+.tesape-shelf .es-lomo { position: absolute; inset: 0; }
+/* the hollow: the outline of that spine, dashed, its label faint, nothing written */
+.tesape-shelf .es-hueco .es-lomo { border: 3px dashed rgba(243, 215, 154, .32); border-radius: 8px; background: rgba(0, 0, 0, .18); }
+.tesape-shelf .es-hueco .es-lomo::before { content: ""; position: absolute; left: 19%; right: 5%; top: 14%; bottom: 14%; border-radius: 4px;
+  border: 2px solid rgba(243, 215, 154, .12); }
+/* the book: the spine of its group or of its class, the name on its label and, in a seal, how many came in */
+.tesape-shelf .es-lomo-img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .35)); }
+.tesape-shelf .es-tejuelo { position: absolute; left: 24.2%; right: 9.1%; top: 16%; bottom: 16%; display: flex; align-items: center;
+  font: 700 calc(var(--alto) * .4) / 1 var(--f-title); color: var(--es-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tesape-shelf .es-cuantos + .es-tejuelo { right: calc(9.1% + var(--alto) * .7); }
+.tesape-shelf .es-cuantos { position: absolute; right: 9.1%; top: 50%; transform: translateY(-50%); box-sizing: border-box; min-width: calc(var(--alto) * .6);
+  height: calc(var(--alto) * .6); padding: 0 .3em; border-radius: calc(var(--alto) * .3); background: var(--es-tinta);
+  font: 800 calc(var(--alto) * .36) / calc(var(--alto) * .6) var(--f-text); color: var(--es-oro); text-align: center; }
+/* just placed: it slides in from the shelf and its gilt glows once */
+.tesape-shelf .es-puesto[data-recien] .es-lomo { animation: es-llega .7s cubic-bezier(.2, .9, .3, 1.2); }
+.tesape-shelf .es-puesto[data-recien]::after { content: ""; position: absolute; inset: -6px; border-radius: 16px; pointer-events: none;
+  box-shadow: 0 0 0 4px rgba(255, 215, 122, .9), 0 0 26px rgba(255, 215, 122, .8); animation: es-brillo 1.4s ease-out forwards; }
+@keyframes es-llega { 0% { transform: translateX(70px) scale(1.08); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
+@keyframes es-brillo { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- A being on its card: the same in «Después», on the hanging thread and on the shelf (--s, its side) ---------- */
+.tesape-shelf .es-pieza { --s: 82; position: relative; flex: none; width: calc(var(--s) * 1px); height: calc(var(--s) * 1px); margin: 0;
+  border-radius: calc(var(--s) * .17px); background: var(--es-papel, #f3e6c8);
+  box-shadow: 0 calc(var(--s) * .05px) 0 rgba(0, 0, 0, .28), inset 0 0 0 1.5px rgba(43, 26, 0, .14); }
+/* the being stands on its label (or on the card's foot) and fills what is left: --alto is how tall it is in its image */
+.tesape-shelf .es-pieza { --suelo: .06; --area: .89; }
+.tesape-shelf .es-pieza[data-rasgo="1"] { --suelo: .31; --area: .64; }
+.tesape-shelf .es-pieza[data-rasgo="2"] { --suelo: .49; --area: .46; }
+.tesape-shelf .es-pieza img { position: absolute; left: 50%; bottom: calc(var(--s) * var(--suelo) * 1px); height: auto; transform: translateX(-50%);
+  margin: 0; padding: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain;
+  width: min(calc(var(--s) * .98px), calc(var(--s) * var(--area) / var(--alto, .92) * 1px)); }
+/* the trait, written under the being: a dark label across the foot of its card, one or two lines, never wider than it */
+.tesape-shelf .es-rasgo { position: absolute; left: 5%; right: 5%; bottom: 5%; padding: .14em .25em .18em; border-radius: calc(var(--s) * .08px);
+  background: #4a2f17; color: #fff1cf; font: 700 calc(var(--s) * .175px)/1.05 var(--f-text); text-align: center;
+  overflow-wrap: normal; word-break: keep-all; hyphens: none; }
+/* a trait with one long word (caparazón) a little smaller, so no word is ever cut */
+.tesape-shelf .es-rasgo.es-rasgo-largo { font-size: calc(var(--s) * .15px); letter-spacing: -.01em; }
+/* the attic: no trait written; the magnifier on its corner asks to look closer, and the label appears when it does */
+.tesape-shelf .es-lupa { position: absolute; right: -14%; top: -14%; width: 50%; height: 50%; padding: 7%; border-radius: 50%;
+  background: var(--lantern, #ffc857); box-shadow: 0 0 0 3px #3a2a14, 0 4px 0 3px rgba(0, 0, 0, .3); }
+.tesape-shelf .es-lupa svg { display: block; width: 100%; height: 100%; }
+.tesape-shelf .es-pieza[data-lupa] .es-lupa { animation: es-lupa 1.6s ease-in-out infinite; }
+@keyframes es-lupa { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12) rotate(-8deg); } }
+.tesape-shelf .es-pieza[data-mirado] .es-rasgo { animation: es-aparece .5s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes es-aparece { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- «Después», at the right, under the Embrollo: the next one big, the one after smaller ---------- */
+.tesape-shelf .es-despues { position: absolute; right: 52px; top: 262px; width: 200px; display: flex; flex-direction: column; align-items: center; }
+.tesape-shelf .es-despues h2 { margin: 0 0 14px; font: 700 28px/1 var(--f-title); color: var(--es-oro); }
+.tesape-shelf .es-cola { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.tesape-shelf .es-cola .es-pieza:first-child { --s: 140; }
+.tesape-shelf .es-cola .es-pieza + .es-pieza { --s: 104; opacity: .82; }
+.tesape-shelf .es-cola-flecha { width: 34px; height: 26px; color: rgba(243, 215, 154, .55); }
+/* how many are left in the sack: the sack, the words and the number */
+.tesape-shelf .es-saco { display: flex; align-items: center; gap: 10px; margin: 22px 0 0; padding: 8px 16px 8px 10px; border-radius: 18px;
+  background: rgba(0, 0, 0, .28); border: 2px solid rgba(243, 215, 154, .25); }
+.tesape-shelf .es-saco svg { width: 40px; height: 40px; }
+.tesape-shelf .es-saco span { font: 600 17px/1.1 var(--f-text); color: rgba(246, 234, 210, .8); white-space: nowrap; }
+.tesape-shelf .es-saco b { font: 800 30px/1 var(--f-text); color: var(--es-oro); }
+
+/* ---------- Who speaks: the face, the name, the line. The druid at the foot of the books; the Embrollo under himself ---------- */
+.tesape-shelf #bocadillo,
+.tesape-shelf .es-bocadillo { position: absolute; left: 24px; bottom: 22px; right: auto; top: auto; z-index: 6; display: flex; align-items: center; gap: 14px;
+  box-sizing: border-box; width: max-content; max-width: 390px; padding: 10px 22px 12px 10px; border-radius: 40px;
+  background: rgba(20, 34, 26, .96); border: 3px solid var(--es-druida, #3f9e4a); box-shadow: 0 12px 28px rgba(0, 0, 0, .45); }
+.tesape-shelf #bocadillo > i,
+.tesape-shelf .es-bocadillo > i { flex: none; width: 64px; height: 64px; border-radius: 50%; border: 3px solid var(--es-druida, #3f9e4a);
+  background: #f1e3c5 center / cover no-repeat; }
+.tesape-shelf #bocadillo .quien,
+.tesape-shelf .es-bocadillo .quien { display: block; font: 700 16px/1.2 var(--f-text); color: #9fd8a4; }
+.tesape-shelf #bocadillo p,
+.tesape-shelf .es-bocadillo p { margin: 2px 0 0; font: 600 24px/1.25 var(--f-text); color: #f6ead2; }
+.tesape-shelf #bocadillo.embrollo,
+.tesape-shelf .es-bocadillo.embrollo { left: auto; bottom: auto; right: 20px; top: 128px; background: rgba(38, 24, 70, .97);
+  border-color: var(--es-embrollo, #8a72e8); }
+.tesape-shelf #bocadillo.embrollo > i,
+.tesape-shelf .es-bocadillo.embrollo > i { border-color: var(--es-embrollo, #8a72e8); background-color: #e8defc;
+}
+.tesape-shelf #bocadillo.embrollo .quien,
+.tesape-shelf .es-bocadillo.embrollo .quien { color: #c9b8ff; }
+/* the Embrollo's bubble points up, to him in the corner */
+.tesape-shelf #bocadillo.embrollo::before,
+.tesape-shelf .es-bocadillo.embrollo::before { content: ""; position: absolute; right: 214px; top: -15px; width: 24px; height: 24px;
+  background: inherit; border: 3px solid var(--es-embrollo, #8a72e8); border-right: 0; border-bottom: 0; transform: rotate(45deg); }
+.tesape-shelf #bocadillo:not([hidden]),
+.tesape-shelf .es-bocadillo { transform-origin: 40px 50%; animation: es-habla .25s ease-out; }
+.tesape-shelf #bocadillo.embrollo,
+.tesape-shelf .es-bocadillo.embrollo { transform-origin: 74% 0; }
+@keyframes es-habla { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- The hand that shows: its fingertip is the point; under it, two words on a label ---------- */
+.tesape-shelf #mano,
+.tesape-shelf .es-mano { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 9; }
+.tesape-shelf #mano img,
+.tesape-shelf .es-mano img { position: absolute; left: -37px; top: -11px; width: 96px; height: 96px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .45));
+  animation: es-dedo 1.6s ease-in-out infinite; }
+.tesape-shelf #mano i,
+.tesape-shelf .es-mano i { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%;
+  border: 4px solid rgba(255, 247, 224, .9); opacity: 0; animation: es-aro 1.6s ease-out infinite; }
+.tesape-shelf #mano span,
+.tesape-shelf .es-mano span { position: absolute; left: 50%; top: 96px; transform: translateX(-34%); white-space: nowrap; padding: 6px 18px 8px;
+  border-radius: 22px; background: rgba(28, 18, 10, .92); border: 2px solid rgba(243, 215, 154, .5);
+  font: 700 28px/1.1 var(--f-title); color: #fff7e0; text-shadow: none; }
+.tesape-shelf #mano span:empty,
+.tesape-shelf .es-mano span:empty { display: none; }
+@keyframes es-dedo { 0%, 100% { transform: translateY(-14px); } 15%, 55% { transform: translateY(0); } }
+@keyframes es-aro { 0%, 14% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(.6); } 55% { opacity: 0; transform: scale(1.4); } 100% { opacity: 0; } }
+
+/* ---------- The cards: the way in and the end ---------- */
+.tesape-shelf .es-velo { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(15, 9, 5, .45), rgba(15, 9, 5, .8)); }
+.tesape-shelf .es-tarjeta { position: absolute; left: 50%; top: 50%; width: 700px; transform: translate(-50%, -50%); display: flex; flex-direction: column;
+  align-items: center; gap: 20px; padding: 26px 40px 32px; border: 3px solid var(--es-laton, #c79a4a); border-radius: 32px;
+  background: rgba(42, 27, 16, .97); color: #f6ead2; font-family: var(--f-text); text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+.tesape-shelf .es-tarjeta h1 { margin: 0; font: 700 44px/1.1 var(--f-title); color: var(--es-oro, #f3d79a); }
+.tesape-shelf .es-tarjeta .btn { min-height: 96px; padding: 0 40px; gap: 12px; border-radius: 48px; font: 700 30px var(--f-title); }
+.tesape-shelf .es-tarjeta .btn svg { width: 30px; height: 30px; }
+.tesape-shelf .es-tarjeta .btn-main { padding: 0 52px; font-size: 38px; }
+.tesape-shelf .es-tarjeta .btn-main svg { width: 34px; height: 34px; }
+.tesape-shelf .es-botones { display: flex; gap: 18px; justify-content: center; }
+.tesape-shelf .es-botones .es-secundario { background: transparent; color: var(--es-oro, #f3d79a); border: 3px solid rgba(243, 215, 154, .55); }
+.tesape-shelf .es-tarjeta .btn:focus-visible,
+.tesape-shelf .es-salas button:focus-visible { outline: 5px solid #fff1bd; outline-offset: 6px; }
+
+/* the way in: three beings on a plank with their trait (all three, hair: they are relatives), the order, the rooms */
+.tesape-shelf .es-premio { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 18px; padding: 0 30px 14px; }
+.tesape-shelf .es-premio::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; border-radius: 4px;
+  background: linear-gradient(#a8723f, #6e4421); box-shadow: 0 4px 0 rgba(0, 0, 0, .35); }
+.tesape-shelf .es-premio .es-pieza { --s: 112; }
+.tesape-shelf .es-premio .es-pieza:nth-child(2) { --s: 124; }
+.tesape-shelf .es-salas { display: flex; gap: 18px; justify-content: center; margin: 0; padding: 0; list-style: none; }
+.tesape-shelf .es-salas button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; width: 192px; min-height: 196px;
+  padding: 12px 8px 14px; border: 3px solid rgba(243, 215, 154, .22); border-radius: 22px; background: rgba(255, 255, 255, .05);
+  color: inherit; font: 700 22px/1.15 var(--f-text); cursor: pointer; }
+.tesape-shelf .es-salas button > svg.es-sala { width: 160px; height: 112px; }
+.tesape-shelf .es-salas button[aria-pressed="true"] { border-color: var(--es-oro, #f3d79a); background: rgba(243, 215, 154, .14); box-shadow: 0 0 22px rgba(243, 215, 154, .3); }
+.tesape-shelf .es-salas button:disabled { cursor: default; color: rgba(246, 234, 210, .5); opacity: 1; }
+.tesape-shelf .es-salas button:disabled > svg.es-sala { filter: grayscale(1) brightness(.6); }
+.tesape-shelf .es-salas .es-candado { position: absolute; left: 50%; top: 46px; width: 46px; height: 46px; transform: translateX(-50%); }
+.tesape-shelf .es-marca { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 3px 12px; border-radius: 14px;
+  background: rgba(243, 215, 154, .16); font: 600 16px/1.25 var(--f-text); color: var(--es-oro, #f3d79a); text-align: center; }
+.tesape-shelf .es-marca-nueva { background: none; color: rgba(246, 234, 210, .62); }
+
+/* the end: the count, the datum drawn, and the buttons */
+.tesape-shelf .es-tarjeta.es-fin { gap: 18px; }
+.tesape-shelf .es-cuenta { display: flex; align-self: stretch; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.tesape-shelf .es-cuenta li { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; padding: 10px 6px 12px; border-radius: 20px;
+  background: rgba(255, 255, 255, .06); }
+.tesape-shelf .es-cuenta li:first-child { flex-grow: 1.4; }
+.tesape-shelf .es-cuenta b { display: flex; align-items: center; gap: 8px; font: 700 44px/1 var(--f-title); color: var(--es-oro, #f3d79a); white-space: nowrap; }
+.tesape-shelf .es-cuenta b svg { width: 36px; height: 36px; }
+.tesape-shelf .es-cuenta span { margin-top: 6px; font-size: 19px; font-weight: 600; }
+.tesape-shelf .es-cuenta .es-marca-fin { position: relative; background: rgba(243, 215, 154, .15); box-shadow: inset 0 0 0 2px rgba(243, 215, 154, .5); }
+.tesape-shelf .es-nueva { position: absolute; right: -8px; top: -12px; padding: 3px 10px; border-radius: 12px; background: var(--lantern, #ffc857);
+  font: 700 15px/1.2 var(--f-text); color: var(--es-tinta); transform: rotate(4deg); }
+.tesape-shelf .es-dato { position: relative; display: flex; align-items: center; justify-content: center; width: 560px; height: 196px; margin: 0; }
+.tesape-shelf .es-dato-dice { margin: -4px 0 0; font: 700 24px/1.3 var(--f-text); color: var(--es-oro, #f3d79a); }
+/* the big room: the bat goes to the mammals' book, not to the birds' */
+.tesape-shelf .es-dato-sala { gap: 0; }
+.tesape-shelf .es-dato-sala .es-pieza { --s: 128; }
+.tesape-shelf .es-dato-sala .es-flechas { width: 150px; height: 170px; }
+.tesape-shelf .es-dato-sala .es-dos { display: flex; flex-direction: column; gap: 46px; width: 250px; }
+.tesape-shelf .es-dato-sala .es-libro { --alto: 42px; }
+.tesape-shelf .es-dato-sala .es-libro.es-no-va { opacity: .55; }
+/* the cellar: a hundred animals, ninety-seven without bones */
+.tesape-shelf .es-dato-sotano { gap: 30px; }
+.tesape-shelf .es-cien { display: grid; grid-template-columns: repeat(20, 14px); gap: 5px; }
+.tesape-shelf .es-cien i { width: 14px; height: 14px; border-radius: 50%; background: var(--es-inv-b, #84b44f); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .25); }
+.tesape-shelf .es-cien i.es-hueso { background: var(--es-vert-b, #d79a3f); box-shadow: 0 0 0 3px rgba(255, 240, 190, .9); }
+.tesape-shelf .es-leyenda { display: flex; flex-direction: column; gap: 14px; margin: 0; padding: 0; list-style: none; text-align: left; }
+.tesape-shelf .es-leyenda li { display: flex; align-items: center; gap: 12px; font: 600 20px/1.2 var(--f-text); white-space: nowrap; }
+.tesape-shelf .es-leyenda b { min-width: 52px; font: 700 40px/1 var(--f-title); text-align: right; }
+.tesape-shelf .es-leyenda .es-sin b { color: var(--es-inv-a, #cfe8a0); }
+.tesape-shelf .es-leyenda .es-con b { color: var(--es-vert-a, #f6d38c); }
+/* the attic: one of every four named animals is a beetle */
+.tesape-shelf .es-dato-atico { flex-direction: column; gap: 10px; }
+.tesape-shelf .es-cuatro { display: flex; gap: 18px; }
+.tesape-shelf .es-cuatro .es-pieza { --s: 112; }
+.tesape-shelf .es-cuatro .es-pieza:not(.es-este) { opacity: .45; filter: grayscale(1); }
+.tesape-shelf .es-cuatro .es-este { box-shadow: 0 0 0 5px var(--es-oro, #f3d79a), 0 8px 0 rgba(0, 0, 0, .3); }
+.tesape-shelf .es-llave { position: relative; width: 500px; height: 22px; border: 3px solid rgba(243, 215, 154, .6); border-top: 0; border-radius: 0 0 10px 10px; }
+.tesape-shelf .es-llave span { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); padding: 0 12px; background: rgba(42, 27, 16, .97);
+  font: 700 20px/1.2 var(--f-text); color: var(--es-oro, #f3d79a); white-space: nowrap; }
+/* lost: what happened, how far it got, and «Otra» ready at once */
+.tesape-shelf .es-fin-pierde .es-cuenta { align-self: center; width: 440px; }
+
+/* By day, as in «Hoja a hoja» and «Sin parar»: the same cards on white. The game stays in its library. */
+[data-theme="day"] .tesape-shelf .es-tarjeta { background: rgba(255, 255, 255, .97); color: #13283a; border-color: #dc961c; }
+[data-theme="day"] .tesape-shelf .es-tarjeta h1,
+[data-theme="day"] .tesape-shelf .es-cuenta b,
+[data-theme="day"] .tesape-shelf .es-dato-dice,
+[data-theme="day"] .tesape-shelf .es-marca,
+[data-theme="day"] .tesape-shelf .es-llave span { color: #774900; }
+[data-theme="day"] .tesape-shelf .es-velo { background: radial-gradient(ellipse at 50% 45%, rgba(238, 244, 248, .2), rgba(219, 230, 238, .72)); }
+[data-theme="day"] .tesape-shelf .es-salas button { background: rgba(19, 40, 58, .04); border-color: rgba(119, 73, 0, .2); }
+[data-theme="day"] .tesape-shelf .es-salas button[aria-pressed="true"] { background: rgba(245, 184, 61, .16); border-color: #dc961c; box-shadow: none; }
+[data-theme="day"] .tesape-shelf .es-salas button:disabled { color: rgba(19, 40, 58, .45); }
+[data-theme="day"] .tesape-shelf .es-marca { background: rgba(220, 150, 28, .14); }
+[data-theme="day"] .tesape-shelf .es-marca-nueva { background: none; color: rgba(19, 40, 58, .6); }
+[data-theme="day"] .tesape-shelf .es-cuenta li { background: rgba(19, 40, 58, .05); }
+[data-theme="day"] .tesape-shelf .es-cuenta .es-marca-fin { background: rgba(245, 184, 61, .16); box-shadow: inset 0 0 0 2px rgba(220, 150, 28, .5); }
+[data-theme="day"] .tesape-shelf .es-botones .es-secundario { background: #fff; color: #774900; border-color: rgba(220, 150, 28, .6); }
+[data-theme="day"] .tesape-shelf .es-leyenda .es-sin b { color: var(--es-inv-c, #557d2f); }
+[data-theme="day"] .tesape-shelf .es-leyenda .es-con b { color: var(--es-vert-c, #a8692a); }
+[data-theme="day"] .tesape-shelf .es-cien i.es-hueso { box-shadow: 0 0 0 3px rgba(168, 105, 42, .45); }
+[data-theme="day"] .tesape-shelf .es-llave { border-color: rgba(119, 73, 0, .5); }
+[data-theme="day"] .tesape-shelf .es-llave span { background: #fff; }
+[data-theme="day"] .tesape-shelf .es-premio .es-pieza,
+[data-theme="day"] .tesape-shelf .es-dato .es-pieza { box-shadow: 0 5px 0 rgba(19, 40, 58, .18), inset 0 0 0 1.5px rgba(43, 26, 0, .2); }
+[data-theme="day"] .tesape-shelf .es-cuatro .es-este { box-shadow: 0 0 0 5px #f0b43c, 0 8px 0 rgba(19, 40, 58, .18); }
+
+.tesape-shelf .es-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Less movement: nothing slides, bounces or pulses; it lights up ---------- */
+.tesape-shelf.menos .es-libros *,
+.tesape-shelf.menos .es-libros *::before,
+.tesape-shelf.menos .es-libros *::after,
+.tesape-shelf.menos .es-pieza,
+.tesape-shelf.menos .es-pieza *,
+.tesape-shelf.menos .es-tarjeta *,
+.tesape-shelf.menos #bocadillo,
+.tesape-shelf.menos .es-bocadillo,
+.tesape-shelf.menos #mano *,
+.tesape-shelf.menos .es-mano *,
+.tesape-shelf[data-movimiento="menos"] .es-libros *,
+.tesape-shelf[data-movimiento="menos"] .es-libros *::before,
+.tesape-shelf[data-movimiento="menos"] .es-libros *::after,
+.tesape-shelf[data-movimiento="menos"] .es-pieza,
+.tesape-shelf[data-movimiento="menos"] .es-pieza *,
+.tesape-shelf[data-movimiento="menos"] .es-tarjeta *,
+.tesape-shelf[data-movimiento="menos"] #bocadillo,
+.tesape-shelf[data-movimiento="menos"] #mano * { animation: none !important; transition: none !important; }
+.tesape-shelf.menos .es-puesto[data-recien]::after,
+.tesape-shelf[data-movimiento="menos"] .es-puesto[data-recien]::after { opacity: 0; }
+.tesape-shelf.menos .es-puesto[data-recien] .es-lomo,
+.tesape-shelf[data-movimiento="menos"] .es-puesto[data-recien] .es-lomo {
+  box-shadow: 0 0 0 4px rgba(255, 215, 122, .9), 0 5px 0 rgba(0, 0, 0, .35); }
+@media (prefers-reduced-motion: reduce) {
+  .tesape-shelf .es-libros *,
+.tesape-shelf .es-libros *::before,
+.tesape-shelf .es-libros *::after,
+.tesape-shelf .es-pieza,
+.tesape-shelf .es-pieza *,
+.tesape-shelf .es-tarjeta *,
+.tesape-shelf #bocadillo,
+.tesape-shelf .es-bocadillo,
+.tesape-shelf #mano *,
+.tesape-shelf .es-mano * { animation: none !important; transition: none !important; }
+  .tesape-shelf .es-puesto[data-recien]::after { opacity: 0; }
+}
+
+

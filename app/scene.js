@@ -1143,6 +1143,8 @@
         growList(n);
       } else if (n.type === 'fly') {
         flyList(n);
+      } else if (n.type === 'shelf') {
+        shelfList(n);
       } else if (n.type === 'ending') {
         ending(n);
       }
@@ -1361,6 +1363,64 @@
         });
       };
       draw();
+    }
+
+    /**
+     * «Estantes revueltos» out of its place (the scene as a list): the game is played all the same, in a moment of its
+     * own (app/shelf.js); each play that ends goes as an event of the node, and the first won goes on.
+     *
+     * @param {Object} n
+     */
+    function shelfList(n) {
+      var id = run.node;
+      var box = show('<p class="scene-text">' + esc(t('app_shelf_ui_abriendo')) + '</p>');
+      var moment = null;
+      var won = false;
+      T.stage.open({
+        title: sc.title || '',
+        onleave: function(close) {
+          close();
+        },
+        onclose: function() {
+          if (!won) {
+            T.shelf.close();
+            show('<p class="scene-text">' + esc(t('app_shelf_ui_otravez')) + '</p><p><button type="button" class="btn ' +
+              'btn-main" data-shelf-again>' + esc(t('app_shelf_ui_jugar')) + '</button></p>')
+              .querySelector('[data-shelf-again]').onclick = function() {
+                shelfList(n);
+              };
+          }
+        },
+        scene: {create: function() {
+          return null;
+        }}
+      }).then(function(m) {
+        moment = m;
+        return T.shelf.open({
+          moment: m,
+          level: n.level,
+          shelf: data.shelf,
+          cheers: !!n.creaturecheers,
+          names: {druida: data.speakers['druida-mayor'] || '', embrollo: data.speakers.embrollo || ''},
+          onplay: function(ev) {
+            run.events.push({n: id, shelf: ev.shelf});
+          },
+          onwon: function() {
+            won = true;
+            moment.close();
+            go(n.next);
+          },
+          onleave: function() {
+            moment.close();
+          }
+        });
+      }).catch(function(e) {
+        window.console.error(e);
+        if (moment) {
+          moment.close();
+        }
+        box.innerHTML = '<p class="scene-text">' + esc(t('app_error')) + '</p>';
+      });
     }
 
     /**
@@ -4625,6 +4685,8 @@
         // «Hoja a hoja»: the seed the server gives, sealed, and what the character remembers of the game.
         data.grow = d.grow ? JSON.parse(d.grow) : null;
         data.fly = d.fly ? JSON.parse(d.fly) : null;
+        // «Estantes revueltos»: the same, for the sack of beings.
+        data.shelf = d.shelf ? JSON.parse(d.shelf) : null;
         sc = JSON.parse(d.definition);
         if (adventurable()) {
           adventuring();

@@ -543,6 +543,13 @@ final class scenes {
             $runner->flying($flown['loss'], !$flown['plays'], fn(int $seed, string $seal): bool =>
                 fly::sealed((int) $userid, $sceneid, $seed, $seal));
         }
+        if (shelf::in($scene->data)) {
+            // The game «Estantes revueltos»: the seeds this server gave, and the plays of the big room lost in a row.
+            $shelfmemory = shelf::memory($char, (int) $scene->missionid);
+            $shelfscene = (int) $scene->id;
+            $runner->shelving($shelfmemory['loss'], fn(int $seed, string $seal): bool =>
+                shelf::sealed((int) $userid, $shelfscene, $seed, $seal));
+        }
         $result = $runner->run($events, $from);
 
         $transaction = $DB->start_delegated_transaction();
@@ -623,6 +630,11 @@ final class scenes {
                 $events[$i]['fly'] = ['level' => (string) ($event['fly']['level'] ?? ''),
                     'touches' => count(explode(';', (string) ($event['fly']['log'] ?? '')))];
             }
+            // And so do the drops of a play of «Estantes revueltos».
+            if (isset($event['shelf']) && is_array($event['shelf'])) {
+                $events[$i]['shelf'] = ['level' => (string) ($event['shelf']['level'] ?? ''),
+                    'drops' => count(explode(';', (string) ($event['shelf']['log'] ?? '')))];
+            }
         }
         // A team game: the same number in the play of each one, the one of the play of who played it.
         $game = 0;
@@ -680,6 +692,17 @@ final class scenes {
                         $player['member'],
                         (int) $scene->missionid,
                         $result['flies'],
+                        $now
+                    );
+                    $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
+                }
+                if (!empty($result['shelves'])) {
+                    $again = shelf::keep(
+                        $courseid,
+                        $player['char'],
+                        $player['member'],
+                        (int) $scene->missionid,
+                        $result['shelves'],
                         $now
                     );
                     $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;

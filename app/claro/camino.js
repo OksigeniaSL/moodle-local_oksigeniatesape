@@ -14,7 +14,9 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * The stones of the path of the Claro, with their names under them, and the branch of the slope and the crest.
+ * The stones of the path of the Claro, with their names under them, and the branch of the slope and the crest. And of
+ * the Library (9 December 2026): the Library itself, its big room, its lantern, and the branch of the cellar and
+ * the attic, which are the rooms of «Estantes revueltos» for whoever gets there.
  *
  *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada', lado});
  *   CL.camino.rama(map, [[x, y], …], {dibuja: true});
@@ -56,7 +58,17 @@
     bosque: ABRE + '<path d="M7 21v-4M7 17H3l2.5-4H4l3-5 3 5H8.5L11 17z"/><path d="M16.5 21v-5M16.5 16H12l3-5h-1.5l3-6 ' +
       '3 6H18l3 5z"/></svg>',
     // gusts of wind (Sin parar: the wind)
-    viento: ABRE + '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h6"/></svg>'
+    viento: ABRE + '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h6"/></svg>',
+    // the Library: its dome, its door and its two windows, as it stands in the valley
+    biblioteca: ABRE + '<path d="M3 20.5h18"/><path d="M5.5 20.5v-8h13v8"/><path d="M6.5 12.5a5.5 5.5 0 0 1 11 0"/>' +
+      '<path d="M12 7V4.5"/><path d="M10.2 20.5v-4a1.8 1.8 0 0 1 3.6 0v4"/><path d="M8 15.3v1.7M16 15.3v1.7"/></svg>',
+    // the big room: a bookcase with its books
+    estantes: ABRE + '<rect x="4.5" y="3" width="15" height="18" rx="1.2"/><path d="M4.5 9.2h15M4.5 15.2h15"/>' +
+      '<path d="M7.6 4.6v3.6M10 5.3v2.9M12.6 4.8v3.4M15.2 5.4l1.3 2.8M7.6 10.8v3.4M10.4 11.4v2.8M13.2 10.9v3.3M16 11.6v2.6"/></svg>',
+    // the cellar: a low arch and the steps going down into it
+    sotano: ABRE + '<path d="M3.5 21V11.5a8.5 8.5 0 0 1 17 0V21"/><path d="M7.5 12.5h3v3h3v3h3V21"/></svg>',
+    // the attic: the roof's two slopes and its round window
+    atico: ABRE + '<path d="M2.5 19.5 12 4l9.5 15.5z"/><circle cx="12" cy="13.5" r="3"/><path d="M12 10.5v6M9 13.5h6"/></svg>'
   };
   var CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" ' +
     'stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="currentColor"/></svg>';

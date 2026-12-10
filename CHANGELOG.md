@@ -1,5 +1,37 @@
 # Changelog
 
+## 0.263.0 (2026-12-10)
+
+- Mission `claro` (version 3): the Library, the second lantern (the kinship), opens once the meadow is won.
+  - The arrival: a bat crosses the big room in a zigzag and, touched (or at second 5), hangs head down from a shelf; an
+    owl blinks by the carved one. The hook (does the bat go with the owl?) and the first bet in the druid's notebook,
+    one choice among the owl, the mouse and the butterfly.
+  - The room turned upside down: the Embrollo rolls down the shelves, covers the carved emblems with signs of wool and
+    piles the plates of the beings under the arch. «Estantes revueltos» is played in the big room (`B1-estantes`); won,
+    the signs fall, each plate jumps back to its shelf and the arch is free.
+  - The duel, El impostor (`B1-duelo`): three showcases, each with an intruder; the showcase comes to the front, the
+    intruder is touched and then its trait, not how it moves. The rematch cannot be lost.
+  - The lantern by the lectern: the creature learns to look closer and looks at three beings, a lens over each; the
+    woodlouse and the seahorse; the second bet and the druid's page; the postcard of the Library.
+  - The cellar and the attic (`B1-sotano`, `B1-atico`): «Estantes revueltos» for who arrives, open with the lantern lit
+    (the attic, once the cellar is won); the mould of the cellar is its third secret.
+- «Estantes revueltos», the node `shelf` (app/shelf.js, app/shelf/): drop each being of the Embrollo's sack next to its
+  kin; two of a class fuse into its card and two cards of a big group into its book. Three rooms (the big room, the
+  cellar with eight classes and a knotted shelf, the attic with no trait written). The page lends the place's engine.
+- The simulator of «Estantes revueltos» (app/shelfsim.js, classes/local/shelfsim.php): the same rules in the browser and
+  on the server, which plays each play again from the seed it sealed (`shelf::seal`), with the help of the big room
+  after plays lost in a row, and decides whether it was won. Recorded plays of the three rooms are played again by
+  PHPUnit and by Node (tests/shelfsim.test.js).
+- The duel with proofs has an intruder mode (`intruder` and, in each claim, `beings`, `intruder` and `lie`): the
+  intruder is picked (`{pick}`), then its trait or how it moves is touched (`{touch}`); how it moves ties a knot. With
+  the aids, the first knot of a duel with proofs is only a warning in the place too, as the server counts it.
+- The path has more than one place: the scenes of every chapter, each with its own (`chapter`); the lanterns lit
+  (`lanterns`), and the lantern of a place lit by its chapter (`climb_act` with `chapter`), with the verb of its block of
+  the climb (`library`: to look closer). The stones of the Library, its branch and the next place asleep.
+- A place may keep a secret for who wins its game (`secret` of a shelf node), and put its room in order when won
+  (`tidy`).
+- The postcard of a place draws its own experiment (the Library: a stone lifted and the legs counted).
+
 ## 0.262.0 (2026-12-10)
 
 - Mission `claro`: the second session of the Claro, once its lantern is lit.

@@ -1,0 +1,96 @@
+{
+ "id": "B1-atico",
+ "mission": "claro",
+ "chapter": "biblioteca",
+ "step": 0,
+ "quest": true,
+ "title": "El ático",
+ "objectives": [
+  "SV-03"
+ ],
+ "minutes": 5,
+ "start": "estante",
+ "nodes": {
+  "estante": {
+   "type": "shelf",
+   "level": "atico",
+   "objective": "SV-03",
+   "goal": "Ordena el ático",
+   "sight": "El ático de la Biblioteca, bajo el tejado: aquí los seres no traen su rasgo escrito, y hay que mirarlos de cerca",
+   "next": "ordenado"
+  },
+  "ordenado": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "biblioteca.atico"
+    }
+   ],
+   "sight": "El ático, ordenado: nueve libros en su pared"
+  }
+ },
+ "code": "B1-atico",
+ "adventure": {
+  "place": "biblioteca-estantes",
+  "title": "El ático",
+  "ambient": "biblioteca",
+  "walk": [
+   [
+    0,
+    742
+   ],
+   [
+    1440,
+    742
+   ],
+   [
+    1440,
+    806
+   ],
+   [
+    0,
+    806
+   ]
+  ],
+  "start": [
+   430,
+   784
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    784
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.biblioteca-estantes.laminas"
+   }
+  ],
+  "nodes": {
+   "estante": {
+    "play": "shelves",
+    "goal": "Ordena el ático"
+   },
+   "ordenado": {
+    "told": true
+   }
+  }
+ }
+}

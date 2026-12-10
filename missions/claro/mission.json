@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 2,
+ "version": 3,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -21,6 +21,8 @@
  },
  "objectives": {
   "SV-01": "Explicar cómo obtienen materia y energía los animales, las plantas y los hongos",
+  "SV-03": "Clasificar con claves por los rasgos del cuerpo",
+  "SV-04": "Justificar los casos que engañan",
   "SV-07": "Trabajar como un científico"
  },
  "speakers": {
@@ -41,6 +43,10 @@
   {
    "code": "claro",
    "name": "El claro"
+  },
+  {
+   "code": "biblioteca",
+   "name": "La Biblioteca"
   }
  ],
  "items": {
@@ -914,6 +920,621 @@
     528
    ],
    "druidTall": 170
+  },
+  "library": {
+   "chapter": "biblioteca",
+   "opens": "prado.camino",
+   "enter": "Entrar en la Biblioteca",
+   "steps": {
+    "B1-estantes": [
+     1245,
+     772
+    ],
+    "B1-duelo": [
+     1400,
+     775
+    ],
+    "B1-sotano": [
+     1515,
+     700
+    ],
+    "B1-atico": [
+     1480,
+     600
+    ]
+   },
+   "names": {
+    "B1-estantes": "La sala grande",
+    "B1-duelo": "La linterna",
+    "B1-sotano": "El sótano",
+    "B1-atico": "El ático"
+   },
+   "branch": [
+    [
+     1400,
+     775
+    ],
+    [
+     1460,
+     745
+    ],
+    [
+     1515,
+     700
+    ],
+    [
+     1505,
+     650
+    ],
+    [
+     1480,
+     600
+    ]
+   ],
+   "owl": {
+    "feet": [
+     492,
+     157
+    ],
+    "size": [
+     132,
+     212
+    ],
+    "pivot": [
+     57,
+     181
+    ],
+    "eyes": [
+     1,
+     24
+    ],
+    "eyesize": [
+     46,
+     30
+    ],
+    "scale": 0.5
+   },
+   "bat": {
+    "route": [
+     [
+      1250,
+      200,
+      0.0
+     ],
+     [
+      1080,
+      300,
+      0.55
+     ],
+     [
+      930,
+      230,
+      1.05
+     ],
+     [
+      780,
+      320,
+      1.6
+     ],
+     [
+      620,
+      240,
+      2.1
+     ],
+     [
+      470,
+      330,
+      2.6
+     ],
+     [
+      300,
+      420,
+      3.1
+     ],
+     [
+      430,
+      300,
+      3.6
+     ],
+     [
+      600,
+      380,
+      4.1
+     ],
+     [
+      760,
+      290,
+      4.6
+     ]
+    ],
+    "hang": [
+     866,
+     326
+    ],
+    "by": 5
+   },
+   "druid": [
+    1010,
+    784
+   ],
+   "hero": [
+    760,
+    790
+   ],
+   "creature": [
+    880,
+    790
+   ],
+   "hook": {
+    "say": [
+     [
+      "druida-mayor",
+      "Vuela como el búho. ¿Son parientes?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "¿Tú qué apuestas?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca un dibujo."
+    ]
+   },
+   "jumble": {
+    "say": [
+     [
+      "embrollo",
+      "¡El que vuela, con los que vuelan!"
+     ]
+    ],
+    "blocked": [
+     [
+      "druida-mayor",
+      "¡Nos ha tapado el pasillo!"
+     ]
+    ],
+    "roll": [
+     [
+      1470,
+      10
+     ],
+     [
+      1340,
+      30
+     ],
+     [
+      1100,
+      110
+     ],
+     [
+      750,
+      150
+     ],
+     [
+      400,
+      110
+     ],
+     [
+      330,
+      260
+     ],
+     [
+      400,
+      420
+     ],
+     [
+      750,
+      450
+     ],
+     [
+      960,
+      640
+     ],
+     [
+      1150,
+      760
+     ]
+    ],
+    "arch": [
+     1160,
+     560
+    ],
+    "signs": [
+     [
+      "thing.letrero.ala",
+      348,
+      38,
+      104,
+      140
+     ],
+     [
+      "thing.letrero.ola",
+      700,
+      96,
+      104,
+      141
+     ],
+     [
+      "thing.letrero.huella",
+      348,
+      347,
+      104,
+      142
+     ],
+     [
+      "thing.letrero.ala",
+      700,
+      382,
+      104,
+      140
+     ],
+     [
+      "thing.letrero.huella",
+      1340,
+      -51,
+      104,
+      142
+     ]
+    ],
+    "plates": [
+     [
+      "mariposa",
+      [
+       1352,
+       566,
+       -4,
+       46
+      ],
+      [
+       1121.6,
+       783.9,
+       -16.7,
+       49.2
+      ]
+     ],
+     [
+      "conejo",
+      [
+       652,
+       576,
+       -4,
+       46
+      ],
+      [
+       1098.4,
+       781.7,
+       -12.9,
+       50.0
+      ]
+     ],
+     [
+      "mariquita",
+      [
+       1382,
+       381,
+       4,
+       46
+      ],
+      [
+       1215.8,
+       776.2,
+       36.7,
+       49.0
+      ]
+     ],
+     [
+      "trucha",
+      [
+       508,
+       419,
+       4,
+       46
+      ],
+      [
+       1168.4,
+       777.1,
+       -51.5,
+       57.2
+      ]
+     ],
+     [
+      "zorro",
+      [
+       862,
+       289,
+       4,
+       46
+      ],
+      [
+       1075.5,
+       756.4,
+       64.4,
+       49.8
+      ]
+     ],
+     [
+      "raton",
+      [
+       836,
+       576,
+       4,
+       46
+      ],
+      [
+       1098.5,
+       749.0,
+       -42.2,
+       56.4
+      ]
+     ],
+     [
+      "paloma",
+      [
+       286,
+       419,
+       -4,
+       46
+      ],
+      [
+       1163.9,
+       746.9,
+       65.6,
+       50.1
+      ]
+     ],
+     [
+      "ardilla",
+      [
+       632,
+       426,
+       -4,
+       46
+      ],
+      [
+       1212.3,
+       750.1,
+       -67.0,
+       52.1
+      ]
+     ],
+     [
+      "salmon",
+      [
+       272,
+       716,
+       -4,
+       46
+      ],
+      [
+       1187.4,
+       722.2,
+       -23.5,
+       55.8
+      ]
+     ],
+     [
+      "aguila",
+      [
+       640,
+       716,
+       4,
+       46
+      ],
+      [
+       1154.2,
+       727.5,
+       29.1,
+       48.9
+      ]
+     ],
+     [
+      "gorrion",
+      [
+       868,
+       716,
+       -4,
+       46
+      ],
+      [
+       1132.3,
+       722.9,
+       27.5,
+       50.0
+      ]
+     ],
+     [
+      "abeja",
+      [
+       112,
+       531,
+       4,
+       46
+      ],
+      [
+       1143.4,
+       720.8,
+       -34.1,
+       56.9
+      ]
+     ]
+    ],
+    "scene": "B1-estantes"
+   },
+   "passage": {
+    "scene": "B1-duelo"
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "¡Ya mira de cerca, como una lupa!"
+     ]
+    ],
+    "verb": "look",
+    "box": [
+     1005,
+     640,
+     1146,
+     772
+    ],
+    "creature": [
+     900,
+     770
+    ],
+    "look": [
+     {
+      "at": "buho",
+      "art": "shelf.being.buho",
+      "place": [
+       470,
+       318
+      ],
+      "size": 90,
+      "drawing": "rasgo.pluma",
+      "word": "Plumas",
+      "text": "El búho tiene plumas"
+     },
+     {
+      "at": "murcielago",
+      "art": "spr.murcielago",
+      "place": [
+       262,
+       236
+      ],
+      "size": 80,
+      "hang": true,
+      "drawing": "rasgo.pelo",
+      "word": "Pelo",
+      "text": "El murciélago tiene pelo"
+     },
+     {
+      "at": "lagartija",
+      "art": "shelf.being.lagartija",
+      "place": [
+       700,
+       778
+      ],
+      "size": 96,
+      "drawing": "rasgo.escamas",
+      "word": "Escamas secas",
+      "text": "La lagartija tiene escamas secas"
+     }
+    ],
+    "counter": "Tu camino: 2 de 6"
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "¿Y ahora?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "¡Yo lo puse con el búho! ¡Y es pariente de la ballena!"
+    ]
+   },
+   "postcard": {
+    "title": "¿Qué les cuentas en casa?",
+    "facts": {
+     "murcielago": {
+      "when": "B1-estantes"
+     },
+     "ballena": {
+      "when": "bibbetend"
+     },
+     "sotano": {
+      "when": "B1-sotano"
+     },
+     "atico": {
+      "when": "B1-atico"
+     },
+     "cochinilla": {
+      "when": "secretbug"
+     },
+     "caballito": {
+      "when": "secretseahorse"
+     },
+     "moho": {
+      "when": "secretmold"
+     }
+    }
+   },
+   "secrets": {
+    "bug": {
+     "say": [
+      "druida-mayor",
+      "¡Es pariente del cangrejo! Y respira con branquias."
+     ],
+     "from": [
+      478,
+      792
+     ],
+     "to": [
+      724,
+      684
+     ],
+     "speed": 14
+    },
+    "seahorse": {
+     "say": [
+      "druida-mayor",
+      "Es un pez. Y las crías las lleva el padre."
+     ],
+     "feet": [
+      385,
+      150
+     ],
+     "size": [
+      300,
+      239
+     ],
+     "water": [
+      12,
+      170
+     ],
+     "scale": 0.5,
+     "seen": [
+      90,
+      47
+     ],
+     "hidden": [
+      222,
+      59
+     ],
+     "pouch": [
+      [
+       62,
+       37
+      ],
+      [
+       67,
+       35
+      ],
+      [
+       75,
+       38
+      ]
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     745,
+     600
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "¡Esa no se abre hoy! La estoy enredando."
+      ]
+     ]
+    }
+   }
   }
  }
 }

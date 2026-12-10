@@ -30,6 +30,7 @@ use local_oksigeniatesape\local\minigames;
 use local_oksigeniatesape\local\missions;
 use local_oksigeniatesape\local\results;
 use local_oksigeniatesape\local\scenes;
+use local_oksigeniatesape\local\shelf;
 use local_oksigeniatesape\local\talents;
 use local_oksigeniatesape\local\view;
 
@@ -131,6 +132,9 @@ final class get_scene extends external_api {
             // The game «Sin parar»: the same, for its plays.
             'fly' => fly::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
                 json_encode(fly::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
+            // The game «Estantes revueltos»: the same, for the sack of beings.
+            'shelf' => shelf::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
+                json_encode(shelf::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
         ];
     }
 
@@ -196,6 +200,8 @@ final class get_scene extends external_api {
                 'has it', VALUE_DEFAULT, ''),
             'fly' => new external_value(PARAM_RAW, 'The seed and the memory of the game of the hummingbird (JSON), if the ' .
                 'scene has it', VALUE_DEFAULT, ''),
+            'shelf' => new external_value(PARAM_RAW, 'The seed and the memory of the game of the shelves (JSON), if the scene ' .
+                'has it', VALUE_DEFAULT, ''),
         ]);
     }
 }

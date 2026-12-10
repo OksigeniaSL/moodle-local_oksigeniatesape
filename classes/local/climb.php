@@ -38,7 +38,8 @@ final class climb {
 
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
     private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute', 'betstart', 'betend', 'secretbird',
-        'secretoak', 'secretvale', 'gemsshown', 'surprise2'];
+        'secretoak', 'secretvale', 'gemsshown', 'surprise2', 'bibfirst', 'bibbetstart', 'bibbetend', 'bibsurprise', 'secretbug',
+        'secretseahorse', 'secretmold', 'bibnext'];
 
     /**
      * The mission of the game, if it brings a climb.
@@ -56,7 +57,8 @@ final class climb {
      *
      * @param int $courseid
      * @param int $userid
-     * @return array climb (what the package says), chapter, scenes (code, id, done, ending, gems), lantern, sniff, hero,
+     * @return array climb (what the package says), chapter (the first place), scenes (code, id, chapter, done, ending, gems,
+     *     quest, session) of every place, lantern and paid (of the first place), lanterns (the places lit), sniff, hero,
      *     gems and creature (name, paint).
      */
     public static function state(int $courseid, int $userid): array {
@@ -75,8 +77,13 @@ final class climb {
             }
         }
         $scenes = [];
-        $where = ['missionid' => $mission->id, 'chapterid' => $chapter->id, 'version' => $mission->version];
-        $all = $DB->get_records(self::T . 'scene', $where, 'code', 'id, code, quest, definition');
+        // Every place of the path: the first one (the Claro) and those that open after it (the Library), each its chapter.
+        $places = $DB->get_records_menu(self::T . 'chapter', ['missionid' => $mission->id], 'sortorder, id', 'id, code');
+        $where = ['missionid' => $mission->id, 'version' => $mission->version];
+        $all = array_filter(
+            $DB->get_records(self::T . 'scene', $where, 'code', 'id, code, chapterid, quest, definition'),
+            fn($s) => isset($places[$s->chapterid])
+        );
         $given = 'SELECT COALESCE(SUM(amount), 0) FROM {' . self::T . "ledger}
                    WHERE charid = ? AND courseid = ? AND resource = 'gems' AND reason = 'scene' AND refid = ? AND undoneby = 0";
         foreach ($all as $scene) {
@@ -90,13 +97,26 @@ final class climb {
             // A quest (the way up of «Hoja a hoja») is for whoever wants more: the lantern does not wait for it. A scene
             // of the second session (`session: 2`) comes out once the lantern of the place is lit.
             $scenes[] = ['code' => $scene->code, 'id' => (int) $scene->id, 'title' => (string) ($definition['title'] ?? ''),
+                'chapter' => (string) $places[$scene->chapterid],
                 'done' => !empty($found['scene'][$scene->code]), 'ending' => $last ? (string) reset($last)->ending : '',
                 'gems' => $gems, 'quest' => !empty($scene->quest), 'session' => max(1, (int) ($definition['session'] ?? 1))];
         }
-        // In the order of the steps of the place on the path (the scenes go by their code).
-        $order = array_flip(array_keys((array) ($mission->data['climb']['valley']['steps'] ?? [])));
+        // In the order of the steps of the places on the path (the scenes go by their code): the first place's, then the
+        // Library's.
+        $order = array_flip(array_merge(
+            array_keys((array) ($mission->data['climb']['valley']['steps'] ?? [])),
+            array_keys((array) ($mission->data['climb']['library']['steps'] ?? []))
+        ));
         usort($scenes, fn($a, $b) => ($order[$a['code']] ?? PHP_INT_MAX) <=> ($order[$b['code']] ?? PHP_INT_MAX) ?:
             strcmp($a['code'], $b['code']));
+        // The places whose lantern was lit on the path (its moment came and its gems were given), in the order of the
+        // path. Not the lantern found when a chapter is done: the path lights it in its own moment.
+        $lanterns = [];
+        foreach ($places as $id => $code) {
+            if ($char && self::paid($char, $courseid, (object) ['id' => (int) $id])) {
+                $lanterns[] = (string) $code;
+            }
+        }
         $traits = $char ? (json_decode((string) ($char->creature ?? ''), true) ?: []) : [];
         $look = $char ? (json_decode((string) ($char->appearance ?? ''), true) ?: []) : [];
         // The paint it wears, and the paints it has.
@@ -114,6 +134,7 @@ final class climb {
             'chapter' => ['id' => (int) $chapter->id, 'code' => $chapter->code],
             'scenes' => $scenes,
             'lantern' => !empty($found['lantern'][$chapter->code]),
+            'lanterns' => $lanterns,
             'paid' => $char ? self::paid($char, $courseid, $chapter) : false,
             'sniff' => !empty($found['verb']['sniff']),
             'hero' => $char ? ['role' => $char->role, 'nameform' => $char->nameform, 'skin' => (string) ($look['skin'] ?? '')] : null,
@@ -163,14 +184,16 @@ final class climb {
     }
 
     /**
-     * The lantern of the place lights once its scenes are done: its gems, once, and the creature learns its sense.
+     * The lantern of the place lights once its scenes are done: its gems, once, and the creature learns its sense. The
+     * first place, or another by the code of its chapter (the Library), with the verb of its block of the climb.
      *
      * @param int $courseid
      * @param int $userid
      * @param int|null $now
+     * @param string $place The code of the chapter; empty, the first one.
      * @return array The state.
      */
-    public static function light(int $courseid, int $userid, ?int $now = null): array {
+    public static function light(int $courseid, int $userid, ?int $now = null, string $place = ''): array {
         global $DB;
         $now = $now ?? time();
         $mission = self::mission($courseid);
@@ -178,7 +201,11 @@ final class climb {
         if (!$mission || !$char) {
             throw new \moodle_exception('nocharacter', 'local_oksigeniatesape');
         }
-        $chapter = self::chapter($mission);
+        $chapter = $place !== '' ? $DB->get_record(self::T . 'chapter', ['missionid' => $mission->id, 'code' => $place]) :
+            self::chapter($mission);
+        if (!$chapter) {
+            throw new \moodle_exception('nomission', 'local_oksigeniatesape');
+        }
         $member = engine::member($char, $courseid);
         if (!scenes::chapter_done($char, (int) $member->step, $chapter)) {
             return self::state($courseid, $userid);
@@ -189,7 +216,7 @@ final class climb {
             if (!self::paid($char, $courseid, $chapter)) {
                 engine::gems($member, self::lantern_gems($mission), 'lantern', 0, 0, (int) $chapter->id, $now);
             }
-            $verb = (string) ($mission->data['climb']['lantern']['verb'] ?? '');
+            $verb = (string) (self::block($mission, $chapter)['lantern']['verb'] ?? '');
             foreach (array_filter(['lantern' => $chapter->code, 'verb' => $verb]) as $kind => $code) {
                 $key = ['charid' => $char->id, 'missionid' => $mission->id, 'kind' => $kind, 'code' => $code];
                 if (!$DB->record_exists(self::T . 'found', $key)) {
@@ -302,6 +329,24 @@ final class climb {
     public static function lantern_gems(\stdClass $mission): int {
         $said = $mission->data['climb']['gems']['from']['lantern'] ?? null;
         return is_numeric($said) ? max(0, min(self::LANTERN_GEMS_MAX, (int) $said)) : self::LANTERN_GEMS;
+    }
+
+    /**
+     * What the climb says of a place: the block of the Library (`library`, with its chapter), or the climb itself for the
+     * first place.
+     *
+     * @param \stdClass $mission
+     * @param \stdClass $chapter
+     * @return array
+     */
+    private static function block(\stdClass $mission, \stdClass $chapter): array {
+        $climb = (array) ($mission->data['climb'] ?? []);
+        foreach ($climb as $block) {
+            if (is_array($block) && ($block['chapter'] ?? null) === $chapter->code) {
+                return $block;
+            }
+        }
+        return $climb;
     }
 
     /**

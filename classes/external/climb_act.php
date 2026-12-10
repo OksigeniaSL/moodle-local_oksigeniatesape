@@ -48,6 +48,7 @@ final class climb_act extends external_api {
             'mark' => new external_value(PARAM_ALPHA, 'mark: what is noted', VALUE_DEFAULT, ''),
             'value' => new external_value(PARAM_ALPHANUMEXT, 'mark: its value', VALUE_DEFAULT, ''),
             'option' => new external_value(PARAM_INT, 'name: one of the names offered (-1: their own)', VALUE_DEFAULT, -1),
+            'chapter' => new external_value(PARAM_ALPHANUMEXT, 'light: the place by its chapter', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -64,6 +65,7 @@ final class climb_act extends external_api {
      * @param string $mark
      * @param string $value
      * @param int $option
+     * @param string $chapter
      * @return array The state, as get_climb returns it.
      */
     public static function execute(
@@ -76,12 +78,13 @@ final class climb_act extends external_api {
         string $skin = '',
         string $mark = '',
         string $value = '',
-        int $option = -1
+        int $option = -1,
+        string $chapter = ''
     ): array {
         global $USER;
         $params = self::validate_parameters(self::execute_parameters(), ['courseid' => $courseid, 'action' => $action,
             'role' => $role, 'nameform' => $nameform, 'name' => $name, 'code' => $code, 'skin' => $skin,
-            'mark' => $mark, 'value' => $value, 'option' => $option]);
+            'mark' => $mark, 'value' => $value, 'option' => $option, 'chapter' => $chapter]);
         $context = \local_oksigeniatesape\local\games::require_enter($params['courseid']);
         self::validate_context($context);
         require_capability('local/oksigeniatesape:play', $context);
@@ -92,7 +95,7 @@ final class climb_act extends external_api {
                 $state = climb::hero($params['courseid'], $userid, $params['role'], $params['nameform']);
                 break;
             case 'light':
-                $state = climb::light($params['courseid'], $userid);
+                $state = climb::light($params['courseid'], $userid, null, $params['chapter']);
                 break;
             case 'name':
                 $state = climb::name($params['courseid'], $userid, $params['option'], $params['name']);

@@ -1,0 +1,120 @@
+{
+ "id": "B1-sotano",
+ "mission": "claro",
+ "chapter": "biblioteca",
+ "step": 0,
+ "quest": true,
+ "title": "El sótano",
+ "objectives": [
+  "SV-03"
+ ],
+ "minutes": 5,
+ "start": "estante",
+ "nodes": {
+  "estante": {
+   "type": "shelf",
+   "level": "sotano",
+   "objective": "SV-03",
+   "goal": "Ordena el sótano",
+   "sight": "El sótano de la Biblioteca, con las macetas de brotes pálidos y su moho; el Embrollo ha revuelto también sus estantes",
+   "say": [
+    [
+     "druida-mayor",
+     "¿Bajamos al sótano? Está aún peor."
+    ]
+   ],
+   "next": "ordenado"
+  },
+  "ordenado": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "biblioteca.sotano"
+    }
+   ],
+   "sight": "El sótano, ordenado: diez libros en su pared"
+  }
+ },
+ "code": "B1-sotano",
+ "adventure": {
+  "place": "sotano-moho",
+  "title": "El sótano",
+  "ambient": "biblioteca",
+  "walk": [
+   [
+    0,
+    700
+   ],
+   [
+    1376,
+    700
+   ],
+   [
+    1376,
+    766
+   ],
+   [
+    0,
+    766
+   ]
+  ],
+  "start": [
+   380,
+   740
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    760,
+    740
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "estante": {
+    "play": "shelves",
+    "goal": "Ordena el sótano",
+    "say": [
+     [
+      "druida-mayor",
+      "¿Bajamos al sótano? Está aún peor."
+     ]
+    ],
+    "secret": {
+     "zone": [
+      990,
+      680,
+      150
+     ],
+     "art": "being.moho.cerca",
+     "say": [
+      "druida-mayor",
+      "¡Es un hongo, más pariente tuyo que de estas plantas!"
+     ],
+     "mark": "secretmold"
+    },
+    "load": {
+     "being.moho.cerca": "being.moho.cerca"
+    }
+   },
+   "ordenado": {
+    "told": true
+   }
+  }
+ }
+}

@@ -1,0 +1,69 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The Library on the path (library.js), over claro.css: the bat and the owl of the arrival, the Embrollo that turns the
+ * room upside down, the lantern with the creature that looks closer, and the two secrets of the room of the lectern.
+ * In pixels of the painting (1440 × 810). Still with less movement. */
+
+.op-claro.bi-sala, .op-claro.bi-pasillo, .op-claro.bi-atril, .op-claro.bi-apuesta { overflow: hidden; }
+
+/* A sheet of frames: a holder of no size at the anchor, the cell around it. */
+.bi-hoja { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; overflow: visible; }
+.bi-hoja-cuadro { position: absolute; display: block; background-repeat: no-repeat; pointer-events: none; }
+
+/* The bat: touched anywhere near it (a target of 120 px of the painting round its head). */
+button.bi-murcielago { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.bi-murcielago::before { content: ""; position: absolute; left: -60px; top: -60px; width: 120px; height: 120px;
+  border-radius: 50%; }
+button.bi-murcielago:focus-visible::before { outline: 4px dashed #fff1bd; }
+button.bi-murcielago:disabled { cursor: default; }
+.bi-murcielago.bi-recto { transition: left .6s linear, top .6s linear; }
+.bi-murcielago.bi-balancea .bi-hoja-cuadro { animation: bi-balancea 2.4s ease-in-out infinite; }
+@keyframes bi-balancea { 0%, 100% { rotate: -2deg; } 50% { rotate: 2deg; } }
+.bi-mano { width: 56px; height: 56px; pointer-events: none; z-index: 5; }
+.bi-mano svg { width: 100%; height: 100%; }
+
+/* The owl, with its eyelids that blink. */
+.bi-parpados { visibility: hidden; }
+.bi-parpados.cierra { visibility: visible; }
+
+/* Who comes in at second 5, and the creature that tilts its head. */
+.bi-entra { animation: bi-entra .8s ease-out both; }
+@keyframes bi-entra { from { translate: 120px 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+.bi-criatura { object-fit: contain; transform-origin: 50% 100%; }
+.bi-criatura.bi-ladea { animation: bi-ladea 2.6s ease-in-out 1 both; }
+@keyframes bi-ladea { 25%, 45% { rotate: -9deg; } 65%, 85% { rotate: 7deg; } }
+/* the light comes down to it: it grows a little and looks closer */
+.bi-criatura.bi-mira { animation: bi-mira .9s cubic-bezier(.2, 1.4, .4, 1) 1 both; }
+@keyframes bi-mira { 0% { scale: 1; } 60% { scale: 1.16; } 100% { scale: 1.1; } }
+
+/* The room turned upside down: the Embrollo rolls, its signs drop on the emblems, the plates fly to the pile. */
+.bi-rueda { width: 90px; z-index: 6; animation: cl-rueda .7s linear infinite; }
+.bi-rueda.bi-tropieza { animation: cl-tropieza .9s ease-out 1 both; }
+.bi-letrero { opacity: 0; translate: 0 -60px; transition: opacity .25s ease, translate .45s cubic-bezier(.3, 1.4, .5, 1); }
+.bi-letrero.puesto { opacity: 1; translate: 0 0; }
+.bi-lamina { object-fit: contain; }
+.bi-lamina.vuela { transition: left .7s cubic-bezier(.4, -.2, .5, 1), top .7s cubic-bezier(.5, -.6, .6, 1), width .7s ease,
+  height .7s ease, transform .7s ease; z-index: 4; }
+
+/* The beings the creature looks at, by the lantern. */
+.bi-ser { object-fit: contain; }
+
+/* The woodlouse: a target of 100 × 80 round its 52 px. */
+button.bi-cochinilla { cursor: pointer; -webkit-tap-highlight-color: transparent; z-index: 3; }
+button.bi-cochinilla::before { content: ""; position: absolute; left: -50px; top: -60px; width: 100px; height: 80px; }
+button.bi-cochinilla:focus-visible::before { outline: 4px dashed #fff1bd; border-radius: 12px; }
+.bi-cangrejo { animation: bi-entra .5s ease-out both; }
+
+/* The tank with the seahorse: the water cuts what swims in it; the weed goes over the seahorse. */
+.bi-pecera { padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bi-pecera:focus-visible { outline: 4px dashed #fff1bd; outline-offset: 4px; }
+.bi-pecera-fondo, .bi-pecera-alga { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bi-agua { position: absolute; left: 0; right: 0; overflow: hidden; pointer-events: none; }
+.bi-agua .bi-se-mueve { transition: left .5s ease-in-out, top .5s ease-in-out; }
+
+[data-movimiento="menos"] .bi-entra, [data-movimiento="menos"] .bi-ladea, [data-movimiento="menos"] .bi-mira,
+[data-movimiento="menos"] .bi-rueda, [data-movimiento="menos"] .bi-balancea .bi-hoja-cuadro { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .bi-entra, .bi-criatura.bi-ladea, .bi-criatura.bi-mira, .bi-rueda, .bi-murcielago.bi-balancea .bi-hoja-cuadro,
+  .bi-cangrejo { animation: none !important; }
+  .bi-letrero, .bi-lamina.vuela, .bi-murcielago.bi-recto, .bi-agua .bi-se-mueve { transition: none; }
+}

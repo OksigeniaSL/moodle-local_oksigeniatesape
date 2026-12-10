@@ -34,7 +34,7 @@
   };
   /** @var {Object} How each node type is played here. */
   var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
-    rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird']};
+    rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird'], shelf: ['shelves']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
@@ -458,6 +458,8 @@
               oak(id, n, how, run, go);
             } else if (how.play === 'hummingbird') {
               hummingbird(id, n, how, run, go);
+            } else if (how.play === 'shelves') {
+              shelves(id, n, how, run, go);
             } else {
               route(id, n, how, run, go);
             }
@@ -543,7 +545,7 @@
         var out = [];
         Object.keys(sc.nodes).forEach(function(id) {
           var n = sc.nodes[id];
-          var end = n.type === 'grow' ? sc.nodes[n.next] || {} : {};
+          var end = n.type === 'grow' || n.type === 'shelf' ? sc.nodes[n.next] || {} : {};
           (end.effects || []).forEach(function(e) {
             if (e.flag) {
               out.push(e.flag);
@@ -2822,6 +2824,231 @@
         });
       };
 
+      /**
+       * «Estantes revueltos» (a node `shelf`): the game over the place (app/shelf.js), as «Hoja a hoja», with the engine
+       * of the place lent and the place asleep under it. Each play that ends goes as an event of the node; «Seguir»,
+       * with the room in order, gives the place back and goes to the next node. If the game cannot open, the scene goes
+       * on as a list.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var shelves = function(id, n, how, run, go) {
+        state.phase = 'busy';
+        // What is said before the game ([who, text] each: the Embrollo turns the room upside down, the druid answers).
+        if (how.say && !how.said) {
+          how.said = true;
+          var lines = [].concat(how.say);
+          var one = function() {
+            if (!lines.length) {
+              shelves(id, n, how, run, go);
+              return;
+            }
+            var l = lines.shift();
+            say(l[0] === 'heroe' ? 'hero' : l[0], l[1], function() {
+              setTimeout(one, 250);
+            });
+          };
+          one();
+          return;
+        }
+        T.shelf.open({
+          moment: moment,
+          scene: S,
+          level: n.level,
+          shelf: data.shelf,
+          cheers: !!n.creaturecheers,
+          said: how.heard || [],
+          names: {druida: (data.speakers || {})['druida-mayor'] || '', embrollo: (data.speakers || {}).embrollo || ''},
+          onplay: function(ev) {
+            run.events.push({n: id, shelf: ev.shelf});
+          },
+          onwon: function() {
+            // The room in order, in the place (the layers of its ending's flags), and what is said then.
+            var end = sc.nodes[n.next] || {};
+            var lines = [].concat(how.won || []);
+            var one = function() {
+              if (!lines.length) {
+                if (how.secret) {
+                  stayFor(how.secret, function() {
+                    go(n.next);
+                  });
+                  return;
+                }
+                go(n.next);
+                return;
+              }
+              var l = lines.shift();
+              say(l[0] === 'heroe' ? 'hero' : l[0], l[1], function() {
+                setTimeout(one, 250);
+              });
+            };
+            tidy(how.tidy, function() {
+              if (S.placeLayers) {
+                S.placeLayers((data.flags || []).concat((end.effects || []).map(function(e) {
+                  return e.flag || '';
+                })));
+              }
+              one();
+            });
+          },
+          onleave: function() {
+            var x = moment.layer.querySelector('[data-stage-close]');
+            if (x) {
+              x.click();
+            }
+          }
+        }).catch(function(e) {
+          window.console.error(e);
+          if (moment.toList) {
+            moment.toList();
+          }
+        });
+      };
+
+      /**
+       * The room put in order, won «Estantes revueltos» (`tidy` of the place): the signs of wool fall from the emblems
+       * and each plate of the pile jumps back to its shelf; then the layers of the room in order take their place.
+       *
+       * @param {Object|undefined} how signs [[key, x, y, w, h]], plates [[being, shelf, pile]] (x, y, turn, width), hide.
+       * @param {Function} done
+       */
+      var tidy = function(how, done) {
+        if (!how || moment.still) {
+          done();
+          return;
+        }
+        var bits = [];
+        (how.hide || []).forEach(function(key) {
+          if (S.layers && S.layers[key]) {
+            S.layers[key].setVisible(false);
+          }
+        });
+        (how.signs || []).forEach(function(sg, i) {
+          if (!S.textures.exists(sg[0])) {
+            return;
+          }
+          var im = S.add.image(sg[1] + sg[3] / 2, sg[2] + sg[4] / 2, sg[0]).setDisplaySize(sg[3], sg[4]).setDepth(1.5);
+          bits.push(im);
+          S.tweens.add({targets: im, y: im.y + 90, angle: (i % 2 ? 25 : -25), alpha: 0, delay: 120 * i, duration: 600,
+            ease: 'Quad.easeIn'});
+        });
+        (how.plates || []).forEach(function(pl, i) {
+          var key = 'thing.lamina.' + pl[0];
+          if (!S.textures.exists(key)) {
+            return;
+          }
+          var from = pl[2];
+          var to = pl[1];
+          var im = S.add.image(from[0], from[1], key).setDisplaySize(from[3], from[3] * 1.25).setAngle(from[2]).setDepth(1.6);
+          bits.push(im);
+          var k = to[3] / from[3];
+          S.tweens.add({targets: im, x: to[0], y: to[1], angle: to[2], scaleX: im.scaleX * k, scaleY: im.scaleY * k,
+            delay: 500 + 110 * i, duration: 650, ease: 'Back.easeOut', onStart: function() {
+              sound('tap');
+            }});
+        });
+        S.time.delayedCall(500 + 110 * (how.plates || []).length + 750, function() {
+          done();
+          bits.forEach(function(im) {
+            im.destroy();
+          });
+        });
+      };
+
+      /**
+       * A secret of the place for who has won its game (the mould of the cellar): the place stays, with «Seguir»; the
+       * thing touched, the creature sniffs it and looks closer at it, a lens over it, and the druid says what it is.
+       * Once; no gems. It is noted on the path (a mark of the climb), where the game is one.
+       *
+       * @param {Object} sec zone [x, y, r], art, say [who, text], mark.
+       * @param {Function} done
+       */
+      var stayFor = function(sec, done) {
+        state.phase = 'explore';
+        var stay = document.createElement('div');
+        stay.className = 'adventure-choices adventure-seguir';
+        stay.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
+        moment.layer.querySelector('.stage-ui').appendChild(stay);
+        var found = false;
+        var z = sec.zone || [W / 2, H / 2, 100];
+        // The room in sight, from who plays to the secret's corner (on a narrow screen the camera follows the hero).
+        if (S.hero) {
+          S.camFocus = {x: (S.hero.x + z[0]) / 2, y: H / 2};
+        }
+        // A touch elsewhere walks, as anywhere in the place; on the secret's corner, the secret.
+        S.mode = {kind: 'secret'};
+        S.onTouchAt = function(x, y) {
+          if (found || Math.hypot(x - z[0], y - z[1]) > z[2]) {
+            S.walkTo(P.onGround(place, x, y), null);
+            return;
+          }
+          found = true;
+          if (S.pet) {
+            T.cast.act(S.pet, 'sniff');
+          }
+          sound('sniff', 'chime');
+          S.time.delayedCall(moment.still ? 0 : 1200, function() {
+            if (S.pet) {
+              T.cast.act(S.pet, 'lupa');
+            }
+            sound('look', 'chime');
+            // The lens: what the creature sees, in a round glass with its brass rim, over the thing.
+            var r = 74;
+            var cy = z[1] - z[2] - r;
+            var bits = [];
+            if (S.textures.exists(sec.art)) {
+              // Drawn in a round canvas of its own (as the lens of the sage): the glass is dark, the drawing fills it.
+              var name = 'lens.secret.' + sec.art;
+              if (!S.textures.exists(name)) {
+                var source = S.textures.get(sec.art).getSourceImage();
+                var canvas = S.textures.createCanvas(name, r * 2, r * 2);
+                var ctx = canvas.getContext();
+                ctx.fillStyle = '#34506a';
+                ctx.beginPath();
+                ctx.arc(r, r, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.save();
+                ctx.clip();
+                ctx.drawImage(source, -r * 0.1, -r * 0.1, r * 2.2, r * 2.2);
+                ctx.restore();
+                canvas.refresh();
+              }
+              bits.push(S.add.image(z[0], cy, name).setDepth(4600));
+            }
+            bits.push(S.add.circle(z[0], cy, r).setStrokeStyle(8, 0xc9a24a, 1).setDepth(4601));
+            bits.forEach(function(b) {
+              b.setAlpha(0);
+            });
+            S.tweens.add({targets: bits, alpha: 1, duration: 260});
+            if (sec.mark && T.cfg && T.cfg.courseid) {
+              T.api('climb_act', {courseid: T.cfg.courseid, action: 'mark', mark: sec.mark, value: 'yes'}).catch(function() {
+                return null;
+              });
+            }
+            say(sec.say[0], sec.say[1], function() {
+              S.time.delayedCall(moment.still ? 0 : 1800, function() {
+                S.tweens.add({targets: bits, alpha: 0, duration: 260, onComplete: function() {
+                  bits.forEach(function(b) {
+                    b.destroy();
+                  });
+                }});
+              });
+            });
+          });
+        };
+        stay.querySelector('button').onclick = function() {
+          S.onTouchAt = null;
+          S.mode = null;
+          S.camFocus = null;
+          stay.remove();
+          done();
+        };
+      };
+
       var freeing = function(id, n, how, run, go) {
         var lines = n.say || {};
         var prefix = (n.flag || 'rescued') + '.';
@@ -3866,7 +4093,13 @@
        * hits it, and one of the three comes off the lantern. The proof of another lie only trembles; the sack, or the
        * thread that gets there, ties a knot (a layer of wool on the lantern). Every lie given the lie wins; as many knots
        * as `lose` loses, and the lantern lights all the same. Each try goes as {n, claim, touch}, the thread that gets
-       * there as {n, claim, late}; the server plays it again. With less movement the thread waits half way.
+       * there as {n, claim, late}; the server plays it again. With less movement the thread waits half way. With the aids,
+       * the first knot is only a warning.
+       *
+       * In the intruder mode (El impostor, `intruder`), each lie is a showcase of three beings with one that is not of the
+       * group: its showcase comes to the front (app/intruder.js), the intruder is touched first ({n, claim, pick}: one of
+       * the family only trembles) and then one of its two lenses ({n, claim, touch}): its trait whips the thread back, how
+       * it moves (the Embrollo's lie) ties a knot. In the rematch the intruder and its trait shine.
        *
        * @param {string} id
        * @param {Object} n
@@ -3883,9 +4116,14 @@
         var page = S.proofPage || (S.proofPage = {cut: {}, knots: 0, order: null});
         var lose = rematch ? Infinity : base.lose || 2;
         var tied = 0;
+        var warned = false;
+        var intruder = !!base.intruder;
+        var cases = how.cases || {};
         var lay = how.layers || {};
         var route = (how.thread || {}).route || [];
         var hit = point((how.thread || {}).hit || [1176, 186]);
+        var arc = (how.thread || {}).arc || [1095, 150];
+        var crawlMs = (how.thread || {}).ms || 6000;
         var timers = [];
         var later = function(fn, ms) {
           timers.push(setTimeout(fn, moment.still ? 0 : ms));
@@ -3918,8 +4156,9 @@
         S.proofLayers = S.proofLayers || {};
         var L = S.proofLayers;
         if (!L.threads) {
-          L.threads = (lay.threads || []).map(function(key) {
-            return layer(key, 6);
+          L.lamp = layer(lay.lantern, 5.5);
+          L.threads = (lay.threads || []).map(function(key, i) {
+            return layer(key, 6 + (lay.firstOnTop ? ((lay.threads || []).length - i) / 100 : 0));
           });
           L.cover = layer(lay.cover, 7);
           L.moss = layer(lay.moss, 5);
@@ -3927,6 +4166,34 @@
             L.moss.setAlpha(0.001);
           }
           L.knots = [];
+          // The showcases of the intruders, small in the gallery: each with its plates and its glass, and the railing
+          // in front of them.
+          L.cases = [];
+          Object.keys(cases).forEach(function(k) {
+            var sc2 = cases[k].showcase;
+            if (!sc2 || !S.textures.exists(sc2.key)) {
+              return;
+            }
+            var k2 = sc2.scale || 0.17;
+            var x0 = sc2.feet[0] - sc2.size[0] * k2 / 2;
+            var y0 = sc2.feet[1] - sc2.size[1] * k2;
+            L.cases.push(S.add.image(x0, y0, sc2.key).setOrigin(0, 0).setScale(k2).setDepth(2));
+            (cases[k].plates || []).forEach(function(pl) {
+              var key = 'thing.lamina.' + pl.being;
+              if (S.textures.exists(key)) {
+                L.cases.push(S.add.image(x0 + pl.box[0] * k2, y0 + pl.box[1] * k2, key).setOrigin(0, 0)
+                  .setDisplaySize(pl.box[2] * k2, pl.box[3] * k2).setDepth(2.1));
+              }
+            });
+            var gl = sc2.glass || {};
+            if (gl.key && S.textures.exists(gl.key)) {
+              L.cases.push(S.add.image(x0 + gl.at[0] * k2, y0 + gl.at[1] * k2, gl.key).setOrigin(0, 0).setScale(k2)
+                .setDepth(2.2));
+            }
+          });
+          if (L.cases.length) {
+            L.railing = layer(lay.railing, 2.3);
+          }
         }
         var cutCount = function() {
           return Object.keys(page.cut).length;
@@ -4027,10 +4294,15 @@
         var crawl = null;
         var head = 0;
         var crawlFrom = function() {
+          // One thread at a time: a crawl begun again stops the one before.
+          if (crawl) {
+            crawl.stop();
+            crawl = null;
+          }
           head = 0;
           var prog = {x: 0};
           // Five pulls in six seconds; with less movement, it stops half way and waits.
-          crawl = S.tweens.add({targets: prog, x: moment.still ? 0.6 : 1, duration: moment.still ? 1 : 6000,
+          crawl = S.tweens.add({targets: prog, x: moment.still ? 0.6 : 1, duration: moment.still ? 1 : crawlMs,
             ease: 'Linear', onUpdate: function() {
               var x = prog.x;
               head = total * Math.min(1, x + 0.7 * Math.sin(10 * Math.PI * x) / (10 * Math.PI));
@@ -4053,7 +4325,7 @@
           stopCrawl();
           var from = along(head);
           var tip = from[from.length - 1];
-          var ctl = {x: 1095, y: 150};
+          var ctl = point(arc);
           var prog = {k: 0};
           S.tweens.add({targets: prog, k: 1, duration: moment.still ? 1 : 360, ease: 'Linear', onUpdate: function() {
             var k = Math.pow(prog.k, 1.7);
@@ -4160,6 +4432,10 @@
           })[0];
           state.phase = 'busy';
           gesture('laugh');
+          if (intruder) {
+            showcase(claim);
+            return;
+          }
           speak(claim.say, function() {
             state.phase = 'explore';
             crawlFrom();
@@ -4186,13 +4462,19 @@
           stopCrawl();
           drop();
           state.phase = 'busy';
-          if (rematch) {
-            // In the rematch it only laughs, and crawls again.
+          var again = function() {
+            if (look) {
+              look.again();
+              look.hold(false);
+            }
+            state.phase = 'explore';
+            crawlFrom();
+          };
+          if (rematch || (data.aided && !warned)) {
+            // In the rematch it only laughs, and crawls again; with the aids, the first one is only a warning.
+            warned = warned || !rematch;
             gesture('laugh');
-            later(function() {
-              state.phase = 'explore';
-              crawlFrom();
-            }, 900);
+            later(again, 900);
             return;
           }
           tied++;
@@ -4202,12 +4484,125 @@
             if (tied >= lose) {
               finish(false);
             } else {
-              state.phase = 'explore';
-              crawlFrom();
+              again();
             }
           });
         };
-        S.onTouchAt = function(x, y) {
+        // El impostor: the showcase of the claim at the front, its intruder and its two lenses.
+        var look = null;
+        var nudging = 0;
+        var nudge = function() {
+          clearTimeout(nudging);
+          if (!moment.still || !look) {
+            return;
+          }
+          // The thread waits with less movement: if nothing is touched, the druid says it again in other words.
+          nudging = setTimeout(function() {
+            if (state.phase === 'explore' && look) {
+              speak(claim.opened ? lines.trait : lines.again);
+            }
+          }, 16000);
+        };
+        var showcase = function(c) {
+          var it = cases[c.id] || {};
+          var picked = {};
+          c.opened = false;
+          var lenses = [{key: c.lie, drawing: (it.lie || {}).drawing, word: (it.lie || {}).word, text: (it.lie || {}).text},
+            {key: c.proof, drawing: (it.proof || {}).drawing, word: (it.proof || {}).word, text: (it.proof || {}).text}];
+          if (Math.random() < 0.5) {
+            // The trait is not always on the same side.
+            lenses.reverse();
+          }
+          look = T.intruder.open({host: moment.layer.querySelector('.stage-ui'), canvas: S.game.canvas,
+            camera: S.cameras.main, still: moment.still, label: c.say ? c.say[1] : '', showcase: it.showcase || {},
+            plates: it.plates || [], intruder: c.intruder, lifted: it.lifted, answer: it.answer, lenses: lenses,
+            onpick: function(being) {
+              if (state.phase !== 'explore' || c.opened) {
+                return;
+              }
+              S.last = S.time.now;
+              if (being !== c.intruder) {
+                // One of the family: it trembles, and nothing more (said to the server once).
+                if (!picked[being]) {
+                  picked[being] = true;
+                  run.events.push({n: id, claim: c.id, pick: being});
+                }
+                look.tremble(being);
+                sound('wrong', 'tap');
+                nudge();
+                return;
+              }
+              run.events.push({n: id, claim: c.id, pick: being});
+              c.opened = true;
+              sound('look', 'chime');
+              look.lift();
+              if (rematch) {
+                later(function() {
+                  if (look) {
+                    look.shine(c.proof);
+                  }
+                }, 500);
+              }
+              nudge();
+            },
+            ontouch: function(key) {
+              if (state.phase !== 'explore' || !c.opened) {
+                return;
+              }
+              S.last = S.time.now;
+              clearTimeout(nudging);
+              run.events.push({n: id, claim: c.id, touch: key});
+              look.choose(key);
+              look.hold(true);
+              if (key !== c.proof) {
+                // How it moves: the Embrollo's own lie ties a knot.
+                tie();
+                return;
+              }
+              state.phase = 'busy';
+              page.cut[c.id] = true;
+              var first = cutCount() === 1;
+              var shown = look.answer();
+              whip(function() {
+                showThreads();
+                goal(how.goal, claims.map(function(x) {
+                  return !!page.cut[x.id];
+                }));
+                S.cheer(false);
+                speak(first ? lines.hit : lines.hit_again, function() {
+                  shown.then(function() {
+                    return look ? look.close() : null;
+                  }).then(function() {
+                    look = null;
+                    later(nextClaim, 400);
+                  });
+                });
+              });
+            }});
+          if (rematch) {
+            // The creature looks closer: the intruder shines.
+            if (S.pet && T.cast && T.cast.act) {
+              T.cast.act(S.pet, 'lupa');
+            }
+            later(function() {
+              if (look) {
+                look.shine();
+              }
+            }, 700);
+          }
+          // The plates can be touched from the moment the showcase is in front, while the Embrollo still talks; its
+          // thread starts to crawl when it has said its lie.
+          state.phase = 'explore';
+          later(function() {
+            speak(c.say, function() {
+              if (look && !page.cut[c.id]) {
+                crawlFrom();
+                nudge();
+              }
+            });
+          }, 500);
+        };
+        S.onTouchAt = intruder ? null : function(x, y) {
           if (state.phase !== 'explore' || !claim) {
             return;
           }
@@ -4250,6 +4645,11 @@
         var finish = function(won) {
           stopCrawl();
           drop();
+          clearTimeout(nudging);
+          if (look) {
+            look.close();
+            look = null;
+          }
           state.phase = 'busy';
           S.onTouchAt = null;
           S.mode = null;
@@ -4299,9 +4699,18 @@
         goal(how.goal, claims.map(function(c) {
           return !!page.cut[c.id];
         }));
-        speak(lines.start, function() {
-          later(nextClaim, 300);
-        });
+        var begin = function() {
+          speak(lines.start, function() {
+            speak(!rematch && lines.clue ? lines.clue[role] : null, function() {
+              later(nextClaim, 300);
+            });
+          });
+        };
+        if (intruder && T.intruder) {
+          T.intruder.load().then(begin);
+        } else {
+          begin();
+        }
       };
 
       var duel = function(id, n, how, run, go) {
@@ -5973,7 +6382,7 @@
             return;
           }
           // Where the place itself is touched (the trails of someone hiding), the play says what was touched.
-          if (S.onTouchAt && (S.mode.kind === 'hunt' || S.mode.kind === 'proof')) {
+          if (S.onTouchAt && ['hunt', 'proof', 'secret'].indexOf(S.mode.kind) >= 0) {
             S.onTouchAt(x, y);
             return;
           }
@@ -6015,7 +6424,7 @@
           var hit = S.beingAt(pt.x, pt.y);
           if (S.onPress && S.mode.kind === 'freeing' && hit) {
             S.onPress(pt.x, pt.y, hit);
-          } else if (S.onTouchAt && (S.mode.kind === 'hunt' || S.mode.kind === 'proof')) {
+          } else if (S.onTouchAt && ['hunt', 'proof', 'secret'].indexOf(S.mode.kind) >= 0) {
             S.onTouchAt(pt.x, pt.y);
           } else if (S.onTouch && S.mode.kind === 'nest' && hit) {
             S.onTouch(hit);

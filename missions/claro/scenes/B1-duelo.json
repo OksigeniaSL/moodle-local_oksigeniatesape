@@ -1,0 +1,1044 @@
+{
+ "id": "B1-duelo",
+ "mission": "claro",
+ "chapter": "biblioteca",
+ "step": 0,
+ "title": "Las vitrinas del Embrollo",
+ "objectives": [
+  "SV-04"
+ ],
+ "minutes": 2,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "proof": true,
+   "intruder": true,
+   "objective": "SV-04",
+   "lose": 2,
+   "goal": "Busca al intruso y su rasgo",
+   "sight": "La linterna junto al atril, enredada en tres hilos de lana, con el Embrollo sentado encima; en la galería, tres vitrinas con su letrero de lana (un ala, una ola y una huella) y las láminas de tres seres en cada una",
+   "claims": [
+    {
+     "id": "aves",
+     "intruder": "murcielago",
+     "beings": [
+      "gorrion",
+      "paloma",
+      "murcielago"
+     ],
+     "proof": "pelo",
+     "lie": "vuela",
+     "say": [
+      "embrollo",
+      "¡Todos estos vuelan: aves!"
+     ]
+    },
+    {
+     "id": "peces",
+     "intruder": "delfin",
+     "beings": [
+      "trucha",
+      "tiburon",
+      "delfin"
+     ],
+     "proof": "leche",
+     "lie": "nada",
+     "say": [
+      "embrollo",
+      "¡Todos estos nadan: peces!"
+     ]
+    },
+    {
+     "id": "insectos",
+     "intruder": "arana",
+     "beings": [
+      "hormiga",
+      "escarabajo",
+      "arana"
+     ],
+     "proof": "patas8",
+     "lie": "anda",
+     "say": [
+      "embrollo",
+      "¡Todos estos andan: insectos!"
+     ]
+    }
+   ],
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "¡Bah! ¡En mis vitrinas no hay intrusos!"
+     ],
+     [
+      "druida-mayor",
+      "¡Busca al intruso y su rasgo!"
+     ]
+    ],
+    "clue": {
+     "sage": [
+      "heroe",
+      "Miro la piel: pelo, plumas o escamas."
+     ],
+     "healer": [
+      "heroe",
+      "Escucho cómo respira: ¿pulmones o branquias?"
+     ],
+     "scout": [
+      "heroe",
+      "Busco el rastro: ¿huevo o leche?"
+     ],
+     "protector": [
+      "heroe",
+      "Lo sujeto y le cuento las patas."
+     ]
+    },
+    "again": [
+     "druida-mayor",
+     "¡Busca al intruso!"
+    ],
+    "trait": [
+     "druida-mayor",
+     "Mira su rasgo."
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "knot": [
+     "embrollo",
+     "¡Ja! ¡Un nudo para tu linterna!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "¡Dos nudos! ¡Tu linterna, enredada!"
+     ],
+     [
+      "druida-mayor",
+      "¡Se enciende igual! Con nudos, pero se enciende."
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "pierde"
+  },
+  "pierde": {
+   "type": "story",
+   "sight": "Dos nudos de lana en la linterna; el Embrollo se ríe",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "¿Revancha? Ahora tu criatura te ayuda."
+     ],
+     [
+      "embrollo",
+      "¿Revancha? ¡Mis hilos no se rinden!"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "¡Busca al intruso!"
+    ],
+    "trait": [
+     "druida-mayor",
+     "Mira su rasgo."
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ]
+   },
+   "won": "gana-nudos",
+   "lost": "gana-nudos"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "biblioteca.duelo"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "El ovillo del Embrollo se deshace y rueda por la alfombra; los tres hilos, rotos, y la linterna, libre"
+  },
+  "gana-nudos": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "biblioteca.duelo"
+    },
+    {
+     "flag": "biblioteca.nudos"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "El ovillo del Embrollo se deshace; la linterna, libre, con sus dos nudos de lana"
+  }
+ },
+ "code": "B1-duelo",
+ "adventure": {
+  "place": "biblioteca",
+  "title": "Las vitrinas del Embrollo",
+  "ambient": "biblioteca",
+  "walk": [
+   [
+    470,
+    722
+   ],
+   [
+    1440,
+    706
+   ],
+   [
+    1440,
+    806
+   ],
+   [
+    430,
+    806
+   ]
+  ],
+  "start": [
+   700,
+   784
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1300,
+    784
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Busca al intruso y su rasgo",
+    "embrollo": [
+     1076,
+     646
+    ],
+    "embrolloFoot": [
+     1076,
+     646
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "lantern": "layer.biblioteca.linterna",
+     "threads": [
+      "layer.biblioteca.hilo.1",
+      "layer.biblioteca.hilo.2",
+      "layer.biblioteca.hilo.3"
+     ],
+     "firstOnTop": true,
+     "railing": "layer.biblioteca.baranda",
+     "knots": [
+      "layer.biblioteca.nudo.1",
+      "layer.biblioteca.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       772,
+       596
+      ],
+      [
+       826,
+       628
+      ],
+      [
+       884,
+       660
+      ],
+      [
+       944,
+       690
+      ],
+      [
+       1000,
+       708
+      ],
+      [
+       1040,
+       714
+      ]
+     ],
+     "hit": [
+      1076,
+      596
+     ],
+     "arc": [
+      960,
+      520
+     ],
+     "ms": 8000
+    },
+    "cases": {
+     "aves": {
+      "showcase": {
+       "key": "thing.vitrina.ala",
+       "size": [
+        609,
+        523
+       ],
+       "glass": {
+        "key": "thing.vitrina.cristal",
+        "at": [
+         0,
+         66
+        ]
+       },
+       "feet": [
+        428,
+        344
+       ],
+       "scale": 0.17077
+      },
+      "plates": [
+       {
+        "being": "gorrion",
+        "box": [
+         87,
+         170,
+         131,
+         164
+        ],
+        "name": "El gorrión"
+       },
+       {
+        "being": "paloma",
+        "box": [
+         239,
+         170,
+         131,
+         164
+        ],
+        "name": "La paloma"
+       },
+       {
+        "being": "murcielago",
+        "box": [
+         391,
+         170,
+         131,
+         164
+        ],
+        "name": "El murciélago"
+       }
+      ],
+      "lie": {
+       "drawing": "mov.alas",
+       "word": "Vuela",
+       "text": "Vuela"
+      },
+      "proof": {
+       "drawing": "rasgo.pelo",
+       "word": "Pelo",
+       "text": "Tiene pelo"
+      },
+      "lifted": "being.murcielago",
+      "answer": {
+       "frames": [
+        [
+         "being.murcielago.cria",
+         1800
+        ]
+       ]
+      }
+     },
+     "peces": {
+      "showcase": {
+       "key": "thing.vitrina.ola",
+       "size": [
+        609,
+        524
+       ],
+       "glass": {
+        "key": "thing.vitrina.cristal",
+        "at": [
+         0,
+         66
+        ]
+       },
+       "feet": [
+        536,
+        340
+       ],
+       "scale": 0.17077
+      },
+      "plates": [
+       {
+        "being": "trucha",
+        "box": [
+         87,
+         170,
+         131,
+         164
+        ],
+        "name": "La trucha"
+       },
+       {
+        "being": "tiburon",
+        "box": [
+         239,
+         170,
+         131,
+         164
+        ],
+        "name": "El tiburón"
+       },
+       {
+        "being": "delfin",
+        "box": [
+         391,
+         170,
+         131,
+         164
+        ],
+        "name": "El delfín"
+       }
+      ],
+      "lie": {
+       "drawing": "mov.ola",
+       "word": "Nada",
+       "text": "Nada"
+      },
+      "proof": {
+       "drawing": "rasgo.leche",
+       "word": "Toma leche",
+       "text": "Su cría toma leche"
+      },
+      "lifted": "being.delfin.nada",
+      "answer": {
+       "frames": [
+        [
+         "being.delfin.sube",
+         800
+        ],
+        [
+         "being.delfin.respira",
+         1000
+        ],
+        [
+         "being.delfin.mama",
+         1800
+        ]
+       ]
+      }
+     },
+     "insectos": {
+      "showcase": {
+       "key": "thing.vitrina.huella",
+       "size": [
+        609,
+        525
+       ],
+       "glass": {
+        "key": "thing.vitrina.cristal",
+        "at": [
+         0,
+         67
+        ]
+       },
+       "feet": [
+        636,
+        336
+       ],
+       "scale": 0.17077
+      },
+      "plates": [
+       {
+        "being": "hormiga",
+        "box": [
+         87,
+         171,
+         131,
+         164
+        ],
+        "name": "La hormiga"
+       },
+       {
+        "being": "escarabajo",
+        "box": [
+         239,
+         171,
+         131,
+         164
+        ],
+        "name": "El escarabajo"
+       },
+       {
+        "being": "arana",
+        "box": [
+         391,
+         171,
+         131,
+         164
+        ],
+        "name": "La araña"
+       }
+      ],
+      "lie": {
+       "drawing": "mov.pasos",
+       "word": "Anda",
+       "text": "Anda"
+      },
+      "proof": {
+       "drawing": "rasgo.patas8",
+       "word": "Ocho patas",
+       "text": "Tiene ocho patas"
+      },
+      "lifted": "being.arana.cerca",
+      "answer": {
+       "legs": {
+        "tips": [
+         [
+          113,
+          16
+         ],
+         [
+          400,
+          16
+         ],
+         [
+          492,
+          183
+         ],
+         [
+          492,
+          342
+         ],
+         [
+          399,
+          495
+         ],
+         [
+          111,
+          495
+         ],
+         [
+          19,
+          341
+         ],
+         [
+          19,
+          183
+         ]
+        ],
+        "centre": [
+         256,
+         256
+        ],
+        "text": "Ocho patas",
+        "away": true,
+        "family": {
+         "being": "hormiga",
+         "tips": [
+          [
+           135,
+           432
+          ],
+          [
+           145,
+           482
+          ],
+          [
+           235,
+           495
+          ],
+          [
+           335,
+           445
+          ],
+          [
+           472,
+           490
+          ],
+          [
+           480,
+           452
+          ]
+         ],
+         "centre": [
+          300,
+          330
+         ],
+         "text": "Seis patas"
+        }
+       }
+      }
+     }
+    },
+    "load": {
+     "layer.biblioteca.baranda": "layer.biblioteca.baranda",
+     "layer.biblioteca.hilo.1": "layer.biblioteca.hilo.1",
+     "layer.biblioteca.hilo.2": "layer.biblioteca.hilo.2",
+     "layer.biblioteca.hilo.3": "layer.biblioteca.hilo.3",
+     "layer.biblioteca.linterna": "layer.biblioteca.linterna",
+     "layer.biblioteca.nudo.1": "layer.biblioteca.nudo.1",
+     "layer.biblioteca.nudo.2": "layer.biblioteca.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.lamina.arana": "thing.lamina.arana",
+     "thing.lamina.delfin": "thing.lamina.delfin",
+     "thing.lamina.escarabajo": "thing.lamina.escarabajo",
+     "thing.lamina.gorrion": "thing.lamina.gorrion",
+     "thing.lamina.hormiga": "thing.lamina.hormiga",
+     "thing.lamina.murcielago": "thing.lamina.murcielago",
+     "thing.lamina.paloma": "thing.lamina.paloma",
+     "thing.lamina.tiburon": "thing.lamina.tiburon",
+     "thing.lamina.trucha": "thing.lamina.trucha",
+     "thing.vitrina.ala": "thing.vitrina.ala",
+     "thing.vitrina.cristal": "thing.vitrina.cristal",
+     "thing.vitrina.huella": "thing.vitrina.huella",
+     "thing.vitrina.ola": "thing.vitrina.ola"
+    }
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "Busca al intruso y su rasgo",
+    "embrollo": [
+     1076,
+     646
+    ],
+    "embrolloFoot": [
+     1076,
+     646
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "lantern": "layer.biblioteca.linterna",
+     "threads": [
+      "layer.biblioteca.hilo.1",
+      "layer.biblioteca.hilo.2",
+      "layer.biblioteca.hilo.3"
+     ],
+     "firstOnTop": true,
+     "railing": "layer.biblioteca.baranda",
+     "knots": [
+      "layer.biblioteca.nudo.1",
+      "layer.biblioteca.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       772,
+       596
+      ],
+      [
+       826,
+       628
+      ],
+      [
+       884,
+       660
+      ],
+      [
+       944,
+       690
+      ],
+      [
+       1000,
+       708
+      ],
+      [
+       1040,
+       714
+      ]
+     ],
+     "hit": [
+      1076,
+      596
+     ],
+     "arc": [
+      960,
+      520
+     ],
+     "ms": 8000
+    },
+    "cases": {
+     "aves": {
+      "showcase": {
+       "key": "thing.vitrina.ala",
+       "size": [
+        609,
+        523
+       ],
+       "glass": {
+        "key": "thing.vitrina.cristal",
+        "at": [
+         0,
+         66
+        ]
+       },
+       "feet": [
+        428,
+        344
+       ],
+       "scale": 0.17077
+      },
+      "plates": [
+       {
+        "being": "gorrion",
+        "box": [
+         87,
+         170,
+         131,
+         164
+        ],
+        "name": "El gorrión"
+       },
+       {
+        "being": "paloma",
+        "box": [
+         239,
+         170,
+         131,
+         164
+        ],
+        "name": "La paloma"
+       },
+       {
+        "being": "murcielago",
+        "box": [
+         391,
+         170,
+         131,
+         164
+        ],
+        "name": "El murciélago"
+       }
+      ],
+      "lie": {
+       "drawing": "mov.alas",
+       "word": "Vuela",
+       "text": "Vuela"
+      },
+      "proof": {
+       "drawing": "rasgo.pelo",
+       "word": "Pelo",
+       "text": "Tiene pelo"
+      },
+      "lifted": "being.murcielago",
+      "answer": {
+       "frames": [
+        [
+         "being.murcielago.cria",
+         1800
+        ]
+       ]
+      }
+     },
+     "peces": {
+      "showcase": {
+       "key": "thing.vitrina.ola",
+       "size": [
+        609,
+        524
+       ],
+       "glass": {
+        "key": "thing.vitrina.cristal",
+        "at": [
+         0,
+         66
+        ]
+       },
+       "feet": [
+        536,
+        340
+       ],
+       "scale": 0.17077
+      },
+      "plates": [
+       {
+        "being": "trucha",
+        "box": [
+         87,
+         170,
+         131,
+         164
+        ],
+        "name": "La trucha"
+       },
+       {
+        "being": "tiburon",
+        "box": [
+         239,
+         170,
+         131,
+         164
+        ],
+        "name": "El tiburón"
+       },
+       {
+        "being": "delfin",
+        "box": [
+         391,
+         170,
+         131,
+         164
+        ],
+        "name": "El delfín"
+       }
+      ],
+      "lie": {
+       "drawing": "mov.ola",
+       "word": "Nada",
+       "text": "Nada"
+      },
+      "proof": {
+       "drawing": "rasgo.leche",
+       "word": "Toma leche",
+       "text": "Su cría toma leche"
+      },
+      "lifted": "being.delfin.nada",
+      "answer": {
+       "frames": [
+        [
+         "being.delfin.sube",
+         800
+        ],
+        [
+         "being.delfin.respira",
+         1000
+        ],
+        [
+         "being.delfin.mama",
+         1800
+        ]
+       ]
+      }
+     },
+     "insectos": {
+      "showcase": {
+       "key": "thing.vitrina.huella",
+       "size": [
+        609,
+        525
+       ],
+       "glass": {
+        "key": "thing.vitrina.cristal",
+        "at": [
+         0,
+         67
+        ]
+       },
+       "feet": [
+        636,
+        336
+       ],
+       "scale": 0.17077
+      },
+      "plates": [
+       {
+        "being": "hormiga",
+        "box": [
+         87,
+         171,
+         131,
+         164
+        ],
+        "name": "La hormiga"
+       },
+       {
+        "being": "escarabajo",
+        "box": [
+         239,
+         171,
+         131,
+         164
+        ],
+        "name": "El escarabajo"
+       },
+       {
+        "being": "arana",
+        "box": [
+         391,
+         171,
+         131,
+         164
+        ],
+        "name": "La araña"
+       }
+      ],
+      "lie": {
+       "drawing": "mov.pasos",
+       "word": "Anda",
+       "text": "Anda"
+      },
+      "proof": {
+       "drawing": "rasgo.patas8",
+       "word": "Ocho patas",
+       "text": "Tiene ocho patas"
+      },
+      "lifted": "being.arana.cerca",
+      "answer": {
+       "legs": {
+        "tips": [
+         [
+          113,
+          16
+         ],
+         [
+          400,
+          16
+         ],
+         [
+          492,
+          183
+         ],
+         [
+          492,
+          342
+         ],
+         [
+          399,
+          495
+         ],
+         [
+          111,
+          495
+         ],
+         [
+          19,
+          341
+         ],
+         [
+          19,
+          183
+         ]
+        ],
+        "centre": [
+         256,
+         256
+        ],
+        "text": "Ocho patas",
+        "away": true,
+        "family": {
+         "being": "hormiga",
+         "tips": [
+          [
+           135,
+           432
+          ],
+          [
+           145,
+           482
+          ],
+          [
+           235,
+           495
+          ],
+          [
+           335,
+           445
+          ],
+          [
+           472,
+           490
+          ],
+          [
+           480,
+           452
+          ]
+         ],
+         "centre": [
+          300,
+          330
+         ],
+         "text": "Seis patas"
+        }
+       }
+      }
+     }
+    },
+    "load": {
+     "layer.biblioteca.baranda": "layer.biblioteca.baranda",
+     "layer.biblioteca.hilo.1": "layer.biblioteca.hilo.1",
+     "layer.biblioteca.hilo.2": "layer.biblioteca.hilo.2",
+     "layer.biblioteca.hilo.3": "layer.biblioteca.hilo.3",
+     "layer.biblioteca.linterna": "layer.biblioteca.linterna",
+     "layer.biblioteca.nudo.1": "layer.biblioteca.nudo.1",
+     "layer.biblioteca.nudo.2": "layer.biblioteca.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.lamina.arana": "thing.lamina.arana",
+     "thing.lamina.delfin": "thing.lamina.delfin",
+     "thing.lamina.escarabajo": "thing.lamina.escarabajo",
+     "thing.lamina.gorrion": "thing.lamina.gorrion",
+     "thing.lamina.hormiga": "thing.lamina.hormiga",
+     "thing.lamina.murcielago": "thing.lamina.murcielago",
+     "thing.lamina.paloma": "thing.lamina.paloma",
+     "thing.lamina.tiburon": "thing.lamina.tiburon",
+     "thing.lamina.trucha": "thing.lamina.trucha",
+     "thing.vitrina.ala": "thing.vitrina.ala",
+     "thing.vitrina.cristal": "thing.vitrina.cristal",
+     "thing.vitrina.huella": "thing.vitrina.huella",
+     "thing.vitrina.ola": "thing.vitrina.ola"
+    }
+   },
+   "gana": {
+    "told": true
+   },
+   "gana-nudos": {
+    "told": true
+   }
+  }
+ }
+}

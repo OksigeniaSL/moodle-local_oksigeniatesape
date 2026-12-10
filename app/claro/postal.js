@@ -14,12 +14,15 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * The postcard of the Claro for home: the facts the child can choose (by where they are won), each with its title, its
- * sentence and its pencil drawing, and the cards to choose one.
+ * The postcard for home, of the Claro and of the Library: the facts the child can choose (by where they are won), each
+ * with its title, its sentence and its pencil drawing, and the cards to choose one. Each place has its words, its
+ * experiment and its photo: the Claro's, the creature sniffing the acorn by the first lantern; the Library's
+ * (biblioteca.md 2.9, 9 December 2026), the creature looking closer at a beetle by the second one. A drawing still on
+ * its way leaves its gap empty, never a broken picture.
  *
  *   CL.postal.datos                                    the facts
  *   CL.postal.elegir(place, won, ruta, onChoose)       the choice: big cards with their drawing
- *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas
+ *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca')
  *
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -41,7 +44,35 @@
     letargo: {titulo: 'El colibrí de noche', dato: 'de noche, el corazón de un colibrí baja de 1.200 latidos por minuto a menos de 100',
       dibujos: ['colibri']},
     cumbre: {titulo: 'Casi todo lo vivo son plantas', dato: 'cuatro de cada cinco kilos de todo lo vivo son plantas',
-      dibujos: ['ladera']}
+      dibujos: ['ladera']},
+    // The Library's (biblioteca.md, 2.9): the big room, the second bet, the cellar, the attic and the three secrets.
+    murcielago: {titulo: 'El murciélago es un mamífero', dibujos: ['murcielago'],
+      dato: 'el murciélago es un mamífero: tiene pelo y cría a sus hijos con leche'},
+    ballena: {titulo: 'Pariente de la ballena', dato: 'el murciélago es más pariente de la ballena que del búho',
+      dibujos: ['murcielago', 'ballena']},
+    sotano: {titulo: 'Casi todos, sin huesos', dato: 'de cada cien especies de animales, unas 97 no tienen huesos',
+      dibujos: ['sin-huesos']},
+    atico: {titulo: 'Un escarabajo de cada cuatro', dato: 'uno de cada cuatro animales con nombre es un escarabajo',
+      dibujos: ['escarabajo']},
+    cochinilla: {titulo: 'La cochinilla y el cangrejo', dibujos: ['cochinilla'],
+      dato: 'las cochinillas de la humedad son parientes de los cangrejos y respiran con branquias'},
+    caballito: {titulo: 'El caballito de mar', dato: 'el caballito de mar es un pez, y sus crías las lleva el padre',
+      dibujos: ['caballito']},
+    moho: {titulo: 'El moho no es una planta', dato: 'los hongos son más parientes de los animales que de las plantas',
+      dibujos: ['moho']}
+  };
+  // Each place: its words, its experiment's two drawings, and its photo (where the valley is cut, its lantern's light,
+  // and what the creature does: sniff the acorn or look closer at a beetle).
+  var LUGARES = {
+    claro: {dato: 'nido', centro: 640, luz: 'luz-1', mira: false, experimento: ['lentejas-ventana', 'lentejas-armario'],
+      textos: {titulo: '¡Hoy ha nacido mi criatura!',
+        texto: 'Salió de una bellota. Y he hecho crecer un roble hasta que ha dado bellotas.',
+        experimento: 'dos lentejas en algodón mojado, una junto a la ventana y otra dentro de un armario. ¿Cuál brota? ¿Y cuál se pone verde?'}},
+    // the Library's photo is cut so that the Library stands right of the creature, over its magnifier
+    biblioteca: {dato: 'murcielago', centro: 750, luz: 'luz-2', mira: true, experimento: ['maceta-levantada', 'patas-contadas'],
+      textos: {titulo: '¡Hoy he ordenado la Biblioteca del valle!',
+        texto: 'El Embrollo lo tenía todo revuelto por cómo se mueve cada animal.',
+        experimento: 'levanten una maceta o una piedra y cuenten las patas del primer animalito que salga. ¿Seis, ocho o muchas más? Luego, déjenlo donde estaba.'}}
   };
   var PAINTS = {gold: 'hue-rotate(17deg) saturate(1.6) brightness(1.18)', night: 'hue-rotate(190deg) saturate(.9) brightness(.75)',
     snow: 'grayscale(.92) brightness(1.25)', ember: 'hue-rotate(-22deg) saturate(1.6) brightness(1.05)',
@@ -114,13 +145,11 @@
     },
 
     pinta: function (lienzo, op) {
-      var d = DATOS[op.dato] || DATOS.nido;
+      var lugar = LUGARES[op.lugar] || LUGARES.claro;
+      var d = DATOS[op.dato] || DATOS[lugar.dato];
       var R = op.rutas || {};
       // The words, from the game (its language strings) or the Spanish of the script.
-      var X = Object.assign({titulo: '¡Hoy ha nacido mi criatura!',
-        texto: 'Salió de una bellota. Y he hecho crecer un roble hasta que ha dado bellotas.',
-        frase: '¿Sabían que {dato}? Lo he visto hoy.', probar: 'Para probarlo juntos:',
-        experimento: 'dos lentejas en algodón mojado, una junto a la ventana y otra dentro de un armario. ¿Cuál brota? ¿Y cuál se pone verde?'},
+      var X = Object.assign({frase: '¿Sabían que {dato}? Lo he visto hoy.', probar: 'Para probarlo juntos:'}, lugar.textos,
         op.textos || {});
       // Where each picture is: in the folders of the sample pages, or where the game says (op.src(name)).
       var src = function (name, path) {
@@ -172,6 +201,39 @@
         });
         return y;
       }
+      // The Library's photo: a beetle on the grass in front of the creature and, over it, what the creature's magnifier
+      // eye sees: the beetle bigger in a round glass with a brass rim, as the lenses of the game.
+      function lupa(ser, cx, cy, ks) {
+        var r = ks * .2, t = ks * .26;
+        if (ser) {
+          ctx.drawImage(ser, cx - t / 2, cy - t / 2, t, t);
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.save();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(214, 236, 246, .55)';
+        ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+        if (ser) {
+          ctx.drawImage(ser, cx - t * .85, cy - t * .78, t * 1.7, t * 1.7);
+        }
+        var b = ctx.createRadialGradient(cx - r * .4, cy - r * .45, 1, cx - r * .4, cy - r * .45, r * .7);
+        b.addColorStop(0, 'rgba(255, 255, 255, .55)');
+        b.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = b;
+        ctx.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+        ctx.restore();
+        ctx.lineWidth = r * .16;
+        ctx.strokeStyle = '#c9a24a';
+        ctx.stroke();
+        ctx.lineWidth = r * .05;
+        ctx.strokeStyle = '#3a2a14';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 1.08, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       function dibujo(img, x, y, alto) {
         if (img) {
           ctx.drawImage(img, x, y, img.width * alto / img.height, alto);
@@ -180,37 +242,46 @@
         return 0;
       }
 
+      // the Library's creature looking closer, while its own is on its way, is the sniffing one; it looks at a beetle
+      var olfatea = R.figuras + 'postal/criatura-olfatea.webp';
+      var criaturaSrc = lugar.mira ? cargar(src('criatura-mira', (R.postal || R.figuras + 'postal/') + 'criatura-mira.webp'))
+        .then(function (i) {
+          return i || cargar(src('criatura', olfatea));
+        }) : cargar(src('criatura', olfatea));
       return Promise.all([
-        cargar(src('valle', R.valle + 'valle-fondo.jpg')), cargar(src('luz', R.valle + 'luz-1.webp')),
+        cargar(src('valle', R.valle + 'valle-fondo.jpg')),
+        cargar(src(lugar.luz === 'luz-1' ? 'luz' : lugar.luz, R.valle + lugar.luz + '.webp')),
         op.capas ? Promise.resolve(op.capas) : fetch(R.valle + 'capas.json').then(function (r) {
           return r.json();
         }),
-        cargar(src('criatura', R.figuras + 'postal/criatura-olfatea.webp')), cargar(src('bellota', R.figuras + 'being.bellota.webp')),
+        criaturaSrc,
+        lugar.mira ? cargar(src('escarabajo', R.seres + 'being.escarabajo.webp')) : cargar(src('bellota', R.figuras + 'being.bellota.webp')),
         cargar(src('heroe', R.figuras + 'postal/heroe-' + (op.heroe === 'chico' ? 'chico' : 'chica') + '.webp')),
-        cargar(src('estela', R.figuras + 'estela.svg')),
+        lugar.mira ? Promise.resolve(null) : cargar(src('estela', R.figuras + 'estela.svg')),
         Promise.all(d.dibujos.map(function (f) {
           return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
         })),
-        // the drawings of the experiment to try at home (by default, the lentils of the first day)
-        Promise.all((op.probar || ['lentejas-ventana', 'lentejas-armario']).map(function (f) {
+        // the drawings of the experiment to try at home: the place's, or the ones the game gives (another day's)
+        Promise.all((op.probar || lugar.experimento).map(function (f) {
           return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
         })),
         document.fonts.load('700 40px "Cherry Swash"'), document.fonts.load('500 30px "Lexend"'), document.fonts.load('700 30px "Lexend"')
       ]).then(function (r) {
         var fondo = r[0], luz = r[1], capas = r[2], criatura = r[3], bellota = r[4], heroe = r[5], estela = r[6];
-        var dibDato = r[7], probar = r[8];
-        // the picture: the valley with the clearing's lantern lit, the hero, the creature sniffing the acorn it came from
+        var dibDato = r[7].filter(Boolean), probar = r[8].filter(Boolean);
+        // the picture: the valley with the place's lantern lit, the hero, and the creature sniffing the acorn it came
+        // from (the Claro) or looking closer at a beetle through its magnifier (the Library)
         var f = L.foto, px = f[0], py = f[1], pw = f[2], ph = f[3];
         ctx.save();
         redondo(px, py, pw, ph, 22);
         ctx.clip();
         var sh = Math.min(1080, 1060 * ph / pw), sw = sh * pw / ph;
-        var sx = Math.max(0, Math.min(1920 - sw, 640 - sw / 2)), sy = 1080 - sh;
+        var sx = Math.max(0, Math.min(1920 - sw, lugar.centro - sw / 2)), sy = 1080 - sh;
         if (fondo) {
           ctx.drawImage(fondo, sx, sy, sw, sh, px, py, pw, ph);
         }
-        if (luz && capas) {
-          var k = capas['luz-1'].caja;
+        if (luz && capas && capas[lugar.luz]) {
+          var k = capas[lugar.luz].caja;
           ctx.drawImage(luz, px + (k[0] - sx) * pw / sw, py + (k[1] - sy) * ph / sh, (k[2] - k[0]) * pw / sw, (k[3] - k[1]) * ph / sh);
         }
         var g = ctx.createRadialGradient(px + pw * .58, py + ph * .86, 10, px + pw * .58, py + ph * .86, pw * .5);
@@ -228,10 +299,13 @@
           ctx.drawImage(criatura, kx, ky, ks, ks);
           ctx.filter = 'none';
         }
+        if (lugar.mira) {
+          lupa(bellota, kx + ks * 1.08, ky + ks * .74, ks);
+        }
         // the trail of the smell, warm, from the acorn to the nose (the creature's nose at .86, .45 of its box)
         var nx = kx + ks * .86, ny = ky + ks * .45, ew = ks * .49, eh = ew / 2;
         var ex = nx - 5, ey = ny - eh * .25, ts = ks * .4;
-        if (bellota) {
+        if (bellota && !lugar.mira) {
           ctx.drawImage(bellota, ex + ew * .766 - ts / 2 + 10, ey + eh * .766 + 5, ts, ts);
         }
         if (estela) {
@@ -291,6 +365,9 @@
         var anchoDib = dibDato.reduce(function (a, img) {
           return a + (img ? img.width * (bh - 48) * (dibDato.length > 1 ? .8 : 1) / img.height + 6 : 0);
         }, 0);
+        // wide drawings (the bat, the whale) take two fifths of the box at most: the words need the rest
+        var encoge = anchoDib > bw * .4 ? bw * .4 / anchoDib : 1;
+        anchoDib *= encoge;
         ctx.font = '700 ' + L.t2 + 'px "Lexend", Verdana, sans-serif';
         var frase = X.frase.replace('{dato}', d.dato);
         var ls = lineas(frase, bx + bw - 26 - (bx + 24 + anchoDib + 18));
@@ -303,7 +380,7 @@
         ctx.stroke();
         var dx = bx + 24, alto = b[3] - 48;
         dibDato.forEach(function (img) {
-          var a = alto * (dibDato.length > 1 ? .8 : 1);
+          var a = alto * (dibDato.length > 1 ? .8 : 1) * encoge;
           dx += dibujo(img, dx, by + (bh - a) / 2, a) + 6;
         });
         var tx = dx + 18;
@@ -315,7 +392,8 @@
           ty += L.paso;
         });
 
-        // the experiment: the two saucers, by the window and in the cupboard, and the words
+        // the experiment: its drawings (the Claro's saucers by the window and in the cupboard; the Library's pot
+        // lifted and the legs to count; the ones of another day), and the words
         var e = L.exp, exx = e[0], exy = Math.max(e[1], by + bh + 20);
         ctx.strokeStyle = 'rgba(42, 34, 25, .16)';
         ctx.lineWidth = 2;
@@ -323,7 +401,16 @@
         ctx.moveTo(exx + 8, exy);
         ctx.lineTo(exx + e[2] - 8, exy);
         ctx.stroke();
-        var ah = apaisada ? 250 : 250;
+        // the two drawings at 250 px, or smaller if they would leave the words a narrow column (the Library's legs
+        // to count are wide): at most a little over half the row when the words go beside them
+        var ah = 250;
+        var natural = probar.reduce(function (t, img) {
+          return t + img.width * ah / img.height + 22;
+        }, 0);
+        var cabe = apaisada ? e[2] * .52 : e[2] - 20;
+        if (natural > cabe) {
+          ah = ah * cabe / natural;
+        }
         var x2 = exx + 10;
         probar.forEach(function (img, i) {
           x2 += dibujo(img, x2, exy + 22, ah) + (i === probar.length - 1 ? 34 : 22);

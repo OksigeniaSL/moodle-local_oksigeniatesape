@@ -1,0 +1,95 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The pieces of the Library's first session (biblioteca.md, 9 December 2026), over claro.css: the bat's page of
+ * the notebook and the druid's, the creature's magnifier (the duel's two lenses and the lantern's three) and the pencil
+ * that counts the legs. In light and dark, and still with less movement. */
+
+/* --- The bat's page (cuaderno.js, tipo 'murcielago'): the drawings stay where they are; the pencil line joins the
+   chosen one to the bat. */
+.cl-hoja-centro { filter: drop-shadow(0 2px 0 rgba(57, 52, 46, .12)); }
+.cl-linea { stroke-width: 4.2; }
+.cl-tipo-murcielago .cl-dibujo.elegido .cl-dibujo-palabra { font-size: 25px; }
+.cl-tipo-murcielago .cl-dibujo.elegido img { animation: cl-marcado .44s ease-out; }
+@keyframes cl-marcado { 40% { transform: translate(-50%, -50%) scale(1.08); } }
+/* the druid's page with the bat: as her page of the oak, turned over towards the child; her line is heavier */
+.cl-tipo-murcielago-druida .cl-cuaderno-caja { perspective: 1800px; }
+.cl-tipo-murcielago-druida .cl-hoja { transform: rotate(1.4deg) rotateY(-88deg); transform-origin: 50% 50%;
+  transition: transform .6s cubic-bezier(.3, 1.2, .5, 1), opacity .2s ease; }
+.cl-tipo-murcielago-druida.abierto .cl-hoja { transform: rotate(1.4deg); opacity: 1; }
+.cl-tipo-murcielago-druida .cl-cuaderno-pie { display: none; }
+.cl-dibujo.cl-quieto { cursor: default; }
+.cl-dibujo.cl-quieto img { animation: none; }
+[data-movimiento="menos"] .cl-tipo-murcielago-druida .cl-hoja { transition: none; }
+@media (prefers-reduced-motion: reduce) { .cl-tipo-murcielago-druida .cl-hoja { transition: none; } }
+
+/* --- The creature's magnifier (lupa.js), in the scene's pixels. --d is the lens's width: 150 px of the painting, more
+   than the guion's 96. The glass is dark and the same in every lens, so the ivory drawings stand out on it and
+   nothing but the drawing tells a lens from another. */
+.cl-lente { position: relative; display: block; width: var(--d, 150px); height: var(--d, 150px); }
+.cl-cristal { position: absolute; inset: 0; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 40% 34%, #567a8e 0, #34506a 52%, #1f3346 100%);
+  box-shadow: 0 0 0 calc(var(--d, 150px) * .05) #c9a24a, 0 0 0 calc(var(--d, 150px) * .07) #3a2a14,
+    inset 0 0 0 3px rgba(255, 255, 255, .14), inset 0 -10px 22px rgba(0, 0, 0, .35), 0 12px 22px rgba(0, 0, 0, .45); }
+/* the glass's shine, top left, over the drawing */
+.cl-cristal::after { content: ""; position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(ellipse 38% 22% at 32% 20%, rgba(255, 255, 255, .42), rgba(255, 255, 255, 0) 70%); }
+.cl-cristal img { position: absolute; left: 14%; top: 14%; width: 72%; height: 72%; object-fit: contain; display: block;
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, .45)); }
+/* the handle, out of the rim to the lower right, in wood */
+.cl-mango { position: absolute; left: 82%; top: 78%; width: 15%; height: 40%; border-radius: 9px; transform: rotate(-45deg);
+  transform-origin: 50% 0; background: linear-gradient(90deg, #a06a35, #6e4421); box-shadow: 0 0 0 3px #3a2a14; }
+.cl-mango::before { content: ""; position: absolute; left: -12%; right: -12%; top: -6%; height: 22%; border-radius: 4px;
+  background: #c9a24a; box-shadow: 0 0 0 3px #3a2a14; }
+/* the word under the lens, on the notebook's paper */
+.cl-lupa-palabra { display: block; margin: calc(var(--d, 150px) * .14) auto 0; width: max-content; padding: 4px 16px 6px;
+  border-radius: 14px; background: #f3ead6; box-shadow: 0 0 0 2px #c9a24a, 0 4px 0 rgba(0, 0, 0, .3);
+  font: 700 24px/1.1 var(--f-text); color: #2a2219; }
+
+/* the duel's two lenses: buttons, centred on their place; they come out of the plate and breathe while they wait */
+.cl-lupa-par { position: absolute; inset: 0; z-index: 14; pointer-events: none; }
+.cl-lupa-par[hidden] { display: none; }
+.cl-lupa-boton { position: absolute; left: var(--x); top: var(--y); padding: 0; border: 0; background: none; color: inherit;
+  cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; transform: translate(-50%, -50%);
+  opacity: 0; transition: transform .5s cubic-bezier(.2, 1.3, .4, 1), opacity .25s ease; }
+.cl-lupa-par:not(.fuera) .cl-lupa-boton { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.3); }
+.cl-lupa-par.fuera .cl-lupa-boton { opacity: 1; transition-delay: calc(var(--i) * .12s); }
+.cl-lupa-par.fuera:not(.cerrado) .cl-lupa-boton .cl-lente { animation: cl-lupa-espera 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--i) * -1.1s); }
+@keyframes cl-lupa-espera { 50% { transform: translateY(-6px) rotate(-2deg); } }
+.cl-lupa-boton:focus-visible { outline: 4px dashed #fff1bd; outline-offset: 10px; border-radius: 50%; }
+.cl-lupa-boton:active .cl-lente { transform: scale(.95); }
+/* touched: it grows a moment and stays; the other fades. The same for the lie and for the trait. */
+.cl-lupa-par.fuera .cl-lupa-boton.elegida { transform: translate(-50%, -50%) scale(1.08); cursor: default; }
+.cl-lupa-par.fuera .cl-lupa-boton.otra { opacity: .3; cursor: default; }
+
+/* the lantern's lenses: one over a being, rising from it with the creature's look, a ring of light that opens */
+.cl-lupa { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; z-index: 12; pointer-events: none; }
+.cl-lupa[hidden] { display: none; }
+.cl-lupa-cuerpo { position: absolute; left: calc(var(--d, 150px) / -2); bottom: 28px; display: block;
+  transform: translateY(30px) scale(.4); transform-origin: 50% 100%; opacity: 0;
+  transition: transform .5s cubic-bezier(.2, 1.3, .4, 1), opacity .25s ease; }
+.cl-lupa.fuera .cl-lupa-cuerpo { transform: none; opacity: 1; }
+.cl-lupa-mira { position: absolute; left: -36px; top: -30px; width: 72px; height: 72px; border-radius: 50%;
+  border: 4px solid rgba(255, 241, 189, .9); opacity: 0; }
+.cl-lupa.fuera .cl-lupa-mira { animation: cl-lupa-mira 1s ease-out; }
+@keyframes cl-lupa-mira { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
+
+/* --- The pencil counting the legs: graphite numbers with a paper halo, one after the other */
+.cl-cuenta-lapiz { position: absolute; inset: 0; z-index: 13; pointer-events: none; }
+.cl-num-lapiz { position: absolute; transform: translate(-50%, -50%) rotate(var(--r)) scale(.2); opacity: 0;
+  font: 700 38px/1 var(--f-title); color: #39342e;
+  text-shadow: 0 0 2px #f3ead6, 0 0 3px #f3ead6, 0 0 5px #f3ead6, 0 0 7px #f3ead6;
+  transition: transform .3s cubic-bezier(.2, 1.5, .4, 1), opacity .15s ease; transition-delay: calc(var(--i) * .26s); }
+.cl-cuenta-lapiz.escribe .cl-num-lapiz { transform: translate(-50%, -50%) rotate(var(--r)); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-lupa-boton, .cl-lupa-cuerpo, .cl-num-lapiz { transition: none; }
+  .cl-lupa-par .cl-lente, .cl-lupa-mira, .cl-tipo-murcielago .cl-dibujo img { animation: none !important; }
+}
+[data-movimiento="menos"] .cl-lupa-boton, [data-movimiento="menos"] .cl-lupa-cuerpo, [data-movimiento="menos"] .cl-num-lapiz { transition: none; }
+[data-movimiento="menos"] .cl-lupa-par .cl-lente, [data-movimiento="menos"] .cl-lupa-mira,
+[data-movimiento="menos"] .cl-tipo-murcielago .cl-dibujo img { animation: none !important; }
+
+/* --- The postcard's cards to choose a fact (postal.js, CL.postal.elegir): a wide drawing (the bat, the whale, the three
+   without bones) shrinks to its card instead of spilling into the next one */
+.cl-dato-dibujo { align-self: stretch; min-width: 0; }
+.cl-dato-dibujo img { min-width: 0; flex: 0 1 auto; }
