@@ -200,6 +200,9 @@ body.climb { overflow: hidden; }
   mix-blend-mode: screen;
   animation: pl-respira 3.2s ease-in-out infinite; }
 .pl-siguiente:focus-visible { outline: 3px solid var(--lilac); outline-offset: 2px; }
+/* the next place, once the way there is open: its light, lit */
+.pl-siguiente.abierta { width: 10%; background: radial-gradient(circle, rgba(255, 236, 170, .95) 0%, rgba(255, 210, 110, .5) 38%,
+  rgba(255, 200, 87, 0) 70%); animation-duration: 1.8s; }
 
 /* The way in (22 November 2026; guion §1, second 0): the valley at dusk, the tower lit up there, and one button.
    Nothing can sound before the first touch, so nothing else is on the screen to be read. */

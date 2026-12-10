@@ -131,6 +131,9 @@
    "effects": [
     {
      "flag": "nido.bellota"
+    },
+    {
+     "creature": "hatch"
     }
    ],
    "sight": "La criatura toma el brote con la boca; la piedra del arroyo se enciende"

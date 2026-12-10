@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 1,
+ "version": 2,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -76,18 +76,37 @@
     "L1-cumbre": [
      586,
      664
+    ],
+    "L2-prado": [
+     820,
+     893
+    ],
+    "L2-bosque": [
+     1010,
+     960
+    ],
+    "L2-viento": [
+     1185,
+     985
     ]
    },
    "next": [
     1075,
     735
    ],
+   "camp": [
+    1330,
+    900
+   ],
    "names": {
     "L1-nido": "El Nido",
     "L1-arroyo": "El arroyo",
     "L1-duelo": "La linterna",
     "L1-ladera": "La Ladera",
-    "L1-cumbre": "La Cumbre"
+    "L1-cumbre": "La Cumbre",
+    "L2-prado": "El prado",
+    "L2-bosque": "El bosque",
+    "L2-viento": "El viento"
    },
    "branch": [
     [
@@ -109,6 +128,28 @@
     [
      586,
      664
+    ]
+   ],
+   "branch2": [
+    [
+     820,
+     893
+    ],
+    [
+     905,
+     940
+    ],
+    [
+     1010,
+     960
+    ],
+    [
+     1100,
+     982
+    ],
+    [
+     1185,
+     985
     ]
    ],
    "say": [
@@ -709,6 +750,47 @@
    "later": true,
    "from": {
     "lantern": 5
+   },
+   "say": [
+    [
+     "druida-mayor",
+     "Son gemas, y son tuyas."
+    ]
+   ]
+  },
+  "camp": {
+   "sight": "Junto al claro, una tienda pequeña con su fuego: el campamento",
+   "say": {
+    "arrive": [
+     "druida-mayor",
+     "Este es tu campamento."
+    ],
+    "paints": [
+     "druida-mayor",
+     "Cada pintura cuesta diez gemas."
+    ],
+    "painted": [
+     "heroe",
+     "¡Qué bien te queda!"
+    ]
+   },
+   "paint": {
+    "price": 10,
+    "items": [
+     "paint-gold",
+     "paint-night",
+     "paint-snow",
+     "paint-ember",
+     "paint-moss",
+     "paint-coral"
+    ]
+   },
+   "name": {
+    "ask": [
+     "druida-mayor",
+     "¿Qué nombre le pones?"
+    ],
+    "default": "tu criatura"
    }
   },
   "bets": {
@@ -747,10 +829,27 @@
      ]
     },
     "colibri": {
-     "when": "secretbird"
+     "when": [
+      "secretbird",
+      "L2-prado"
+     ]
     },
     "cumbre": {
      "when": "secretvale"
+    }
+   }
+  },
+  "postcard2": {
+   "title": "¿Qué les cuentas en casa?",
+   "facts": {
+    "colibri": {
+     "when": [
+      "L2-prado",
+      "secretbird"
+     ]
+    },
+    "letargo": {
+     "when": "L2-prado"
     }
    }
   },
@@ -761,6 +860,14 @@
      [
       "embrollo",
       "¡Esa no se abre hoy! La estoy enredando."
+     ]
+    ]
+   },
+   "open": {
+    "say": [
+     [
+      "druida-mayor",
+      "¡Ahí está! La Biblioteca."
      ]
     ]
    }

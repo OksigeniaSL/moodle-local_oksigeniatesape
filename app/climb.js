@@ -1756,8 +1756,8 @@
    *
    * @return {Object} id => {art, text, name}, as the postcard of the sample has its surprises.
    */
-  function factsWon() {
-    var facts = (state.climb.postcard || {}).facts || {};
+  function factsWon(second) {
+    var facts = ((second ? state.climb.postcard2 : null) || state.climb.postcard || {}).facts || {};
     var data = (window.CL && window.CL.postal && window.CL.postal.datos) || {};
     var out = {};
     Object.keys(facts).forEach(function(id) {
@@ -1785,28 +1785,29 @@
    *
    * @return {Object} book (the notebook's), facts ({id: {titulo, dato}}) and card (the postcard's).
    */
-  function claroWords() {
+  function claroWords(second) {
     var facts = {};
-    ['nido', 'sendero', 'apuesta', 'ladera', 'colibri', 'cumbre'].forEach(function(id) {
+    ['nido', 'sendero', 'apuesta', 'ladera', 'colibri', 'cumbre', 'letargo'].forEach(function(id) {
       facts[id] = {titulo: t('app_claro_fact_' + id), dato: t('app_claro_fact_' + id + '_text')};
     });
     var book = {};
     ['apostado', 'sol', 'gota', 'aire', 'terron', 'mucho', 'poco', 'igual', 'roble', 'embrollo', 'druida'].forEach(function(k) {
       book[k] = t('app_claro_book_' + k);
     });
-    return {book: book, facts: facts, card: {titulo: t('app_claro_card_title'), texto: t('app_claro_card_text'),
-      frase: t('app_claro_card_fact'), probar: t('app_claro_card_try'), experimento: t('app_claro_card_experiment')}};
+    var card = second ? 'app_claro_card2_' : 'app_claro_card_';
+    return {book: book, facts: facts, card: {titulo: t(card + 'title'), texto: t(card + 'text'),
+      frase: t(card + 'fact'), probar: t(card + 'try'), experimento: t(card + 'experiment')}};
   }
 
   /**
    * The postcard of the Claro: «What do you tell at home?», a big card for each fact won, then the postcard drawn with
    * the fact chosen, the experiment of the two lentils and the child's name; saved as a picture.
    */
-  function postcardClaro() {
-    var words = claroWords();
+  function postcardClaro(second) {
+    var words = claroWords(second);
     window.CL.postal.textos(words.facts);
-    var won = Object.keys(factsWon());
-    var card = state.climb.postcard || {};
+    var won = Object.keys(factsWon(second));
+    var card = (second ? state.climb.postcard2 : null) || state.climb.postcard || {};
     app.innerHTML = '';
     var bg = document.createElement('div');
     bg.className = 'pl-postal-fondo';
@@ -1826,14 +1827,15 @@
     var canvas = made.querySelector('canvas');
     var hero = state.hero || {};
     var draw = function(id) {
-      note('surprise', id);
+      note(second ? 'surprise2' : 'surprise', id);
       choose.hidden = true;
       made.hidden = false;
       var upright = window.innerHeight > window.innerWidth;
       var box = ((state.climb.valley || {}).lit || [])[0];
       window.CL.postal.pinta(canvas, {dato: id, nombre: cfg.firstname || '', heroe: hero.nameform === 'm' ? 'chico' : 'chica',
         pintura: String((state.creature || {}).paint || '').replace(/^paint-/, ''), apaisada: !upright,
-        capas: box ? {'luz-1': {caja: box}} : null, textos: words.card, src: function(name) {
+        capas: box ? {'luz-1': {caja: box}} : null, textos: words.card, probar: second ? ['colibri'] : null,
+        src: function(name) {
           if (/^dibujo\./.test(name)) {
             return pencil(name.slice(7));
           }
@@ -2142,19 +2144,22 @@
       v.map.appendChild(at(glow, c.place || [445, 905]));
     }
     var now = state.scenes.filter(function(s) {
-      return !s.done && !s.quest;
+      return !s.done && !s.quest && session(s) <= (lit() ? 2 : 1);
     })[0] || null;
-    // The quests of the place (the way up of «Hoja a hoja») come out once its lantern is lit: each one open when the
-    // steps before it are done, and nobody asks to play them.
+    // The quests of the place (the way up of «Hoja a hoja», and of «Sin parar») come out once its lantern is lit: each
+    // one open when the steps of its session before it are done, and nobody asks to play them.
     var open = function(s) {
-      var before = state.scenes.slice(0, state.scenes.indexOf(s));
+      var before = state.scenes.slice(0, state.scenes.indexOf(s)).filter(function(x) {
+        return session(x) === session(s);
+      });
       return lit() && before.every(function(x) {
         return x.done;
       });
     };
     state.scenes.forEach(function(s) {
       var where = (c.steps || {})[s.code];
-      if (!where || (s.quest && !lit())) {
+      // The steps of the second session come out with the lantern lit.
+      if (!where || ((s.quest || session(s) > 1) && !lit())) {
         return;
       }
       var how = s.done ? 'hecha' : s === now ? 'ahora' : s.quest && open(s) ? 'extra' : 'luego';
@@ -2165,15 +2170,18 @@
         // The stones of the Claro: each with its sign and its name under it; the branch of the slope and the crest, its
         // names on the left; a quest not open yet, with its padlock.
         var signo = /nido/.test(s.code) ? 'nido' : /arroyo/.test(s.code) ? 'arroyo' : /duelo/.test(s.code) ? 'linterna' :
-          /ladera/.test(s.code) ? 'ladera' : 'cumbre';
+          /ladera/.test(s.code) ? 'ladera' : /prado/.test(s.code) ? 'colibri' : /bosque/.test(s.code) ? 'bosque' :
+          /viento/.test(s.code) ? 'viento' : 'cumbre';
         b = window.CL.camino.piedra(v.map, {x: where[0], y: where[1], signo: signo, nombre: (c.names || {})[s.code] || s.title,
           estado: how === 'extra' ?
-          'ahora' : s.quest && how === 'luego' ? 'cerrada' : how, lado: s.quest ? 'izq' : '', estadoTexto: s.done ?
+          'ahora' : s.quest && how === 'luego' ? 'cerrada' : how, lado: s.quest && session(s) === 1 ? 'izq' : '',
+          estadoTexto: s.done ?
           t('app_climb_done').replace(/^[\s,·]+/, '') : s === now ? t('app_climb_now').replace(/^[\s,·]+/, '') : ''});
       } else {
         b = mark(v.map, 'pl-piedra ' + how, where, s.title + (s.done ? t('app_climb_done') : s === now ?
           t('app_climb_now') : ''), sign);
       }
+      b.dataset.code = s.code;
       b.onclick = function() {
         if (s === now || s.done || how === 'extra') {
           play(s);
@@ -2190,14 +2198,17 @@
         v.map.appendChild(at(tag, [where[0], where[1] - 44]));
       }
       if (s === now) {
-        // The guide: if nothing is touched for a while, a drawn hand on the stone of now.
+        // The guide: if nothing is touched for a while, a drawn hand on the stone of now; in the second session of the
+        // Claro, on the camp first, until its gems have been counted.
+        var to = claro() && session(s) > 1 && state.climb.camp && (state.marks || []).indexOf('gemsshown') < 0 ?
+          c.camp || [735, 930] : where;
         clearTimeout(pointing);
         pointing = setTimeout(function() {
           if (b.isConnected && !playing) {
             var hand = document.createElement('span');
             hand.className = 'pl-marca op-mano pl-mano-piedra';
             hand.innerHTML = HAND;
-            v.map.appendChild(at(hand, [where[0] + 30, where[1] + 20]));
+            v.map.appendChild(at(hand, [to[0] + 30, to[1] + 20]));
           }
         }, 8000);
       }
@@ -2207,23 +2218,32 @@
       window.CL.camino.rama(v.map, c.branch, {dibuja: !branchDrawn});
       branchDrawn = true;
     }
+    if (lit() && claro() && window.CL && window.CL.camino && (c.branch2 || []).length && secondDone()) {
+      // The branch of the wood and the wind of «Sin parar», once the meadow is won.
+      window.CL.camino.rama(v.map, c.branch2, {dibuja: !branch2Drawn});
+      branch2Drawn = true;
+    }
     if (lit()) {
-      // The camp comes with the second session in the Claro of the energy (its gems are shown there).
-      if (!claro()) {
+      // The camp: in the Claro of the energy it comes with the second session, where its gems are shown.
+      if (!claro() || state.climb.camp) {
         var camp = mark(v.map, 'pl-campamento', c.camp || [735, 930], t('app_climb_camp'), T.artUrl(['thing.valle.tienda']) ?
           '<img src="' + esc(T.artUrl(['thing.valle.tienda'])) + '" alt="">' : '');
         camp.onclick = function() {
           campsite();
         };
       }
-      var next = mark(v.map, 'pl-siguiente', c.next || [1075, 735], t('app_climb_next'));
+      // The next place opens once the second session is done, where the place has one (the hummingbird leads there).
+      var opened = claro() && secondDone() && state.scenes.some(function(x) {
+        return session(x) > 1;
+      });
+      var next = mark(v.map, 'pl-siguiente' + (opened ? ' abierta' : ''), c.next || [1075, 735], t('app_climb_next'));
       next.onclick = function() {
         // The measure that decides: touched with nobody asking, and after how many seconds.
         if (invitedAt) {
           note('next', Math.round((Date.now() - invitedAt) / 1000));
           note('mute', T.fx.muted && T.fx.muted() ? 'yes' : 'no');
         }
-        chain(((state.climb.next || {}).touch || {}).say);
+        chain(((state.climb.next || {})[opened ? 'open' : 'touch'] || ((state.climb.next || {}).touch) || {}).say);
       };
     }
     awake(v);
@@ -2254,6 +2274,32 @@
   var pointing = 0;
   /** @var {boolean} The branch of the slope and the crest was drawn already on this page (it draws itself once). */
   var branchDrawn = false;
+  /** @var {boolean} The branch of the wood and the wind, the same. */
+  var branch2Drawn = false;
+
+  /**
+   * The session of a step of the place: 1, or 2 for those that come out once its lantern is lit (`session` of the scene).
+   *
+   * @param {Object} s
+   * @return {number}
+   */
+  function session(s) {
+    return s.session || 1;
+  }
+
+  /**
+   * Whether the steps of the second session that oblige are all done (and there is one).
+   *
+   * @return {boolean}
+   */
+  function secondDone() {
+    var second = state.scenes.filter(function(x) {
+      return session(x) > 1 && !x.quest;
+    });
+    return second.length > 0 && second.every(function(x) {
+      return x.done;
+    });
+  }
   /** @var {boolean} What to do on the path was said (once a page, back from the first scene). */
   var pathSaid = false;
   /** @var {Function} Stops the second form of the path's line. */
@@ -2336,6 +2382,10 @@
           path();
           if (crest) {
             lookout();
+          } else if (claro() && session(s) > 1 && secondDone() && (state.marks || []).indexOf('surprise2') < 0 &&
+              state.climb.postcard2) {
+            // The second day ends as the first: with the postcard of what was found today.
+            postcardClaro(true);
           }
         }, failed);
       }});
@@ -2507,6 +2557,9 @@
    */
   function campsite() {
     var says = state.climb.camp || {};
+    // What the path was saying stops: the camp speaks now.
+    stopPath();
+    clearTimeout(pointing);
     var trying = '';
     document.body.classList.add('pl-en-campa');
     app.innerHTML = '';
@@ -2750,6 +2803,13 @@
     var first = !campSeen;
     campSeen = true;
     say(says.say && says.say.arrive).then(function() {
+      // In the Claro, the gems were won on the first day and kept: they are counted here, the first time.
+      if (claro() && (state.climb.gems || {}).later && (state.marks || []).indexOf('gemsshown') < 0) {
+        note('gemsshown', 'yes');
+        return gems();
+      }
+      return null;
+    }).then(function() {
       // A pot touched meanwhile has its own line: this one waits for it.
       return new Promise(function(quiet) {
         T.fx.whenQuiet(quiet);

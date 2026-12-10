@@ -395,7 +395,7 @@ final class scene_runner_test extends \advanced_testcase {
                 'won' => 'gana', 'lost' => 'pierde', 'claims' => [['id' => 'verde', 'proof' => 'musgo'],
                     ['id' => 'maceta', 'proof' => 'maceta'], ['id' => 'orilla', 'proof' => 'estaca']]],
             'revancha' => ['type' => 'duel', 'of' => 'duelo', 'won' => 'gana', 'lost' => 'gana'],
-            'pierde' => ['type' => 'story', 'next' => 'revancha'],
+            'pierde' => ['type' => 'story', 'next' => 'revancha', 'effects' => [['flag' => 'duelo.nudos']]],
             'gana' => ['type' => 'ending', 'outcome' => 'success'],
         ]];
         $ev = fn($claim, $touch = '', $late = 0) => ['n' => 'duelo', 'claim' => $claim, 'touch' => $touch] +
@@ -410,11 +410,14 @@ final class scene_runner_test extends \advanced_testcase {
             ['won' => true, 'threads' => 3, 'knots' => 0, 'touched' => ['maceta', 'verde', 'orilla']],
             $won['duels']['duelo']
         );
+        $this->assertSame([], $won['inline']);
         // The sack and a thread that gets there: two knots, lost; the rematch plays what is left and cannot be lost.
         $lost = (new scene_runner($scene))->run([$ev('verde', 'musgo'), $ev('maceta', 'saco'), $ev('orilla', '', 1),
             $re('maceta', '', 1), $re('maceta', 'maceta'), $re('orilla', 'estaca')]);
         $this->assertSame('gana', $lost['ending']);
         $this->assertFalse($lost['duels']['duelo']['won']);
+        // Lost, the knots stay on the lantern: the part told gives its flag on the way.
+        $this->assertSame([['flag' => 'duelo.nudos']], $lost['inline']);
         $this->assertSame(
             ['won' => true, 'threads' => 3, 'knots' => 0, 'touched' => ['verde', 'maceta', 'orilla']],
             $lost['duels']['revancha']

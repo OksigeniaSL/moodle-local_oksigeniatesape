@@ -47,7 +47,16 @@
       '<path d="M16 8.5c-.8 2 .8 3-.2 5s.6 3 .2 4.5" stroke-width="1.6"/></svg>',
     // the peak, with its snow
     cumbre: ABRE + '<path d="M2 20 9.5 7l3.8 6.2L16 9l6 11z"/><path d="M7.6 10.3 9.5 7l1.9 3.2-1.2-.6-.7.8-.7-.8z" ' +
-      'fill="currentColor"/></svg>'
+      'fill="currentColor"/></svg>',
+    // the hummingbird at its flower (Sin parar: the meadow)
+    colibri: ABRE + '<path d="M3 9.5c2.6-.4 4.4.2 5.6 1.5"/><path d="M8.4 10.6c1.6-2.4 4.6-3.2 6.8-1.4 1.2 1 1.4 2.8.4 4.2' +
+      '-1.4 2-4.4 2.6-6.6 1.6"/><path d="M12 9.4c.6-2.6 2.6-4.6 5.2-5.4-1 2.6-2.4 4.4-4.4 5.6" fill="currentColor" ' +
+      'fill-opacity=".3"/><path d="M9 15l-3 4.5M18 15.5c1.2 1.2 1.6 2.8 1.2 4.5M18 15.5c-1 .8-1.4 2-1.2 3.4"/></svg>',
+    // two trees (Sin parar: the wood)
+    bosque: ABRE + '<path d="M7 21v-4M7 17H3l2.5-4H4l3-5 3 5H8.5L11 17z"/><path d="M16.5 21v-5M16.5 16H12l3-5h-1.5l3-6 ' +
+      '3 6H18l3 5z"/></svg>',
+    // gusts of wind (Sin parar: the wind)
+    viento: ABRE + '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h6"/></svg>'
   };
   var CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" ' +
     'stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="currentColor"/></svg>';

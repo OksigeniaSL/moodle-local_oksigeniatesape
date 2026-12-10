@@ -1,0 +1,123 @@
+{
+ "id": "L2-bosque",
+ "mission": "claro",
+ "chapter": "claro",
+ "session": 2,
+ "title": "El colibrí del bosque",
+ "quest": true,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 4,
+ "start": "vuelo",
+ "nodes": {
+  "vuelo": {
+   "type": "fly",
+   "level": "bosque",
+   "objective": "SV-01",
+   "presented": true,
+   "goal": "Lleva al colibrí por el bosque",
+   "sight": "Entre los árboles hay flores ya bebidas, flores de lana e hilos del Embrollo",
+   "next": "fin"
+  },
+  "fin": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "bosque.atajo"
+    }
+   ],
+   "sight": "El colibrí llega a la rama del tercer día"
+  }
+ },
+ "code": "L2-bosque",
+ "step": 0,
+ "adventure": {
+  "place": "claro-orilla",
+  "title": "El colibrí del bosque",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    705
+   ],
+   [
+    1440,
+    705
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   960,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1360,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.claro-orilla.roble.1",
+    "if": "arroyo.puente",
+    "unless": [
+     "ladera.escalones",
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.2",
+    "if": "ladera.escalones",
+    "unless": [
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.3",
+    "if": "cumbre.mirador"
+   },
+   {
+    "key": "layer.claro-orilla.estaca"
+   },
+   {
+    "key": "layer.claro-orilla.luz"
+   },
+   {
+    "key": "layer.claro-orilla.madreselva-mustia"
+   }
+  ],
+  "nodes": {
+   "vuelo": {
+    "play": "hummingbird",
+    "goal": "Lleva al colibrí por el bosque"
+   },
+   "fin": {
+    "told": true
+   }
+  }
+ }
+}

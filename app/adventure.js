@@ -34,7 +34,7 @@
   };
   /** @var {Object} How each node type is played here. */
   var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
-    rescue: ['freeing'], grow: ['oak']};
+    rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
@@ -456,6 +456,8 @@
               freeing(id, n, how, run, go);
             } else if (how.play === 'oak') {
               oak(id, n, how, run, go);
+            } else if (how.play === 'hummingbird') {
+              hummingbird(id, n, how, run, go);
             } else {
               route(id, n, how, run, go);
             }
@@ -2607,6 +2609,219 @@
         });
       };
 
+      /**
+       * The hummingbird of «Sin parar» before its game, in the place (the other bank, with the lantern lit): it comes
+       * back to the honeysuckle of the post and drinks; the creature smells its two flowers when it is touched (one with
+       * nectar, one wilted: what it will use in the game); then the hummingbird flies off toward the path and comes back,
+       * it cannot stop eating, and the Embrollo says its lie from afar. Without the sheet of the bird, only the words.
+       *
+       * @param {Object} intro back, smell, ask, wants, lie (lines [who, text]), flower and wilted ([x, y]).
+       * @param {Function} done
+       */
+      var birdIntro = function(intro, done) {
+        // With no movement, the hummingbird is where it goes at once.
+        var still = !!moment.still;
+        var clips = (S.cache.json.get('anim.spr.colibri') || {}).clips || {};
+        var bird = null;
+        var flower = point(intro.flower || [1265, 518]);
+        var wilted = point(intro.wilted || [1153, 628]);
+        var clip = function(name) {
+          var c = clips[name];
+          if (!bird || !c) {
+            return;
+          }
+          var key = 'colibri.' + name;
+          if (!S.anims.exists(key)) {
+            S.anims.create({key: key, frames: c.cuadros.map(function(f) {
+              return {key: 'spr.colibri', frame: f};
+            }), frameRate: c.fps || 24, repeat: c.loop ? -1 : 0});
+          }
+          bird.setOrigin(c.anchor[0], c.anchor[1]).play(key);
+        };
+        if (S.textures.exists('spr.colibri') && clips.vuela) {
+          bird = S.add.sprite(W + 160, flower.y - 120, 'spr.colibri', 0).setScale(0.5).setDepth(flower.y + 40);
+        }
+        var line = function(l, next) {
+          if (!l) {
+            next();
+            return;
+          }
+          say(l[0] === 'druida-mayor' ? q.speaker.who : l[0], l[1], function() {
+            setTimeout(next, 250);
+          });
+        };
+        var fly = function(x, y, ms, name, next) {
+          if (!bird) {
+            next();
+            return;
+          }
+          clip(name);
+          if (still) {
+            bird.setPosition(x, y);
+            next();
+            return;
+          }
+          S.tweens.add({targets: bird, x: x, y: y, duration: ms, ease: 'Sine.easeInOut', onComplete: next});
+        };
+        var bubbles = [];
+        // A bubble over a flower, as the nose of the game shows them: drops of nectar, or a cross for a wilted one.
+        var bubble = function(at, good) {
+          var g = S.add.graphics().setDepth(4600);
+          var x = at.x;
+          var y = at.y - 90;
+          g.fillStyle(0xfff6e0, 0.96);
+          g.fillCircle(x, y, 38);
+          g.fillTriangle(x - 9, y + 32, x + 9, y + 32, x, y + 52);
+          if (good) {
+            for (var i = 0; i < 3; i++) {
+              var cx = x - 24 + i * 24;
+              var pts = [];
+              for (var k = 0; k < 6; k++) {
+                var an = Math.PI / 3 * k + Math.PI / 6;
+                pts.push({x: cx + 11 * Math.cos(an), y: y + 11 * Math.sin(an)});
+              }
+              g.fillStyle(0xffc33d, 1);
+              g.fillPoints(pts, true);
+            }
+          } else {
+            g.lineStyle(6, 0xa58b8b, 1);
+            g.lineBetween(x - 16, y - 16, x + 16, y + 16);
+            g.lineBetween(x + 16, y - 16, x - 16, y + 16);
+          }
+          if (!still) {
+            g.setAlpha(0);
+            S.tweens.add({targets: g, alpha: 1, duration: 300});
+          }
+          bubbles.push(g);
+        };
+        // 2.1: it comes back like an arrow and drinks at the open flower.
+        fly(flower.x, flower.y, 1300, 'llega', function() {
+          clip('liba');
+          line(intro.back, function() {
+            // 2.3: the creature smells the two flowers of the post, when it is touched.
+            if (!S.pet) {
+              ask();
+              return;
+            }
+            var pet = S.pet;
+            if (S.handAt) {
+              S.handAt(pet.x, pet.y - 60, 6000);
+            }
+            var again = setTimeout(function() {
+              line(intro.touch, function() {
+                return null;
+              });
+            }, 12000);
+            var smelt = false;
+            var sniff = function() {
+              if (smelt) {
+                return;
+              }
+              smelt = true;
+              clearTimeout(again);
+              S.onTouchAt = null;
+              S.waitPet = false;
+              if (!T.cast.act(pet, 'smell')) {
+                pet.pose = 'smell';
+              }
+              sound('rustle', 'tap');
+              setTimeout(function() {
+                pet.pose = null;
+                bubble(flower, true);
+                bubble(wilted, false);
+                T.cast.act(pet, 'happy');
+                line(intro.smell, ask);
+              }, still ? 300 : 1600);
+            };
+            // The place waits for the creature: a touch goes only to it.
+            S.waitPet = true;
+            S.onTouchAt = function(x, y) {
+              if (Math.hypot(x - pet.x, y - (pet.y - 40)) < 170) {
+                sniff();
+              }
+            };
+            // Nobody touches: after a while it smells by itself, so that nobody is stuck before the game.
+            setTimeout(sniff, 24000);
+          });
+        });
+        // 2.4: it wants to guide the creature, flies off toward the path and comes back to eat; the Embrollo, from afar.
+        var ask = function() {
+          fly(flower.x - 520, flower.y - 140, 1100, 'vuela', function() {
+            fly(flower.x, flower.y, 1100, 'vuela', function() {
+              clip('liba');
+              line(intro.wants, function() {
+                line(intro.lie, function() {
+                  bubbles.forEach(function(g) {
+                    g.destroy();
+                  });
+                  if (bird) {
+                    bird.destroy();
+                  }
+                  done();
+                });
+              });
+            });
+          });
+        };
+      };
+
+      /**
+       * «Sin parar» (a node `fly`): the game over the place (app/fly.js), with the engine of the place lent and the place
+       * asleep under it, after the hummingbird has come back to the post (`intro`, the first time). Each play that ends
+       * goes as an event of the node; «Seguir» gives the place back and goes to the next node. If the game cannot open,
+       * the scene goes on as a list.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var hummingbird = function(id, n, how, run, go) {
+        state.phase = 'busy';
+        if (how.intro && !how.introduced) {
+          how.introduced = true;
+          birdIntro(how.intro, function() {
+            hummingbird(id, n, how, run, go);
+          });
+          return;
+        }
+        if (how.say && !how.said) {
+          how.said = true;
+          tell(how.say, function() {
+            hummingbird(id, n, how, run, go);
+          });
+          return;
+        }
+        T.fly.open({
+          moment: moment,
+          scene: S,
+          level: n.level,
+          fly: data.fly,
+          cheers: !!n.creaturecheers,
+          presented: !!n.presented || !!how.intro,
+          names: {druida: (data.speakers || {})['druida-mayor'] || t('app_fly_ui_druida'),
+            embrollo: (data.speakers || {}).embrollo || t('app_fly_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, fly: ev.fly});
+          },
+          onwon: function() {
+            go(n.next);
+          },
+          onleave: function() {
+            var x = moment.layer.querySelector('[data-stage-close]');
+            if (x) {
+              x.click();
+            }
+          }
+        }).catch(function(e) {
+          window.console.error(e);
+          if (moment.toList) {
+            moment.toList();
+          }
+        });
+      };
+
       var freeing = function(id, n, how, run, go) {
         var lines = n.say || {};
         var prefix = (n.flag || 'rescued') + '.';
@@ -4684,6 +4899,12 @@
                     L.load.image(key, pic);
                   }
                 });
+                // The hummingbird of «Sin parar», coming back to the post before its game: its sheet and its clips.
+                if (q.nodes[nid] && q.nodes[nid].play === 'hummingbird' && T.artUrl(['spr.colibri']) &&
+                    T.artUrl(['anim.spr.colibri']) && !L.textures.exists('spr.colibri')) {
+                  L.load.spritesheet('spr.colibri', T.artUrl(['spr.colibri']), {frameWidth: 320, frameHeight: 224});
+                  L.load.json('anim.spr.colibri', T.artUrl(['anim.spr.colibri']));
+                }
                 // Who hides in a search comes out at the end.
                 if (node.type === 'hunt' && node.answer) {
                   var found = T.artUrl([].concat(node.art || [], 'being.' + node.answer));

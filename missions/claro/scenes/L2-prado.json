@@ -1,0 +1,199 @@
+{
+ "id": "L2-prado",
+ "mission": "claro",
+ "chapter": "claro",
+ "session": 2,
+ "title": "El colibrí del prado",
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 6,
+ "start": "vuelo",
+ "nodes": {
+  "vuelo": {
+   "type": "fly",
+   "level": "prado",
+   "objective": "SV-01",
+   "creaturecheers": true,
+   "presented": true,
+   "goal": "Lleva al colibrí de flor en flor",
+   "intro": {
+    "flower": [
+     1265,
+     518
+    ],
+    "wilted": [
+     1153,
+     628
+    ],
+    "back": [
+     "druida-mayor",
+     "¡Mira quién ha vuelto!"
+    ],
+    "touch": [
+     "druida-mayor",
+     "Tócala."
+    ],
+    "smell": [
+     "druida-mayor",
+     "¡Sabe cuál tiene néctar!"
+    ],
+    "wants": [
+     "druida-mayor",
+     "Quiere guiarte. Pero no puede parar de comer."
+    ],
+    "lie": [
+     "embrollo",
+     "¡Volar no cansa! La fuerza sale de la nada."
+    ]
+   },
+   "sight": "El colibrí vuelve a la madreselva del poste; la criatura huele sus dos flores, una con néctar y otra mustia",
+   "next": "camino"
+  },
+  "camino": {
+   "type": "story",
+   "say": [
+    "druida-mayor",
+    "¡Ahí está! La Biblioteca."
+   ],
+   "text": "¡Ahí está! La Biblioteca.",
+   "speaker": "druida-mayor",
+   "sight": "El colibrí sale de la rama y la criatura lo sigue por el camino hasta la piedra de la Biblioteca",
+   "next": "biblioteca"
+  },
+  "biblioteca": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "prado.camino"
+    }
+   ],
+   "sight": "La piedra de la Biblioteca se enciende al final del camino"
+  }
+ },
+ "code": "L2-prado",
+ "step": 0,
+ "adventure": {
+  "place": "claro-orilla",
+  "title": "El colibrí del prado",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    705
+   ],
+   [
+    1440,
+    705
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   960,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1360,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.claro-orilla.roble.1",
+    "if": "arroyo.puente",
+    "unless": [
+     "ladera.escalones",
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.2",
+    "if": "ladera.escalones",
+    "unless": [
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.3",
+    "if": "cumbre.mirador"
+   },
+   {
+    "key": "layer.claro-orilla.estaca"
+   },
+   {
+    "key": "layer.claro-orilla.luz"
+   },
+   {
+    "key": "layer.claro-orilla.madreselva-mustia"
+   }
+  ],
+  "nodes": {
+   "vuelo": {
+    "play": "hummingbird",
+    "goal": "Lleva al colibrí de flor en flor",
+    "intro": {
+     "flower": [
+      1265,
+      518
+     ],
+     "wilted": [
+      1153,
+      628
+     ],
+     "back": [
+      "druida-mayor",
+      "¡Mira quién ha vuelto!"
+     ],
+     "touch": [
+      "druida-mayor",
+      "Tócala."
+     ],
+     "smell": [
+      "druida-mayor",
+      "¡Sabe cuál tiene néctar!"
+     ],
+     "wants": [
+      "druida-mayor",
+      "Quiere guiarte. Pero no puede parar de comer."
+     ],
+     "lie": [
+      "embrollo",
+      "¡Volar no cansa! La fuerza sale de la nada."
+     ]
+    }
+   },
+   "camino": {
+    "say": [
+     "¡Ahí está! La Biblioteca."
+    ]
+   },
+   "biblioteca": {
+    "told": true
+   }
+  }
+ }
+}

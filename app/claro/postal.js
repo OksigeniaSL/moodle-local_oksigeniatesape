@@ -38,6 +38,8 @@
       dibujos: ['nube']},
     colibri: {titulo: 'Lo que come un colibrí', dato: 'un colibrí toma cada día en azúcar más o menos la mitad de lo que pesa',
       dibujos: ['colibri']},
+    letargo: {titulo: 'El colibrí de noche', dato: 'de noche, el corazón de un colibrí baja de 1.200 latidos por minuto a menos de 100',
+      dibujos: ['colibri']},
     cumbre: {titulo: 'Casi todo lo vivo son plantas', dato: 'cuatro de cada cinco kilos de todo lo vivo son plantas',
       dibujos: ['ladera']}
   };
@@ -189,12 +191,14 @@
         Promise.all(d.dibujos.map(function (f) {
           return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
         })),
-        cargar(src('dibujo.lentejas-ventana', R.dibujos + 'lentejas-ventana.webp')),
-        cargar(src('dibujo.lentejas-armario', R.dibujos + 'lentejas-armario.webp')),
+        // the drawings of the experiment to try at home (by default, the lentils of the first day)
+        Promise.all((op.probar || ['lentejas-ventana', 'lentejas-armario']).map(function (f) {
+          return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
+        })),
         document.fonts.load('700 40px "Cherry Swash"'), document.fonts.load('500 30px "Lexend"'), document.fonts.load('700 30px "Lexend"')
       ]).then(function (r) {
         var fondo = r[0], luz = r[1], capas = r[2], criatura = r[3], bellota = r[4], heroe = r[5], estela = r[6];
-        var dibDato = r[7], ventana = r[8], armario = r[9];
+        var dibDato = r[7], probar = r[8];
         // the picture: the valley with the clearing's lantern lit, the hero, the creature sniffing the acorn it came from
         var f = L.foto, px = f[0], py = f[1], pw = f[2], ph = f[3];
         ctx.save();
@@ -321,8 +325,9 @@
         ctx.stroke();
         var ah = apaisada ? 250 : 250;
         var x2 = exx + 10;
-        x2 += dibujo(ventana, x2, exy + 22, ah) + 22;
-        x2 += dibujo(armario, x2, exy + 22, ah) + 34;
+        probar.forEach(function (img, i) {
+          x2 += dibujo(img, x2, exy + 22, ah) + (i === probar.length - 1 ? 34 : 22);
+        });
         var ex2 = apaisada ? x2 : exx + 10;
         var ey2 = apaisada ? exy + 64 : exy + ah + 74;
         var ew2 = apaisada ? exx + e[2] - ex2 - 10 : e[2] - 20;

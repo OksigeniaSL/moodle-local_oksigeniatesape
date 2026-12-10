@@ -29,6 +29,8 @@ namespace local_oksigeniatesape\local;
  *   one of the things of the round, the student says it is the living one, or the round went by (see rescue()).
  * - {"n": node, "grow": {v, level, steps, log, seed, seal, notes}} for each play of «Hoja a hoja» in a grow node, lost or
  *   won, and before the first one, where the node has the bet, {"n": node, "bet": 0, 1 or 2} (see grow()).
+ * - {"n": node, "fly": {v, level, steps, log, seed, seal, notes}} for each play of «Sin parar» in a fly node, lost or
+ *   won (see fly()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -125,6 +127,9 @@ final class scene_runner {
     /** @var array The plays of «Hoja a hoja»: node => level, games (the result of each play), bet, notes. */
     private array $grows = [];
 
+    /** @var array The plays of «Sin parar»: node => level, games (the result of each play), notes. */
+    private array $flies = [];
+
     /** @var array Seeds woken: node => first (thing tried first), tried (in order), idle (things that did nothing). */
     private array $awakens = [];
 
@@ -133,6 +138,12 @@ final class scene_runner {
      *     row before), first (never played) and sealed (whether a seed with its seal was given to this student here).
      */
     private ?array $growing = null;
+
+    /**
+     * @var array|null What the plays of «Sin parar» need from the server: loss (level => plays lost in a row before),
+     *     first (never played) and sealed (whether a seed with its seal was given to this student here).
+     */
+    private ?array $flying = null;
 
     /** @var array Events not yet used. */
     private array $events = [];
@@ -210,6 +221,19 @@ final class scene_runner {
      */
     public function growing(int $loss, bool $first, callable $sealed): self {
         $this->growing = ['loss' => $loss, 'first' => $first, 'sealed' => $sealed];
+        return $this;
+    }
+
+    /**
+     * What the plays of «Sin parar» need from the server, for a scene that has the game.
+     *
+     * @param array $loss Level => plays lost in a row on it before this play.
+     * @param bool $first The student never played it.
+     * @param callable $sealed fn(int $seed, string $seal): bool, whether this server gave that seed to this student here.
+     * @return self
+     */
+    public function flying(array $loss, bool $first, callable $sealed): self {
+        $this->flying = ['loss' => $loss, 'first' => $first, 'sealed' => $sealed];
         return $this;
     }
 
@@ -344,6 +368,10 @@ final class scene_runner {
             $path[] = $node;
             switch ($n['type']) {
                 case 'story':
+                    // What a part told gives on the way (the knots of a duel lost, on the lantern).
+                    foreach ($n['effects'] ?? [] as $effect) {
+                        $this->effect((array) $effect);
+                    }
                     $node = $n['next'];
                     break;
                 case 'branch':
@@ -403,6 +431,9 @@ final class scene_runner {
                 case 'grow':
                     $node = $this->grow($node, $n);
                     break;
+                case 'fly':
+                    $node = $this->fly($node, $n);
+                    break;
                 case 'ending':
                     if ($this->events) {
                         $this->fail('events left after the ending');
@@ -427,6 +458,7 @@ final class scene_runner {
                         'duels' => $this->duels,
                         'rescues' => $this->rescues,
                         'grows' => $this->grows,
+                        'flies' => $this->flies,
                         'awakens' => $this->awakens,
                     ];
                 default:
@@ -1209,6 +1241,64 @@ final class scene_runner {
             }
         }
         $this->grows[$node] = ['level' => $level, 'games' => $games, 'bet' => $bet, 'notes' => $notes];
+        return (string) $n['next'];
+    }
+
+    /**
+     * «Sin parar»: the student takes the hummingbird from flower to flower through three days and their nights, on a
+     * level of the node (prado, bosque or viento). Each play the browser sends is played again here from its log
+     * (flysim), with the seed this server gave for the scene, the plays before it in the node (the k-th play has its own
+     * seed) and the help after plays lost in a row on the level; the browser does not say who won. The node goes on to
+     * `next` once a play is won; the plays lost before it are kept too, and so are those played again after it, to
+     * better the mark. `creaturecheers` and `presented` are the client's: in the first play the creature cheers instead
+     * of the druid, and the Embrollo's first line was said before the game.
+     *
+     * @param string $node
+     * @param array $n level, next, objective.
+     * @return string Next node.
+     */
+    private function fly(string $node, array $n): string {
+        $level = (string) ($n['level'] ?? '');
+        if (!in_array($level, flysim::NAMES, true) || $this->flying === null) {
+            $this->fail('no game to fly in ' . $node);
+        }
+        $lost = (int) ($this->flying['loss'][$level] ?? 0);
+        $games = [];
+        $notes = [];
+        $won = 0;
+        // Until the first play won; after it, the plays the student wanted to play again in the same node.
+        while (!$won || ($this->events && ($this->events[0]['n'] ?? null) === $node)) {
+            $event = $this->take($node);
+            $play = $event['fly'] ?? null;
+            $log = is_array($play) ? ($play['log'] ?? null) : null;
+            if (!is_string($log) || strlen($log) > flysim::LOGMAX || count($games) >= fly::GAMESMAX) {
+                $this->fail('not a play of ' . $node);
+            }
+            if ((int) ($play['v'] ?? 0) !== flysim::V || ($play['level'] ?? '') !== $level) {
+                $this->fail('a play of another game in ' . $node);
+            }
+            $seed = (int) ($play['seed'] ?? 0);
+            if (!($this->flying['sealed'])($seed, (string) ($play['seal'] ?? ''))) {
+                $this->fail('a seed not given in ' . $node);
+            }
+            $steps = empty($play['steps']) ? 0 : 1;
+            $ease = fly::ease($lost);
+            $state = flysim::replay($level, fly::seed($seed, count($games)), $log, ['ease' => $ease, 'steps' => $steps,
+                'first' => $this->flying['first'] && !$games ? 1 : 0]);
+            $games[] = flysim::result($state) + ['ease' => $ease, 'steps' => $steps];
+            if (isset($play['notes']) && is_array($play['notes'])) {
+                $notes = $play['notes'];
+            }
+            if ($state['won'] === 1) {
+                $won = $won ?: count($games);
+                $lost = 0;
+            } else if (!$won) {
+                $lost++;
+            }
+        }
+        $this->points += 2;
+        $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
+        $this->flies[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
         return (string) $n['next'];
     }
 

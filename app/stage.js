@@ -318,6 +318,9 @@
             if (T.grow && T.grow.close) {
               T.grow.close();
             }
+            if (T.fly && T.fly.close) {
+              T.fly.close();
+            }
             window.removeEventListener('resize', resize);
             loseGame(made.game);
             layer.remove();

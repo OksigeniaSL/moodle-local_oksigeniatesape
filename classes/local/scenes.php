@@ -536,6 +536,13 @@ final class scenes {
             $runner->growing($memory['loss'], !$memory['plays'], fn(int $seed, string $seal): bool =>
                 grow::sealed((int) $userid, $sceneid, $seed, $seal));
         }
+        if (fly::in($scene->data)) {
+            // The game «Sin parar»: the seeds this server gave, and what the character remembers of it.
+            $flown = fly::memory($char, (int) $scene->missionid);
+            $sceneid = (int) $scene->id;
+            $runner->flying($flown['loss'], !$flown['plays'], fn(int $seed, string $seal): bool =>
+                fly::sealed((int) $userid, $sceneid, $seed, $seal));
+        }
         $result = $runner->run($events, $from);
 
         $transaction = $DB->start_delegated_transaction();
@@ -612,6 +619,10 @@ final class scenes {
                 $events[$i]['grow'] = ['level' => (string) ($event['grow']['level'] ?? ''),
                     'touches' => count(explode(';', (string) ($event['grow']['log'] ?? '')))];
             }
+            if (isset($event['fly']) && is_array($event['fly'])) {
+                $events[$i]['fly'] = ['level' => (string) ($event['fly']['level'] ?? ''),
+                    'touches' => count(explode(';', (string) ($event['fly']['log'] ?? '')))];
+            }
         }
         // A team game: the same number in the play of each one, the one of the play of who played it.
         $game = 0;
@@ -658,6 +669,17 @@ final class scenes {
                         $player['member'],
                         (int) $scene->missionid,
                         $result['grows'],
+                        $now
+                    );
+                    $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
+                }
+                if (!empty($result['flies'])) {
+                    $again = fly::keep(
+                        $courseid,
+                        $player['char'],
+                        $player['member'],
+                        (int) $scene->missionid,
+                        $result['flies'],
                         $now
                     );
                     $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
@@ -981,7 +1003,12 @@ final class scenes {
      */
     public static function chapter_done(\stdClass $char, int $step, \stdClass $chapter): bool {
         global $DB;
-        $all = array_values($DB->get_records(self::T . 'scene', ['chapterid' => $chapter->id]));
+        // The steps of a second session of a place (`session` of the scene) come once its lantern is lit: they do not
+        // count for its end.
+        $all = array_values(array_filter(
+            $DB->get_records(self::T . 'scene', ['chapterid' => $chapter->id]),
+            fn($s) => (int) ((json_decode((string) $s->definition, true) ?: [])['session'] ?? 1) <= 1
+        ));
         $found = $DB->get_fieldset_select(
             self::T . 'found',
             'code',

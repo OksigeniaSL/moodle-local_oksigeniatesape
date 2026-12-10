@@ -1141,6 +1141,8 @@
         rescueList(n);
       } else if (n.type === 'grow') {
         growList(n);
+      } else if (n.type === 'fly') {
+        flyList(n);
       } else if (n.type === 'ending') {
         ending(n);
       }
@@ -1406,6 +1408,65 @@
           },
           onbet: function(k) {
             run.events.push({n: id, bet: k});
+          },
+          onwon: function() {
+            won = true;
+            moment.close();
+            go(n.next);
+          },
+          onleave: function() {
+            moment.close();
+          }
+        });
+      }).catch(function(e) {
+        window.console.error(e);
+        if (moment) {
+          moment.close();
+        }
+        box.innerHTML = '<p class="scene-text">' + esc(t('app_error')) + '</p>';
+      });
+    }
+
+    /**
+     * «Sin parar» out of its place (the scene as a list): the game is played all the same, in a moment of its own
+     * (app/fly.js); each play that ends goes as an event of the node, and the first won goes on.
+     *
+     * @param {Object} n
+     */
+    function flyList(n) {
+      var id = run.node;
+      var box = show('<p class="scene-text">' + esc(t('app_fly_ui_abriendo')) + '</p>');
+      var moment = null;
+      var won = false;
+      T.stage.open({
+        title: sc.title || '',
+        onleave: function(close) {
+          close();
+        },
+        onclose: function() {
+          if (!won) {
+            T.fly.close();
+            show('<p class="scene-text">' + esc(t('app_fly_ui_otravez')) + '</p><p><button type="button" class="btn btn-main" ' +
+              'data-fly-again>' + esc(t('app_fly_ui_jugar')) + '</button></p>').querySelector('[data-fly-again]').onclick = function() {
+              flyList(n);
+            };
+          }
+        },
+        scene: {create: function() {
+          return null;
+        }}
+      }).then(function(m) {
+        moment = m;
+        return T.fly.open({
+          moment: m,
+          level: n.level,
+          fly: data.fly,
+          cheers: !!n.creaturecheers,
+          presented: !!n.presented,
+          names: {druida: data.speakers['druida-mayor'] || t('app_fly_ui_druida'), embrollo: data.speakers.embrollo ||
+            t('app_fly_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, fly: ev.fly});
           },
           onwon: function() {
             won = true;
@@ -4563,6 +4624,7 @@
         data.pictures = JSON.parse(d.pictures || '{}');
         // «Hoja a hoja»: the seed the server gives, sealed, and what the character remembers of the game.
         data.grow = d.grow ? JSON.parse(d.grow) : null;
+        data.fly = d.fly ? JSON.parse(d.fly) : null;
         sc = JSON.parse(d.definition);
         if (adventurable()) {
           adventuring();

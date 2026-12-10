@@ -1,5 +1,36 @@
 # Changelog
 
+## 0.262.0 (2026-12-10)
+
+- Mission `claro`: the second session of the Claro, once its lantern is lit.
+  - The camp by the clearing: the gems won on the first day are counted there the first time, the first paint of the
+    creature (ten gems) and its name.
+  - The meadow (`L2-prado`): the hummingbird comes back to the honeysuckle of the post; touched, the creature smells
+    its two flowers, the one with nectar and the wilted one; the hummingbird wants to lead the way but cannot stop
+    eating, and «Sin parar» is played. Won, the hummingbird leads to the stone of the Library, which opens.
+  - The wood and the wind (`L2-bosque`, `L2-viento`): a branch of the path that does not oblige, open once the meadow
+    is won.
+  - The postcard of the second day, with the facts of the hummingbird (what it eats and its heart at night) and an
+    experiment of its own; a postcard may name the drawings of its experiment.
+- «Sin parar», the node `fly` (app/fly.js, app/fly/): take a hummingbird from flower to flower for three days, drinking
+  as much as it spends, through the evening and the night on a branch; three levels (the meadow, the wood with the wool
+  flowers and the threads, the wind). The page lends the place's engine, like «Hoja a hoja»; the art, the sounds and
+  the voices come from the art packs by their key; its words, from the language strings (Spanish and English).
+- The simulator of «Sin parar» (app/flysim.js, classes/local/flysim.php): the same integer rules in the browser and on
+  the server, which plays each play again from the seed it sealed (`fly::seal`), with the help of the plays lost in a
+  row on the level, and decides whether it was won. Each play is a row of the minigames, with how it was played; the
+  character remembers the most left on arriving, the plays lost in a row, the lines heard and the settings; a level won
+  again gives a gem, as a minigame won again. Recorded plays of the three levels are played again by PHPUnit and by
+  Node (tests/flysim.test.js).
+- The path of a place has sessions (`session` of a scene): the steps of the second one come out once its lantern is
+  lit, and the next place opens when they are done (`climb.next.open`). A chapter is done with the scenes of its first
+  session. The marks of the path keep the gems shown and the second postcard.
+- The stones of the path have the signs of the meadow, the wood and the wind, and say which scene they are
+  (`data-code`); the camp quiets what the path was saying.
+- In the Claro: the creature is born in the Nest on the server too (`{creature: hatch}`), so it can be named at the camp
+  and goes with the hero in the places after; the duel lost keeps its two knots on the lantern (`duelo.nudos`): a part
+  told (`story`) gives its effects on the way.
+
 ## 0.261.0 (2026-12-09)
 
 - Mission `claro`: the first session of the Claro, with the energy (where a big oak gets all it weighs).

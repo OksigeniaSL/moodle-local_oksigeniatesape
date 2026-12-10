@@ -38,7 +38,7 @@ final class climb {
 
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
     private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute', 'betstart', 'betend', 'secretbird',
-        'secretoak', 'secretvale'];
+        'secretoak', 'secretvale', 'gemsshown', 'surprise2'];
 
     /**
      * The mission of the game, if it brings a climb.
@@ -87,10 +87,11 @@ final class climb {
                 $gems = (int) $DB->get_field_sql($given, [$char->id, $courseid, $scene->id]);
             }
             $definition = json_decode((string) $scene->definition, true) ?: [];
-            // A quest (the way up of «Hoja a hoja») is for whoever wants more: the lantern does not wait for it.
+            // A quest (the way up of «Hoja a hoja») is for whoever wants more: the lantern does not wait for it. A scene
+            // of the second session (`session: 2`) comes out once the lantern of the place is lit.
             $scenes[] = ['code' => $scene->code, 'id' => (int) $scene->id, 'title' => (string) ($definition['title'] ?? ''),
                 'done' => !empty($found['scene'][$scene->code]), 'ending' => $last ? (string) reset($last)->ending : '',
-                'gems' => $gems, 'quest' => !empty($scene->quest)];
+                'gems' => $gems, 'quest' => !empty($scene->quest), 'session' => max(1, (int) ($definition['session'] ?? 1))];
         }
         // In the order of the steps of the place on the path (the scenes go by their code).
         $order = array_flip(array_keys((array) ($mission->data['climb']['valley']['steps'] ?? [])));
