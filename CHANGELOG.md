@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.265.1 (2026-12-10)
+
+- The Bosque, mission `claro` (version 7):
+  - the hint of each role for its secret, the first time through the wood with the lantern lit: the hero says what
+    they notice (the sage, the butterfly that touches and goes; the scout, the bee that goes to only one flower; the
+    healer, something that crunches under the leaves; the protector, the snail the other way round), and a ring of
+    light breathes round it;
+  - at the lantern the creature tracks in 3D, where the device draws it: its model with the clip «rastrea», turned to
+    where it goes and at the pace it moves (art pack `modelos-3d`, version 29); with feathers or scales, less movement
+    or no WebGL, its picture;
+  - the passage through the hole of the tangle has its two buttons, «Por el sendero» to the duel and «Otra», another
+    night in the wood first;
+  - «Seguir» at the lantern goes where nothing that answers is under it (the heap of leaves of the hedgehog was, on a
+    wide window).
+
+## 0.265.0 (2026-12-10)
+
+- Mission `claro` (version 6): the Bosque, the third lantern (the senses), opens once the Library's lantern is lit.
+  - The arrival with the bat of the Library, the first bet in the notebook of the senses (the eyes, the nose or the
+    ears), the tangle that covers the moon and the wood of «A oscuras» (the node `dark`, each night played again on the
+    server); the passage through the hole of the tangle; the duel of what looks alive (a wind-up beetle, the moult of a
+    cicada and a moth of wool, each found out by a proof); the lantern, with the creature that tracks three trails; what
+    answers for whoever comes, the sleeper, the owl's pellet and four secrets; the second bet and the postcard with the
+    woodlice to try at home.
+  - The places after the Claro are one list on the path: the Library and the Bosque share the way in, the passage to
+    the duel, the lantern, the folding and the door of the next place.
+
 ## 0.264.0 (2026-12-10)
 
 - The path of the valley: the stones of the Claro and of the Library placed again, each by what it names, every stone

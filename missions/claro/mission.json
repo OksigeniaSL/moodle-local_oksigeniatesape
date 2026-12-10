@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 6,
+ "version": 7,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -1621,19 +1621,19 @@
    "steps": {
     "F1-oscuras": [
      600,
-     640
+     625
     ],
     "F1-duelo": [
-     745,
-     600
+     805,
+     700
     ],
     "F1-cueva": [
      480,
-     560
+     575
     ],
     "F1-marana": [
-     380,
-     480
+     410,
+     455
     ]
    },
    "names": {
@@ -1643,29 +1643,28 @@
     "F1-marana": "La maraña"
    },
    "sides": {
-    "F1-oscuras": "izq",
     "F1-duelo": "der",
     "F1-cueva": "izq",
-    "F1-marana": "izq"
+    "F1-marana": "arriba"
    },
    "signs": {
     "F1-oscuras": "bosque",
     "F1-duelo": "linterna",
-    "F1-cueva": "sotano",
-    "F1-marana": "viento"
+    "F1-cueva": "cueva",
+    "F1-marana": "marana"
    },
    "branch": [
     [
      600,
-     640
+     625
     ],
     [
      480,
-     560
+     575
     ],
     [
-     380,
-     480
+     410,
+     455
     ]
    ],
    "fold": {
@@ -1674,7 +1673,7 @@
      560
     ],
     "name": "El Bosque",
-    "sign": "bosque",
+    "sign": "pinar",
     "side": "izq"
    },
    "centre": 640,
@@ -2553,6 +2552,11 @@
      "say": [
       "druida-mayor",
       "¡Prueba la hoja con las patas!"
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "Esa mariposa toca y se va."
      ]
     },
     "flower": {
@@ -2566,6 +2570,11 @@
      "say": [
       "druida-mayor",
       "La abeja ve un color que tú no."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "La abeja solo va a una."
      ]
     },
     "owl": {
@@ -2604,6 +2613,11 @@
      "say": [
       "druida-mayor",
       "Caza sin ver: solo con el oído."
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "Algo cruje bajo las hojas."
      ]
     },
     "snail": {
@@ -2652,6 +2666,11 @@
      "say": [
       "caracol",
       "Mi casa gira al revés que la de casi todos."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "Ese caracol está al revés."
      ]
     }
    },

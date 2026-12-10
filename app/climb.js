@@ -2909,9 +2909,10 @@
           path();
           if (through) {
             // Won the big room, through the arch, without words, to the duel; in the Bosque, the tangle opens.
-            T[P.mod].passage(kit(P)).then(function() {
+            // In the Bosque, «Otra» there is another night in the wood first (the passage comes again after it).
+            T[P.mod].passage(kit(P)).then(function(chosen) {
               libraryBusy = false;
-              play(duel);
+              play(chosen === 'again' ? s : duel);
             });
           } else if (crest) {
             lookout();

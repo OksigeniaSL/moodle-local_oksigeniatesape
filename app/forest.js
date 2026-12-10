@@ -9,7 +9,7 @@
  *   (how does it hunt moths without light?) and the first bet in her notebook (the eye, the nose or the ear); the
  *   Embrollo rolls up a trunk and throws its ball at the sky, and the tangle covers the moon. Then the wood of
  *   «A oscuras» is played (its scene).
- * - passage: won the wood, the tangle opens by a hole, the ray of the moon comes in and they go along the path.
+ * - passage: won the wood, the tangle opens by a hole, the ray of the moon comes in; along the path, or another night.
  * - lantern: the lantern on its stump lights; the creature grows a little and puts its nose to the ground, and follows
  *   three trails; then what answers for whoever comes (where its art is) and «Seguir».
  * - betAgain: the same page of the notebook, and the druid's own page.
@@ -325,15 +325,19 @@
 
   /**
    * The passage (2.5): the night of the wood, its tangle opens by a hole and the ray of the moon comes in; the Embrollo
-   * and the druid say it, and they go along the path, to the duel.
+   * and the druid say it, and two buttons: «Por el sendero», along the path to the duel, or «Otra», another night in the
+   * wood first.
    *
    * @param {Object} K
-   * @return {Promise}
+   * @return {Promise} With 'again' if another night was chosen.
    */
   function passage(K) {
     var P = data(K).passage || {};
     var made = scene(K, 'fo-paso');
     var box = made.box;
+    var to = P.path || [760, 700];
+    var zoom = 2.4;
+    var opened;
     // The wood at night under its tangle, and the same tangle with its hole: the ray of the moon comes down to a path
     // between the ferns (over the strip in front, which the path goes through).
     if (T.artUrl(['scene.oscuras.bosque']) && T.artUrl(['layer.oscuras.bosque.agujero'])) {
@@ -344,35 +348,52 @@
       void open.offsetWidth;
       open.classList.add('sube');
       T.fx.sound('chime');
-      return K.wait(K.still ? 0 : 1400).then(function() {
-        return K.chain(P.say);
-      }).then(function() {
-        T.fx.sound('steps');
-        T.library.zoom(box, P.path || [760, 700], 2.4, K.still ? 0 : 1800);
-        box.style.opacity = '0';
-        return K.wait(K.still ? 0 : 2000);
-      }).then(function() {
-        made.stage.remove();
-      });
+      opened = K.wait(K.still ? 0 : 1400);
+    } else {
+      var night = document.createElement('div');
+      night.className = 'fo-noche cerrada';
+      var hole = P.hole || [1180, 120];
+      night.style.setProperty('--hx', hole[0] + 'px');
+      night.style.setProperty('--hy', hole[1] + 'px');
+      box.appendChild(night);
+      void night.offsetWidth;
+      night.classList.add('abre');
+      T.fx.sound('chime');
+      to = [1320, 640];
+      zoom = 2.6;
+      opened = K.wait(K.still ? 0 : 900);
     }
-    var night = document.createElement('div');
-    night.className = 'fo-noche cerrada';
-    var hole = P.hole || [1180, 120];
-    night.style.setProperty('--hx', hole[0] + 'px');
-    night.style.setProperty('--hy', hole[1] + 'px');
-    box.appendChild(night);
-    void night.offsetWidth;
-    night.classList.add('abre');
-    T.fx.sound('chime');
-    return K.wait(K.still ? 0 : 900).then(function() {
+    return opened.then(function() {
       return K.chain(P.say);
     }).then(function() {
+      var c = document.createElement('div');
+      c.className = 'adventure-choices adventure-seguir cl-seguir fo-paso-botones';
+      c.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_bosque_path')) + '</button>' +
+        '<button type="button" class="btn pl-otra">' + esc(t('app_bosque_again')) + '</button>';
+      made.stage.appendChild(c);
+      c.querySelector('.btn-main').focus();
+      return new Promise(function(done) {
+        c.querySelector('.btn-main').onclick = function() {
+          c.remove();
+          done(false);
+        };
+        c.querySelector('.pl-otra').onclick = function() {
+          c.remove();
+          done(true);
+        };
+      });
+    }).then(function(again) {
+      if (again) {
+        made.stage.remove();
+        return 'again';
+      }
       T.fx.sound('steps');
-      T.library.zoom(box, [1320, 640], 2.6, K.still ? 0 : 1800);
+      T.library.zoom(box, to, zoom, K.still ? 0 : 1800);
       box.style.opacity = '0';
-      return K.wait(K.still ? 0 : 2000);
-    }).then(function() {
-      made.stage.remove();
+      return K.wait(K.still ? 0 : 2000).then(function() {
+        made.stage.remove();
+        return '';
+      });
     });
   }
 
@@ -487,6 +508,163 @@
   }
 
   /**
+   * The creature in 3D at the lantern (2.7), where the device can draw it and its model is in the packs: the GLB of the
+   * creature with its fur (the one with the clip «rastrea»), on a small canvas of its own in the painting that keeps
+   * over its picture (which hides while the model is drawn) and goes where the picture goes along a trail.
+   * Moving, it tracks, turned to where it goes, at the pace it moves (the clip says its speed in metres a second);
+   * still, it waits. A creature of feathers or scales, less movement, no WebGL or a model that fails: the picture stays.
+   *
+   * @param {Object} K
+   * @param {HTMLElement} box
+   * @param {HTMLElement} pet The picture of the creature.
+   */
+  function nose3d(K, box, pet) {
+    var coat = (K.state.creature || {}).coat;
+    var found = T.model && T.model.find ? T.model.find('creature.2.fur') : null;
+    if (K.still || (coat && coat !== 'none' && coat !== 'fur') || !found) {
+      return;
+    }
+    // The canvas, in pixels of the painting; the creature about as tall as its picture, its feet at 78 % of the height.
+    var CW = 260;
+    var CH = 180;
+    var TALL = 104;
+    var FEET = 0.78;
+    var canvas = document.createElement('canvas');
+    canvas.className = 'cl-pieza fo-kapo3d';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.width = CW + 'px';
+    canvas.style.height = CH + 'px';
+    canvas.style.filter = K.pet().filter;
+    box.appendChild(canvas);
+    var THREE;
+    var renderer;
+    var three;
+    var camera;
+    var model;
+    var mixer;
+    var acts = {};
+    var now = null;
+    var metre = 1;
+    var last = null;
+    var then = 0;
+    var pace = 0;
+    var right = true;
+    var gone = function() {
+      if (renderer) {
+        renderer.dispose();
+        renderer = null;
+      }
+      canvas.remove();
+      pet.style.visibility = '';
+    };
+    var to = function(name, scale) {
+      var a = acts[name] || acts.idle;
+      if (!a) {
+        return;
+      }
+      a.timeScale = scale || 1;
+      if (now === a) {
+        return;
+      }
+      a.reset().play();
+      if (now) {
+        now.crossFadeTo(a, 0.25, false);
+      }
+      now = a;
+    };
+    var frame = function(ms) {
+      if (!renderer) {
+        return;
+      }
+      if (!document.body.contains(canvas)) {
+        gone();
+        return;
+      }
+      var cs = getComputedStyle(pet);
+      var x = parseFloat(cs.left) + (parseFloat(cs.width) || 140) / 2;
+      var y = parseFloat(cs.top) + (parseFloat(cs.height) || 140);
+      var dt = then ? Math.min(0.1, (ms - then) / 1000) : 0;
+      then = ms;
+      if (last && dt > 0) {
+        var dx = x - last[0];
+        var speed = Math.hypot(dx, y - last[1]) / dt;
+        // The pace, smoothed: a trail goes at about 250 px a second; a stop is a stop.
+        pace = pace * 0.8 + speed * 0.2;
+        if (Math.abs(dx) > 0.4) {
+          right = dx > 0;
+        }
+      }
+      last = [x, y];
+      canvas.style.left = (x - CW / 2) + 'px';
+      canvas.style.top = (y - CH * FEET) + 'px';
+      var turn = Math.PI / 2 - 0.35;
+      model.rotation.y += ((right ? turn : -turn) - model.rotation.y) * 0.2;
+      if (pace > 20) {
+        var clip = acts.rastrea ? 'rastrea' : 'walk';
+        var mps = ((acts[clip] && acts[clip].getClip().userData || {}).speed) || 0.36;
+        to(clip, Math.max(0.7, Math.min(2.4, pace / metre / mps)));
+      } else {
+        to('idle');
+      }
+      mixer.update(dt);
+      renderer.render(three, camera);
+      requestAnimationFrame(frame);
+    };
+    T.model.load().then(function(lib) {
+      THREE = lib;
+      return new Promise(function(resolve, reject) {
+        var loader = new THREE.GLTFLoader();
+        if (THREE.MeshoptDecoder) {
+          loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+        }
+        loader.load(found.glb, resolve, undefined, reject);
+      });
+    }).then(function(gltf) {
+      if (!document.body.contains(canvas)) {
+        gone();
+        return;
+      }
+      renderer = new THREE.WebGLRenderer({canvas: canvas, alpha: true, antialias: true});
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setSize(CW, CH, false);
+      three = new THREE.Scene();
+      // The light of the lantern at dusk: warm from the front, the evening from above.
+      three.add(new THREE.HemisphereLight(0xffe7c4, 0x4a4060, 1.5));
+      var sun = new THREE.DirectionalLight(0xffd9a0, 1.5);
+      sun.position.set(1, 2, 2);
+      three.add(sun);
+      model = gltf.scene;
+      var bounds = new THREE.Box3().setFromObject(model);
+      var h = bounds.max.y - bounds.min.y;
+      metre = TALL / (h || 1);
+      var tall = h * CH / TALL;
+      var wide = tall * CW / CH;
+      camera = new THREE.OrthographicCamera(-wide / 2, wide / 2, tall * FEET, -tall * (1 - FEET), -50, 50);
+      camera.position.set(0, bounds.min.y, 10);
+      camera.lookAt(0, bounds.min.y, 0);
+      model.rotation.y = Math.PI / 2 - 0.35;
+      three.add(model);
+      mixer = new THREE.AnimationMixer(model);
+      gltf.animations.forEach(function(clip) {
+        clip.userData = (gltf.parser && gltf.parser.json.animations || []).filter(function(a) {
+          return a.name === clip.name;
+        }).map(function(a) {
+          return a.extras || {};
+        })[0] || {};
+        acts[clip.name] = mixer.clipAction(clip);
+      });
+      to('idle');
+      requestAnimationFrame(function(ms) {
+        frame(ms);
+        pet.style.visibility = 'hidden';
+        T.forest.drawn3d = true;
+      });
+    }).catch(function() {
+      gone();
+    });
+  }
+
+  /**
    * The lantern of the Bosque (2.7): the light, the creature that grows and puts its nose to the ground, three trails;
    * then what answers for whoever comes, and «Seguir». The server lights it (its gems, the verb).
    *
@@ -511,6 +689,8 @@
     var c = says.creature || [300, 790];
     var pet = K.inBox(box, K.pet().keys, [c[0] - 70, c[1] - 140, 140, 140], 'bi-criatura');
     pet.style.filter = K.pet().filter;
+    // In 3D, where its model is: it follows the trails with its clip «rastrea», over the picture, which hides.
+    nose3d(K, box, pet);
     void light.offsetWidth;
     light.classList.add('cl-encendida');
     T.fx.sound('lantern');
@@ -542,6 +722,7 @@
       go.className = 'adventure-choices adventure-seguir cl-seguir';
       go.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
       stage.appendChild(go);
+      clearOf(go, box);
       return new Promise(function(done) {
         go.querySelector('button').onclick = function() {
           done();
@@ -550,6 +731,52 @@
     }).then(function() {
       stage.remove();
     });
+  }
+
+  /**
+   * «Seguir» out of the way of what is touched: at the foot on the right, where the buttons of a place go, unless
+   * something that answers is under it (the heap of leaves of the hedgehog, on a wide window); then high on the right,
+   * under the way out, or at the foot in the middle (where what is said goes, for a moment): the first where nothing
+   * is. Again when the window changes.
+   *
+   * @param {HTMLElement} go The box of the button.
+   * @param {HTMLElement} box The painting box.
+   */
+  function clearOf(go, box) {
+    var PLACES = ['', 'fo-seguir-alto', 'fo-seguir-medio'];
+    var covers = function() {
+      var b = go.getBoundingClientRect();
+      var k = box.getBoundingClientRect().width / 1440;
+      var over = function(q) {
+        return q.width > 0 && q.height > 0 && q.right > b.left && q.left < b.right && q.bottom > b.top && q.top < b.bottom;
+      };
+      return Array.prototype.some.call(box.querySelectorAll('button, .fo-ser'), function(el) {
+        var q = el.getBoundingClientRect();
+        if (!el.classList.contains('fo-ser')) {
+          return over(q);
+        }
+        // A being is a point at its anchor: its frame is drawn round it, and it is touched in a target of --r.
+        var r = (parseFloat(el.style.getPropertyValue('--r')) || 0) * k;
+        var cell = el.querySelector('.bi-hoja-cuadro');
+        return over({left: q.left - r, right: q.left + r, top: q.top - r, bottom: q.top + r, width: 2 * r, height: 2 * r}) ||
+          (cell ? over(cell.getBoundingClientRect()) : false);
+      });
+    };
+    var place = function() {
+      if (!document.body.contains(go)) {
+        window.removeEventListener('resize', place);
+        return;
+      }
+      PLACES.some(function(c) {
+        go.classList.remove('fo-seguir-medio', 'fo-seguir-alto');
+        if (c) {
+          go.classList.add(c);
+        }
+        return !covers();
+      });
+    };
+    requestAnimationFrame(place);
+    window.addEventListener('resize', place);
   }
 
   /**
@@ -916,6 +1143,45 @@
         once('secretsnail', sn.say);
       };
     }
+    hint(K, box, S);
+  }
+
+  /**
+   * The hint of the hero's role (§7), the first time through the wood with the lantern lit: the hero says what they
+   * notice, and a ring of light breathes round the secret of their role a moment. The others can be found all the same.
+   *
+   * @param {Object} K
+   * @param {HTMLElement} box
+   * @param {Object} S The secrets of the Bosque, each with its role and hint.
+   */
+  function hint(K, box, S) {
+    var role = (K.state.hero || {}).role;
+    var mine = null;
+    Object.keys(S).forEach(function(k) {
+      if (!mine && S[k] && S[k].role === role && S[k].hint) {
+        mine = S[k];
+      }
+    });
+    if (!mine) {
+      return;
+    }
+    // Where it is: its place, or the odd snail of the bush.
+    var at = mine.at || (mine.odd ? [mine.odd[1], mine.odd[2] - mine.odd[6] * 0.25] : null);
+    K.wait(K.still ? 0 : 900).then(function() {
+      if (at && document.body.contains(box)) {
+        var r = (mine.r || 50) + 12;
+        var ring = document.createElement('div');
+        ring.className = 'cl-pieza fo-pista';
+        ring.style.left = (at[0] - r) + 'px';
+        ring.style.top = (at[1] - r) + 'px';
+        ring.style.width = ring.style.height = (2 * r) + 'px';
+        box.appendChild(ring);
+        K.wait(K.still ? 4000 : 4200).then(function() {
+          ring.remove();
+        });
+      }
+      return K.say(mine.hint);
+    });
   }
 
   /**

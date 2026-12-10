@@ -17,7 +17,8 @@
  * The stones of the path of the Claro, with their names under them, and the branch of the slope and the crest. And of
  * the Library (9 December 2026): the Library itself, its big room, its lantern, and the branch of the cellar and
  * the attic, which are the rooms of «Estantes revueltos» for whoever gets there. And (10 December 2026) the names on
- * any side of the stone, and the place done folded into one stone, that unfolds when touched.
+ * any side of the stone, and the place done folded into one stone, that unfolds when touched; and the signs of the cave
+ * and the tangle of the Bosque.
  *
  *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada', lado: ''|'izq'|'der'|'arriba'});
  *   CL.camino.rama(map, [[x, y], …], {dibuja: true});
@@ -68,20 +69,33 @@
     // the Library: its dome, its door and its two windows, as it stands in the valley
     biblioteca: ABRE + '<path d="M3 20.5h18"/><path d="M5.5 20.5v-8h13v8"/><path d="M6.5 12.5a5.5 5.5 0 0 1 11 0"/>' +
       '<path d="M12 7V4.5"/><path d="M10.2 20.5v-4a1.8 1.8 0 0 1 3.6 0v4"/><path d="M8 15.3v1.7M16 15.3v1.7"/></svg>',
-    // the places still to come, for their folded stone: the greenhouse of the Garden, and the pier of the Lake over its water
+    // the Bosque as a whole place, folded: its tall pine under the moon (the two trees are the wood of a step)
+    pinar: ABRE + '<path d="M2.5 21h19"/><path d="M14 3.5 10.3 9h1.5l-3.5 5h1.6l-3.6 4.5h15.4L18.1 14h1.6l-3.5-5h1.5z" ' +
+      'fill="currentColor" fill-opacity=".3"/><path d="M14 18.5V21"/>' +
+      '<path d="M6.6 3a3.3 3.3 0 1 0 2.6 5.5A2.7 2.7 0 0 1 6.6 3z" fill="currentColor"/></svg>',
+    // the places still to come, for their folded stone: the greenhouse of the Garden, and the pier of the Lake over its
+    // water, with its lamppost and the lantern hanging from its arm
     jardin: ABRE + '<path d="M3 20.5h18"/><path d="M4.5 20.5V11L12 5l7.5 6v9.5"/>' +
       '<path d="M12 5v15.5M4.5 14h15M8.2 8v12.5M15.8 8v12.5"/></svg>',
     lago: ABRE + '<path d="M3 17.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
       '<path d="M3 21c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
       '<path d="M3.5 10.5h13M6 10.5v4.5M10.5 10.5v4.5M15 10.5v4.5"/>' +
-      '<path d="M19 4.5v10M17.5 6.5h3"/></svg>',
+      '<path d="M19.5 14.5V4.5h-3.2v1.2"/><path d="M15.3 5.7h2l-.3 2.6h-1.4z" fill="currentColor"/></svg>',
     // the big room: a bookcase with its books
     estantes: ABRE + '<rect x="4.5" y="3" width="15" height="18" rx="1.2"/><path d="M4.5 9.2h15M4.5 15.2h15"/>' +
       '<path d="M7.6 4.6v3.6M10 5.3v2.9M12.6 4.8v3.4M15.2 5.4l1.3 2.8M7.6 10.8v3.4M10.4 11.4v2.8M13.2 10.9v3.3M16 11.6v2.6"/></svg>',
     // the cellar: a low arch and the steps going down into it
     sotano: ABRE + '<path d="M3.5 21V11.5a8.5 8.5 0 0 1 17 0V21"/><path d="M7.5 12.5h3v3h3v3h3V21"/></svg>',
     // the attic: the roof's two slopes and its round window
-    atico: ABRE + '<path d="M2.5 19.5 12 4l9.5 15.5z"/><circle cx="12" cy="13.5" r="3"/><path d="M12 10.5v6M9 13.5h6"/></svg>'
+    atico: ABRE + '<path d="M2.5 19.5 12 4l9.5 15.5z"/><circle cx="12" cy="13.5" r="3"/><path d="M12 10.5v6M9 13.5h6"/></svg>',
+    // the cave of the Bosque: a crag with its cracks, and the mouth at its foot, rough and dark, with no moon inside
+    cueva: ABRE + '<path d="M2 20.5h20"/><path d="M3 20.5 4.4 14.2l2.8-3.6.8-3.2 3.2-2.2 2.6 1 2.4-1.4 2.6 2.8.6 3.4 2 2.4.6 7.1"/>' +
+      '<path d="M6.8 20.5c.4-3.6 1.8-6 3.8-6.6l1.2 1.2 1.3-.9c1.7.9 2.8 3.4 3 6.3z" fill="currentColor" fill-opacity=".35"/>' +
+      '<path d="M15 8.6l-1.2 2.4 1.4 1.2M18.4 13.4l-1.6.8"/></svg>',
+    // the tangle: the Embrollo's ball of wool, and its thread loose on the ground in a loop
+    marana: ABRE + '<circle cx="12" cy="9" r="6.2" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M6.4 6.4c4 .2 8 3 10 7.2M8.8 3.6c3.4 1 6.8 3.6 9 7M6 11.6c1-3.8 3.6-7 6.8-8.6"/>' +
+      '<path d="M7.6 13.4c-2.4 1.6-4.6 3.8-3.6 5.6 1 1.8 4 1 4.2-1 .2-1.8-2.2-2.2-2.8-.2-.6 2.4 2.4 3.4 6 3l10-.9"/></svg>'
   };
   var CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" ' +
     'stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="currentColor"/></svg>';

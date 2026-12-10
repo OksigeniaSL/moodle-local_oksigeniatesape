@@ -88,3 +88,18 @@ button.fo-toca.fo-pieza-toca::before { content: ""; position: absolute; left: -3
 .fo-capa.sube { opacity: 1; translate: 0 0; }
 .fo-capa.fo-agujero { transition: opacity 1.4s ease; }
 @media (prefers-reduced-motion: reduce) { .fo-capa { transition: none; } }
+
+/* The hint of the hero's role: a ring of light breathes round the secret of their role, three times. */
+.fo-pista { border-radius: 50%; border: 4px solid rgba(255, 241, 189, .95); box-shadow: 0 0 22px rgba(255, 220, 140, .85),
+  inset 0 0 14px rgba(255, 220, 140, .5); pointer-events: none; z-index: 3; animation: fo-pista 1.4s ease-in-out 3 both; }
+@keyframes fo-pista { 0% { opacity: 0; scale: .7; } 45% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.15; } }
+[data-movimiento="menos"] .fo-pista { animation: none; }
+@media (prefers-reduced-motion: reduce) { .fo-pista { animation: none; } }
+
+/* «Seguir» of the lantern, out of the way of what answers: high on the right, under the way out, or at the foot in the
+   middle. */
+.op-claro .cl-seguir.fo-seguir-medio { right: auto; left: 50%; transform: translateX(-50%); }
+.op-claro .cl-seguir.fo-seguir-alto { bottom: auto; top: max(92px, calc(env(safe-area-inset-top) + 84px)); }
+
+/* The creature in 3D at the lantern: its canvas over its picture, which it follows. */
+.fo-kapo3d { z-index: 2; pointer-events: none; }
