@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.269.0 (2026-12-10)
+
+- The whole path in English: mission `claroen` (version 12), the same mission as `claro` place by place (the Clearing
+  with its two days, the Library, the Forest, the Garden, the Lake and the Tower), for a course in English, with the
+  art pack `voices-claroen` (version 2: 598 voices and the Lake's sign in English).
+- The English of the path's strings reviewed (British English, the same words as the mission where the same line is
+  said).
+- The Embrollo's claims and laughs in the duel take the quotation marks of the language (`app_stage_quoted`), and the
+  postcard's signature and label are strings (`app_claro_card_sign`, `app_claro_card_label`).
+
 ## 0.268.1 (2026-12-10)
 
 - Mission `claro` (version 12): the Torre with its own art.

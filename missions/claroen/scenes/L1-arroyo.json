@@ -1,0 +1,144 @@
+{
+ "id": "L1-arroyo",
+ "mission": "claroen",
+ "chapter": "claro",
+ "step": 0,
+ "title": "The bridge over the stream",
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 5,
+ "start": "roble",
+ "nodes": {
+  "roble": {
+   "type": "grow",
+   "level": "sendero",
+   "objective": "SV-01",
+   "bet": true,
+   "plant": {
+    "at": [
+     1132,
+     676
+    ],
+    "say": [
+     "druida-mayor",
+     "Plant it here."
+    ]
+   },
+   "creaturecheers": true,
+   "acorns": [
+    "ladera",
+    "cumbre",
+    "jardin"
+   ],
+   "goal": "Grow the oak, three acorns",
+   "sight": "The bank of the stream with the fallen bridge; the druid pushes a stake into the ground next to the acorn's shoot. The oak grows leaf by leaf until it has three acorns and stretches its branch over the water",
+   "next": "puente"
+  },
+  "puente": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "arroyo.puente"
+    },
+    {
+     "item": "bellotas"
+    }
+   ],
+   "sight": "The oak's branch makes a bridge to the far bank, where the lantern is waiting"
+  }
+ },
+ "code": "L1-arroyo",
+ "adventure": {
+  "place": "claro-arroyo",
+  "title": "The bridge over the stream",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    600
+   ],
+   [
+    1440,
+    585
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   430,
+   720
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    820,
+    690
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.claro-arroyo.puente-roto"
+   },
+   {
+    "key": "layer.claro-arroyo.roble.1",
+    "if": "arroyo.puente",
+    "unless": [
+     "ladera.escalones",
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-arroyo.roble.2",
+    "if": "ladera.escalones",
+    "unless": [
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-arroyo.roble.3",
+    "if": "cumbre.mirador"
+   }
+  ],
+  "nodes": {
+   "roble": {
+    "play": "oak",
+    "goal": "Grow the oak, three acorns",
+    "plant": {
+     "at": [
+      1132,
+      676
+     ],
+     "say": [
+      "druida-mayor",
+      "Plant it here."
+     ]
+    }
+   },
+   "puente": {
+    "told": true
+   }
+  }
+ }
+}

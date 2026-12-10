@@ -4640,7 +4640,7 @@
       }
       layer.innerHTML = '<div class="badge-card">' + face + '<div class="kicker" id="tesape-embrollo-title">' +
         esc(t(note ? 'app_note_kicker' : 'app_embrollo_kicker')) + '</div>' + (e.letter ? '<blockquote class="letter">' +
-        esc(e.letter) + '</blockquote>' : '') + '<p class="embrollo-claim">«' + esc(e.claim.replace(/^«|»$/g, '')) + '»</p>' +
+        esc(e.letter) + '</blockquote>' : '') + '<p class="embrollo-claim">' + esc(t('app_stage_quoted', e.claim.replace(/^[«“"]|[»”"]$/g, ''))) + '</p>' +
         '<p><b>' + esc(t('app_embrollo_reply')) + '</b></p><div class="actions embrollo-replies">' + replies.map(function(r) {
           return '<button type="button" class="btn btn-soft" data-reply="' + r[0] + '">' + esc(r[1]) + '</button>';
         }).join('') + '</div><div data-fled></div></div>';
@@ -4661,7 +4661,7 @@
             T.fx.sound(right ? 'right' : 'tap');
           }
           var fled = layer.querySelector('[data-fled]');
-          fled.innerHTML = (right || !e.laugh ? '' : '<p class="knot-laugh">«' + esc(e.laugh.replace(/^«|»$/g, '')) + '»</p>') +
+          fled.innerHTML = (right || !e.laugh ? '' : '<p class="knot-laugh">' + esc(t('app_stage_quoted', e.laugh.replace(/^[«“"]|[»”"]$/g, ''))) + '</p>') +
             '<p class="embrollo-ink">' + esc(t(note ? (right ? 'app_note_fled_right' : 'app_note_fled') :
             (right ? 'app_embrollo_fled_right' : 'app_embrollo_fled'))) + '</p><div class="actions"><button type="button" ' +
             'class="btn btn-main" data-close>' + esc(t('app_embrollo_go')) + '</button></div>';

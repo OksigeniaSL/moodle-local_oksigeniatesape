@@ -1,0 +1,104 @@
+{
+ "id": "T1-troncos",
+ "mission": "claroen",
+ "chapter": "torre",
+ "step": 0,
+ "quest": true,
+ "title": "Two trunks",
+ "objectives": [
+  "SV-07"
+ ],
+ "minutes": 5,
+ "start": "torre",
+ "nodes": {
+  "torre": {
+   "type": "peck",
+   "level": "troncos",
+   "objective": "SV-07",
+   "goal": "Four mornings, four full nests",
+   "sight": "One clean trunk and one sooty one, with the same moths at the start",
+   "won": {
+    "first": [
+     "druida-mayor",
+     "You changed just one thing. That's an experiment."
+    ]
+   },
+   "next": "fin"
+  },
+  "fin": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "torre.troncos"
+    }
+   ],
+   "sight": "On the clean trunk the pale ones are left; on the sooty one, the dark ones"
+  }
+ },
+ "code": "T1-troncos",
+ "adventure": {
+  "place": "ojo.troncos",
+  "title": "Two trunks",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   200,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "torre": {
+    "play": "tower",
+    "goal": "Four mornings, four full nests",
+    "won": {
+     "first": [
+      "druida-mayor",
+      "You changed just one thing. That's an experiment."
+     ]
+    }
+   },
+   "fin": {
+    "told": true
+   }
+  }
+ }
+}

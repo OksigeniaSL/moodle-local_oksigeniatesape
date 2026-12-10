@@ -1,0 +1,104 @@
+{
+ "id": "G1-avispas",
+ "mission": "claroen",
+ "chapter": "jardin",
+ "step": 0,
+ "quest": true,
+ "title": "The wasps",
+ "objectives": [
+  "SV-06"
+ ],
+ "minutes": 4,
+ "start": "mata",
+ "nodes": {
+  "mata": {
+   "type": "molt",
+   "level": "avispas",
+   "objective": "SV-06",
+   "goal": "Hide the caterpillar from the wasps",
+   "sight": "The same plant, with a wasps' nest in the distance; the wasps are looking for caterpillars",
+   "say": [
+    [
+     "druida-mayor",
+     "What if wasps come? Hide it!"
+    ]
+   ],
+   "next": "fin"
+  },
+  "fin": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "jardin.avispas"
+    }
+   ],
+   "sight": "The caterpillar hangs itself up without a single wasp seeing it"
+  }
+ },
+ "code": "G1-avispas",
+ "adventure": {
+  "place": "mudas.avispas",
+  "title": "The wasps",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   430,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "mata": {
+    "play": "caterpillar",
+    "goal": "Hide the caterpillar from the wasps",
+    "say": [
+     [
+      "druida-mayor",
+      "What if wasps come? Hide it!"
+     ]
+    ]
+   },
+   "fin": {
+    "told": true
+   }
+  }
+ }
+}

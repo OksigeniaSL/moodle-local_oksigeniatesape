@@ -733,7 +733,8 @@
       var d = DATOS[op.dato] || DATOS[lugar.dato];
       var R = op.rutas || {};
       // The words, from the game (its language strings) or the Spanish of the script.
-      var X = Object.assign({frase: '¿Sabían que {dato}? Lo he visto hoy.', probar: 'Para probarlo juntos:'}, lugar.textos,
+      var X = Object.assign({frase: '¿Sabían que {dato}? Lo he visto hoy.', probar: 'Para probarlo juntos:',
+        firma: 'Tesapé, de Oksigenia', etiqueta: 'La postal: ¿Sabían que {dato}?'}, lugar.textos,
         op.textos || {});
       // Where each picture is: in the folders of the sample pages, or where the game says (op.src(name)).
       var src = function (name, path) {
@@ -1100,8 +1101,8 @@
         c2.drawImage(hoja, 0, 0);
         c2.fillStyle = '#9c650c';
         c2.font = '600 ' + (apaisada ? 22 : 30) + 'px "Lexend", Verdana, sans-serif';
-        c2.fillText('Tesapé, de Oksigenia', apaisada ? 60 : 50, alto2 - 40);
-        lienzo.setAttribute('aria-label', 'La postal: ¿Sabían que ' + d.dato + '?');
+        c2.fillText(X.firma, apaisada ? 60 : 50, alto2 - 40);
+        lienzo.setAttribute('aria-label', X.etiqueta.replace('{dato}', d.dato));
         return lienzo;
       });
     },

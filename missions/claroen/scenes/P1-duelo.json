@@ -1,0 +1,684 @@
+{
+ "id": "P1-duelo",
+ "mission": "claroen",
+ "chapter": "lago",
+ "step": 0,
+ "title": "Three lies",
+ "objectives": [
+  "SV-07"
+ ],
+ "minutes": 2,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "proof": true,
+   "objective": "SV-07",
+   "lose": 2,
+   "decoy": "ovillo",
+   "goal": "Check it",
+   "sight": "The lantern on the last post of the jetty, tangled in three threads; the Embrollo sitting on top; a still clump of algae by the planks, a green puddle on the shore with brown plants at the bottom and, in the clear water, the druid's magnifying glass resting on a plank",
+   "claims": [
+    {
+     "id": "algas",
+     "proof": "mata",
+     "shows": "bubbles",
+     "say": [
+      "embrollo",
+      "Algae don't eat! They'll die!"
+     ]
+    },
+    {
+     "id": "pulgas",
+     "proof": "charco",
+     "shows": "greenwater",
+     "say": [
+      "embrollo",
+      "Water fleas don't matter! They're tiny!"
+     ]
+    },
+    {
+     "id": "garzas",
+     "proof": "lupa",
+     "shows": "pyramid",
+     "say": [
+      "embrollo",
+      "Soon there'll be more herons than algae!"
+     ]
+    }
+   ],
+   "looks": {
+    "sage": [
+     "heroe",
+     "Look where everything comes from."
+    ],
+    "healer": [
+     "heroe",
+     "That puddle is poorly."
+    ],
+    "scout": [
+     "heroe",
+     "Count how many there are of each."
+    ],
+    "protector": [
+     "heroe",
+     "Algae need light."
+    ]
+   },
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "I'll bet you anything! Look!"
+     ],
+     [
+      "druida-mayor",
+      "Could it be true? Check it!"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Find the proof!"
+    ],
+    "hit": [
+     "embrollo",
+     "Ow, my thread!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "Another one? My best thread!"
+    ],
+    "knot": [
+     "embrollo",
+     "Ha! A knot for your lantern!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "I'm coming apart! This isn't over!"
+     ],
+     [
+      "heroe",
+      "We did it!"
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "Two knots! Your lantern is tangled!"
+     ],
+     [
+      "druida-mayor",
+      "It lights up anyway! Knots and all, but it lights up."
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "pierde"
+  },
+  "pierde": {
+   "type": "story",
+   "effects": [
+    {
+     "flag": "lago.nudos"
+    }
+   ],
+   "sight": "Two woollen knots on the lantern on the post; the Embrollo laughs",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "A rematch? Now your creature is helping you."
+     ],
+     [
+      "embrollo",
+      "A rematch? My threads never give up!"
+     ]
+    ],
+    "hit": [
+     "embrollo",
+     "Ow, my thread!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "Another one? My best thread!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "I'm coming apart! This isn't over!"
+     ],
+     [
+      "heroe",
+      "We did it!"
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "gana"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "lago.duelo"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "The Embrollo's ball of wool unravels and falls into the water; the lantern on the post is free"
+  }
+ },
+ "code": "P1-duelo",
+ "adventure": {
+  "place": "lago-embarcadero",
+  "title": "Three lies",
+  "ambient": "claro",
+  "walk": [
+   [
+    60,
+    700
+   ],
+   [
+    420,
+    700
+   ],
+   [
+    420,
+    790
+   ],
+   [
+    60,
+    790
+   ]
+  ],
+  "start": [
+   240,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Check it",
+    "embrollo": [
+     733,
+     245
+    ],
+    "embrolloFoot": [
+     733,
+     245
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "threads": [
+      "layer.lago-embarcadero.hilo.1",
+      "layer.lago-embarcadero.hilo.2",
+      "layer.lago-embarcadero.hilo.3"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.lago-embarcadero.nudo.1",
+      "layer.lago-embarcadero.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       712,
+       262
+      ],
+      [
+       692,
+       285
+      ],
+      [
+       683,
+       315
+      ],
+      [
+       683,
+       345
+      ],
+      [
+       688,
+       372
+      ],
+      [
+       705,
+       395
+      ],
+      [
+       706,
+       425
+      ],
+      [
+       700,
+       452
+      ],
+      [
+       672,
+       462
+      ],
+      [
+       648,
+       470
+      ],
+      [
+       634,
+       485
+      ],
+      [
+       660,
+       493
+      ],
+      [
+       695,
+       480
+      ],
+      [
+       722,
+       432
+      ],
+      [
+       728,
+       395
+      ],
+      [
+       729,
+       343
+      ]
+     ],
+     "hit": [
+      733,
+      170
+     ],
+     "arc": [
+      650,
+      150
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "mata": [
+      458,
+      472,
+      90
+     ],
+     "charco": [
+      650,
+      740,
+      110
+     ],
+     "lupa": [
+      1164,
+      602,
+      70
+     ],
+     "ovillo": [
+      733,
+      205,
+      60
+     ]
+    },
+    "props": {
+     "algae": {
+      "layer": "layer.lago-embarcadero.algas.luz",
+      "at": [
+       458,
+       472
+      ],
+      "light": [
+       500,
+       530
+      ],
+      "picture": "being.eslabon.algas",
+      "bubbles": {
+       "sheet": "spr.lago.burbuja",
+       "box": [
+        380,
+        462,
+        540,
+        498
+       ],
+       "top": 452
+      }
+     },
+     "pool": {
+      "layer": "layer.lago-embarcadero.charco.claro",
+      "at": [
+       650,
+       760
+      ],
+      "cam": [
+       650,
+       740
+      ],
+      "from": [
+       [
+        880,
+        690
+       ],
+       [
+        905,
+        700
+       ]
+      ],
+      "flea": "spr.lago.pulga"
+     },
+     "lens": {
+      "key": "thing.lago.lupa",
+      "at": [
+       1164,
+       602
+      ],
+      "size": [
+       192,
+       244
+      ],
+      "anchor": [
+       77,
+       65
+      ],
+      "scale": 0.5,
+      "to": [
+       1150,
+       735
+      ],
+      "pyramid": {
+       "keys": [
+        "thing.lago.piramide.1",
+        "thing.lago.piramide.2",
+        "thing.lago.piramide.3",
+        "thing.lago.piramide.4"
+       ],
+       "at": [
+        1000,
+        400
+       ],
+       "size": [
+        918,
+        856
+       ]
+      }
+     }
+    },
+    "sheets": [
+     "spr.lago.burbuja",
+     "spr.lago.pulga"
+    ],
+    "load": {
+     "layer.lago-embarcadero.hilo.1": "layer.lago-embarcadero.hilo.1",
+     "layer.lago-embarcadero.hilo.2": "layer.lago-embarcadero.hilo.2",
+     "layer.lago-embarcadero.hilo.3": "layer.lago-embarcadero.hilo.3",
+     "layer.lago-embarcadero.nudo.1": "layer.lago-embarcadero.nudo.1",
+     "layer.lago-embarcadero.nudo.2": "layer.lago-embarcadero.nudo.2",
+     "layer.lago-embarcadero.algas.luz": "layer.lago-embarcadero.algas.luz",
+     "layer.lago-embarcadero.charco.claro": "layer.lago-embarcadero.charco.claro",
+     "thing.lago.piramide.1": "thing.lago.piramide.1",
+     "thing.lago.piramide.2": "thing.lago.piramide.2",
+     "thing.lago.piramide.3": "thing.lago.piramide.3",
+     "thing.lago.piramide.4": "thing.lago.piramide.4",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.lago.lupa": "thing.lago.lupa"
+    }
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "Check it",
+    "embrollo": [
+     733,
+     245
+    ],
+    "embrolloFoot": [
+     733,
+     245
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "threads": [
+      "layer.lago-embarcadero.hilo.1",
+      "layer.lago-embarcadero.hilo.2",
+      "layer.lago-embarcadero.hilo.3"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.lago-embarcadero.nudo.1",
+      "layer.lago-embarcadero.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       712,
+       262
+      ],
+      [
+       692,
+       285
+      ],
+      [
+       683,
+       315
+      ],
+      [
+       683,
+       345
+      ],
+      [
+       688,
+       372
+      ],
+      [
+       705,
+       395
+      ],
+      [
+       706,
+       425
+      ],
+      [
+       700,
+       452
+      ],
+      [
+       672,
+       462
+      ],
+      [
+       648,
+       470
+      ],
+      [
+       634,
+       485
+      ],
+      [
+       660,
+       493
+      ],
+      [
+       695,
+       480
+      ],
+      [
+       722,
+       432
+      ],
+      [
+       728,
+       395
+      ],
+      [
+       729,
+       343
+      ]
+     ],
+     "hit": [
+      733,
+      170
+     ],
+     "arc": [
+      650,
+      150
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "mata": [
+      458,
+      472,
+      90
+     ],
+     "charco": [
+      650,
+      740,
+      110
+     ],
+     "lupa": [
+      1164,
+      602,
+      70
+     ],
+     "ovillo": [
+      733,
+      205,
+      60
+     ]
+    },
+    "props": {
+     "algae": {
+      "layer": "layer.lago-embarcadero.algas.luz",
+      "at": [
+       458,
+       472
+      ],
+      "light": [
+       500,
+       530
+      ],
+      "picture": "being.eslabon.algas",
+      "bubbles": {
+       "sheet": "spr.lago.burbuja",
+       "box": [
+        380,
+        462,
+        540,
+        498
+       ],
+       "top": 452
+      }
+     },
+     "pool": {
+      "layer": "layer.lago-embarcadero.charco.claro",
+      "at": [
+       650,
+       760
+      ],
+      "cam": [
+       650,
+       740
+      ],
+      "from": [
+       [
+        880,
+        690
+       ],
+       [
+        905,
+        700
+       ]
+      ],
+      "flea": "spr.lago.pulga"
+     },
+     "lens": {
+      "key": "thing.lago.lupa",
+      "at": [
+       1164,
+       602
+      ],
+      "size": [
+       192,
+       244
+      ],
+      "anchor": [
+       77,
+       65
+      ],
+      "scale": 0.5,
+      "to": [
+       1150,
+       735
+      ],
+      "pyramid": {
+       "keys": [
+        "thing.lago.piramide.1",
+        "thing.lago.piramide.2",
+        "thing.lago.piramide.3",
+        "thing.lago.piramide.4"
+       ],
+       "at": [
+        1000,
+        400
+       ],
+       "size": [
+        918,
+        856
+       ]
+      }
+     }
+    },
+    "sheets": [
+     "spr.lago.burbuja",
+     "spr.lago.pulga"
+    ],
+    "load": {
+     "layer.lago-embarcadero.hilo.1": "layer.lago-embarcadero.hilo.1",
+     "layer.lago-embarcadero.hilo.2": "layer.lago-embarcadero.hilo.2",
+     "layer.lago-embarcadero.hilo.3": "layer.lago-embarcadero.hilo.3",
+     "layer.lago-embarcadero.nudo.1": "layer.lago-embarcadero.nudo.1",
+     "layer.lago-embarcadero.nudo.2": "layer.lago-embarcadero.nudo.2",
+     "layer.lago-embarcadero.algas.luz": "layer.lago-embarcadero.algas.luz",
+     "layer.lago-embarcadero.charco.claro": "layer.lago-embarcadero.charco.claro",
+     "thing.lago.piramide.1": "thing.lago.piramide.1",
+     "thing.lago.piramide.2": "thing.lago.piramide.2",
+     "thing.lago.piramide.3": "thing.lago.piramide.3",
+     "thing.lago.piramide.4": "thing.lago.piramide.4",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.lago.lupa": "thing.lago.lupa"
+    }
+   },
+   "gana": {
+    "told": true
+   }
+  }
+ }
+}

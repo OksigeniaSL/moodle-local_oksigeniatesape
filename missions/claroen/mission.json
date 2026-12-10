@@ -1,0 +1,5274 @@
+{
+ "code": "claroen",
+ "version": 12,
+ "format": 1,
+ "title": "The Clearing: where does an oak get all its weight?",
+ "licence": "free",
+ "rights": "CC-BY-SA-4.0 OR GPL-3.0-or-later",
+ "publisher": "Oksigenia SL",
+ "publisher_id": "oksigenia",
+ "edition": 1,
+ "lang": "en",
+ "languages": [
+  "en"
+ ],
+ "ages": "9–11",
+ "skins": {
+  "valley": "The valley"
+ },
+ "variants": {
+  "en": "International"
+ },
+ "objectives": {
+  "SV-01": "Explain how animals, plants and fungi get their matter and energy",
+  "SV-03": "Sort living things with keys, by the features of their bodies",
+  "SV-04": "Explain the cases that trick you",
+  "SV-07": "Work like a scientist",
+  "SV-11": "Link the features of a body to the place where it lives"
+ },
+ "speakers": {
+  "druida-mayor": {
+   "valley": "The druid"
+  },
+  "embrollo": {
+   "valley": "The Embrollo"
+  },
+  "caracol": {
+   "valley": "The snail"
+  },
+  "moho": {
+   "valley": "The mould"
+  },
+  "buho": {
+   "valley": "The owl"
+  },
+  "semilla-voladora": {
+   "valley": "The squirting cucumber"
+  },
+  "hierba": {
+   "valley": "The burdock"
+  },
+  "arana": {
+   "valley": "The spider"
+  }
+ },
+ "chapters": [
+  {
+   "code": "claro",
+   "name": "The clearing"
+  },
+  {
+   "code": "biblioteca",
+   "name": "The Library"
+  },
+  {
+   "code": "bosque",
+   "name": "The Forest"
+  },
+  {
+   "code": "jardin",
+   "name": "The Garden"
+  },
+  {
+   "code": "lago",
+   "name": "The Lake"
+  },
+  {
+   "code": "torre",
+   "name": "The Tower"
+  }
+ ],
+ "items": {
+  "bellotas": {
+   "name": "the oak's acorns",
+   "description": "Three acorns from the oak by the stream: one for the Slope, one for the Summit and one for the Garden."
+  }
+ },
+ "climb": {
+  "style": "claro",
+  "valley": {
+   "place": [
+    445,
+    905
+   ],
+   "steps": {
+    "L1-nido": [
+     430,
+     924
+    ],
+    "L1-arroyo": [
+     530,
+     900
+    ],
+    "L1-duelo": [
+     683,
+     882
+    ],
+    "L1-ladera": [
+     672,
+     770
+    ],
+    "L1-cumbre": [
+     586,
+     664
+    ],
+    "L2-prado": [
+     830,
+     879
+    ],
+    "L2-bosque": [
+     800,
+     772
+    ],
+    "L2-viento": [
+     880,
+     680
+    ]
+   },
+   "sides": {
+    "L1-nido": "izq",
+    "L1-arroyo": "arriba",
+    "L2-bosque": "der",
+    "L2-viento": "arriba"
+   },
+   "fold": {
+    "at": [
+     525,
+     878
+    ],
+    "name": "The Clearing",
+    "sign": "claro"
+   },
+   "next": [
+    1075,
+    735
+   ],
+   "camp": [
+    318,
+    872
+   ],
+   "names": {
+    "L1-nido": "The Nest",
+    "L1-arroyo": "The stream",
+    "L1-duelo": "The lantern",
+    "L1-ladera": "The Slope",
+    "L1-cumbre": "The Summit",
+    "L2-prado": "The meadow",
+    "L2-bosque": "The wood",
+    "L2-viento": "The wind"
+   },
+   "branch": [
+    [
+     683,
+     882
+    ],
+    [
+     712,
+     832
+    ],
+    [
+     672,
+     770
+    ],
+    [
+     622,
+     715
+    ],
+    [
+     586,
+     664
+    ]
+   ],
+   "branch2": [
+    [
+     830,
+     879
+    ],
+    [
+     815,
+     832
+    ],
+    [
+     800,
+     772
+    ],
+    [
+     835,
+     722
+    ],
+    [
+     880,
+     680
+    ]
+   ],
+   "guide": {
+    "road": [
+     [
+      830,
+      888
+     ],
+     [
+      862,
+      881
+     ],
+     [
+      884,
+      875
+     ],
+     [
+      905,
+      865
+     ],
+     [
+      921,
+      849
+     ],
+     [
+      940,
+      837
+     ],
+     [
+      972,
+      834
+     ],
+     [
+      1004,
+      832
+     ],
+     [
+      1030,
+      829
+     ]
+    ],
+    "door": [
+     1040,
+     786
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "There it is! The Library."
+     ]
+    ]
+   },
+   "say": [
+    [
+     "druida-mayor",
+     "Follow the path: touch the shining stone."
+    ],
+    [
+     "druida-mayor",
+     "The shining stone is waiting for you. Touch it."
+    ]
+   ],
+   "size": [
+    1920,
+    1080
+   ],
+   "lanterns": [
+    [
+     601,
+     889
+    ],
+    [
+     977,
+     812
+    ],
+    [
+     745,
+     643
+    ],
+    [
+     1169,
+     529
+    ],
+    [
+     927,
+     397
+    ],
+    [
+     1382,
+     322
+    ]
+   ],
+   "path": [
+    [
+     463,
+     969
+    ],
+    [
+     490,
+     968
+    ],
+    [
+     513,
+     966
+    ],
+    [
+     535,
+     962
+    ],
+    [
+     558,
+     957
+    ],
+    [
+     579,
+     951
+    ],
+    [
+     601,
+     943
+    ],
+    [
+     620,
+     932
+    ],
+    [
+     640,
+     921
+    ],
+    [
+     661,
+     912
+    ],
+    [
+     683,
+     905
+    ],
+    [
+     705,
+     901
+    ],
+    [
+     727,
+     898
+    ],
+    [
+     750,
+     895
+    ],
+    [
+     772,
+     893
+    ],
+    [
+     795,
+     891
+    ],
+    [
+     818,
+     888
+    ],
+    [
+     840,
+     885
+    ],
+    [
+     862,
+     881
+    ],
+    [
+     884,
+     875
+    ],
+    [
+     905,
+     865
+    ],
+    [
+     921,
+     849
+    ],
+    [
+     926,
+     828
+    ],
+    [
+     918,
+     807
+    ],
+    [
+     901,
+     792
+    ],
+    [
+     882,
+     780
+    ],
+    [
+     862,
+     769
+    ],
+    [
+     841,
+     761
+    ],
+    [
+     820,
+     753
+    ],
+    [
+     799,
+     745
+    ],
+    [
+     778,
+     736
+    ],
+    [
+     757,
+     727
+    ],
+    [
+     736,
+     718
+    ],
+    [
+     717,
+     705
+    ],
+    [
+     703,
+     688
+    ],
+    [
+     709,
+     668
+    ],
+    [
+     731,
+     661
+    ],
+    [
+     752,
+     653
+    ],
+    [
+     773,
+     645
+    ],
+    [
+     795,
+     638
+    ],
+    [
+     817,
+     633
+    ],
+    [
+     839,
+     629
+    ],
+    [
+     862,
+     626
+    ],
+    [
+     884,
+     623
+    ],
+    [
+     907,
+     620
+    ],
+    [
+     929,
+     617
+    ],
+    [
+     952,
+     614
+    ],
+    [
+     974,
+     610
+    ],
+    [
+     996,
+     606
+    ],
+    [
+     1019,
+     602
+    ],
+    [
+     1041,
+     597
+    ],
+    [
+     1063,
+     591
+    ],
+    [
+     1085,
+     585
+    ],
+    [
+     1106,
+     576
+    ],
+    [
+     1121,
+     560
+    ],
+    [
+     1120,
+     538
+    ],
+    [
+     1103,
+     523
+    ],
+    [
+     1082,
+     514
+    ],
+    [
+     1061,
+     507
+    ],
+    [
+     1039,
+     501
+    ],
+    [
+     1017,
+     496
+    ],
+    [
+     998,
+     484
+    ],
+    [
+     993,
+     463
+    ],
+    [
+     1004,
+     444
+    ],
+    [
+     1023,
+     431
+    ],
+    [
+     1045,
+     426
+    ],
+    [
+     1067,
+     420
+    ],
+    [
+     1089,
+     416
+    ],
+    [
+     1112,
+     413
+    ],
+    [
+     1133,
+     407
+    ],
+    [
+     1155,
+     399
+    ],
+    [
+     1176,
+     392
+    ],
+    [
+     1198,
+     387
+    ],
+    [
+     1221,
+     383
+    ],
+    [
+     1243,
+     381
+    ],
+    [
+     1266,
+     378
+    ],
+    [
+     1288,
+     374
+    ],
+    [
+     1310,
+     370
+    ],
+    [
+     1332,
+     362
+    ],
+    [
+     1351,
+     351
+    ],
+    [
+     1365,
+     328
+    ]
+   ],
+   "beacon": [
+    1342,
+    152
+   ],
+   "door": [
+    1347,
+    325
+   ],
+   "lit": [
+    [
+     162,
+     640,
+     776,
+     1007
+    ],
+    [
+     820,
+     605,
+     1294,
+     899
+    ],
+    [
+     0,
+     395,
+     935,
+     733
+    ],
+    [
+     1048,
+     413,
+     1567,
+     640
+    ],
+    [
+     388,
+     316,
+     1060,
+     485
+    ],
+    [
+     1289,
+     294,
+     1416,
+     393
+    ]
+   ]
+  },
+  "opening": [
+   {
+    "id": "enter",
+    "button": "Enter the valley"
+   },
+   {
+    "id": "embrollo",
+    "say": [
+     [
+      "embrollo",
+      "I'm the Embrollo, and I've tangled everything up!"
+     ]
+    ]
+   },
+   {
+    "id": "challenge",
+    "say": [
+     [
+      "embrollo",
+      "Six lanterns out! Let's see who can light them!"
+     ]
+    ]
+   },
+   {
+    "id": "top",
+    "say": [
+     [
+      "embrollo",
+      "I'll be waiting for you at the top!"
+     ]
+    ]
+   },
+   {
+    "id": "who",
+    "say": [
+     [
+      "druida-mayor",
+      "Who are you?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch one of the four to meet them."
+    ]
+   },
+   {
+    "id": "said",
+    "say": {
+     "sage": [
+      "heroe",
+      "I look up close."
+     ],
+     "healer": [
+      "heroe",
+      "I listen."
+     ],
+     "scout": [
+      "heroe",
+      "I follow trails."
+     ],
+     "protector": [
+      "heroe",
+      "I'm not afraid to touch."
+     ]
+    }
+   },
+   {
+    "id": "which",
+    "say": [
+     [
+      "druida-mayor",
+      "Which one are you?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch the figure that's you."
+    ]
+   },
+   {
+    "id": "hook",
+    "say": [
+     [
+      "druida-mayor",
+      "This oak doesn't eat. So where does all that weight come from?"
+     ]
+    ]
+   },
+   {
+    "id": "bet",
+    "say": [
+     [
+      "druida-mayor",
+      "What's your bet?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch a drawing."
+    ]
+   },
+   {
+    "id": "acorn",
+    "say": [
+     [
+      "druida-mayor",
+      "Catch it!"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "It's getting away!"
+    ]
+   },
+   {
+    "id": "nest",
+    "scene": "L1-nido"
+   }
+  ],
+  "lantern": {
+   "say": [
+    [
+     "druida-mayor",
+     "Now it can sniff out what each one lives on!"
+    ]
+   ],
+   "verb": "sniff",
+   "sniff": [
+    {
+     "at": "caracol",
+     "art": "being.caracol",
+     "place": [
+      430,
+      785
+     ],
+     "top": [
+      430,
+      700
+     ],
+     "drawings": [
+      "hoja"
+     ],
+     "text": "The snail lives on leaves"
+    },
+    {
+     "at": "musgo",
+     "place": [
+      220,
+      600
+     ],
+     "top": [
+      300,
+      515
+     ],
+     "drawings": [
+      "sol",
+      "gota",
+      "aire"
+     ],
+     "text": "The moss lives on light, water and air"
+    },
+    {
+     "at": "seta",
+     "art": "being.seta",
+     "place": [
+      880,
+      770
+     ],
+     "top": [
+      880,
+      650
+     ],
+     "drawings": [
+      "madera"
+     ],
+     "text": "The mushroom lives on old wood"
+    }
+   ],
+   "button": "nose",
+   "counter": "Your path: 1 of 6"
+  },
+  "gems": {
+   "later": true,
+   "from": {
+    "lantern": 5
+   },
+   "say": [
+    [
+     "druida-mayor",
+     "They're gems, and they're yours."
+    ]
+   ]
+  },
+  "camp": {
+   "sight": "Next to the clearing, a little tent with its fire: the camp",
+   "say": {
+    "arrive": [
+     "druida-mayor",
+     "This is your camp."
+    ],
+    "paints": [
+     "druida-mayor",
+     "Each paint costs ten gems."
+    ],
+    "painted": [
+     "heroe",
+     "That looks great on you!"
+    ]
+   },
+   "paint": {
+    "price": 10,
+    "items": [
+     "paint-gold",
+     "paint-night",
+     "paint-snow",
+     "paint-ember",
+     "paint-moss",
+     "paint-coral"
+    ]
+   },
+   "name": {
+    "ask": [
+     "druida-mayor",
+     "What will you call it?"
+    ],
+    "default": "your creature"
+   }
+  },
+  "bets": {
+   "again": [
+    "druida-mayor",
+    "What now?"
+   ],
+   "druid": [
+    "druida-mayor",
+    "I bet it was soil! But it's mostly air and water."
+   ]
+  },
+  "postcard": {
+   "title": "What will you tell them at home?",
+   "text": [
+    "Today my creature was born! It came out of an acorn.",
+    "And I grew an oak until it had acorns.",
+    "Did you know that {sorpresa}? I saw it today.",
+    "To try it together: two lentils on wet cotton wool, one by the window and one inside a cupboard.",
+    "Which one sprouts? And which one turns green?"
+   ],
+   "facts": {
+    "nido": {
+     "when": "L1-nido"
+    },
+    "sendero": {
+     "when": "L1-arroyo"
+    },
+    "apuesta": {
+     "when": "lantern"
+    },
+    "ladera": {
+     "when": [
+      "L1-ladera",
+      "secretoak"
+     ]
+    },
+    "colibri": {
+     "when": [
+      "secretbird",
+      "L2-prado"
+     ]
+    },
+    "cumbre": {
+     "when": "secretvale"
+    }
+   }
+  },
+  "postcard2": {
+   "title": "What will you tell them at home?",
+   "facts": {
+    "colibri": {
+     "when": [
+      "L2-prado",
+      "secretbird"
+     ]
+    },
+    "letargo": {
+     "when": "L2-prado"
+    }
+   }
+  },
+  "next": {
+   "counter": "Your path: 1 of 6",
+   "touch": {
+    "say": [
+     [
+      "embrollo",
+      "That one doesn't open today! I'm still tangling it."
+     ]
+    ]
+   },
+   "open": {
+    "say": [
+     [
+      "druida-mayor",
+      "There it is! The Library."
+     ]
+    ]
+   }
+  },
+  "secrets": {
+   "bird": {
+    "say": [
+     "druida-mayor",
+     "Every day it drinks half its own weight in sugar!"
+    ]
+   },
+   "oak": {
+    "say": [
+     "druida-mayor",
+     "A big oak lets out about 400 litres a day like that."
+    ]
+   },
+   "vale": {
+    "say": [
+     "druida-mayor",
+     "Four out of every five kilos of all living things are plants."
+    ]
+   }
+  },
+  "branch": {
+   "say": [
+    "druida-mayor",
+    "Shall we go up the Slope? The water runs down there."
+   ]
+  },
+  "clearing": {
+   "size": [
+    1440,
+    810
+   ],
+   "nest": [
+    540,
+    543,
+    888,
+    714
+   ],
+   "druid": [
+    360,
+    528
+   ],
+   "druidTall": 170
+  },
+  "library": {
+   "chapter": "biblioteca",
+   "opens": "prado.camino",
+   "enter": "Enter the Library",
+   "steps": {
+    "B1-estantes": [
+     1290,
+     780
+    ],
+    "B1-duelo": [
+     960,
+     880
+    ],
+    "B1-sotano": [
+     1300,
+     900
+    ],
+    "B1-atico": [
+     1300,
+     660
+    ]
+   },
+   "names": {
+    "B1-estantes": "The great hall",
+    "B1-duelo": "The lantern",
+    "B1-sotano": "The cellar",
+    "B1-atico": "The attic"
+   },
+   "sides": {
+    "B1-estantes": "der",
+    "B1-duelo": "der",
+    "B1-sotano": "der",
+    "B1-atico": "der"
+   },
+   "branch": [
+    [
+     1300,
+     660
+    ],
+    [
+     1290,
+     780
+    ],
+    [
+     1300,
+     900
+    ]
+   ],
+   "fold": {
+    "at": [
+     1060,
+     878
+    ],
+    "name": "The Library",
+    "sign": "biblioteca"
+   },
+   "owl": {
+    "feet": [
+     492,
+     157
+    ],
+    "size": [
+     132,
+     212
+    ],
+    "pivot": [
+     57,
+     181
+    ],
+    "eyes": [
+     1,
+     24
+    ],
+    "eyesize": [
+     46,
+     30
+    ],
+    "scale": 0.5
+   },
+   "bat": {
+    "route": [
+     [
+      1250,
+      200,
+      0.0
+     ],
+     [
+      1080,
+      300,
+      0.55
+     ],
+     [
+      930,
+      230,
+      1.05
+     ],
+     [
+      780,
+      320,
+      1.6
+     ],
+     [
+      620,
+      240,
+      2.1
+     ],
+     [
+      470,
+      330,
+      2.6
+     ],
+     [
+      300,
+      420,
+      3.1
+     ],
+     [
+      430,
+      300,
+      3.6
+     ],
+     [
+      600,
+      380,
+      4.1
+     ],
+     [
+      760,
+      290,
+      4.6
+     ]
+    ],
+    "hang": [
+     866,
+     326
+    ],
+    "by": 5
+   },
+   "druid": [
+    1010,
+    784
+   ],
+   "hero": [
+    760,
+    790
+   ],
+   "creature": [
+    880,
+    790
+   ],
+   "hook": {
+    "say": [
+     [
+      "druida-mayor",
+      "It flies like the owl. Are they relatives?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "What's your bet?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch a drawing."
+    ]
+   },
+   "jumble": {
+    "say": [
+     [
+      "embrollo",
+      "Flyers go with the flyers!"
+     ]
+    ],
+    "blocked": [
+     [
+      "druida-mayor",
+      "It's blocked the corridor!"
+     ]
+    ],
+    "roll": [
+     [
+      1470,
+      10
+     ],
+     [
+      1340,
+      30
+     ],
+     [
+      1100,
+      110
+     ],
+     [
+      750,
+      150
+     ],
+     [
+      400,
+      110
+     ],
+     [
+      330,
+      260
+     ],
+     [
+      400,
+      420
+     ],
+     [
+      750,
+      450
+     ],
+     [
+      960,
+      640
+     ],
+     [
+      1150,
+      760
+     ]
+    ],
+    "arch": [
+     1160,
+     560
+    ],
+    "signs": [
+     [
+      "thing.letrero.ala",
+      348,
+      38,
+      104,
+      140
+     ],
+     [
+      "thing.letrero.ola",
+      700,
+      96,
+      104,
+      141
+     ],
+     [
+      "thing.letrero.huella",
+      348,
+      347,
+      104,
+      142
+     ],
+     [
+      "thing.letrero.ala",
+      700,
+      382,
+      104,
+      140
+     ],
+     [
+      "thing.letrero.huella",
+      1340,
+      -51,
+      104,
+      142
+     ]
+    ],
+    "plates": [
+     [
+      "mariposa",
+      [
+       1352,
+       566,
+       -4,
+       46
+      ],
+      [
+       1121.6,
+       783.9,
+       -16.7,
+       49.2
+      ]
+     ],
+     [
+      "conejo",
+      [
+       652,
+       576,
+       -4,
+       46
+      ],
+      [
+       1098.4,
+       781.7,
+       -12.9,
+       50.0
+      ]
+     ],
+     [
+      "mariquita",
+      [
+       1382,
+       381,
+       4,
+       46
+      ],
+      [
+       1215.8,
+       776.2,
+       36.7,
+       49.0
+      ]
+     ],
+     [
+      "trucha",
+      [
+       508,
+       419,
+       4,
+       46
+      ],
+      [
+       1168.4,
+       777.1,
+       -51.5,
+       57.2
+      ]
+     ],
+     [
+      "zorro",
+      [
+       862,
+       289,
+       4,
+       46
+      ],
+      [
+       1075.5,
+       756.4,
+       64.4,
+       49.8
+      ]
+     ],
+     [
+      "raton",
+      [
+       836,
+       576,
+       4,
+       46
+      ],
+      [
+       1098.5,
+       749.0,
+       -42.2,
+       56.4
+      ]
+     ],
+     [
+      "paloma",
+      [
+       286,
+       419,
+       -4,
+       46
+      ],
+      [
+       1163.9,
+       746.9,
+       65.6,
+       50.1
+      ]
+     ],
+     [
+      "ardilla",
+      [
+       632,
+       426,
+       -4,
+       46
+      ],
+      [
+       1212.3,
+       750.1,
+       -67.0,
+       52.1
+      ]
+     ],
+     [
+      "salmon",
+      [
+       272,
+       716,
+       -4,
+       46
+      ],
+      [
+       1187.4,
+       722.2,
+       -23.5,
+       55.8
+      ]
+     ],
+     [
+      "aguila",
+      [
+       640,
+       716,
+       4,
+       46
+      ],
+      [
+       1154.2,
+       727.5,
+       29.1,
+       48.9
+      ]
+     ],
+     [
+      "gorrion",
+      [
+       868,
+       716,
+       -4,
+       46
+      ],
+      [
+       1132.3,
+       722.9,
+       27.5,
+       50.0
+      ]
+     ],
+     [
+      "abeja",
+      [
+       112,
+       531,
+       4,
+       46
+      ],
+      [
+       1143.4,
+       720.8,
+       -34.1,
+       56.9
+      ]
+     ]
+    ],
+    "scene": "B1-estantes"
+   },
+   "passage": {
+    "scene": "B1-duelo"
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "Now it can look up close, like a magnifying glass!"
+     ]
+    ],
+    "verb": "look",
+    "box": [
+     1005,
+     640,
+     1146,
+     772
+    ],
+    "creature": [
+     900,
+     770
+    ],
+    "look": [
+     {
+      "at": "buho",
+      "art": "shelf.being.buho",
+      "place": [
+       470,
+       318
+      ],
+      "size": 90,
+      "drawing": "rasgo.pluma",
+      "word": "Feathers",
+      "text": "The owl has feathers"
+     },
+     {
+      "at": "murcielago",
+      "art": "spr.murcielago",
+      "place": [
+       262,
+       236
+      ],
+      "size": 80,
+      "hang": true,
+      "drawing": "rasgo.pelo",
+      "word": "Fur",
+      "text": "The bat has fur"
+     },
+     {
+      "at": "lagartija",
+      "art": "shelf.being.lagartija",
+      "place": [
+       700,
+       778
+      ],
+      "size": 96,
+      "drawing": "rasgo.escamas",
+      "word": "Dry scales",
+      "text": "The lizard has dry scales"
+     }
+    ],
+    "counter": "Your path: 2 of 6"
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "What now?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "I put it with the owl! And it's related to the whale!"
+    ]
+   },
+   "postcard": {
+    "title": "What will you tell them at home?",
+    "facts": {
+     "murcielago": {
+      "when": "B1-estantes"
+     },
+     "ballena": {
+      "when": "bibbetend"
+     },
+     "sotano": {
+      "when": "B1-sotano"
+     },
+     "atico": {
+      "when": "B1-atico"
+     },
+     "cochinilla": {
+      "when": "secretbug"
+     },
+     "caballito": {
+      "when": "secretseahorse"
+     },
+     "moho": {
+      "when": "secretmold"
+     }
+    }
+   },
+   "secrets": {
+    "bug": {
+     "say": [
+      "druida-mayor",
+      "It's related to the crab! And it breathes with gills."
+     ],
+     "from": [
+      478,
+      792
+     ],
+     "to": [
+      724,
+      684
+     ],
+     "speed": 14
+    },
+    "seahorse": {
+     "say": [
+      "druida-mayor",
+      "It's a fish. And the dad carries the babies."
+     ],
+     "feet": [
+      385,
+      150
+     ],
+     "size": [
+      300,
+      239
+     ],
+     "water": [
+      12,
+      170
+     ],
+     "scale": 0.5,
+     "seen": [
+      90,
+      47
+     ],
+     "hidden": [
+      222,
+      59
+     ],
+     "pouch": [
+      [
+       62,
+       37
+      ],
+      [
+       67,
+       35
+      ],
+      [
+       75,
+       38
+      ]
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     745,
+     600
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "That one doesn't open today! I'm still tangling it."
+      ]
+     ]
+    }
+   }
+  },
+  "forest": {
+   "chapter": "bosque",
+   "opens": "lit:biblioteca",
+   "enter": "Enter the Forest",
+   "door": [
+    720,
+    560
+   ],
+   "steps": {
+    "F1-oscuras": [
+     600,
+     625
+    ],
+    "F1-duelo": [
+     805,
+     700
+    ],
+    "F1-cueva": [
+     480,
+     575
+    ],
+    "F1-marana": [
+     410,
+     455
+    ]
+   },
+   "names": {
+    "F1-oscuras": "The forest",
+    "F1-duelo": "The lantern",
+    "F1-cueva": "The cave",
+    "F1-marana": "The tangle"
+   },
+   "sides": {
+    "F1-duelo": "der",
+    "F1-cueva": "izq",
+    "F1-marana": "arriba"
+   },
+   "signs": {
+    "F1-oscuras": "bosque",
+    "F1-duelo": "linterna",
+    "F1-cueva": "cueva",
+    "F1-marana": "marana"
+   },
+   "branch": [
+    [
+     600,
+     625
+    ],
+    [
+     480,
+     575
+    ],
+    [
+     410,
+     455
+    ]
+   ],
+   "fold": {
+    "at": [
+     720,
+     560
+    ],
+    "name": "The Forest",
+    "sign": "pinar",
+    "side": "izq"
+   },
+   "centre": 640,
+   "painting": "scene.bosque-claro",
+   "bat": {
+    "route": [
+     [
+      1330,
+      240,
+      0.0
+     ],
+     [
+      1150,
+      320,
+      0.55
+     ],
+     [
+      980,
+      250,
+      1.1
+     ],
+     [
+      820,
+      330,
+      1.65
+     ],
+     [
+      660,
+      260,
+      2.2
+     ],
+     [
+      520,
+      330,
+      2.75
+     ],
+     [
+      640,
+      210,
+      3.3
+     ],
+     [
+      860,
+      270,
+      3.85
+     ],
+     [
+      1060,
+      210,
+      4.4
+     ]
+    ],
+    "loop": [
+     [
+      300,
+      560
+     ],
+     [
+      190,
+      610
+     ],
+     [
+      300,
+      660
+     ],
+     [
+      420,
+      600
+     ]
+    ],
+    "out": [
+     1500,
+     120
+    ],
+    "by": 5
+   },
+   "druid": [
+    400,
+    790
+   ],
+   "hero": [
+    150,
+    790
+   ],
+   "creature": [
+    280,
+    790
+   ],
+   "hook": {
+    "say": [
+     [
+      "druida-mayor",
+      "How does it catch moths without any light?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "What's your bet?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch a drawing."
+    ]
+   },
+   "tangle": {
+    "roll": [
+     [
+      1500,
+      760
+     ],
+     [
+      1300,
+      740
+     ],
+     [
+      1160,
+      700
+     ],
+     [
+      1120,
+      560
+     ],
+     [
+      1110,
+      400
+     ],
+     [
+      1100,
+      260
+     ]
+    ],
+    "throw": [
+     980,
+     60
+    ]
+   },
+   "passage": {
+    "after": "F1-oscuras",
+    "scene": "F1-duelo",
+    "say": [
+     [
+      "embrollo",
+      "Pah! So it really does hunt in the dark!"
+     ],
+     [
+      "druida-mayor",
+      "The way is open! The lantern's at the end."
+     ]
+    ],
+    "hole": [
+     1180,
+     120
+    ]
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "Now it can follow trails, like a fox!"
+     ]
+    ],
+    "verb": "track",
+    "creature": [
+     300,
+     790
+    ],
+    "trails": [
+     {
+      "id": "erizo",
+      "from": "erizo",
+      "drawing": "erizo",
+      "word": "A hedgehog",
+      "route": [
+       [
+        1040,
+        797
+       ],
+       [
+        1150,
+        801
+       ],
+       [
+        1260,
+        801
+       ],
+       [
+        1330,
+        784
+       ],
+       [
+        1366,
+        760
+       ]
+      ],
+      "pieces": [
+       [
+        "thing.rastro.erizo.mano",
+        1040.2,
+        791.0,
+        89.3,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1063.8,
+        803.9,
+        86.5,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1088.2,
+        792.7,
+        94.5,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1111.7,
+        805.6,
+        85.2,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1136.2,
+        794.5,
+        92.7,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1159.9,
+        807.0,
+        87.9,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1183.9,
+        795.0,
+        82.9,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1207.9,
+        807.0,
+        90.1,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1231.9,
+        795.0,
+        82.6,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1255.9,
+        807.0,
+        88.9,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1277.9,
+        790.5,
+        69.5,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1304.1,
+        796.5,
+        69.8,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1324.6,
+        779.1,
+        75.1,
+        0
+       ]
+      ],
+      "end": {
+       "pieza": "thing.hojarasca",
+       "pie": [
+        1385,
+        748
+       ]
+      }
+     },
+     {
+      "id": "hormigas",
+      "from": "hormigas",
+      "drawing": "hormiga",
+      "word": "Ants",
+      "route": [
+       [
+        640,
+        660
+       ],
+       [
+        700,
+        765
+       ],
+       [
+        920,
+        772
+       ],
+       [
+        1000,
+        705
+       ]
+      ],
+      "pieces": [
+       [
+        "spr.hormiga",
+        640.0,
+        661.3,
+        60.3,
+        0
+       ],
+       [
+        "spr.hormiga",
+        650.4,
+        676.7,
+        60.3,
+        1
+       ],
+       [
+        "spr.hormiga",
+        660.8,
+        695.4,
+        60.3,
+        2
+       ],
+       [
+        "spr.hormiga",
+        671.3,
+        715.2,
+        60.3,
+        0
+       ],
+       [
+        "spr.hormiga",
+        681.7,
+        734.7,
+        60.3,
+        1
+       ],
+       [
+        "spr.hormiga",
+        692.1,
+        751.5,
+        60.3,
+        2
+       ],
+       [
+        "spr.hormiga",
+        705.1,
+        764.7,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        726.1,
+        767.7,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        747.0,
+        764.7,
+        1.8,
+        2
+       ],
+       [
+        "spr.hormiga",
+        768.0,
+        768.6,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        789.0,
+        767.0,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        810.0,
+        767.1,
+        1.8,
+        2
+       ],
+       [
+        "spr.hormiga",
+        831.0,
+        767.6,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        852.0,
+        769.1,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        873.0,
+        771.8,
+        1.8,
+        2
+       ],
+       [
+        "spr.hormiga",
+        894.0,
+        769.9,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        915.0,
+        772.2,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        932.2,
+        762.3,
+        -39.9,
+        2
+       ],
+       [
+        "spr.hormiga",
+        948.3,
+        747.8,
+        -39.9,
+        0
+       ],
+       [
+        "spr.hormiga",
+        964.4,
+        735.0,
+        -39.9,
+        1
+       ],
+       [
+        "spr.hormiga",
+        980.5,
+        719.6,
+        -39.9,
+        2
+       ],
+       [
+        "spr.hormiga",
+        996.6,
+        706.1,
+        -39.9,
+        0
+       ]
+      ],
+      "end": {
+       "pieza": "thing.hormiguero",
+       "pie": [
+        1003,
+        712
+       ]
+      }
+     },
+     {
+      "id": "buho",
+      "from": "plumas",
+      "drawing": "buho",
+      "word": "The owl",
+      "route": [
+       [
+        800,
+        792
+       ],
+       [
+        690,
+        752
+       ],
+       [
+        600,
+        720
+       ],
+       [
+        520,
+        690
+       ],
+       [
+        430,
+        668
+       ]
+      ],
+      "pieces": [
+       [
+        "thing.rastro.pluma.1",
+        795.3,
+        793.8,
+        153.9,
+        0
+       ],
+       [
+        "thing.rastro.pluma.2",
+        748.2,
+        775.1,
+        163.1,
+        0
+       ],
+       [
+        "thing.rastro.pluma.3",
+        699.1,
+        759.4,
+        251.6,
+        0
+       ],
+       [
+        "thing.rastro.pluma.1",
+        649.2,
+        739.7,
+        189.1,
+        0
+       ],
+       [
+        "thing.rastro.pluma.2",
+        610.3,
+        723.8,
+        103.7,
+        0
+       ],
+       [
+        "thing.rastro.pluma.3",
+        563.3,
+        699.5,
+        150.5,
+        0
+       ],
+       [
+        "thing.rastro.pluma.1",
+        510.5,
+        683.2,
+        176.0,
+        0
+       ],
+       [
+        "thing.rastro.pluma.2",
+        448.5,
+        676.0,
+        275.2,
+        0
+       ]
+      ],
+      "end": {
+       "pie": [
+        400,
+        660
+       ]
+      }
+     }
+    ],
+    "counter": "Your path: 3 of 6",
+    "pieces": {
+     "thing.rastro.erizo.mano": {
+      "size": [
+       44,
+       44
+      ],
+      "ancla": [
+       22.0,
+       22.0
+      ]
+     },
+     "thing.rastro.erizo.pie": {
+      "size": [
+       29,
+       48
+      ],
+      "ancla": [
+       14.5,
+       24.0
+      ]
+     },
+     "thing.hormiguero": {
+      "size": [
+       144,
+       99
+      ],
+      "ancla": [
+       72.0,
+       96
+      ]
+     },
+     "thing.hojarasca": {
+      "size": [
+       192,
+       114
+      ],
+      "ancla": [
+       96.0,
+       111
+      ]
+     },
+     "thing.rastro.pluma.1": {
+      "size": [
+       29,
+       52
+      ],
+      "ancla": [
+       14.5,
+       26.0
+      ]
+     },
+     "thing.rastro.pluma.2": {
+      "size": [
+       28,
+       48
+      ],
+      "ancla": [
+       14.0,
+       24.0
+      ]
+     },
+     "thing.rastro.pluma.3": {
+      "size": [
+       28,
+       36
+      ],
+      "ancla": [
+       14.0,
+       18.0
+      ]
+     },
+     "spr.hormiga": {
+      "ancla": [
+       22.0,
+       14.5
+      ],
+      "frame": [
+       44,
+       29
+      ],
+      "cols": 3,
+      "clips": {
+       "anda": {
+        "frames": [
+         0,
+         1,
+         2
+        ],
+        "fps": 10,
+        "loop": true
+       }
+      }
+     }
+    },
+    "scale": 0.5
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "What now?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "I bet on its eyes! It hunts with its ears!"
+    ]
+   },
+   "postcard": {
+    "title": "What will you tell them at home?",
+    "facts": {
+     "eco": {
+      "when": "F1-oscuras"
+     },
+     "orejas": {
+      "when": "bosbetend"
+     },
+     "cueva": {
+      "when": "F1-cueva"
+     },
+     "cigarra": {
+      "when": "F1-duelo"
+     },
+     "mariposa": {
+      "when": "secretbutterfly"
+     },
+     "flor": {
+      "when": "secretflower"
+     },
+     "lechuza": {
+      "when": "secretowl"
+     },
+     "caracol": {
+      "when": "secretsnail"
+     },
+     "bolita": {
+      "when": "bospellet"
+     }
+    }
+   },
+   "answers": [
+    {
+     "id": "telarana",
+     "at": [
+      1250,
+      290
+     ],
+     "r": 75,
+     "sheet": "spr.telarana",
+     "idle": "quieta",
+     "touch": "vibra",
+     "spider": {
+      "sheet": "spr.arana.tela",
+      "from": [
+       1292.6,
+       247.4
+      ],
+      "to": [
+       1250,
+       290
+      ]
+     }
+    },
+    {
+     "id": "tronco",
+     "at": [
+      940,
+      630
+     ],
+     "r": 70,
+     "sound": "knock"
+    },
+    {
+     "id": "pina",
+     "at": [
+      440,
+      690
+     ],
+     "r": 45,
+     "sheet": "spr.pina",
+     "idle": "abierta",
+     "touch": "cerrada",
+     "say": [
+      "druida-mayor",
+      "It moves, but it isn't alive."
+     ]
+    },
+    {
+     "id": "erizo",
+     "at": [
+      1385,
+      745
+     ],
+     "r": 70,
+     "sheet": "spr.hojarasca.erizo",
+     "idle": "monton",
+     "touch": "se_hace_bola",
+     "after": "bola"
+    },
+    {
+     "id": "pluma",
+     "at": [
+      620,
+      222
+     ],
+     "r": 45,
+     "sheet": "spr.pluma.cae",
+     "fall": [
+      600,
+      770
+     ]
+    },
+    {
+     "id": "corteza",
+     "at": [
+      232,
+      470
+     ],
+     "r": 50,
+     "sheet": "spr.polilla.corteza",
+     "idle": "posada",
+     "touch": "abre",
+     "then": "vuela",
+     "away": [
+      40,
+      120
+     ]
+    }
+   ],
+   "sleeper": {
+    "at": [
+     952,
+     596
+    ],
+    "art": "thing.dormilon",
+    "size": [
+     39,
+     80
+    ],
+    "anchor": [
+     19.8,
+     0.9
+    ],
+    "say": [
+     [
+      "embrollo",
+      "That one's dead! It's not even moving!"
+     ],
+     [
+      "druida-mayor",
+      "It hibernates: it sleeps all winter."
+     ]
+    ]
+   },
+   "surprise": {
+    "at": [
+     505,
+     640
+    ],
+    "art": "thing.bolita.buho",
+    "size": [
+     52,
+     28
+    ],
+    "anchor": [
+     25,
+     25
+    ],
+    "drawing": "bolita-abierta",
+    "say": [
+     "buho",
+     "I can't digest the bones, so I cough them back up."
+    ]
+   },
+   "secrets": {
+    "butterfly": {
+     "at": [
+      815,
+      634
+     ],
+     "r": 55,
+     "sheet": "spr.bosque.vanesa",
+     "egg": {
+      "key": "thing.bosque.huevo",
+      "at": [
+       807,
+       634
+      ],
+      "size": [
+       14,
+       16
+      ],
+      "anchor": [
+       7,
+       15
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "It tastes the leaf with its feet!"
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "That butterfly touches down and flies off."
+     ]
+    },
+    "flower": {
+     "at": [
+      1246,
+      712
+     ],
+     "r": 55,
+     "art": "thing.bosque.flor",
+     "bee": "thing.bosque.flor.abeja",
+     "say": [
+      "druida-mayor",
+      "The bee sees a colour that you can't."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "The bee only goes to one of them."
+     ]
+    },
+    "owl": {
+     "at": [
+      470,
+      206
+     ],
+     "r": 70,
+     "sheet": "spr.bosque.lechuza",
+     "catch": [
+      1340,
+      772
+     ],
+     "mouse": {
+      "sheet": "spr.bosque.raton",
+      "at": [
+       1338,
+       768
+      ]
+     },
+     "litter": {
+      "key": "thing.bosque.hojarasca",
+      "at": [
+       1340,
+       776
+      ],
+      "size": [
+       150,
+       44
+      ],
+      "anchor": [
+       75,
+       43
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "It hunts without seeing: just by hearing."
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "Something's rustling under the leaves."
+     ]
+    },
+    "snail": {
+     "snails": [
+      [
+       "thing.bosque.caracol.1",
+       1262,
+       404,
+       70,
+       42,
+       26,
+       41
+      ],
+      [
+       "thing.bosque.caracol.2",
+       1330,
+       352,
+       87,
+       42,
+       32,
+       41
+      ],
+      [
+       "thing.bosque.caracol.3",
+       1376,
+       432,
+       83,
+       41,
+       32,
+       40
+      ]
+     ],
+     "odd": [
+      "thing.bosque.caracol.siniestro",
+      1300,
+      452,
+      97,
+      38,
+      41,
+      37
+     ],
+     "shells": [
+      "thing.bosque.concha.diestra",
+      "thing.bosque.concha.siniestra"
+     ],
+     "say": [
+      "caracol",
+      "My house twists the opposite way to nearly everyone else's."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "That snail is the wrong way round."
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     1480,
+     540
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "That one doesn't open today! I'm still tangling it."
+      ]
+     ]
+    }
+   }
+  },
+  "garden": {
+   "chapter": "jardin",
+   "opens": "lit:bosque",
+   "enter": "Enter the Garden",
+   "door": [
+    1480,
+    540
+   ],
+   "steps": {
+    "G1-mudas": [
+     1300,
+     625
+    ],
+    "G1-duelo": [
+     1075,
+     585
+    ],
+    "G1-avispas": [
+     1480,
+     630
+    ],
+    "G1-cambiadas": [
+     1530,
+     475
+    ]
+   },
+   "names": {
+    "G1-mudas": "The milkweed",
+    "G1-duelo": "The lantern",
+    "G1-avispas": "The wasps",
+    "G1-cambiadas": "The swapped leaves"
+   },
+   "sides": {
+    "G1-duelo": "izq",
+    "G1-cambiadas": "arriba",
+    "G1-avispas": "abajo"
+   },
+   "signs": {
+    "G1-mudas": "algodoncillo",
+    "G1-duelo": "linterna",
+    "G1-avispas": "avispas",
+    "G1-cambiadas": "hojas"
+   },
+   "branch": [
+    [
+     1300,
+     625
+    ],
+    [
+     1390,
+     648
+    ],
+    [
+     1480,
+     630
+    ],
+    [
+     1530,
+     475
+    ]
+   ],
+   "fold": {
+    "at": [
+     1480,
+     540
+    ],
+    "name": "The Garden",
+    "sign": "jardin"
+   },
+   "centre": 1300,
+   "painting": "scene.jardin-invernadero",
+   "outside": "scene.jardin-reja",
+   "butterfly": {
+    "sheet": "spr.blanquita",
+    "route": [
+     [
+      1305,
+      420,
+      0.0
+     ],
+     [
+      1250,
+      280,
+      0.6
+     ],
+     [
+      1050,
+      330,
+      1.2
+     ],
+     [
+      725,
+      232,
+      1.8
+     ],
+     [
+      690,
+      235,
+      2.2
+     ],
+     [
+      340,
+      355,
+      2.9
+     ],
+     [
+      300,
+      350,
+      3.2
+     ],
+     [
+      140,
+      325,
+      3.8
+     ],
+     [
+      105,
+      305,
+      4.1
+     ],
+     [
+      420,
+      260,
+      4.7
+     ]
+    ],
+    "gate": [
+     760,
+     350
+    ],
+    "out": [
+     1500,
+     140
+    ],
+    "by": 5
+   },
+   "druid": [
+    470,
+    790
+   ],
+   "hero": [
+    170,
+    790
+   ],
+   "creature": [
+    310,
+    790
+   ],
+   "hook": {
+    "chrysalis": [
+     703,
+     457
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "What's going on in there, inside the chrysalis?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "What's your bet?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch a drawing."
+    ]
+   },
+   "visitors": {
+    "roll": [
+     [
+      700,
+      290
+     ],
+     [
+      600,
+      330
+     ],
+     [
+      480,
+      420
+     ],
+     [
+      402,
+      466
+     ]
+    ],
+    "seat": [
+     402,
+     466
+    ]
+   },
+   "passage": {
+    "after": "G1-mudas",
+    "scene": "G1-duelo",
+    "knot": [
+     838,
+     452
+    ],
+    "pull": [
+     871,
+     360
+    ],
+    "say": [
+     [
+      "embrollo",
+      "My gate! That was my best knot!"
+     ],
+     [
+      "druida-mayor",
+      "The gate's open! The lantern's inside."
+     ]
+    ]
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "Now it can glow! The plants can tell."
+     ]
+    ],
+    "verb": "light",
+    "creature": [
+     300,
+     790
+    ],
+    "answers": [
+     {
+      "id": "girasol",
+      "at": [
+       520,
+       532
+      ],
+      "sheet": "spr.girasol",
+      "idle": "quieto",
+      "touch": "se_gira",
+      "after": "mira",
+      "word": "The sunflower"
+     },
+     {
+      "id": "judia",
+      "at": [
+       1023,
+       364
+      ],
+      "sheet": "spr.judia.bote",
+      "idle": "asoma",
+      "touch": "se_estira",
+      "after": "estirada",
+      "word": "The bean"
+     },
+     {
+      "id": "polilla",
+      "from": [
+       1440,
+       150
+      ],
+      "sheet": "spr.polilla.luz",
+      "word": "A moth"
+     }
+    ],
+    "counter": "Your path: 4 of 6"
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "What now?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "I bet on the butterfly! Nearly all of it turns to mush!"
+    ]
+   },
+   "postcard": {
+    "title": "What will you tell them at home?",
+    "facts": {
+     "peso": {
+      "when": "G1-mudas"
+     },
+     "crisalida": {
+      "when": "jarbetend"
+     },
+     "avispas": {
+      "when": "G1-avispas"
+     },
+     "algodoncillo": {
+      "when": "G1-cambiadas"
+     },
+     "libelula": {
+      "when": "G1-duelo"
+     },
+     "orquidea": {
+      "when": "secretorchid"
+     },
+     "mimosa": {
+      "when": "secretmimosa"
+     },
+     "lampazo": {
+      "when": "secretburdock"
+     },
+     "atrapamoscas": {
+      "when": "secretflytrap"
+     },
+     "pepinillo": {
+      "when": "jarcucumber"
+     },
+     "semillas": {
+      "when": "jarsleeper"
+     }
+    }
+   },
+   "answers": [
+    {
+     "id": "regadera",
+     "at": [
+      914,
+      680
+     ],
+     "r": 45,
+     "drip": {
+      "key": "thing.gota",
+      "from": [
+       914,
+       656
+      ],
+      "to": [
+       914,
+       712
+      ]
+     }
+    },
+    {
+     "id": "diente",
+     "at": [
+      1150,
+      715
+     ],
+     "r": 45,
+     "sheet": "spr.diente.leon",
+     "idle": "bola",
+     "touch": "suelta",
+     "after": "pelado",
+     "seeds": {
+      "sheet": "spr.vilano",
+      "to": [
+       1300,
+       220
+      ]
+     }
+    },
+    {
+     "id": "abeja",
+     "at": [
+      248,
+      255
+     ],
+     "r": 50,
+     "sheet": "spr.jardin.abeja",
+     "idle": "posada",
+     "touch": "vuela_con_polen",
+     "to": [
+      345,
+      323
+     ]
+    },
+    {
+     "id": "maceta",
+     "at": [
+      577,
+      515
+     ],
+     "r": 40,
+     "sound": "maceta"
+    },
+    {
+     "id": "pila",
+     "at": [
+      700,
+      680
+     ],
+     "r": 70,
+     "leaf": {
+      "key": "thing.hoja.flota",
+      "size": [
+       84,
+       58
+      ],
+      "anchor": [
+       41.5,
+       28.5
+      ]
+     },
+     "swim": {
+      "sheet": "spr.jardin.renacuajo.patas",
+      "zone": [
+       560,
+       655,
+       800,
+       702
+      ]
+     },
+     "sound": "pila"
+    },
+    {
+     "id": "molinillo",
+     "at": [
+      1225,
+      640
+     ],
+     "r": 45,
+     "pot": {
+      "key": "thing.molinillo.maceta",
+      "size": [
+       73,
+       110
+      ],
+      "anchor": [
+       36,
+       107
+      ]
+     },
+     "wheel": {
+      "key": "thing.molinillo.rueda",
+      "size": [
+       72,
+       68
+      ],
+      "anchor": [
+       35.5,
+       33.5
+      ],
+      "True": [
+       37,
+       2
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "It moves, but it isn't alive."
+     ]
+    },
+    {
+     "id": "nido",
+     "at": [
+      1388,
+      345
+     ],
+     "r": 55,
+     "sheet": "spr.nido",
+     "idle": "quieto",
+     "touch": "bocas",
+     "bird": {
+      "fly": "spr.mirlo.vuela",
+      "perch": "spr.mirlo.posado",
+      "from": [
+       1440,
+       160
+      ],
+      "at": [
+       1416,
+       330
+      ]
+     }
+    }
+   ],
+   "sleeper": {
+    "at": [
+     1063,
+     264
+    ],
+    "r": 45,
+    "sheet": "spr.bote.1879",
+    "say": [
+     [
+      "embrollo",
+      "Ancient seeds! Completely dead!"
+     ],
+     [
+      "druida-mayor",
+      "They were asleep: some seeds wait a hundred years."
+     ]
+    ]
+   },
+   "surprise": {
+    "at": [
+     1290,
+     720
+    ],
+    "r": 60,
+    "plant": {
+     "key": "thing.pepinillo.mata",
+     "size": [
+      260,
+      192
+     ],
+     "anchor": [
+      119,
+      186
+     ]
+    },
+    "fruit": {
+     "sheet": "spr.pepinillo.fruto",
+     "at": [
+      1328,
+      674
+     ]
+    },
+    "empty": {
+     "key": "thing.pepinillo.vacio",
+     "size": [
+      52,
+      38
+     ],
+     "anchor": [
+      25.5,
+      19
+     ]
+    },
+    "seed": {
+     "key": "thing.pepinillo.semilla",
+     "size": [
+      18,
+      10
+     ],
+     "anchor": [
+      8,
+      4.5
+     ]
+    },
+    "say": [
+     "semilla-voladora",
+     "That's how my seeds travel: fired out!"
+    ]
+   },
+   "secrets": {
+    "orchid": {
+     "at": [
+      880,
+      330
+     ],
+     "r": 50,
+     "art": {
+      "key": "thing.jardin.orquidea",
+      "at": [
+       880,
+       364
+      ],
+      "size": [
+       128,
+       168
+      ],
+      "anchor": [
+       62,
+       167
+      ]
+     },
+     "close": "thing.jardin.orquidea.cerca",
+     "moth": {
+      "sheet": "spr.jardin.esfinge",
+      "at": [
+       929,
+       276
+      ],
+      "scale": 0.249
+     },
+     "say": [
+      "druida-mayor",
+      "Darwin guessed this moth existed before anyone saw it."
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "Its nectar is right down at the bottom."
+     ]
+    },
+    "mimosa": {
+     "at": [
+      905,
+      500
+     ],
+     "r": 50,
+     "sheet": "spr.jardin.mimosa",
+     "foot": [
+      905,
+      532
+     ],
+     "say": [
+      "druida-mayor",
+      "It feels your touch! Plants can feel things too."
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "That plant shrinks back if you touch it."
+     ]
+    },
+    "burdock": {
+     "at": [
+      1395,
+      520
+     ],
+     "r": 60,
+     "art": {
+      "key": "thing.jardin.lampazo",
+      "at": [
+       1395,
+       600
+      ],
+      "size": [
+       228,
+       360
+      ],
+      "anchor": [
+       112,
+       359
+      ]
+     },
+     "burrs": [
+      "thing.jardin.lampazo.bolita.1",
+      "thing.jardin.lampazo.bolita.2",
+      "thing.jardin.lampazo.bolita.3"
+     ],
+     "close": "thing.jardin.lampazo.ganchos",
+     "say": [
+      "hierba",
+      "I stick to things to travel. That's how Velcro was invented."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "Little balls stick to me as I go past."
+     ]
+    },
+    "flytrap": {
+     "at": [
+      822,
+      505
+     ],
+     "r": 45,
+     "sheet": "spr.jardin.atrapamoscas",
+     "foot": [
+      822,
+      532
+     ],
+     "fly": {
+      "sheet": "spr.jardin.mosca",
+      "round": [
+       792,
+       468
+      ],
+      "True": [
+       808,
+       500
+      ]
+     },
+     "first": [
+      "druida-mayor",
+      "One touch doesn't close it. Wait."
+     ],
+     "say": [
+      "druida-mayor",
+      "One touch could be the wind. Two means a fly."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "That plant has teeth. Careful."
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     840,
+     465
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "That one doesn't open today! I'm still tangling it."
+      ]
+     ]
+    }
+   }
+  },
+  "lake": {
+   "chapter": "lago",
+   "opens": "lit:jardin",
+   "enter": "Enter the Lake",
+   "door": [
+    840,
+    465
+   ],
+   "steps": {
+    "P1-charca": [
+     840,
+     465
+    ],
+    "P1-duelo": [
+     985,
+     450
+    ],
+    "P1-carrizal": [
+     630,
+     405
+    ],
+    "P1-fondo": [
+     500,
+     330
+    ]
+   },
+   "names": {
+    "P1-charca": "The pond",
+    "P1-duelo": "The lantern",
+    "P1-carrizal": "The reed bed",
+    "P1-fondo": "The lake bed"
+   },
+   "sides": {
+    "P1-charca": "abajo",
+    "P1-duelo": "der",
+    "P1-carrizal": "abajo",
+    "P1-fondo": "arriba"
+   },
+   "signs": {
+    "P1-charca": "charca",
+    "P1-duelo": "linterna",
+    "P1-carrizal": "carrizal",
+    "P1-fondo": "fondo"
+   },
+   "branch": [
+    [
+     840,
+     465
+    ],
+    [
+     630,
+     405
+    ],
+    [
+     500,
+     330
+    ]
+   ],
+   "fold": {
+    "at": [
+     840,
+     465
+    ],
+    "name": "The Lake",
+    "sign": "lago",
+    "side": "der"
+   },
+   "centre": 740,
+   "painting": "scene.lago-embarcadero",
+   "night": "scene.lago-embarcadero.noche",
+   "outside": "scene.lago-orilla",
+   "dragonfly": {
+    "sheet": "spr.jardin.libelula",
+    "flying": "spr.lago.libelula.vuela",
+    "route": [
+     [
+      1100,
+      300,
+      0.0
+     ],
+     [
+      520,
+      430,
+      1.0
+     ],
+     [
+      600,
+      400,
+      1.8
+     ],
+     [
+      700,
+      440,
+      2.6
+     ],
+     [
+      660,
+      500,
+      3.4
+     ],
+     [
+      560,
+      450,
+      4.2
+     ]
+    ],
+    "reed": [
+     639,
+     528
+    ],
+    "by": 5
+   },
+   "druid": [
+    420,
+    790
+   ],
+   "hero": [
+    120,
+    790
+   ],
+   "creature": [
+    270,
+    790
+   ],
+   "hook": {
+    "fleas": [
+     290,
+     557
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "If one goes missing, who notices?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "What's your bet?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch a drawing."
+    ]
+   },
+   "quiet": {
+    "climb": [
+     [
+      858,
+      445
+     ],
+     [
+      905,
+      500
+     ],
+     [
+      955,
+      545
+     ],
+     [
+      985,
+      550
+     ]
+    ],
+    "seat": [
+     985,
+     550
+    ]
+   },
+   "passage": {
+    "after": "P1-charca",
+    "scene": "P1-duelo",
+    "knot": [
+     1003,
+     579
+    ],
+    "layer": "layer.lago-orilla.nudo",
+    "sheet": "spr.lago.garza",
+    "from": [
+     700,
+     150
+    ],
+    "pull": [
+     1102,
+     475
+    ],
+    "say": [
+     [
+      "embrollo",
+      "My knot! After all the work I put into it!"
+     ],
+     [
+      "druida-mayor",
+      "The way's clear! The lantern's at the end."
+     ]
+    ]
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "Now it can call! And they come in order."
+     ]
+    ],
+    "verb": "call",
+    "creature": [
+     260,
+     770
+    ],
+    "order": [
+     "algas",
+     "pulga",
+     "alevin",
+     "garza"
+    ],
+    "shapes": [
+     [
+      790,
+      600
+     ],
+     [
+      985,
+      625
+     ],
+     [
+      1180,
+      565
+     ]
+    ],
+    "wrong": [
+     "druida-mayor",
+     "There's nothing to eat yet."
+    ],
+    "again": [
+     "druida-mayor",
+     "First, whoever feeds the others."
+    ],
+    "beings": {
+     "algas": {
+      "shape": "thing.lago.silueta.algas",
+      "size": [
+       284,
+       122
+      ],
+      "anchor": [
+       139,
+       60
+      ],
+      "at": [
+       458,
+       472
+      ],
+      "layer": "layer.lago-embarcadero.algas.luz"
+     },
+     "pulga": {
+      "shape": "thing.lago.silueta.pulgas",
+      "size": [
+       202,
+       151
+      ],
+      "anchor": [
+       100.5,
+       75.5
+      ],
+      "at": [
+       [
+        600,
+        750
+       ],
+       [
+        650,
+        765
+       ],
+       [
+        700,
+        745
+       ]
+      ],
+      "sheet": "spr.lago.pulga"
+     },
+     "alevin": {
+      "shape": "thing.lago.silueta.pececillo",
+      "size": [
+       251,
+       132
+      ],
+      "anchor": [
+       124.5,
+       65
+      ],
+      "at": [
+       [
+        890,
+        602
+       ],
+       [
+        1085,
+        588
+       ]
+      ],
+      "sheet": "spr.lago.pececillo"
+     },
+     "garza": {
+      "shape": "thing.lago.silueta.garza",
+      "size": [
+       204,
+       185
+      ],
+      "anchor": [
+       102.5,
+       93
+      ],
+      "at": [
+       276,
+       493
+      ],
+      "sheet": "spr.lago.garza"
+     }
+    },
+    "clear": "layer.lago-embarcadero.charco.claro",
+    "counter": "Your path: 5 of 6"
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "What now?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "I bet on the fish! But everyone notices!"
+    ]
+   },
+   "postcard": {
+    "title": "What will you tell them at home?",
+    "facts": {
+     "garza": {
+      "when": "P1-charca"
+     },
+     "pulgas": {
+      "when": "lagbetend"
+     },
+     "carrizal": {
+      "when": "P1-carrizal"
+     },
+     "lombrices": {
+      "when": "P1-fondo"
+     },
+     "algas": {
+      "when": "P1-duelo"
+     },
+     "rio": {
+      "when": "secretriver"
+     },
+     "corazon": {
+      "when": "secretflea"
+     },
+     "zapatero": {
+      "when": "secretstrider"
+     },
+     "espinoso": {
+      "when": "secretstickleback"
+     },
+     "arana": {
+      "when": "lagspider"
+     },
+     "rana": {
+      "when": "lagsleeper"
+     }
+    }
+   },
+   "answers": [
+    {
+     "id": "agua",
+     "at": [
+      800,
+      640
+     ],
+     "r": 60,
+     "sound": "agua"
+    },
+    {
+     "id": "rana",
+     "at": [
+      880,
+      561
+     ],
+     "r": 45,
+     "sheet": "spr.lago.rana",
+     "idle": "quieta",
+     "touch": "croa",
+     "sound": "croar"
+    },
+    {
+     "id": "barca",
+     "at": [
+      944,
+      478
+     ],
+     "r": 70,
+     "piece": {
+      "key": "thing.lago.barca",
+      "size": [
+       575,
+       252
+      ],
+      "pivot": [
+       74,
+       62
+      ]
+     },
+     "pivot": [
+      837,
+      443
+     ],
+     "sound": "agua"
+    },
+    {
+     "id": "luciernagas",
+     "at": [
+      100,
+      390
+     ],
+     "r": 80,
+     "sheet": "fx.lago.luciernaga",
+     "points": [
+      [
+       42,
+       335
+      ],
+      [
+       96,
+       300
+      ],
+      [
+       150,
+       362
+      ],
+      [
+       70,
+       418
+      ],
+      [
+       128,
+       446
+      ],
+      [
+       186,
+       398
+      ],
+      [
+       24,
+       470
+      ]
+     ],
+     "pattern": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.45,
+       2
+      ],
+      [
+       0.9,
+       4
+      ],
+      [
+       1.5,
+       1
+      ],
+      [
+       1.95,
+       5
+      ],
+      [
+       2.5,
+       3
+      ],
+      [
+       2.95,
+       6
+      ],
+      [
+       3.6,
+       0
+      ],
+      [
+       4.05,
+       2
+      ]
+     ]
+    },
+    {
+     "id": "boya",
+     "at": [
+      1178,
+      450
+     ],
+     "r": 40,
+     "piece": {
+      "key": "thing.lago.boya",
+      "size": [
+       53,
+       146
+      ],
+      "pivot": [
+       26,
+       88
+      ]
+     },
+     "pivot": [
+      1178,
+      470
+     ],
+     "say": [
+      "druida-mayor",
+      "It moves, but it isn't alive."
+     ]
+    },
+    {
+     "id": "pez",
+     "at": [
+      1110,
+      548
+     ],
+     "r": 55,
+     "jump": "spr.lago.pez",
+     "gnat": "spr.lago.mosquito",
+     "arc": [
+      [
+       1080,
+       548
+      ],
+      [
+       1110,
+       505
+      ],
+      [
+       1140,
+       548
+      ]
+     ],
+     "gnatAt": [
+      1126,
+      498
+     ]
+    },
+    {
+     "id": "farol",
+     "at": [
+      376,
+      350
+     ],
+     "r": 45,
+     "sound": "farol",
+     "layer": "layer.lago-embarcadero.farol",
+     "flicker": [
+      [
+       0.0,
+       0.22,
+       1
+      ],
+      [
+       0.22,
+       0.28,
+       0
+      ],
+      [
+       0.28,
+       0.47,
+       1
+      ],
+      [
+       0.47,
+       0.5,
+       0
+      ],
+      [
+       0.5,
+       0.56,
+       1
+      ],
+      [
+       0.56,
+       0.65,
+       0
+      ],
+      [
+       0.65,
+       0.95,
+       1
+      ],
+      [
+       0.95,
+       0.99,
+       0
+      ],
+      [
+       0.99,
+       1.36,
+       1
+      ]
+     ]
+    },
+    {
+     "id": "espadana",
+     "at": [
+      1330,
+      500
+     ],
+     "r": 50,
+     "sheet": "spr.lago.espadana",
+     "foot": [
+      1330,
+      549
+     ],
+     "idle": "entera",
+     "touch": "abierta",
+     "after": "abierta",
+     "down": "thing.lago.pelusa",
+     "sound": "pelusa"
+    }
+   ],
+   "sleeper": {
+    "at": [
+     140,
+     586
+    ],
+    "r": 60,
+    "piece": {
+     "key": "thing.lago.dormilon",
+     "eye": "thing.lago.dormilon.ojo",
+     "at": [
+      50,
+      543
+     ],
+     "size": [
+      430,
+      170
+     ]
+    },
+    "say": [
+     [
+      "embrollo",
+      "That frog is frozen! Completely dead!"
+     ],
+     [
+      "druida-mayor",
+      "It was sleeping frozen. In spring it wakes up."
+     ]
+    ]
+   },
+   "surprise": {
+    "at": [
+     1238,
+     735
+    ],
+    "r": 55,
+    "bell": {
+     "sheet": "spr.lago.campana",
+     "at": [
+      1238,
+      758
+     ]
+    },
+    "sheet": "spr.lago.arana",
+    "surface": [
+     1238,
+     690
+    ],
+    "say": [
+     "arana",
+     "I live underwater, in my bubble."
+    ]
+   },
+   "secrets": {
+    "river": {
+     "at": [
+      372,
+      424
+     ],
+     "r": 45,
+     "art": {
+      "key": "thing.lago.cartel.frente.en",
+      "back": "thing.lago.cartel.detras",
+      "size": [
+       148,
+       106
+      ],
+      "close": "thing.lago.cartel.detras.cerca"
+     },
+     "say": [
+      "druida-mayor",
+      "They cleaned it up, and the fish came back."
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "That sign tells a story."
+     ]
+    },
+    "flea": {
+     "at": [
+      603,
+      720
+     ],
+     "r": 50,
+     "sheet": "spr.lago.pulga",
+     "close": {
+      "key": "thing.lago.pulga.cerca",
+      "size": [
+       560,
+       352
+      ],
+      "heart": "spr.lago.pulga.corazon",
+      "at": [
+       200.7,
+       156.9
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "You can see its heart beating!"
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "You can see right through that water flea."
+     ]
+    },
+    "strider": {
+     "at": [
+      1100,
+      548
+     ],
+     "r": 55,
+     "sheet": "spr.lago.zapatero",
+     "gnat": {
+      "key": "thing.lago.mosquito.agua",
+      "at": [
+       1185,
+       556
+      ],
+      "size": [
+       50,
+       30
+      ],
+      "anchor": [
+       20.5,
+       16.9
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "It feels the ripples, like the bat feels the echo."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "Something's skating on the water."
+     ]
+    },
+    "stickleback": {
+     "at": [
+      1068,
+      740
+     ],
+     "r": 60,
+     "sheet": "spr.lago.espinoso",
+     "fish": [
+      1068,
+      726
+     ],
+     "other": {
+      "sheet": "spr.lago.espinoso.otro",
+      "from": [
+       985,
+       706
+      ]
+     },
+     "nest": {
+      "key": "thing.lago.espinoso.nido",
+      "at": [
+       1100,
+       762
+      ],
+      "size": [
+       271,
+       116
+      ],
+      "anchor": [
+       153.5,
+       115
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "It's the dad: he builds the nest and looks after it."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "That fish is guarding something."
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     1320,
+     368
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "That one doesn't open today! I'm still tangling it."
+      ]
+     ]
+    }
+   }
+  },
+  "tower": {
+   "chapter": "torre",
+   "opens": "lit:lago",
+   "enter": "Climb the Tower",
+   "door": [
+    1320,
+    368
+   ],
+   "steps": {
+    "T1-abedul": [
+     1270,
+     380
+    ],
+    "T1-duelo": [
+     1470,
+     355
+    ],
+    "T1-hollin": [
+     1160,
+     300
+    ],
+    "T1-troncos": [
+     1030,
+     265
+    ]
+   },
+   "names": {
+    "T1-abedul": "The birch",
+    "T1-duelo": "The lantern",
+    "T1-hollin": "The soot",
+    "T1-troncos": "Two trunks"
+   },
+   "sides": {
+    "T1-abedul": "izq",
+    "T1-duelo": "abajo",
+    "T1-hollin": "arriba",
+    "T1-troncos": "izq"
+   },
+   "signs": {
+    "T1-abedul": "abedul",
+    "T1-duelo": "linterna",
+    "T1-hollin": "hollin",
+    "T1-troncos": "troncos"
+   },
+   "branch": [
+    [
+     1270,
+     380
+    ],
+    [
+     1160,
+     300
+    ],
+    [
+     1030,
+     265
+    ]
+   ],
+   "fold": {
+    "at": [
+     1320,
+     368
+    ],
+    "name": "The Tower",
+    "sign": "torre",
+    "side": "izq"
+   },
+   "centre": 1240,
+   "painting": "scene.torre-cima",
+   "day": "scene.torre-cima.dia",
+   "outside": "scene.torre-pie",
+   "bird": {
+    "sheet": "spr.herrerillo",
+    "from": [
+     239,
+     325
+    ],
+    "trunk": [
+     217.5,
+     367.5
+    ],
+    "scale": 0.25,
+    "by": 5
+   },
+   "druid": [
+    420,
+    790
+   ],
+   "hero": [
+    120,
+    790
+   ],
+   "creature": [
+    270,
+    790
+   ],
+   "hook": {
+    "moth": [
+     215,
+     575
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "If the trunk gets covered in soot, what happens?"
+     ]
+    ]
+   },
+   "bet": {
+    "page": "polilla",
+    "say": [
+     [
+      "druida-mayor",
+      "What's your bet?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Touch a drawing."
+    ]
+   },
+   "quiet": {
+    "climb": [
+     [
+      886.8,
+      186
+     ],
+     [
+      922.2,
+      330
+     ],
+     [
+      908.2,
+      440
+     ],
+     [
+      902.2,
+      500
+     ]
+    ],
+    "seat": [
+     902.2,
+     500
+    ]
+   },
+   "passage": {
+    "after": "T1-abedul",
+    "scene": "T1-duelo",
+    "knot": [
+     910,
+     548
+    ],
+    "layer": "layer.torre-pie.nudo",
+    "top": "layer.torre-pie.nudo-alto",
+    "open": "layer.torre-pie.puerta-abierta",
+    "sheet": "spr.herrerillo.tira",
+    "scale": 0.25,
+    "left": true,
+    "path": [
+     [
+      309.4,
+      330
+     ],
+     [
+      581.2,
+      283.1
+     ],
+     [
+      843.8,
+      367.5
+     ],
+     [
+      1032,
+      479.9
+     ]
+    ],
+    "pull": [
+     1032,
+     479.9
+    ],
+    "say": [
+     [
+      "embrollo",
+      "My door! That was my last one!"
+     ],
+     [
+      "druida-mayor",
+      "Up we go! The last lantern."
+     ]
+    ],
+    "buttons": [
+     "Climb",
+     "Again"
+    ],
+    "stairs": {
+     "seconds": 6,
+     "windows": [
+      "claro",
+      "biblioteca",
+      "bosque",
+      "jardin",
+      "lago"
+     ],
+     "painting": "scene.torre-subida",
+     "size": [
+      1440,
+      2160
+     ],
+     "camera": [
+      [
+       0.0,
+       1350.0
+      ],
+      [
+       1.4,
+       996.0
+      ],
+      [
+       2.8,
+       630.2
+      ],
+      [
+       4.2,
+       150.2
+      ],
+      [
+       6.0,
+       0.0
+      ]
+     ],
+     "views": {
+      "claro": {
+       "view": "view.torre-subida.claro",
+       "at": [
+        367.5,
+        1776.0
+       ],
+       "size": [
+        265.5,
+        230.0
+       ],
+       "sound": 0.3
+      },
+      "biblioteca": {
+       "view": "view.torre-subida.biblioteca",
+       "at": [
+        766.0,
+        1285.0
+       ],
+       "size": [
+        267.5,
+        232.0
+       ],
+       "sound": 1.4
+      },
+      "bosque": {
+       "view": "view.torre-subida.bosque",
+       "at": [
+        369.5,
+        918.0
+       ],
+       "size": [
+        263.5,
+        234.5
+       ],
+       "sound": 2.8
+      },
+      "jardin": {
+       "view": "view.torre-subida.jardin",
+       "at": [
+        767.0,
+        439.0
+       ],
+       "size": [
+        266.5,
+        232.5
+       ],
+       "sound": 4.2
+      },
+      "lago": {
+       "view": "view.torre-subida.lago",
+       "at": [
+        370.5,
+        75.5
+       ],
+       "size": [
+        264.0,
+        232.5
+       ],
+       "sound": 5.4
+      }
+     }
+    }
+   },
+   "verbs": {
+    "sniff": {
+     "at": [
+      488,
+      690
+     ],
+     "sign": "nariz"
+    },
+    "look": {
+     "at": [
+      624,
+      712
+     ],
+     "sign": "lupa"
+    },
+    "track": {
+     "at": [
+      760,
+      720
+     ],
+     "sign": "huella"
+    },
+    "light": {
+     "at": [
+      896,
+      712
+     ],
+     "sign": "luz"
+    },
+    "call": {
+     "at": [
+      1032,
+      690
+     ],
+     "sign": "onda"
+    }
+   },
+   "arches": {
+    "arroyo": {
+     "at": [
+      165,
+      430
+     ],
+     "layer": "layer.torre-cima.arco.arroyo"
+    },
+    "bosque": {
+     "at": [
+      388,
+      415
+     ],
+     "layer": "layer.torre-cima.arco.bosque"
+    },
+    "jardin": {
+     "at": [
+      593,
+      410
+     ],
+     "layer": "layer.torre-cima.arco.jardin"
+    },
+    "lago": {
+     "at": [
+      835,
+      410
+     ],
+     "layer": "layer.torre-cima.arco.lago"
+    },
+    "prado": {
+     "at": [
+      1053,
+      420
+     ],
+     "layer": "layer.torre-cima.arco.prado"
+    }
+   },
+   "lantern": {
+    "verb": "all",
+    "counter": "Your path: 6 of 6",
+    "seat": [
+     715,
+     392
+    ],
+    "top": "layer.torre-cima.nudo-alto",
+    "light": "layer.torre-cima.luz",
+    "embrollo": {
+     "shrink": "spr.torre.embrollo.encoge",
+     "ball": "spr.torre.ovillo"
+    },
+    "chalk": {
+     "key": "thing.torre.tiza.piedra",
+     "size": [
+      720,
+      360
+     ],
+     "text": [
+      191,
+      93,
+      528,
+      284
+     ],
+     "mark": [
+      715,
+      605
+     ]
+    },
+    "finale": [
+     {
+      "at": 0,
+      "beat": "shrink",
+      "say": [
+       "embrollo",
+       "There's nothing left of me!"
+      ]
+     },
+     {
+      "at": 4,
+      "beat": "sneeze",
+      "sound": "sound.ojo.estornudo"
+     },
+     {
+      "at": 6,
+      "beat": "pick",
+      "say": [
+       "druida-mayor",
+       "Everyone in their place. And what about yours?"
+      ]
+     },
+     {
+      "at": 10,
+      "beat": "basket",
+      "say": [
+       "embrollo",
+       "A basket? How embarrassing!"
+      ],
+      "sound": "sound.torre.ronroneo"
+     },
+     {
+      "at": 15,
+      "beat": "light",
+      "sound": "sound.torre.fanfarria"
+     },
+     {
+      "at": 20,
+      "beat": "valley",
+      "painting": "scene.valle.despierto",
+      "lanterns": [
+       [
+        "claro",
+        "sound.torre.lugar.claro"
+       ],
+       [
+        "biblioteca",
+        "sound.torre.lugar.biblioteca"
+       ],
+       [
+        "bosque",
+        "sound.torre.lugar.bosque"
+       ],
+       [
+        "jardin",
+        "sound.torre.lugar.jardin"
+       ],
+       [
+        "lago",
+        "sound.torre.lugar.lago"
+       ],
+       [
+        "torre",
+        "sound.torre.lugar.torre"
+       ]
+      ],
+      "music": "sound.music.torre.final"
+     },
+     {
+      "at": 35,
+      "beat": "verbs",
+      "touch": "creature",
+      "by": 42,
+      "verbs": [
+       "sniff",
+       "look",
+       "track",
+       "light",
+       "call"
+      ]
+     },
+     {
+      "at": 45,
+      "beat": "grow",
+      "say": [
+       "druida-mayor",
+       "Look at it! Now it can do everything."
+      ]
+     },
+     {
+      "at": 55,
+      "beat": "name",
+      "text": "{nombre} lit up the valley here."
+     },
+     {
+      "at": 60,
+      "beat": "look",
+      "say": [
+       "druida-mayor",
+       "You'll have to tell them about this at home."
+      ]
+     }
+    ]
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "What now?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "I bet they'd change colour! Not one of them did!"
+    ]
+   },
+   "postcard": {
+    "kind": "valley",
+    "title": "What will you tell them at home?",
+    "facts": {
+     "abedul": {
+      "when": "T1-abedul"
+     },
+     "hollin": {
+      "when": "T1-hollin"
+     },
+     "troncos": {
+      "when": "T1-troncos"
+     },
+     "cambio": {
+      "when": "torbetend"
+     },
+     "piel": {
+      "when": "T1-duelo"
+     },
+     "tardigrado": {
+      "when": "torsleeper"
+     },
+     "piedras": {
+      "when": "torstones"
+     },
+     "tarros": {
+      "when": "secretjars"
+     },
+     "cactus": {
+      "when": "secretcactus"
+     },
+     "picos": {
+      "when": "secretbeaks"
+     },
+     "ojos": {
+      "when": "secreteyes"
+     }
+    }
+   },
+   "close": {
+    "buttons": [
+     "Back to the course",
+     "Stay in the valley"
+    ],
+    "night": "scene.valle.despierto.noche"
+   },
+   "answers": [
+    {
+     "id": "veleta",
+     "at": [
+      1307,
+      112
+     ],
+     "r": 46,
+     "say": [
+      "druida-mayor",
+      "It moves, but it isn't alive."
+     ],
+     "art": {
+      "kind": "play",
+      "layers": [
+       "layer.torre-cima.veleta"
+      ],
+      "sheet": "spr.torre.veleta",
+      "at": [
+       1307.5,
+       137
+      ],
+      "idle": "quieta",
+      "clips": [
+       "gira_y_para"
+      ],
+      "again": [
+       "gira_y_para_vuelta"
+      ]
+     }
+    },
+    {
+     "id": "campana",
+     "at": [
+      1168,
+      372
+     ],
+     "r": 42,
+     "sound": "campana",
+     "art": {
+      "kind": "play",
+      "layers": [
+       "layer.torre-cima.campana"
+      ],
+      "sheet": "spr.torre.campana",
+      "at": [
+       1168.6,
+       338.8
+      ],
+      "idle": "quieta",
+      "clips": [
+       "suena",
+       "vibra"
+      ]
+     }
+    },
+    {
+     "id": "liquen",
+     "at": [
+      846,
+      233
+     ],
+     "r": 34,
+     "sound": "gota",
+     "art": {
+      "kind": "drop",
+      "green": "thing.torre.liquen.verde",
+      "size": [
+       40,
+       35
+      ],
+      "drop": "fx.torre.gota",
+      "at": [
+       846,
+       233
+      ]
+     }
+    },
+    {
+     "id": "lagartija",
+     "at": [
+      400,
+      586
+     ],
+     "r": 40,
+     "art": {
+      "kind": "hide",
+      "layers": [
+       "layer.torre-cima.grieta"
+      ],
+      "sheet": "spr.torre.lagartija",
+      "at": [
+       393,
+       588.5
+      ],
+      "hole": [
+       436,
+       588.5
+      ],
+      "idle": "al_sol"
+     }
+    },
+    {
+     "id": "vencejos",
+     "at": [
+      1259,
+      286
+     ],
+     "r": 30,
+     "art": {
+      "kind": "nest",
+      "layers": [
+       "layer.torre-cima.alero"
+      ],
+      "chicks": "spr.torre.vencejos.pollos",
+      "at": [
+       1258.8,
+       286
+      ],
+      "parent": "spr.torre.vencejo",
+      "from": [
+       1470,
+       200
+      ],
+      "grab": [
+       1269.3,
+       287
+      ]
+     }
+    },
+    {
+     "id": "gargola",
+     "at": [
+      88,
+      306
+     ],
+     "r": 40,
+     "art": {
+      "kind": "spit",
+      "fx": "fx.torre.gargola",
+      "at": [
+       88,
+       306
+      ],
+      "clip": "escupe"
+     }
+    },
+    {
+     "id": "hiedra",
+     "at": [
+      112,
+      575
+     ],
+     "r": 44,
+     "art": {
+      "kind": "grow",
+      "sheet": "spr.torre.hiedra",
+      "at": [
+       107,
+       604
+      ],
+      "hidden": true
+     }
+    },
+    {
+     "id": "catalejo",
+     "at": [
+      297,
+      510
+     ],
+     "r": 46,
+     "art": {
+      "kind": "look",
+      "layers": [
+       "layer.torre-cima.catalejo"
+      ],
+      "sheet": "spr.torre.catalejo",
+      "at": [
+       297.5,
+       543.5
+      ],
+      "idle": "quieto",
+      "view": [
+       300,
+       330
+      ],
+      "views": [
+       "thing.torre.catalejo.vista.claro",
+       "thing.torre.catalejo.vista.biblioteca",
+       "thing.torre.catalejo.vista.bosque",
+       "thing.torre.catalejo.vista.jardin",
+       "thing.torre.catalejo.vista.lago"
+      ]
+     }
+    }
+   ],
+   "sleeper": {
+    "at": [
+     398,
+     231
+    ],
+    "r": 34,
+    "say": [
+     [
+      "embrollo",
+      "Dry moss! Nothing lives in there!"
+     ],
+     [
+      "druida-mayor",
+      "Dried out, it can last for years. Add water and it wakes up."
+     ]
+    ],
+    "muffled": [
+     "embrollo"
+    ],
+    "art": {
+     "kind": "sleeper",
+     "at": [
+      398,
+      231
+     ],
+     "size": [
+      30,
+      24
+     ],
+     "green": "thing.torre.musgo.verde",
+     "close": "thing.torre.musgo.cerca",
+     "closeGreen": "thing.torre.musgo.cerca.verde",
+     "bear": "spr.torre.tardigrado",
+     "dropClose": "fx.torre.gota.cerca"
+    }
+   },
+   "surprise": {
+    "at": [
+     472,
+     225
+    ],
+    "r": 34,
+    "say": [
+     "planta",
+     "We're not stones! That way nobody eats us."
+    ],
+    "art": {
+     "kind": "play",
+     "sheet": "spr.torre.lithops",
+     "at": [
+      472.5,
+      231
+     ],
+     "idle": "cerrada",
+     "clips": [
+      "florece",
+      "abierta"
+     ]
+    }
+   },
+   "basket": {
+    "at": [
+     540,
+     742
+    ],
+    "r": 44,
+    "say": [
+     "embrollo",
+     "Let me sleep!"
+    ],
+    "muffled": [
+     "embrollo"
+    ],
+    "back": "thing.torre.cesto.fondo",
+    "front": "thing.torre.cesto.frente",
+    "size": [
+     152,
+     221
+    ],
+    "anchor": [
+     76,
+     206
+    ],
+    "inside": [
+     76,
+     206
+    ],
+    "jump": [
+     -13.9,
+     231.3
+    ]
+   },
+   "secrets": {
+    "jars": {
+     "at": [
+      918,
+      576
+     ],
+     "r": 44,
+     "say": [
+      "druida-mayor",
+      "He covered just one. That's how he knew."
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "Two jars the same… nearly."
+     ],
+     "art": {
+      "kind": "jars",
+      "layers": [
+       "layer.torre-cima.tarros"
+      ],
+      "worms": "layer.torre-cima.tarros.gusanos",
+      "close": "thing.torre.tarros.cerca",
+      "closeWorms": "thing.torre.tarros.cerca.gusanos",
+      "fly": "spr.torre.mosca",
+      "from": [
+       1010,
+       500
+      ],
+      "gauze": [
+       940,
+       552
+      ],
+      "mouth": [
+       894.5,
+       553
+      ],
+      "meat": [
+       894.5,
+       590
+      ]
+     }
+    },
+    "cactus": {
+     "at": [
+      1150,
+      590
+     ],
+     "r": 40,
+     "say": [
+      "druida-mayor",
+      "It stores water for when it doesn't rain."
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "That plant is very chubby."
+     ],
+     "art": {
+      "kind": "inside",
+      "inside": "layer.torre-cima.cactus.dentro",
+      "sun": "fx.torre.cactus.sol",
+      "sunAt": [
+       1133,
+       578
+      ]
+     }
+    },
+    "beaks": {
+     "at": [
+      935,
+      236
+     ],
+     "r": 46,
+     "say": [
+      "druida-mayor",
+      "Each beak suits its own food."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "Look at those beaks."
+     ],
+     "art": {
+      "kind": "beaks",
+      "layers": [
+       "layer.torre-cima.comedero"
+      ],
+      "birds": [
+       {
+        "sheet": "spr.torre.herrerillo.comedero",
+        "from": [
+         1080,
+         150
+        ],
+        "at": [
+         912,
+         256
+        ],
+        "sound": "sound.torre.comedero.herrerillo",
+        "close": "thing.torre.herrerillo.cerca",
+        "closeSize": [
+         560,
+         556
+        ]
+       },
+       {
+        "sheet": "spr.torre.pinzon",
+        "fly": true,
+        "flip": true,
+        "from": [
+         760,
+         150
+        ],
+        "at": [
+         929,
+         256
+        ],
+        "sound": "sound.torre.comedero.pinzon",
+        "close": "thing.torre.pinzon.cerca",
+        "closeSize": [
+         560,
+         468
+        ]
+       },
+       {
+        "sheet": "spr.torre.piquituerto",
+        "fly": true,
+        "from": [
+         760,
+         130
+        ],
+        "at": [
+         917,
+         256
+        ],
+        "sound": "sound.torre.comedero.piquituerto",
+        "close": "thing.torre.piquituerto.cerca",
+        "closeSize": [
+         560,
+         379
+        ]
+       }
+      ]
+     }
+    },
+    "eyes": {
+     "at": [
+      52,
+      484
+     ],
+     "r": 40,
+     "say": [
+      "druida-mayor",
+      "It scares others off with painted eyes."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "That dry leaf has eyes."
+     ],
+     "art": {
+      "kind": "eyes",
+      "sheet": "spr.torre.mariposa",
+      "at": [
+       46,
+       484
+      ],
+      "idle": "cerrada",
+      "bird": {
+       "sheet": "spr.herrerillo",
+       "scale": 0.136,
+       "from": [
+        300,
+        400
+       ],
+       "near": [
+        112,
+        452
+       ],
+       "away": [
+        330,
+        300
+       ]
+      }
+     }
+    }
+   },
+   "after": {
+    "escape": "daily",
+    "catch": [
+     "embrollo",
+     "You caught me! Fine, into the basket."
+    ]
+   }
+  }
+ }
+}

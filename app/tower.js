@@ -355,7 +355,8 @@
       cambia: t('app_torre_bet_cambian'), vuela: t('app_torre_bet_sevan'), crias: t('app_torre_bet_quedan'),
       'polilla-druida': t('app_torre_book_druid'), apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida')},
     facts: facts, card: {titulo: t('app_torre_card_title'), texto: t('app_torre_card_text'),
-      experimento: t('app_torre_card_experiment')}};
+      experimento: t('app_torre_card_experiment'),
+      firma: t('app_claro_card_sign'), etiqueta: t('app_claro_card_label')}};
   }
 
   /**

@@ -1,0 +1,397 @@
+{
+ "id": "B1-estantes",
+ "mission": "claroen",
+ "chapter": "biblioteca",
+ "step": 0,
+ "title": "The messy hall",
+ "objectives": [
+  "SV-03"
+ ],
+ "minutes": 4,
+ "start": "estante",
+ "nodes": {
+  "estante": {
+   "type": "shelf",
+   "level": "sala",
+   "objective": "SV-03",
+   "creaturecheers": true,
+   "goal": "Tidy the great hall",
+   "sight": "The Library's great hall in a mess: woollen signs over the emblems and the pictures of living things piled up in the blue archway, blocking the corridor",
+   "heard": [
+    "inicio.e"
+   ],
+   "say": [
+    [
+     "druida-mayor",
+     "Tidy the great hall."
+    ],
+    [
+     "embrollo",
+     "Tidy it? But it's already perfect!"
+    ]
+   ],
+   "won": [
+    [
+     "embrollo",
+     "Pah! So it wasn't about flying after all!"
+    ],
+    [
+     "druida-mayor",
+     "The corridor's clear! And at the end, the lantern."
+    ]
+   ],
+   "next": "pasillo"
+  },
+  "pasillo": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "biblioteca.ordenada"
+    }
+   ],
+   "sight": "The books fly to the wall, each picture goes back to its shelf, the woollen signs unravel and the archway is clear: at the end, the lantern"
+  }
+ },
+ "code": "B1-estantes",
+ "adventure": {
+  "place": "biblioteca-estantes",
+  "title": "The messy hall",
+  "ambient": "biblioteca",
+  "walk": [
+   [
+    0,
+    742
+   ],
+   [
+    1440,
+    742
+   ],
+   [
+    1440,
+    806
+   ],
+   [
+    0,
+    806
+   ]
+  ],
+  "start": [
+   430,
+   784
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    784
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.biblioteca-estantes.letreros",
+    "unless": [
+     "biblioteca.ordenada"
+    ]
+   },
+   {
+    "key": "layer.biblioteca-estantes.monton",
+    "unless": [
+     "biblioteca.ordenada"
+    ]
+   },
+   {
+    "key": "layer.biblioteca-estantes.laminas",
+    "if": "biblioteca.ordenada"
+   }
+  ],
+  "nodes": {
+   "estante": {
+    "play": "shelves",
+    "goal": "Tidy the great hall",
+    "say": [
+     [
+      "druida-mayor",
+      "Tidy the great hall."
+     ],
+     [
+      "embrollo",
+      "Tidy it? But it's already perfect!"
+     ]
+    ],
+    "won": [
+     [
+      "embrollo",
+      "Pah! So it wasn't about flying after all!"
+     ],
+     [
+      "druida-mayor",
+      "The corridor's clear! And at the end, the lantern."
+     ]
+    ],
+    "heard": [
+     "inicio.e"
+    ],
+    "tidy": {
+     "signs": [
+      [
+       "thing.letrero.ala",
+       348,
+       38,
+       104,
+       140
+      ],
+      [
+       "thing.letrero.ola",
+       700,
+       96,
+       104,
+       141
+      ],
+      [
+       "thing.letrero.huella",
+       348,
+       347,
+       104,
+       142
+      ],
+      [
+       "thing.letrero.ala",
+       700,
+       382,
+       104,
+       140
+      ],
+      [
+       "thing.letrero.huella",
+       1340,
+       -51,
+       104,
+       142
+      ]
+     ],
+     "plates": [
+      [
+       "mariposa",
+       [
+        1352,
+        566.0,
+        -4,
+        46
+       ],
+       [
+        1121.6,
+        783.9,
+        -16.7,
+        49.2
+       ]
+      ],
+      [
+       "conejo",
+       [
+        652,
+        576.0,
+        -4,
+        46
+       ],
+       [
+        1098.4,
+        781.7,
+        -12.9,
+        50.0
+       ]
+      ],
+      [
+       "mariquita",
+       [
+        1382,
+        381.0,
+        4,
+        46
+       ],
+       [
+        1215.8,
+        776.2,
+        36.7,
+        49.0
+       ]
+      ],
+      [
+       "trucha",
+       [
+        508,
+        419.0,
+        4,
+        46
+       ],
+       [
+        1168.4,
+        777.1,
+        -51.5,
+        57.2
+       ]
+      ],
+      [
+       "zorro",
+       [
+        862,
+        289.0,
+        4,
+        46
+       ],
+       [
+        1075.5,
+        756.4,
+        64.4,
+        49.8
+       ]
+      ],
+      [
+       "raton",
+       [
+        836,
+        576.0,
+        4,
+        46
+       ],
+       [
+        1098.5,
+        749.0,
+        -42.2,
+        56.4
+       ]
+      ],
+      [
+       "paloma",
+       [
+        286,
+        419.0,
+        -4,
+        46
+       ],
+       [
+        1163.9,
+        746.9,
+        65.6,
+        50.1
+       ]
+      ],
+      [
+       "ardilla",
+       [
+        632,
+        426.0,
+        -4,
+        46
+       ],
+       [
+        1212.3,
+        750.1,
+        -67.0,
+        52.1
+       ]
+      ],
+      [
+       "salmon",
+       [
+        272,
+        716.0,
+        -4,
+        46
+       ],
+       [
+        1187.4,
+        722.2,
+        -23.5,
+        55.8
+       ]
+      ],
+      [
+       "aguila",
+       [
+        640,
+        716.0,
+        4,
+        46
+       ],
+       [
+        1154.2,
+        727.5,
+        29.1,
+        48.9
+       ]
+      ],
+      [
+       "gorrion",
+       [
+        868,
+        716.0,
+        -4,
+        46
+       ],
+       [
+        1132.3,
+        722.9,
+        27.5,
+        50.0
+       ]
+      ],
+      [
+       "abeja",
+       [
+        112,
+        531.0,
+        4,
+        46
+       ],
+       [
+        1143.4,
+        720.8,
+        -34.1,
+        56.9
+       ]
+      ]
+     ],
+     "hide": [
+      "layer.biblioteca-estantes.letreros",
+      "layer.biblioteca-estantes.monton"
+     ]
+    },
+    "load": {
+     "thing.lamina.abeja": "thing.lamina.abeja",
+     "thing.lamina.aguila": "thing.lamina.aguila",
+     "thing.lamina.ardilla": "thing.lamina.ardilla",
+     "thing.lamina.conejo": "thing.lamina.conejo",
+     "thing.lamina.gorrion": "thing.lamina.gorrion",
+     "thing.lamina.mariposa": "thing.lamina.mariposa",
+     "thing.lamina.mariquita": "thing.lamina.mariquita",
+     "thing.lamina.paloma": "thing.lamina.paloma",
+     "thing.lamina.raton": "thing.lamina.raton",
+     "thing.lamina.salmon": "thing.lamina.salmon",
+     "thing.lamina.trucha": "thing.lamina.trucha",
+     "thing.lamina.zorro": "thing.lamina.zorro",
+     "thing.letrero.ala": "thing.letrero.ala",
+     "thing.letrero.huella": "thing.letrero.huella",
+     "thing.letrero.ola": "thing.letrero.ola"
+    }
+   },
+   "pasillo": {
+    "told": true
+   }
+  }
+ }
+}

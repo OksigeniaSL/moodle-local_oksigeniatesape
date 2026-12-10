@@ -1,0 +1,92 @@
+{
+ "id": "L1-cumbre",
+ "mission": "claroen",
+ "chapter": "claro",
+ "title": "The windy summit",
+ "quest": true,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 5,
+ "start": "roble",
+ "nodes": {
+  "roble": {
+   "type": "grow",
+   "level": "cumbre",
+   "objective": "SV-01",
+   "goal": "Grow the oak on the summit, three acorns",
+   "sight": "The windy ridge; in the distance, the tower with its purple wool",
+   "next": "mirador"
+  },
+  "mirador": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "cumbre.mirador"
+    }
+   ],
+   "sight": "From the top of the oak you can see the tower"
+  }
+ },
+ "code": "L1-cumbre",
+ "step": 0,
+ "adventure": {
+  "place": "cumbre",
+  "title": "The windy summit",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    600
+   ],
+   [
+    1440,
+    600
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   430,
+   720
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    820,
+    690
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "roble": {
+    "play": "oak",
+    "goal": "Grow the oak on the summit, three acorns"
+   },
+   "mirador": {
+    "told": true
+   }
+  }
+ }
+}

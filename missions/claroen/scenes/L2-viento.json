@@ -1,0 +1,123 @@
+{
+ "id": "L2-viento",
+ "mission": "claroen",
+ "chapter": "claro",
+ "session": 2,
+ "title": "The hummingbird in the wind",
+ "quest": true,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 4,
+ "start": "vuelo",
+ "nodes": {
+  "vuelo": {
+   "type": "fly",
+   "level": "viento",
+   "objective": "SV-01",
+   "presented": true,
+   "goal": "Guide the hummingbird into the wind",
+   "sight": "On the ridge the Embrollo's woolly wind is blowing; the flowers are far apart",
+   "next": "fin"
+  },
+  "fin": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "viento.vuelo"
+    }
+   ],
+   "sight": "The hummingbird reaches the branch on the third day"
+  }
+ },
+ "code": "L2-viento",
+ "step": 0,
+ "adventure": {
+  "place": "claro-orilla",
+  "title": "The hummingbird in the wind",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    705
+   ],
+   [
+    1440,
+    705
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   960,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1360,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [
+   {
+    "key": "layer.claro-orilla.roble.1",
+    "if": "arroyo.puente",
+    "unless": [
+     "ladera.escalones",
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.2",
+    "if": "ladera.escalones",
+    "unless": [
+     "cumbre.mirador"
+    ]
+   },
+   {
+    "key": "layer.claro-orilla.roble.3",
+    "if": "cumbre.mirador"
+   },
+   {
+    "key": "layer.claro-orilla.estaca"
+   },
+   {
+    "key": "layer.claro-orilla.luz"
+   },
+   {
+    "key": "layer.claro-orilla.madreselva-mustia"
+   }
+  ],
+  "nodes": {
+   "vuelo": {
+    "play": "hummingbird",
+    "goal": "Guide the hummingbird into the wind"
+   },
+   "fin": {
+    "told": true
+   }
+  }
+ }
+}

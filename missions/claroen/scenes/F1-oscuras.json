@@ -1,0 +1,112 @@
+{
+ "id": "F1-oscuras",
+ "mission": "claroen",
+ "chapter": "bosque",
+ "step": 0,
+ "title": "The forest in the dark",
+ "objectives": [
+  "SV-05"
+ ],
+ "minutes": 4,
+ "start": "noche",
+ "nodes": {
+  "noche": {
+   "type": "dark",
+   "level": "bosque",
+   "objective": "SV-05",
+   "presented": true,
+   "goal": "Catch moths in the dark",
+   "sight": "The Embrollo covers the moon with its tangle and the forest goes dark; the bat from the Library flutters between the trunks",
+   "say": [
+    [
+     "embrollo",
+     "Bats are blind! It won't catch a thing."
+    ],
+    [
+     "druida-mayor",
+     "Follow the bat!"
+    ]
+   ],
+   "next": "paso"
+  },
+  "paso": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "bosque.paso"
+    }
+   ],
+   "sight": "A hole opens in the tangle, a moonbeam shines in and you can see a path between the trunks: at the end, the lantern"
+  }
+ },
+ "code": "F1-oscuras",
+ "adventure": {
+  "place": "oscuras.bosque",
+  "title": "The forest in the dark",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   430,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "noche": {
+    "play": "bat",
+    "goal": "Catch moths in the dark",
+    "say": [
+     [
+      "embrollo",
+      "Bats are blind! It won't catch a thing."
+     ],
+     [
+      "druida-mayor",
+      "Follow the bat!"
+     ]
+    ]
+   },
+   "paso": {
+    "told": true
+   }
+  }
+ }
+}

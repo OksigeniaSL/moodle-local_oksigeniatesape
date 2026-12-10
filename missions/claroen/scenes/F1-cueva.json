@@ -1,0 +1,104 @@
+{
+ "id": "F1-cueva",
+ "mission": "claroen",
+ "chapter": "bosque",
+ "step": 0,
+ "quest": true,
+ "title": "The cave",
+ "objectives": [
+  "SV-05"
+ ],
+ "minutes": 4,
+ "start": "noche",
+ "nodes": {
+  "noche": {
+   "type": "dark",
+   "level": "cueva",
+   "objective": "SV-05",
+   "goal": "Catch moths in the cave",
+   "sight": "The mouth of the cave, with no moonlight inside; the cave's moths can hear the bat",
+   "say": [
+    [
+     "druida-mayor",
+     "Shall we go into the cave? There's not even any moonlight."
+    ]
+   ],
+   "next": "fuera"
+  },
+  "fuera": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "bosque.cueva"
+    }
+   ],
+   "sight": "The bat flies out of the cave with its dinner caught"
+  }
+ },
+ "code": "F1-cueva",
+ "adventure": {
+  "place": "oscuras.bosque",
+  "title": "The cave",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   430,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "noche": {
+    "play": "bat",
+    "goal": "Catch moths in the cave",
+    "say": [
+     [
+      "druida-mayor",
+      "Shall we go into the cave? There's not even any moonlight."
+     ]
+    ]
+   },
+   "fuera": {
+    "told": true
+   }
+  }
+ }
+}

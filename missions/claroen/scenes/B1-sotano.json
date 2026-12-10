@@ -1,0 +1,120 @@
+{
+ "id": "B1-sotano",
+ "mission": "claroen",
+ "chapter": "biblioteca",
+ "step": 0,
+ "quest": true,
+ "title": "The cellar",
+ "objectives": [
+  "SV-03"
+ ],
+ "minutes": 5,
+ "start": "estante",
+ "nodes": {
+  "estante": {
+   "type": "shelf",
+   "level": "sotano",
+   "objective": "SV-03",
+   "goal": "Tidy the cellar",
+   "sight": "The Library's cellar, with its pots of pale shoots and their mould; the Embrollo has messed up its shelves too",
+   "say": [
+    [
+     "druida-mayor",
+     "Shall we go down to the cellar? It's even worse."
+    ]
+   ],
+   "next": "ordenado"
+  },
+  "ordenado": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "biblioteca.sotano"
+    }
+   ],
+   "sight": "The cellar, tidy: ten books on its wall"
+  }
+ },
+ "code": "B1-sotano",
+ "adventure": {
+  "place": "sotano-moho",
+  "title": "The cellar",
+  "ambient": "biblioteca",
+  "walk": [
+   [
+    0,
+    700
+   ],
+   [
+    1376,
+    700
+   ],
+   [
+    1376,
+    766
+   ],
+   [
+    0,
+    766
+   ]
+  ],
+  "start": [
+   380,
+   740
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    760,
+    740
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "estante": {
+    "play": "shelves",
+    "goal": "Tidy the cellar",
+    "say": [
+     [
+      "druida-mayor",
+      "Shall we go down to the cellar? It's even worse."
+     ]
+    ],
+    "secret": {
+     "zone": [
+      990,
+      680,
+      150
+     ],
+     "art": "being.moho.cerca",
+     "say": [
+      "druida-mayor",
+      "It's a fungus, more related to you than to these plants!"
+     ],
+     "mark": "secretmold"
+    },
+    "load": {
+     "being.moho.cerca": "being.moho.cerca"
+    }
+   },
+   "ordenado": {
+    "told": true
+   }
+  }
+ }
+}

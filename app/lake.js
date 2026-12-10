@@ -72,7 +72,8 @@
       pececillo: t('app_lago_book_fish'), garza: t('app_lago_book_heron'), algas: t('app_lago_book_all'),
       'pulga-druida': t('app_lago_book_druid'), apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida')},
     facts: facts, card: {titulo: t('app_lago_card_title'), texto: t('app_lago_card_text'), frase: t('app_claro_card_fact'),
-      probar: t('app_claro_card_try'), experimento: t('app_lago_card_experiment')}};
+      probar: t('app_claro_card_try'), experimento: t('app_lago_card_experiment'),
+      firma: t('app_claro_card_sign'), etiqueta: t('app_claro_card_label')}};
   }
 
   /**

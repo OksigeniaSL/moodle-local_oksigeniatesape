@@ -2050,7 +2050,8 @@
     });
     var card = second ? 'app_claro_card2_' : 'app_claro_card_';
     return {book: book, facts: facts, card: {titulo: t(card + 'title'), texto: t(card + 'text'),
-      frase: t(card + 'fact'), probar: t(card + 'try'), experimento: t(card + 'experiment')}};
+      frase: t(card + 'fact'), probar: t(card + 'try'), experimento: t(card + 'experiment'),
+      firma: t('app_claro_card_sign'), etiqueta: t('app_claro_card_label')}};
   }
 
   /**

@@ -1,0 +1,977 @@
+{
+ "id": "T1-duelo",
+ "mission": "claroen",
+ "chapter": "torre",
+ "step": 0,
+ "title": "Everyone back to their place",
+ "objectives": [
+  "SV-07"
+ ],
+ "minutes": 2,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "proof": true,
+   "objective": "SV-07",
+   "lose": 2,
+   "decoy": "ovillo",
+   "goal": "Everyone back to their place",
+   "sight": "The top of the Tower at dawn, with five arches looking out over the valley; the lantern tangled in five threads and the Embrollo on top; a frog on a roof tile in the sun, a bat hanging under the bell, a pale bean in a closed box, a heron on a battlement and a bee on the stone; in front of the creature, five stones with the signs of its powers",
+   "claims": [
+    {
+     "id": "rana",
+     "proof": "look",
+     "being": "rana",
+     "shows": "skin",
+     "home": "arroyo",
+     "say": [
+      "embrollo",
+      "The frog in the sun! It'll get used to it!"
+     ]
+    },
+    {
+     "id": "murcielago",
+     "proof": "track",
+     "being": "murcielago",
+     "shows": "ears",
+     "home": "bosque",
+     "say": [
+      "embrollo",
+      "Let it hunt by day! It'll grow great big eyes!"
+     ]
+    },
+    {
+     "id": "judia",
+     "proof": "light",
+     "being": "judia",
+     "shows": "bend",
+     "home": "jardin",
+     "say": [
+      "embrollo",
+      "The bean in the box! It'll grow just the same!"
+     ]
+    },
+    {
+     "id": "garza",
+     "proof": "call",
+     "being": "garza",
+     "shows": "wade",
+     "home": "lago",
+     "say": [
+      "embrollo",
+      "A heron on the tower! Its legs will shrink!"
+     ]
+    },
+    {
+     "id": "abeja",
+     "proof": "sniff",
+     "being": "abeja",
+     "shows": "scent",
+     "home": "prado",
+     "say": [
+      "embrollo",
+      "A bee with no flowers! It'll eat stones!"
+     ]
+    }
+   ],
+   "looks": {
+    "sage": [
+     "heroe",
+     "Every body tells you where it lives."
+    ],
+    "healer": [
+     "heroe",
+     "That frog is drying out."
+    ],
+    "scout": [
+     "heroe",
+     "Look at what each one eats."
+    ],
+    "protector": [
+     "heroe",
+     "At night, who hunts with its ears?"
+    ]
+   },
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "They'll get used to it! You'll see!"
+     ],
+     [
+      "druida-mayor",
+      "Could it be true? Check it!"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "What would your creature do?"
+    ],
+    "hit": [
+     "embrollo",
+     "Ow, my thread!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "Another one? My best thread!"
+    ],
+    "knot": [
+     "embrollo",
+     "Ha! A knot for your lantern!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "They're not getting used to it! Not one of them is changing!"
+     ],
+     [
+      "heroe",
+      "We did it!"
+     ],
+     [
+      "druida-mayor",
+      "That has a name: adaptation."
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "Two knots! Your lantern is tangled!"
+     ],
+     [
+      "druida-mayor",
+      "It lights up anyway! Knots and all, but it lights up."
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "pierde"
+  },
+  "pierde": {
+   "type": "story",
+   "effects": [
+    {
+     "flag": "torre.nudos"
+    }
+   ],
+   "sight": "Two woollen knots on the sixth lantern; the Embrollo laughs",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "hint": "glow",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "A rematch? Now your creature is helping you."
+     ],
+     [
+      "embrollo",
+      "A rematch? My threads never give up!"
+     ]
+    ],
+    "hit": [
+     "embrollo",
+     "Ow, my thread!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "Another one? My best thread!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "They're not getting used to it! Not one of them is changing!"
+     ],
+     [
+      "heroe",
+      "We did it!"
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "gana"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "torre.duelo"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "The five living things have gone back to their places through their arches; the last thread snaps and the sixth lantern is free"
+  }
+ },
+ "code": "T1-duelo",
+ "adventure": {
+  "place": "torre-cima",
+  "title": "Everyone back to their place",
+  "ambient": "claro",
+  "walk": [
+   [
+    60,
+    700
+   ],
+   [
+    420,
+    700
+   ],
+   [
+    420,
+    790
+   ],
+   [
+    60,
+    790
+   ]
+  ],
+  "start": [
+   240,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Everyone back to their place",
+    "embrollo": [
+     715,
+     392
+    ],
+    "embrolloFoot": [
+     715,
+     392
+    ],
+    "embrolloTall": 120,
+    "layers": {
+     "threads": [
+      "layer.torre-cima.hilo.1",
+      "layer.torre-cima.hilo.2",
+      "layer.torre-cima.hilo.3",
+      "layer.torre-cima.hilo.4",
+      "layer.torre-cima.hilo.5"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.torre-cima.nudo.1",
+      "layer.torre-cima.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       700,
+       402,
+       0.0
+      ],
+      [
+       686,
+       428,
+       0.4
+      ],
+      [
+       681,
+       462,
+       0.8
+      ],
+      [
+       682,
+       496,
+       1.2
+      ],
+      [
+       684,
+       526,
+       1.6
+      ],
+      [
+       668,
+       546,
+       2.0
+      ],
+      [
+       663,
+       585,
+       2.4
+      ],
+      [
+       662,
+       625,
+       2.8
+      ],
+      [
+       668,
+       662,
+       3.2
+      ],
+      [
+       700,
+       676,
+       3.6
+      ],
+      [
+       736,
+       674,
+       4.0
+      ],
+      [
+       766,
+       640,
+       4.4
+      ],
+      [
+       770,
+       582,
+       4.8
+      ],
+      [
+       752,
+       540,
+       5.2
+      ],
+      [
+       734,
+       508,
+       5.6
+      ],
+      [
+       716,
+       486,
+       6.0
+      ]
+     ],
+     "hit": [
+      715,
+      300
+     ],
+     "arc": [
+      630,
+      260
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "sniff": [
+      488,
+      690,
+      58
+     ],
+     "look": [
+      624,
+      712,
+      58
+     ],
+     "track": [
+      760,
+      720,
+      58
+     ],
+     "light": [
+      896,
+      712,
+      58
+     ],
+     "call": [
+      1032,
+      690,
+      58
+     ],
+     "ovillo": [
+      715,
+      352,
+      60
+     ]
+    },
+    "props": {
+     "beings": {
+      "rana": {
+       "sheet": "spr.torre.rana",
+       "at": [
+        190,
+        638
+       ],
+       "idle": "sentada",
+       "close": [
+        "thing.torre.rana.piel.mojada",
+        "thing.torre.rana.piel.seca"
+       ],
+       "closeAt": [
+        720,
+        300
+       ]
+      },
+      "murcielago": {
+       "sheet": "spr.torre.murcielago.cuelga",
+       "at": [
+        1165,
+        398
+       ],
+       "idle": "dormido",
+       "echo": {
+        "key": "fx.torre.eco",
+        "at": [
+         1150,
+         470
+        ]
+       }
+      },
+      "judia": {
+       "sheet": "spr.torre.judia",
+       "at": [
+        555,
+        640
+       ],
+       "idle": "amarilla",
+       "depth": 4.85
+      },
+      "garza": {
+       "sheet": "spr.torre.garza",
+       "at": [
+        837,
+        205
+       ],
+       "idle": "estira"
+      },
+      "abeja": {
+       "sheet": "spr.torre.abeja",
+       "at": [
+        1045,
+        588
+       ],
+       "idle": "posada",
+       "petals": "spr.torre.olor"
+      }
+     },
+     "arches": {
+      "arroyo": {
+       "at": [
+        165,
+        430
+       ],
+       "layer": "layer.torre-cima.arco.arroyo"
+      },
+      "bosque": {
+       "at": [
+        388,
+        415
+       ],
+       "layer": "layer.torre-cima.arco.bosque"
+      },
+      "jardin": {
+       "at": [
+        593,
+        410
+       ],
+       "layer": "layer.torre-cima.arco.jardin"
+      },
+      "lago": {
+       "at": [
+        835,
+        410
+       ],
+       "layer": "layer.torre-cima.arco.lago"
+      },
+      "prado": {
+       "at": [
+        1053,
+        420
+       ],
+       "layer": "layer.torre-cima.arco.prado"
+      }
+     },
+     "stones": {
+      "sniff": {
+       "at": [
+        488,
+        690
+       ],
+       "key": "thing.torre.piedra.nariz",
+       "glow": "thing.torre.piedra.nariz.brilla",
+       "sign": "ui.verbo.nariz",
+       "name": "Sniff"
+      },
+      "look": {
+       "at": [
+        624,
+        712
+       ],
+       "key": "thing.torre.piedra.lupa",
+       "glow": "thing.torre.piedra.lupa.brilla",
+       "sign": "ui.verbo.lupa",
+       "name": "Look closer"
+      },
+      "track": {
+       "at": [
+        760,
+        720
+       ],
+       "key": "thing.torre.piedra.huella",
+       "glow": "thing.torre.piedra.huella.brilla",
+       "sign": "ui.verbo.huella",
+       "name": "Track"
+      },
+      "light": {
+       "at": [
+        896,
+        712
+       ],
+       "key": "thing.torre.piedra.luz",
+       "glow": "thing.torre.piedra.luz.brilla",
+       "sign": "ui.verbo.luz",
+       "name": "Light"
+      },
+      "call": {
+       "at": [
+        1032,
+        690
+       ],
+       "key": "thing.torre.piedra.onda",
+       "glow": "thing.torre.piedra.onda.brilla",
+       "sign": "ui.verbo.onda",
+       "name": "Call"
+      }
+     },
+     "layers": [
+      {
+       "key": "layer.torre-cima.nudo-alto",
+       "depth": 4.5
+      },
+      {
+       "key": "layer.torre-cima.caja-abierta",
+       "depth": 4.8
+      },
+      {
+       "key": "layer.torre-cima.caja-frente",
+       "depth": 4.9
+      }
+     ]
+    },
+    "sheets": [
+     "fx.torre.eco",
+     "spr.torre.abeja",
+     "spr.torre.garza",
+     "spr.torre.judia",
+     "spr.torre.murcielago.cuelga",
+     "spr.torre.olor",
+     "spr.torre.rana"
+    ],
+    "load": {
+     "layer.torre-cima.hilo.1": "layer.torre-cima.hilo.1",
+     "layer.torre-cima.hilo.2": "layer.torre-cima.hilo.2",
+     "layer.torre-cima.hilo.3": "layer.torre-cima.hilo.3",
+     "layer.torre-cima.hilo.4": "layer.torre-cima.hilo.4",
+     "layer.torre-cima.hilo.5": "layer.torre-cima.hilo.5",
+     "layer.torre-cima.nudo.1": "layer.torre-cima.nudo.1",
+     "layer.torre-cima.nudo.2": "layer.torre-cima.nudo.2",
+     "thing.torre.piedra.nariz": "thing.torre.piedra.nariz",
+     "thing.torre.piedra.lupa": "thing.torre.piedra.lupa",
+     "thing.torre.piedra.huella": "thing.torre.piedra.huella",
+     "thing.torre.piedra.luz": "thing.torre.piedra.luz",
+     "thing.torre.piedra.onda": "thing.torre.piedra.onda",
+     "thing.torre.piedra.nariz.brilla": "thing.torre.piedra.nariz.brilla",
+     "thing.torre.piedra.lupa.brilla": "thing.torre.piedra.lupa.brilla",
+     "thing.torre.piedra.huella.brilla": "thing.torre.piedra.huella.brilla",
+     "thing.torre.piedra.luz.brilla": "thing.torre.piedra.luz.brilla",
+     "thing.torre.piedra.onda.brilla": "thing.torre.piedra.onda.brilla",
+     "layer.torre-cima.arco.arroyo": "layer.torre-cima.arco.arroyo",
+     "layer.torre-cima.arco.bosque": "layer.torre-cima.arco.bosque",
+     "layer.torre-cima.arco.jardin": "layer.torre-cima.arco.jardin",
+     "layer.torre-cima.arco.lago": "layer.torre-cima.arco.lago",
+     "layer.torre-cima.arco.prado": "layer.torre-cima.arco.prado",
+     "layer.torre-cima.nudo-alto": "layer.torre-cima.nudo-alto",
+     "layer.torre-cima.caja-abierta": "layer.torre-cima.caja-abierta",
+     "layer.torre-cima.caja-frente": "layer.torre-cima.caja-frente",
+     "thing.torre.rana.piel.mojada": "thing.torre.rana.piel.mojada",
+     "thing.torre.rana.piel.seca": "thing.torre.rana.piel.seca",
+     "tex.hilo.lana": "tex.hilo.lana"
+    }
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "Everyone back to their place",
+    "embrollo": [
+     715,
+     392
+    ],
+    "embrolloFoot": [
+     715,
+     392
+    ],
+    "embrolloTall": 120,
+    "layers": {
+     "threads": [
+      "layer.torre-cima.hilo.1",
+      "layer.torre-cima.hilo.2",
+      "layer.torre-cima.hilo.3",
+      "layer.torre-cima.hilo.4",
+      "layer.torre-cima.hilo.5"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.torre-cima.nudo.1",
+      "layer.torre-cima.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       700,
+       402,
+       0.0
+      ],
+      [
+       686,
+       428,
+       0.4
+      ],
+      [
+       681,
+       462,
+       0.8
+      ],
+      [
+       682,
+       496,
+       1.2
+      ],
+      [
+       684,
+       526,
+       1.6
+      ],
+      [
+       668,
+       546,
+       2.0
+      ],
+      [
+       663,
+       585,
+       2.4
+      ],
+      [
+       662,
+       625,
+       2.8
+      ],
+      [
+       668,
+       662,
+       3.2
+      ],
+      [
+       700,
+       676,
+       3.6
+      ],
+      [
+       736,
+       674,
+       4.0
+      ],
+      [
+       766,
+       640,
+       4.4
+      ],
+      [
+       770,
+       582,
+       4.8
+      ],
+      [
+       752,
+       540,
+       5.2
+      ],
+      [
+       734,
+       508,
+       5.6
+      ],
+      [
+       716,
+       486,
+       6.0
+      ]
+     ],
+     "hit": [
+      715,
+      300
+     ],
+     "arc": [
+      630,
+      260
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "sniff": [
+      488,
+      690,
+      58
+     ],
+     "look": [
+      624,
+      712,
+      58
+     ],
+     "track": [
+      760,
+      720,
+      58
+     ],
+     "light": [
+      896,
+      712,
+      58
+     ],
+     "call": [
+      1032,
+      690,
+      58
+     ],
+     "ovillo": [
+      715,
+      352,
+      60
+     ]
+    },
+    "props": {
+     "beings": {
+      "rana": {
+       "sheet": "spr.torre.rana",
+       "at": [
+        190,
+        638
+       ],
+       "idle": "sentada",
+       "close": [
+        "thing.torre.rana.piel.mojada",
+        "thing.torre.rana.piel.seca"
+       ],
+       "closeAt": [
+        720,
+        300
+       ]
+      },
+      "murcielago": {
+       "sheet": "spr.torre.murcielago.cuelga",
+       "at": [
+        1165,
+        398
+       ],
+       "idle": "dormido",
+       "echo": {
+        "key": "fx.torre.eco",
+        "at": [
+         1150,
+         470
+        ]
+       }
+      },
+      "judia": {
+       "sheet": "spr.torre.judia",
+       "at": [
+        555,
+        640
+       ],
+       "idle": "amarilla",
+       "depth": 4.85
+      },
+      "garza": {
+       "sheet": "spr.torre.garza",
+       "at": [
+        837,
+        205
+       ],
+       "idle": "estira"
+      },
+      "abeja": {
+       "sheet": "spr.torre.abeja",
+       "at": [
+        1045,
+        588
+       ],
+       "idle": "posada",
+       "petals": "spr.torre.olor"
+      }
+     },
+     "arches": {
+      "arroyo": {
+       "at": [
+        165,
+        430
+       ],
+       "layer": "layer.torre-cima.arco.arroyo"
+      },
+      "bosque": {
+       "at": [
+        388,
+        415
+       ],
+       "layer": "layer.torre-cima.arco.bosque"
+      },
+      "jardin": {
+       "at": [
+        593,
+        410
+       ],
+       "layer": "layer.torre-cima.arco.jardin"
+      },
+      "lago": {
+       "at": [
+        835,
+        410
+       ],
+       "layer": "layer.torre-cima.arco.lago"
+      },
+      "prado": {
+       "at": [
+        1053,
+        420
+       ],
+       "layer": "layer.torre-cima.arco.prado"
+      }
+     },
+     "stones": {
+      "sniff": {
+       "at": [
+        488,
+        690
+       ],
+       "key": "thing.torre.piedra.nariz",
+       "glow": "thing.torre.piedra.nariz.brilla",
+       "sign": "ui.verbo.nariz",
+       "name": "Sniff"
+      },
+      "look": {
+       "at": [
+        624,
+        712
+       ],
+       "key": "thing.torre.piedra.lupa",
+       "glow": "thing.torre.piedra.lupa.brilla",
+       "sign": "ui.verbo.lupa",
+       "name": "Look closer"
+      },
+      "track": {
+       "at": [
+        760,
+        720
+       ],
+       "key": "thing.torre.piedra.huella",
+       "glow": "thing.torre.piedra.huella.brilla",
+       "sign": "ui.verbo.huella",
+       "name": "Track"
+      },
+      "light": {
+       "at": [
+        896,
+        712
+       ],
+       "key": "thing.torre.piedra.luz",
+       "glow": "thing.torre.piedra.luz.brilla",
+       "sign": "ui.verbo.luz",
+       "name": "Light"
+      },
+      "call": {
+       "at": [
+        1032,
+        690
+       ],
+       "key": "thing.torre.piedra.onda",
+       "glow": "thing.torre.piedra.onda.brilla",
+       "sign": "ui.verbo.onda",
+       "name": "Call"
+      }
+     },
+     "layers": [
+      {
+       "key": "layer.torre-cima.nudo-alto",
+       "depth": 4.5
+      },
+      {
+       "key": "layer.torre-cima.caja-abierta",
+       "depth": 4.8
+      },
+      {
+       "key": "layer.torre-cima.caja-frente",
+       "depth": 4.9
+      }
+     ]
+    },
+    "sheets": [
+     "fx.torre.eco",
+     "spr.torre.abeja",
+     "spr.torre.garza",
+     "spr.torre.judia",
+     "spr.torre.murcielago.cuelga",
+     "spr.torre.olor",
+     "spr.torre.rana"
+    ],
+    "load": {
+     "layer.torre-cima.hilo.1": "layer.torre-cima.hilo.1",
+     "layer.torre-cima.hilo.2": "layer.torre-cima.hilo.2",
+     "layer.torre-cima.hilo.3": "layer.torre-cima.hilo.3",
+     "layer.torre-cima.hilo.4": "layer.torre-cima.hilo.4",
+     "layer.torre-cima.hilo.5": "layer.torre-cima.hilo.5",
+     "layer.torre-cima.nudo.1": "layer.torre-cima.nudo.1",
+     "layer.torre-cima.nudo.2": "layer.torre-cima.nudo.2",
+     "thing.torre.piedra.nariz": "thing.torre.piedra.nariz",
+     "thing.torre.piedra.lupa": "thing.torre.piedra.lupa",
+     "thing.torre.piedra.huella": "thing.torre.piedra.huella",
+     "thing.torre.piedra.luz": "thing.torre.piedra.luz",
+     "thing.torre.piedra.onda": "thing.torre.piedra.onda",
+     "thing.torre.piedra.nariz.brilla": "thing.torre.piedra.nariz.brilla",
+     "thing.torre.piedra.lupa.brilla": "thing.torre.piedra.lupa.brilla",
+     "thing.torre.piedra.huella.brilla": "thing.torre.piedra.huella.brilla",
+     "thing.torre.piedra.luz.brilla": "thing.torre.piedra.luz.brilla",
+     "thing.torre.piedra.onda.brilla": "thing.torre.piedra.onda.brilla",
+     "layer.torre-cima.arco.arroyo": "layer.torre-cima.arco.arroyo",
+     "layer.torre-cima.arco.bosque": "layer.torre-cima.arco.bosque",
+     "layer.torre-cima.arco.jardin": "layer.torre-cima.arco.jardin",
+     "layer.torre-cima.arco.lago": "layer.torre-cima.arco.lago",
+     "layer.torre-cima.arco.prado": "layer.torre-cima.arco.prado",
+     "layer.torre-cima.nudo-alto": "layer.torre-cima.nudo-alto",
+     "layer.torre-cima.caja-abierta": "layer.torre-cima.caja-abierta",
+     "layer.torre-cima.caja-frente": "layer.torre-cima.caja-frente",
+     "thing.torre.rana.piel.mojada": "thing.torre.rana.piel.mojada",
+     "thing.torre.rana.piel.seca": "thing.torre.rana.piel.seca",
+     "tex.hilo.lana": "tex.hilo.lana"
+    }
+   },
+   "gana": {
+    "told": true
+   }
+  }
+ }
+}

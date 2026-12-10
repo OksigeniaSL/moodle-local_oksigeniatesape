@@ -1,0 +1,92 @@
+{
+ "id": "F1-marana",
+ "mission": "claroen",
+ "chapter": "bosque",
+ "step": 0,
+ "quest": true,
+ "title": "The tangle",
+ "objectives": [
+  "SV-05"
+ ],
+ "minutes": 4,
+ "start": "noche",
+ "nodes": {
+  "noche": {
+   "type": "dark",
+   "level": "marana",
+   "objective": "SV-05",
+   "goal": "Catch moths in the tangle",
+   "sight": "Threads of the Embrollo's wool cross the forest at night; the echo can't find them, but the creature's nose can",
+   "next": "fuera"
+  },
+  "fuera": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "bosque.marana"
+    }
+   ],
+   "sight": "The creature leaves a trail of smell along each woollen thread, and the bat flies past without getting tangled"
+  }
+ },
+ "code": "F1-marana",
+ "adventure": {
+  "place": "oscuras.bosque",
+  "title": "The tangle",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   430,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "noche": {
+    "play": "bat",
+    "goal": "Catch moths in the tangle"
+   },
+   "fuera": {
+    "told": true
+   }
+  }
+ }
+}

@@ -1,0 +1,99 @@
+{
+ "id": "L1-ladera",
+ "mission": "claroen",
+ "chapter": "claro",
+ "title": "The dry slope",
+ "quest": true,
+ "objectives": [
+  "SV-01"
+ ],
+ "minutes": 5,
+ "start": "roble",
+ "nodes": {
+  "roble": {
+   "type": "grow",
+   "level": "ladera",
+   "objective": "SV-01",
+   "goal": "Grow the oak on the slope, three acorns",
+   "say": [
+    "druida-mayor",
+    "Shall we go up the Slope? The water runs down there."
+   ],
+   "sight": "A dry, stony slope; the water in the ground runs away early and the Embrollo drinks the puddle on the big rock",
+   "next": "escalones"
+  },
+  "escalones": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "ladera.escalones"
+    }
+   ],
+   "sight": "The oak's roots stick out like steps that hold the slope together"
+  }
+ },
+ "code": "L1-ladera",
+ "step": 0,
+ "adventure": {
+  "place": "ladera",
+  "title": "The dry slope",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    600
+   ],
+   [
+    1440,
+    600
+   ],
+   [
+    1440,
+    800
+   ],
+   [
+    0,
+    800
+   ]
+  ],
+  "start": [
+   430,
+   720
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    820,
+    690
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "roble": {
+    "play": "oak",
+    "goal": "Grow the oak on the slope, three acorns",
+    "say": [
+     "Shall we go up the Slope? The water runs down there."
+    ]
+   },
+   "escalones": {
+    "told": true
+   }
+  }
+ }
+}
