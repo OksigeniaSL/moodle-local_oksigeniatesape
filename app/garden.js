@@ -598,6 +598,8 @@
         if (o.material && o.material.name === 'luz') {
           o.material = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false,
             blending: THREE.AdditiveBlending, opacity: 0});
+          // A little over its own colours, so that it reads as a lamp in a room lit by the morning.
+          o.material.color.setRGB(1.5, 1.35, 1.1);
           o.material.name = 'luz';
           o.renderOrder = 2;
           lamp.push(o);
@@ -691,6 +693,13 @@
         sh.face(c[0] < a.at[0]);
         return K.wait(K.still ? 0 : 300).then(function() {
           T.fx.sound('chime');
+          // Where the light reaches it: a warm glow round it while it answers.
+          var reach = document.createElement('div');
+          reach.className = 'cl-pieza ja-alcanza';
+          reach.setAttribute('aria-hidden', 'true');
+          reach.style.left = (a.at[0] - 90) + 'px';
+          reach.style.top = (a.at[1] - 150) + 'px';
+          box.insertBefore(reach, sh.el);
           return sh.play(a.touch);
         }).then(function() {
           sh.play(a.after || a.touch);
@@ -722,8 +731,27 @@
       });
     }
     var c = says.creature || [300, 790];
-    var floor = T.artUrl(['fx.criatura.luz.suelo']) ? K.inBox(box, 'fx.criatura.luz.suelo', [c[0] - 70, c[1] - 22, 140, 44],
-      'ja-luz-suelo') : null;
+    // When the creature lights, the greenhouse dims a little round it and its light falls warm about it: a lamp in the
+    // room. Under the lantern's own light, so that the lantern stays as bright.
+    var dusk = document.createElement('div');
+    dusk.className = 'cl-pieza ja-penumbra';
+    dusk.setAttribute('aria-hidden', 'true');
+    dusk.style.left = '0px';
+    dusk.style.top = '0px';
+    dusk.style.width = '1440px';
+    dusk.style.height = '810px';
+    dusk.style.background = 'radial-gradient(circle at ' + c[0] + 'px ' + (c[1] - 60) + 'px, ' +
+      'rgba(255, 214, 140, .5) 0, rgba(255, 196, 110, .22) 130px, rgba(20, 24, 42, 0) 240px, rgba(20, 24, 42, .48) 560px)';
+    box.insertBefore(dusk, light);
+    // And round the creature itself, its glow, behind it.
+    var halo = document.createElement('div');
+    halo.className = 'cl-pieza ja-halo';
+    halo.setAttribute('aria-hidden', 'true');
+    halo.style.left = (c[0] - 120) + 'px';
+    halo.style.top = (c[1] - 190) + 'px';
+    var floor = T.artUrl(['fx.criatura.luz.suelo']) ? K.inBox(box, 'fx.criatura.luz.suelo',
+      [c[0] - 130, c[1] - 40, 260, 82], 'ja-luz-suelo') : null;
+    box.appendChild(halo);
     var pet = K.inBox(box, K.pet().keys, [c[0] - 70, c[1] - 140, 140, 140], 'bi-criatura');
     pet.style.filter = K.pet().filter;
     var glow = glow3d(K, box, pet);
@@ -738,6 +766,8 @@
     }).then(function() {
       // The light comes down to the creature: it grows a little and lights inside.
       glow.light();
+      dusk.classList.add('ja-enciende');
+      halo.classList.add('ja-enciende');
       if (floor) {
         floor.classList.add('ja-enciende');
       }
@@ -1261,13 +1291,14 @@
           var px = parseFloat(pet.style.left) || 230;
           var py = parseFloat(pet.style.top) || 650;
           (bu.burrs || []).forEach(function(key, i) {
-            var burr = still(K, box, {key: key, size: [26, 26], anchor: [13, 12]}, bu.at, 'ja-bolita');
+            // At a size that reads on the fur (painted at 13 px, too small to see there).
+            var burr = still(K, box, {key: key, size: [44, 44], anchor: [22, 21]}, bu.at, 'ja-bolita');
             if (!burr) {
               return;
             }
             setTimeout(function() {
-              burr.style.left = (px + 40 + i * 22) + 'px';
-              burr.style.top = (py + 60 + (i % 2) * 18) + 'px';
+              burr.style.left = (px + 30 + i * 28) + 'px';
+              burr.style.top = (py + 56 + (i % 2) * 22) + 'px';
             }, quiet ? 0 : 100 + i * 150);
           });
         }

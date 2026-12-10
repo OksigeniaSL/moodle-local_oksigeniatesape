@@ -564,13 +564,17 @@
     T[p.mod].arrive(kit(p)).then(function() {
       return call('get_climb');
     }).then(function() {
-      libraryBusy = false;
-      path();
       var first = state.scenes.filter(function(x) {
         return placeOfStep(x) === p && !x.done && !x.quest;
       })[0];
       if (first) {
+        // The path is drawn under the first step still as a moment of the place: it says nothing over it.
+        path();
+        libraryBusy = false;
         play(first);
+      } else {
+        libraryBusy = false;
+        path();
       }
     }).catch(failed);
   }
@@ -2684,19 +2688,6 @@
       }
     }
     awake(v);
-    // Back from the first scene, once: what to do on the path, and in other words if no stone is touched.
-    var said = (state.climb.valley || {}).say || [];
-    if (now && !pathSaid && !libraryBusy && said.length && state.scenes.some(function(x) {
-      return x.done;
-    })) {
-      pathSaid = true;
-      say(said[0]).then(function() {
-        if (!playing) {
-          subtitle('', '');
-          stopPath = nudge(said[1]);
-        }
-      });
-    }
     // On a phone held upright, the place shown in the middle.
     centre(v.scene, shownP ? L.centre || (shown === 'biblioteca' ? 1130 : 640) : lit() ? 540 : 490);
     if (folding && unfoldFrom && window.CL && window.CL.camino) {
@@ -2724,6 +2715,20 @@
       }
       return false;
     });
+    // Back from the first scene, once: what to do on the path, and in other words if no stone is touched. Never while
+    // a scene or a moment of a place goes on (its arrival, its passage, its lantern): the line would stay under it.
+    var said = (state.climb.valley || {}).say || [];
+    if (now && !pathSaid && !libraryBusy && !playing && said.length && state.scenes.some(function(x) {
+      return x.done;
+    })) {
+      pathSaid = true;
+      say(said[0]).then(function() {
+        subtitle('', '');
+        if (!playing && !libraryBusy) {
+          stopPath = nudge(said[1]);
+        }
+      });
+    }
   }
 
   /** @var {string|null} A place done the child unfolded by touching its stone (claro); null: the place of now. */
@@ -2888,6 +2893,8 @@
     playing = true;
     stopPath();
     clearTimeout(pointing);
+    // What the path was saying does not stay under the scene.
+    subtitle('', '');
     T.api('get_world', {courseid: cfg.courseid}).catch(function() {
       return null;
     }).then(function(w) {

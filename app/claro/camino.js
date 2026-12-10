@@ -17,8 +17,9 @@
  * The stones of the path of the Claro, with their names under them, and the branch of the slope and the crest. And of
  * the Library (9 December 2026): the Library itself, its big room, its lantern, and the branch of the cellar and
  * the attic, which are the rooms of «Estantes revueltos» for whoever gets there. And (10 December 2026) the names on
- * any side of the stone, and the place done folded into one stone, that unfolds when touched; and the signs of the cave
- * and the tangle of the Bosque.
+ * any side of the stone, and the place done folded into one stone, that unfolds when touched; the signs of the cave
+ * and the tangle of the Bosque; and the signs of the Jardín: the milkweed with its caterpillar, the wasp, the swapped
+ * leaves and the greenhouse of the Jardín folded.
  *
  *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada', lado: ''|'izq'|'der'|'arriba'});
  *   CL.camino.rama(map, [[x, y], …], {dibuja: true});
@@ -73,10 +74,15 @@
     pinar: ABRE + '<path d="M2.5 21h19"/><path d="M14 3.5 10.3 9h1.5l-3.5 5h1.6l-3.6 4.5h15.4L18.1 14h1.6l-3.5-5h1.5z" ' +
       'fill="currentColor" fill-opacity=".3"/><path d="M14 18.5V21"/>' +
       '<path d="M6.6 3a3.3 3.3 0 1 0 2.6 5.5A2.7 2.7 0 0 1 6.6 3z" fill="currentColor"/></svg>',
-    // the places still to come, for their folded stone: the greenhouse of the Garden, and the pier of the Lake over its
-    // water, with its lamppost and the lantern hanging from its arm
-    jardin: ABRE + '<path d="M3 20.5h18"/><path d="M4.5 20.5V11L12 5l7.5 6v9.5"/>' +
-      '<path d="M12 5v15.5M4.5 14h15M8.2 8v12.5M15.8 8v12.5"/></svg>',
+    // the Jardín as a whole place, folded: its greenhouse a little from the side, as it stands in the valley, its gable
+    // and its long side of glass, with a sprout inside (from the front, with its frames, it read as a temple)
+    jardin: ABRE + '<path d="M2.5 20.5h19"/><path d="M3.5 20.5v-8.2L8 7.4l4.5 4.9v8.2z" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M12.5 12.3 8 7.4h10l3 4.9v8.2h-8.5" fill="currentColor" fill-opacity=".15"/>' +
+      '<path d="M15 7.4l3 4.9M12.5 12.3H21M16.8 12.3v8.2" stroke-width="1"/><path d="M8 20.5v-3.6" stroke-width="1.7"/>' +
+      '<path d="M8 17.2c-.2-1.6-1.3-2.6-3-2.6.2 1.6 1.3 2.6 3 2.6zM8 17.2c.2-1.6 1.3-2.6 3-2.6-.2 1.6-1.3 2.6-3 2.6z" ' +
+      'fill="currentColor" stroke-width="1"/></svg>',
+    // the place still to come, for its folded stone: the pier of the Lake over its water, with its lamppost and the
+    // lantern hanging from its arm
     lago: ABRE + '<path d="M3 17.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
       '<path d="M3 21c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
       '<path d="M3.5 10.5h13M6 10.5v4.5M10.5 10.5v4.5M15 10.5v4.5"/>' +
@@ -96,15 +102,32 @@
     marana: ABRE + '<circle cx="12" cy="9" r="6.2" fill="currentColor" fill-opacity=".3"/>' +
       '<path d="M6.4 6.4c4 .2 8 3 10 7.2M8.8 3.6c3.4 1 6.8 3.6 9 7M6 11.6c1-3.8 3.6-7 6.8-8.6"/>' +
       '<path d="M7.6 13.4c-2.4 1.6-4.6 3.8-3.6 5.6 1 1.8 4 1 4.2-1 .2-1.8-2.2-2.2-2.8-.2-.6 2.4 2.4 3.4 6 3l10-.9"/></svg>',
-    // the wasps of the Garden: a wasp seen from the side, its striped body, its waist and its two wings up
-    avispas: ABRE + '<path d="M9.5 13.5c1.6-1.4 4.6-1.6 7-.4 2.3 1.2 3.4 3.4 2.6 4.6-.8 1.2-3.4.9-5.6-.4-2.2-1.2-4.3-2.6-4-3.8z" ' +
-      'fill="currentColor" fill-opacity=".3"/><path d="M13.2 12.6l-.8 4.6M16 13l-.9 4.4"/>' +
-      '<circle cx="7.4" cy="12.6" r="2.2"/><path d="M5.6 11 4.4 9.4"/>' +
-      '<path d="M10.6 12.2c-.6-3 .4-6.2 2.4-7.2 1.4 1.2.6 4.6-2.4 7.2zM11.6 12.6c1.4-2.6 4.4-4 6.4-3.2-.2 1.8-3.4 3.4-6.4 3.2z"/></svg>',
-    // the swapped leaves of the Garden: the milkweed's long leaf, and another leaf of another shape, crossed
-    hojas: ABRE + '<path d="M4 20c.4-6.4 3.4-12 8.6-15.4.8 6.6-2.4 12.6-8.6 15.4z" fill="currentColor" fill-opacity=".3"/>' +
-      '<path d="M4 20 10.6 9"/><path d="M14.6 21c-1.6-2.6-1.4-5.8.8-7.6 2.2 1.4 4.2.2 5.6 1.6-.4 3.2-3 5.8-6.4 6z"/>' +
-      '<path d="M15 12.2l5.6 5.6M20.6 12.2 15 17.8"/></svg>'
+    // the milkweed of «Cinco mudas»: its stem with its ball of flowers and a leaf, and the monarch's striped caterpillar
+    // climbing beside it, with its two horns
+    algodoncillo: ABRE + '<path d="M7.5 21.5V7.6"/><path d="M7.5 7.6 5 5.8M7.5 7.6V4.6M7.5 7.6 10 5.8" stroke-width="1.3"/>' +
+      '<circle cx="4.7" cy="5.3" r="1.5" fill="currentColor" stroke="none"/>' +
+      '<circle cx="7.5" cy="3.8" r="1.5" fill="currentColor" stroke="none"/>' +
+      '<circle cx="10.3" cy="5.3" r="1.5" fill="currentColor" stroke="none"/>' +
+      '<path d="M7.5 15c-2.4-.1-4.2-1.3-4.8-3.3 2.2-.4 4 .7 4.8 3.3z" fill="currentColor" fill-opacity=".3" stroke-width="1.6"/>' +
+      '<path d="M12.6 21c2.4-.6 3.8-2.4 4.2-4.6.4-2.2 1.6-3.8 3.6-4.6" stroke-width="3.8" stroke-dasharray="1.2 1.7"/>' +
+      '<path d="M20.6 11.6l1.2-2.2M20.4 11.4l-1.2-2" stroke-width="1.2"/></svg>',
+    // the wasps: a wasp from above, slim, its head and feelers, the thorax, the thin waist, the long body with three
+    // stripes to its sting, and its two narrow wings laid back (from the side, round, it read as a bee)
+    avispas: ABRE + '<circle cx="12" cy="3.9" r="1.7" fill="currentColor" stroke="none"/>' +
+      '<path d="M11.1 2.6 9.6 1M12.9 2.6 14.4 1" stroke-width="1.1"/>' +
+      '<ellipse cx="12" cy="7.4" rx="1.8" ry="1.9" fill="currentColor" fill-opacity=".45" stroke-width="1.5"/>' +
+      '<path d="M12 9.3v1.5" stroke-width="1.3"/><path d="M12 10.9c2 0 3 2 3 4.4 0 2.6-1.2 4.6-3 6.4-1.8-1.8-3-3.8-3-6.4 ' +
+      '0-2.4 1-4.4 3-4.4z" fill="currentColor" fill-opacity=".3" stroke-width="1.5"/>' +
+      '<path d="M9.4 14.2h5.2M9.4 17h5.2M10.2 19.6h3.6" stroke-width="1.5"/><path d="M12 21.8v1.6" stroke-width="1.2"/>' +
+      '<path d="M10.4 7.6c-2.8.4-5.2 2.4-6 5 2.6.2 4.8-1.8 6-5zM13.6 7.6c2.8.4 5.2 2.4 6 5-2.6.2-4.8-1.8-6-5z" ' +
+      'stroke-width="1.4"/></svg>',
+    // the swapped leaves: the milkweed's long leaf and the broad leaf of another plant, and over them the arrow of the
+    // swap, one way and the other
+    hojas: ABRE + '<path d="M6 22c-2.6-2.8-3.2-8.2 0-12.6 3.2 4.4 2.6 9.8 0 12.6z" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M6 22v-8" stroke-width="1.2"/>' +
+      '<path d="M17.6 22c-3-.4-5-2.8-4.6-5.8.4-2.8 2.2-5 4.6-6.4 2.4 1.4 4.2 3.6 4.6 6.4.4 3-1.6 5.4-4.6 5.8z" ' +
+      'fill="currentColor" fill-opacity=".3"/><path d="M17.6 22v-8.6" stroke-width="1.2"/>' +
+      '<path d="M5.4 6.6c3.4-4.2 9.4-4.2 12.8 0"/><path d="M5.4 6.6l-.2-3M5.4 6.6l2.8-1M18.2 6.6l.2-3M18.2 6.6l-2.8-1"/></svg>'
   };
   var CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" ' +
     'stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="currentColor"/></svg>';

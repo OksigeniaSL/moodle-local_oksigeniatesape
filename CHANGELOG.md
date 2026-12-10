@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.266.1 (2026-12-10)
+
+- The path says nothing over a moment of a place: «Sigue por el sendero» waits until no scene, arrival, passage or
+  lantern goes on (it stayed under the first play of the Library, the Bosque and the Jardín and came back on their
+  passage), and what the path was saying is cleared when a scene starts.
+- The Jardín's lantern: when the creature lights, the greenhouse dims a little round it and its light falls warm about
+  it and on the floor; its skin of light shines more; the sunflower, the bean and the moth glow where its light
+  reaches them.
+- The burdock's burrs on the creature's fur, at a size that reads.
+- The Jardín's stones on the path (mission `claro`, version 9): its lantern and the wasps where nothing covers them,
+  the branch of its quests, its own signs (the milkweed, the wasps, the swapped leaves and the folded greenhouse); on a
+  Chromebook with the bar of the browser, the folded places and the stones at the foot a little higher.
+- Each recorded line in the art pack of its place: two lines of the Claro and the Bosque come out of `mission-jardin`
+  (version 2) and go into `mission-claro` (version 6) and `mission-bosque` (version 2).
+
 ## 0.266.0 (2026-12-10)
 
 - Mission `claro` (version 8): the Jardín, the fourth lantern (the young), opens once the Bosque's lantern is lit.

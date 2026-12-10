@@ -30,6 +30,18 @@
 .ja-kapo3d { z-index: 2; pointer-events: none; }
 .ja-luz-suelo { z-index: 1; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity .8s ease; }
 .ja-luz-suelo.ja-enciende { opacity: 1; }
+.ja-penumbra { pointer-events: none; opacity: 0; transition: opacity 1s ease; }
+.ja-penumbra.ja-enciende { opacity: 1; }
+.ja-halo { width: 240px; height: 240px; z-index: 1; pointer-events: none; border-radius: 50%; mix-blend-mode: screen;
+  opacity: 0; transition: opacity 1s ease;
+  background: radial-gradient(circle, rgba(255, 226, 160, .95) 0, rgba(255, 206, 120, .5) 35%, rgba(255, 196, 110, 0) 70%); }
+.ja-halo.ja-enciende { opacity: 1; animation: ja-halo 3s ease-in-out 1s infinite alternate; }
+@keyframes ja-halo { to { transform: scale(1.08); opacity: .8; } }
+.ja-alcanza { width: 180px; height: 180px; pointer-events: none; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255, 220, 150, .75) 0, rgba(255, 200, 120, .3) 45%, rgba(255, 200, 120, 0) 70%);
+  animation: ja-alcanza 2.4s ease-out forwards; }
+@keyframes ja-alcanza { 0% { opacity: 0; transform: scale(.6); } 25% { opacity: 1; transform: scale(1); }
+  100% { opacity: .35; transform: scale(1.05); } }
 .bi-hoja.ja-polilla { transition: left 1.3s ease-out, top 1.3s ease-out; }
 
 /* Pieces of the place, in front of the painting. */
@@ -54,10 +66,14 @@
 
 [data-movimiento="menos"] .ja-aro, [data-movimiento="menos"] .ja-rueda, [data-movimiento="menos"] .ja-hoja-flota,
 [data-movimiento="menos"] .bi-rueda.ja-sentado, [data-movimiento="menos"] .bi-hoja.ja-tiembla,
-[data-movimiento="menos"] .bi-hoja.ja-pasito { animation: none !important; }
+[data-movimiento="menos"] .bi-hoja.ja-pasito, [data-movimiento="menos"] .ja-alcanza,
+[data-movimiento="menos"] .ja-halo { animation: none !important; }
+[data-movimiento="menos"] .ja-alcanza { opacity: .5; }
 @media (prefers-reduced-motion: reduce) {
   .ja-aro, .ja-rueda, .ja-rueda.deprisa, .ja-hoja-flota.ja-mece, .bi-rueda.ja-sentado, .bi-hoja.ja-tiembla,
   .bi-hoja.ja-pasito { animation: none !important; }
   .bi-hoja.ja-vuela, .bi-hoja.ja-nada, .ja-gota, .ja-semilla, .ja-bolita, .ja-capa, .bi-hoja.ja-vilano,
-  .bi-hoja.ja-polilla, .ja-linterna .bi-criatura { transition: none !important; }
+  .bi-hoja.ja-polilla, .ja-linterna .bi-criatura, .ja-penumbra { transition: none !important; }
+  .ja-alcanza { animation: none; opacity: .5; }
+  .ja-halo.ja-enciende { animation: none; }
 }

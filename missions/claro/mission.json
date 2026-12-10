@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 8,
+ "version": 9,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -82,7 +82,7 @@
    "steps": {
     "L1-nido": [
      430,
-     930
+     924
     ],
     "L1-arroyo": [
      530,
@@ -90,7 +90,7 @@
     ],
     "L1-duelo": [
      683,
-     890
+     882
     ],
     "L1-ladera": [
      672,
@@ -102,7 +102,7 @@
     ],
     "L2-prado": [
      830,
-     893
+     879
     ],
     "L2-bosque": [
      800,
@@ -122,7 +122,7 @@
    "fold": {
     "at": [
      525,
-     890
+     878
     ],
     "name": "El Claro",
     "sign": "claro"
@@ -148,7 +148,7 @@
    "branch": [
     [
      683,
-     890
+     882
     ],
     [
      712,
@@ -170,7 +170,7 @@
    "branch2": [
     [
      830,
-     893
+     879
     ],
     [
      815,
@@ -1053,7 +1053,7 @@
    "fold": {
     "at": [
      1060,
-     890
+     878
     ],
     "name": "La Biblioteca",
     "sign": "biblioteca"
@@ -2716,12 +2716,12 @@
      625
     ],
     "G1-duelo": [
-     1120,
-     580
+     1075,
+     585
     ],
     "G1-avispas": [
-     1470,
-     615
+     1480,
+     630
     ],
     "G1-cambiadas": [
      1530,
@@ -2736,11 +2736,11 @@
    },
    "sides": {
     "G1-duelo": "izq",
-    "G1-avispas": "der",
-    "G1-cambiadas": "arriba"
+    "G1-cambiadas": "arriba",
+    "G1-avispas": "abajo"
    },
    "signs": {
-    "G1-mudas": "jardin",
+    "G1-mudas": "algodoncillo",
     "G1-duelo": "linterna",
     "G1-avispas": "avispas",
     "G1-cambiadas": "hojas"
@@ -2751,12 +2751,12 @@
      625
     ],
     [
-     1385,
-     640
+     1390,
+     648
     ],
     [
-     1470,
-     615
+     1480,
+     630
     ],
     [
      1530,
@@ -2769,10 +2769,9 @@
      540
     ],
     "name": "El Jardín",
-    "sign": "jardin",
-    "side": "der"
+    "sign": "jardin"
    },
-   "centre": 640,
+   "centre": 1300,
    "painting": "scene.jardin-invernadero",
    "outside": "scene.jardin-reja",
    "butterfly": {
