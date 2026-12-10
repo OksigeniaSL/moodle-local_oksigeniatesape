@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.264.0 (2026-12-10)
+
+- The path of the valley: the stones of the Claro and of the Library placed again, each by what it names, every stone
+  and its name inside what any window shows (also a Chromebook with the bar of its browser, 1366 × 643); the name of a
+  stone on the side the mission says (`sides`: `izq`, `der`, `arriba`), under it by default (mission `claro`,
+  version 5).
+- The places done fold: once the child is in the Library, the Claro is one stone at its clearing, with a double ring,
+  its name in the letters of the titles and a little light while something of it is still open. Touched, the stones of
+  the place of now go into its stone and the Claro unfolds; touching the Library takes the child back. One place
+  unfolded at a time; the hand that points at the stone of now points at its place when it is folded; with the keyboard
+  and a screen reader, the folded stone is a button that says what it opens.
+- The signs of the oak, the greenhouse and the pier, for the folded stones of the places to come.
+
 ## 0.263.1 (2026-12-10)
 
 - Mission `claro` (version 4), the second day of the Claro:

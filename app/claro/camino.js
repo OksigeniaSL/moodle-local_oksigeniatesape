@@ -16,10 +16,13 @@
 /**
  * The stones of the path of the Claro, with their names under them, and the branch of the slope and the crest. And of
  * the Library (9 December 2026): the Library itself, its big room, its lantern, and the branch of the cellar and
- * the attic, which are the rooms of «Estantes revueltos» for whoever gets there.
+ * the attic, which are the rooms of «Estantes revueltos» for whoever gets there. And (10 December 2026) the names on
+ * any side of the stone, and the place done folded into one stone, that unfolds when touched.
  *
- *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada', lado});
+ *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada', lado: ''|'izq'|'der'|'arriba'});
  *   CL.camino.rama(map, [[x, y], …], {dibuja: true});
+ *   CL.camino.lugar(map, {x, y, signo, nombre, lado, pendiente});   a place done, folded into one stone
+ *   CL.camino.despliega(map, [elements], [x, y]);  CL.camino.pliega(map, [elements], [x, y]).then(…);
  *
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -59,9 +62,19 @@
       '3 6H18l3 5z"/></svg>',
     // gusts of wind (Sin parar: the wind)
     viento: ABRE + '<path d="M3 9h11a2.5 2.5 0 1 0-2.5-2.5"/><path d="M3 13h15a2.5 2.5 0 1 1-2.5 2.5"/><path d="M3 17h6"/></svg>',
+    // the Claro as a whole place, folded: the oak, its round crown over its trunk
+    claro: ABRE + '<path d="M8.2 15.5a4.3 4.3 0 0 1-2.6-7.7A5.2 5.2 0 0 1 12 3.5a5.2 5.2 0 0 1 6.4 4.3 4.3 4.3 0 0 1-2.6 7.7z" ' +
+      'fill="currentColor" fill-opacity=".3"/><path d="M12 21v-6.5M12 17.5l-2.6-2.4M12 16.6l2.2-1.6M7.5 21h9"/></svg>',
     // the Library: its dome, its door and its two windows, as it stands in the valley
     biblioteca: ABRE + '<path d="M3 20.5h18"/><path d="M5.5 20.5v-8h13v8"/><path d="M6.5 12.5a5.5 5.5 0 0 1 11 0"/>' +
       '<path d="M12 7V4.5"/><path d="M10.2 20.5v-4a1.8 1.8 0 0 1 3.6 0v4"/><path d="M8 15.3v1.7M16 15.3v1.7"/></svg>',
+    // the places still to come, for their folded stone: the greenhouse of the Garden, and the pier of the Lake over its water
+    jardin: ABRE + '<path d="M3 20.5h18"/><path d="M4.5 20.5V11L12 5l7.5 6v9.5"/>' +
+      '<path d="M12 5v15.5M4.5 14h15M8.2 8v12.5M15.8 8v12.5"/></svg>',
+    lago: ABRE + '<path d="M3 17.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
+      '<path d="M3 21c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
+      '<path d="M3.5 10.5h13M6 10.5v4.5M10.5 10.5v4.5M15 10.5v4.5"/>' +
+      '<path d="M19 4.5v10M17.5 6.5h3"/></svg>',
     // the big room: a bookcase with its books
     estantes: ABRE + '<rect x="4.5" y="3" width="15" height="18" rx="1.2"/><path d="M4.5 9.2h15M4.5 15.2h15"/>' +
       '<path d="M7.6 4.6v3.6M10 5.3v2.9M12.6 4.8v3.4M15.2 5.4l1.3 2.8M7.6 10.8v3.4M10.4 11.4v2.8M13.2 10.9v3.3M16 11.6v2.6"/></svg>',
@@ -77,6 +90,25 @@
     el.style.left = (x / 1920 * 100).toFixed(3) + '%';
     el.style.top = (y / 1080 * 100).toFixed(3) + '%';
     return el;
+  }
+
+  // Less movement: the player's choice or the system's.
+  function quieto() {
+    return document.documentElement.getAttribute('data-movimiento') === 'menos' ||
+      document.body.classList.contains('menos') ||
+      (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  // A branch of dots (rama), which only fades in and out.
+  function esRama(el) {
+    return el.tagName.toLowerCase() === 'svg';
+  }
+
+  // From where a stone or a name of the map is to a point of the master, in pixels of the page.
+  function hasta(mapa, el, xy) {
+    var w = mapa.offsetWidth, h = mapa.offsetHeight;
+    return [Math.round(xy[0] / 1920 * w - parseFloat(el.style.left) / 100 * w),
+      Math.round(xy[1] / 1080 * h - parseFloat(el.style.top) / 100 * h)];
   }
 
   CL.camino = {
@@ -95,14 +127,80 @@
       n.className = 'pl-marca cl-rotulo ' + op.estado;
       n.textContent = op.nombre;
       n.setAttribute('aria-hidden', 'true');
-      // under the stone: its radius (5 % of the master's width, 96 px) and a little air
+      // under the stone by default: its radius (5 % of the master's width, 96 px) and a little air; or on its left, on
+      // its right or over it, where the stone is near the foot of the painting (what a short window cuts) or near another
       if (op.lado === 'izq') {
         n.classList.add('izq');
         mapa.appendChild(at(n, op.x - 58, op.y));
+      } else if (op.lado === 'der') {
+        n.classList.add('der');
+        mapa.appendChild(at(n, op.x + 58, op.y));
+      } else if (op.lado === 'arriba') {
+        n.classList.add('arriba');
+        mapa.appendChild(at(n, op.x, op.y - 64));
       } else {
         mapa.appendChild(at(n, op.x, op.y + 56));
       }
       return b;
+    },
+    // A place already done, folded into one stone: its sign, its name, a double ring that says it holds several stones,
+    // and a little light when something of it is still open to play. Touched, the game unfolds it (despliega).
+    lugar: function (mapa, op) {
+      var b = CL.camino.piedra(mapa, {x: op.x, y: op.y, signo: op.signo, nombre: op.nombre, estado: 'hecha', lado: op.lado,
+        estadoTexto: op.estadoTexto});
+      b.classList.add('cl-lugar');
+      b.setAttribute('aria-expanded', 'false');
+      b.nextSibling.classList.add('cl-lugar-nombre');
+      if (op.pendiente) {
+        var luz = document.createElement('span');
+        luz.className = 'cl-pendiente';
+        b.appendChild(luz);
+      }
+      return b;
+    },
+    // The stones of a place (and their names) coming out of its folded stone to their places, one after another, and
+    // then its branches lighting up; with less movement, at once.
+    despliega: function (mapa, cosas, desde) {
+      if (!quieto()) {
+        var piedras = cosas.filter(function (el) {
+          return !esRama(el);
+        });
+        cosas.filter(esRama).forEach(function (el) {
+          el.animate([{opacity: 0}, {opacity: 1}], {duration: 400, delay: 250 + Math.min(piedras.length, 12) * 35,
+            fill: 'backwards'});
+        });
+        piedras.forEach(function (el, i) {
+          var d = hasta(mapa, el, desde);
+          var base = getComputedStyle(el).transform;
+          base = base === 'none' ? '' : base;
+          el.animate([{transform: 'translate(' + d[0] + 'px, ' + d[1] + 'px) ' + base + ' scale(.3)', opacity: 0},
+            {transform: base || 'none', opacity: 1}], {duration: 420, delay: Math.min(i, 12) * 35,
+            easing: 'cubic-bezier(.2, 1.3, .4, 1)', fill: 'backwards'});
+        });
+      }
+    },
+    // And back into it: the promise ends when they are in (the game draws the folded stone then).
+    pliega: function (mapa, cosas, hacia) {
+      if (quieto() || !cosas.length) {
+        return Promise.resolve();
+      }
+      return Promise.all(cosas.map(function (el, i) {
+        if (esRama(el)) {
+          var r = el.animate([{opacity: 1}, {opacity: 0}], {duration: 160, fill: 'forwards'});
+          return new Promise(function (ok) {
+            r.onfinish = ok;
+          });
+        }
+        var d = hasta(mapa, el, hacia);
+        var base = getComputedStyle(el).transform;
+        base = base === 'none' ? '' : base;
+        var a = el.animate([{transform: base || 'none', opacity: 1},
+          {transform: 'translate(' + d[0] + 'px, ' + d[1] + 'px) ' + base + ' scale(.3)', opacity: 0}],
+          {duration: 300, delay: Math.min(i, 12) * 20, easing: 'ease-in', fill: 'forwards'});
+        return new Promise(function (ok) {
+          a.onfinish = ok;
+        });
+      }));
     },
     rama: function (mapa, puntos, op) {
       op = op || {};

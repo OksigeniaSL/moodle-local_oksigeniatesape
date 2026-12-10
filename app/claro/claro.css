@@ -114,6 +114,9 @@
   pointer-events: none; font: 700 clamp(.8rem, 1.05vw, 1.08rem)/1.2 var(--f-text); color: #c9d7e2;
   text-shadow: 0 1px 2px #05090f, 0 0 6px rgba(5, 9, 15, .95), 0 0 14px rgba(5, 9, 15, .75); }
 .cl-rotulo.izq { transform: translate(-100%, -50%); }
+/* on its right or over it: near the foot of the painting, which a short window cuts, or near another stone */
+.cl-rotulo.der { transform: translate(0, -50%); }
+.cl-rotulo.arriba { transform: translate(-50%, -100%); }
 .cl-rotulo.hecha { color: #ffe2a0; }
 .cl-rotulo.luego, .cl-rotulo.cerrada { color: #9fb3c3; }
 /* the step of now: its name on the game's tag (the one that went over the stone) */
@@ -133,6 +136,19 @@
 @keyframes cl-rama { from { opacity: 0; stroke-dashoffset: 340; } to { opacity: .9; stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .cl-rama.dibuja path { animation: none; } }
 [data-movimiento="menos"] .cl-rama.dibuja path { animation: none; }
+
+/* A place done, folded into one stone (camino.js, lugar): the gold of a stone done with a second ring around it, for
+   the several stones it holds; its name in the letter of the titles. */
+.pl-piedra.cl-lugar { box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .25), 0 0 0 3px #3a2608, 0 0 0 6px #ffc857,
+  0 0 18px rgba(255, 200, 87, .75), 0 6px 14px rgba(0, 0, 0, .5); }
+.cl-rotulo.cl-lugar-nombre { font-family: var(--f-title); font-size: clamp(.95rem, 1.25vw, 1.25rem); color: #ffe2a0; }
+/* something of the place still open to play: a little light on its edge, where a closed stone has its padlock */
+.cl-pendiente { position: absolute; right: -4%; top: -4%; width: 26%; height: 26%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #fff6d6, #ffc857 60%, #e9a92b);
+  box-shadow: 0 0 0 2px #16304a, 0 0 12px 3px rgba(255, 215, 122, .9); animation: cl-pendiente 2.2s ease-in-out infinite; }
+@keyframes cl-pendiente { 50% { box-shadow: 0 0 0 2px #16304a, 0 0 20px 7px rgba(255, 215, 122, 1); } }
+@media (prefers-reduced-motion: reduce) { .cl-pendiente { animation: none; } }
+[data-movimiento="menos"] .cl-pendiente { animation: none; }
 
 /* --- The postcard (postal.js): the choice of the fact, big cards with their pencil drawing, on the parchment of the
    postcard of «La primera linterna»; then the postcard, as big as the screen lets it be. */

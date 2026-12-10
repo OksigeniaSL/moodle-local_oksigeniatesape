@@ -2382,8 +2382,26 @@
       });
     };
     var L = lib() || {};
+    // The places done fold: once the child is in the Library, the Claro is one stone (and the other way round when the
+    // child unfolds the Claro by touching it). Only one place unfolded at a time; its stones, names and branches drawn
+    // are kept, to fold them back into its stone.
+    var folding = claro() && libraryIn();
+    var here = folding ? 'biblioteca' : 'claro';
+    var shown = folding ? unfolded || here : null;
+    var placeOf = function(s) {
+      return ofLibrary(s) ? 'biblioteca' : 'claro';
+    };
+    var drawn = [];
+    var hidden = null;
     state.scenes.forEach(function(s) {
       var where = (c.steps || {})[s.code] || (ofLibrary(s) ? (L.steps || {})[s.code] : null);
+      if (folding && placeOf(s) !== shown) {
+        // A step of a place folded: the stone of now among them is shown by its place's stone.
+        if (s === now) {
+          hidden = placeOf(s);
+        }
+        return;
+      }
       // The steps of the second session come out with the lantern lit; the Library's, once the child went in, and its
       // cellar and attic with its own lantern lit.
       if (!where || ((s.quest || session(s) > 1) && !lit()) ||
@@ -2403,8 +2421,8 @@
           /atico/.test(s.code) ? 'atico' : 'cumbre';
         b = window.CL.camino.piedra(v.map, {x: where[0], y: where[1], signo: signo,
           nombre: (c.names || {})[s.code] || (L.names || {})[s.code] || s.title,
-          estado: how === 'extra' ?
-          'ahora' : s.quest && how === 'luego' ? 'cerrada' : how, lado: s.quest && session(s) === 1 ? 'izq' : '',
+          estado: how === 'extra' ? 'ahora' : s.quest && how === 'luego' ? 'cerrada' : how,
+          lado: (c.sides || {})[s.code] || (L.sides || {})[s.code] || (s.quest && session(s) === 1 ? 'izq' : ''),
           estadoTexto: s.done ?
           t('app_climb_done').replace(/^[\s,·]+/, '') : s === now ? t('app_climb_now').replace(/^[\s,·]+/, '') : ''});
       } else {
@@ -2412,6 +2430,9 @@
           t('app_climb_now') : ''), sign);
       }
       b.dataset.code = s.code;
+      if (claro()) {
+        drawn.push(b, b.nextSibling);
+      }
       b.onclick = function() {
         if (s === now || s.done || how === 'extra') {
           play(s);
@@ -2443,20 +2464,24 @@
         }, 8000);
       }
     });
-    if (lit() && claro() && window.CL && window.CL.camino && (c.branch || []).length) {
+    var claroShown = !folding || shown === 'claro';
+    if (lit() && claro() && claroShown && window.CL && window.CL.camino && (c.branch || []).length) {
       // The branch of the slope and the crest, once the lantern is lit: dots of light up from the path.
-      window.CL.camino.rama(v.map, c.branch, {dibuja: !branchDrawn});
+      drawn.push(window.CL.camino.rama(v.map, c.branch, {dibuja: !branchDrawn}));
       branchDrawn = true;
     }
-    if (lit() && claro() && window.CL && window.CL.camino && (c.branch2 || []).length && secondDone()) {
+    if (lit() && claro() && claroShown && window.CL && window.CL.camino && (c.branch2 || []).length && secondDone()) {
       // The branch of the wood and the wind of «Sin parar», once the meadow is won.
-      window.CL.camino.rama(v.map, c.branch2, {dibuja: !branch2Drawn});
+      drawn.push(window.CL.camino.rama(v.map, c.branch2, {dibuja: !branch2Drawn}));
       branch2Drawn = true;
     }
-    if (libraryLit() && window.CL && window.CL.camino && (L.branch || []).length) {
+    if (libraryLit() && !claroShown && window.CL && window.CL.camino && (L.branch || []).length) {
       // The branch of the cellar and the attic of the Library, once its lantern is lit.
-      window.CL.camino.rama(v.map, L.branch, {dibuja: !branch3Drawn});
+      drawn.push(window.CL.camino.rama(v.map, L.branch, {dibuja: !branch3Drawn}));
       branch3Drawn = true;
+    }
+    if (folding && window.CL && window.CL.camino) {
+      folded(v, {claro: c.fold, biblioteca: L.fold}, here, shown, drawn, hidden, placeOf, open);
     }
     if (lit()) {
       // The camp: in the Claro of the energy it comes with the second session, where its gems are shown.
@@ -2507,7 +2532,16 @@
         }
       });
     }
-    centre(v.scene, lit() ? 540 : 490);
+    // On a phone held upright, the place shown in the middle.
+    centre(v.scene, shown === 'biblioteca' ? L.centre || 1130 : lit() ? 540 : 490);
+    if (folding && unfoldFrom && window.CL && window.CL.camino) {
+      // The stones of the place just unfolded come out of its stone to their places.
+      window.CL.camino.despliega(v.map, drawn, unfoldFrom);
+      unfoldFrom = null;
+      if (drawn[0] && drawn[0].focus) {
+        drawn[0].focus();
+      }
+    }
     if (!now && !lit()) {
       if (claro()) {
         lanternClaro(v);
@@ -2521,6 +2555,66 @@
     })) {
       libraryLantern();
     }
+  }
+
+  /** @var {string|null} A place done the child unfolded by touching its stone (claro); null: the place of now. */
+  var unfolded = null;
+  /** @var {number[]|null} Where the stones of the place just unfolded come out from, once. */
+  var unfoldFrom = null;
+
+  /**
+   * The places folded on the path: one stone for each place the child has been in but the one shown, with a double ring,
+   * its name in the letters of the titles and a little light when something of it is still open. Touched, the stones of
+   * the place shown go into its own stone and the place touched unfolds; the place of now, touched, comes back. Where the
+   * stone of now is in a place folded, the hand that points at it points at that place.
+   *
+   * @param {Object} v The valley (map).
+   * @param {Object} folds Of each place: at, name, sign.
+   * @param {string} here The place of now.
+   * @param {string} shown The place unfolded.
+   * @param {Element[]} drawn Its stones, names and branches.
+   * @param {string|null} hidden The place folded that holds the stone of now.
+   * @param {Function} placeOf The place of a step.
+   * @param {Function} open Whether a quest is open.
+   */
+  function folded(v, folds, here, shown, drawn, hidden, placeOf, open) {
+    ['claro', 'biblioteca'].forEach(function(place) {
+      var f = folds[place];
+      if (!f || place === shown) {
+        return;
+      }
+      var pending = state.scenes.some(function(x) {
+        return placeOf(x) === place && x.quest && !x.done && open(x);
+      });
+      var stone = window.CL.camino.lugar(v.map, {x: f.at[0], y: f.at[1], signo: f.sign, nombre: f.name, lado: f.side || '',
+        pendiente: pending, estadoTexto: t(place === here ? 'app_climb_place_back' : 'app_climb_place_open') +
+        (pending ? ', ' + t('app_climb_place_pending') : '')});
+      stone.dataset.place = place;
+      stone.onclick = function() {
+        if (playing) {
+          return;
+        }
+        stopPath();
+        clearTimeout(pointing);
+        stone.setAttribute('aria-expanded', 'true');
+        window.CL.camino.pliega(v.map, drawn, (folds[shown] || f).at).then(function() {
+          unfolded = place === here ? null : place;
+          unfoldFrom = f.at;
+          path();
+        });
+      };
+      if (place === hidden) {
+        clearTimeout(pointing);
+        pointing = setTimeout(function() {
+          if (stone.isConnected && !playing) {
+            var hand = document.createElement('span');
+            hand.className = 'pl-marca op-mano pl-mano-piedra';
+            hand.innerHTML = HAND;
+            v.map.appendChild(at(hand, [f.at[0] + 30, f.at[1] + 20]));
+          }
+        }, 8000);
+      }
+    });
   }
 
   /** @var {number} The hand that points at the stone of now, if nothing is touched. */
