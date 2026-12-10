@@ -1,13 +1,21 @@
 /* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
  * The pieces of the Library's first session (biblioteca.md, 9 December 2026), over claro.css: the bat's page of
- * the notebook and the druid's (and the other pages with a drawing in the middle, of the Bosque and the Jardín), the creature's magnifier (the duel's two lenses and the lantern's three) and the pencil
- * that counts the legs. In light and dark, and still with less movement. */
+ * the notebook and the druid's (and the other pages with a drawing in the middle, of the Bosque, the Jardín and the
+ * Lago), the creature's magnifier (the duel's two lenses and the lantern's three) and the pencil that counts the legs.
+ * In light and dark, and still with less movement. */
 
 /* --- The pages with a drawing in the middle (cuaderno.js, cl-centrada: the bat of the Library, 'murcielago', and of
-   the Bosque, 'sentidos'; the chrysalis of the Jardín, 'crisalida'): the drawings stay where they are; the pencil
-   line joins the chosen one to the middle. */
+   the Bosque, 'sentidos'; the chrysalis of the Jardín, 'crisalida'; the water flea of the Lago, 'pulga'): the
+   drawings stay where they are; the pencil line joins the chosen one to the middle. */
 .cl-hoja-centro { filter: drop-shadow(0 2px 0 rgba(57, 52, 46, .12)); }
 .cl-linea { stroke-width: 4.2; }
+/* the question written across the top of the page (the Lago's), in the letter of the words, which reads better than the
+   title's (its ¿ looks like a 3); its parts do not break inside */
+.cl-hoja-pregunta { position: absolute; left: 0; right: 0; margin: 0; padding: 0 36px; text-align: center;
+  font: 700 34px/1.15 var(--f-text); color: #39342e; pointer-events: none; }
+.cl-hoja-pregunta span { display: inline-block; }
+/* a drawing's word on two lines, where the page's layout breaks it (cuaderno.js, partir) */
+.cl-dibujo-palabra .cl-renglon { display: block; text-align: center; line-height: 1.08; }
 .cl-centrada .cl-dibujo.elegido .cl-dibujo-palabra { font-size: 25px; }
 .cl-centrada .cl-dibujo.elegido img { animation: cl-marcado .44s ease-out; }
 @keyframes cl-marcado { 40% { transform: translate(-50%, -50%) scale(1.08); } }

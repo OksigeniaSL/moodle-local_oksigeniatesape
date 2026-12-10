@@ -35,7 +35,7 @@
   /** @var {Object} How each node type is played here. */
   var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
     rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird'],
-    dark: ['bat'], molt: ['caterpillar'], shelf: ['shelves']};
+    dark: ['bat'], molt: ['caterpillar'], pond: ['lake'], shelf: ['shelves']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
@@ -463,6 +463,8 @@
               bat(id, n, how, run, go);
             } else if (how.play === 'caterpillar') {
               caterpillar(id, n, how, run, go);
+            } else if (how.play === 'lake') {
+              lake(id, n, how, run, go);
             } else if (how.play === 'shelves') {
               shelves(id, n, how, run, go);
             } else {
@@ -2937,6 +2939,54 @@
       };
 
       /**
+       * «Eslabón» (a node `pond`): the game over the place (app/pond.js), with the engine of the place lent and the place
+       * asleep under it, after what the place says first (`say`). Each day that ends goes as an event of the node;
+       * «Seguir» gives the place back and goes to the next node. If the game cannot open, the scene goes on as a list.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var lake = function(id, n, how, run, go) {
+        state.phase = 'busy';
+        if (how.say && !how.said) {
+          how.said = true;
+          tell(how.say, function() {
+            lake(id, n, how, run, go);
+          });
+          return;
+        }
+        T.pond.open({
+          moment: moment,
+          scene: S,
+          level: n.level,
+          pond: data.pond,
+          presented: !!n.presented,
+          names: {druida: (data.speakers || {})['druida-mayor'] || t('app_pond_ui_druida'),
+            embrollo: (data.speakers || {}).embrollo || t('app_pond_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, pond: ev.pond});
+          },
+          onwon: function() {
+            go(n.next);
+          },
+          onleave: function() {
+            var x = moment.layer.querySelector('[data-stage-close]');
+            if (x) {
+              x.click();
+            }
+          }
+        }).catch(function(e) {
+          window.console.error(e);
+          if (moment.toList) {
+            moment.toList();
+          }
+        });
+      };
+
+      /**
        * «Estantes revueltos» (a node `shelf`): the game over the place (app/shelf.js), as «Hoja a hoja», with the engine
        * of the place lent and the place asleep under it. Each play that ends goes as an event of the node; «Seguir»,
        * with the room in order, gives the place back and goes to the next node. If the game cannot open, the scene goes
@@ -4411,6 +4461,33 @@
               }
             });
           }
+          // The end of the jetty of the Lago: the mat of algae in the water by the planks (its lit layer, hidden until
+          // the creature's light reaches it), the green pool on the shore (its clear layer, hidden until the fleas jump
+          // in), and the lens on a plank. Without the art of the place, a green over the pool and the medallion of the
+          // algae of «Eslabón».
+          if (P.algae) {
+            R.algaeLit = P.algae.layer ? layer(P.algae.layer, 4) : null;
+            if (R.algaeLit) {
+              R.algaeLit.setAlpha(0);
+            } else if (S.textures.exists(P.algae.picture || '')) {
+              var ap = point(P.algae.at);
+              R.algae = S.add.image(ap.x, ap.y, P.algae.picture).setDisplaySize(110 * (W / 1440), 110 * (W / 1440))
+                .setDepth(4).setTint(0x7c8a72);
+            }
+          }
+          if (P.pool) {
+            R.poolClear = P.pool.layer ? layer(P.pool.layer, 4) : null;
+            if (R.poolClear) {
+              R.poolClear.setAlpha(0);
+            } else {
+              var pp = point(P.pool.at);
+              var pr = (P.pool.size || [220, 90]).map(function(v) {
+                return v * (W / 1440);
+              });
+              R.green = S.add.ellipse(pp.x, pp.y, pr[0], pr[1], 0x4f8a2a, 0.55).setDepth(4);
+            }
+          }
+          R.lens = piece(P.lens, 5);
           // The clockwork beetle walks straight to and fro in front of the twig, stiff as a toy.
           if (P.toy) {
             R.toy = being(P.toy, P.toy.from, 'anda', P.toy.from[1]);
@@ -4816,6 +4893,167 @@
               S.camFocus = frame();
               cam.zoomTo(was, 700, 'Sine.easeInOut');
             }, 3400);
+          },
+          // The creature's light reaches the mat of algae: with the light, they turn a brighter green and give off
+          // little bubbles that rise and burst at the surface; away from the light, the bubbles stop. They make their
+          // food with light.
+          bubbles: function() {
+            var A = P.algae || {};
+            var from = point(A.light || A.at || [500, 530]);
+            sound('lago.burbujas', 'chime');
+            var glow = S.add.circle(from.x, from.y, 110 * (W / 1440), 0xffe2a0, 0).setDepth(3.9);
+            S.tweens.add({targets: glow, fillAlpha: 0.4, duration: moment.still ? 0 : 600, yoyo: true,
+              hold: moment.still ? 0 : 3400, onComplete: function() {
+                glow.destroy();
+              }});
+            if (R2.algaeLit) {
+              S.tweens.add({targets: R2.algaeLit, alpha: 1, duration: moment.still ? 0 : 600, yoyo: true,
+                hold: moment.still ? 0 : 3400});
+            } else if (R2.algae) {
+              later(function() {
+                R2.algae.clearTint();
+              }, 500);
+            }
+            var Bb = A.bubbles || {};
+            var bx = Bb.box || [380, 462, 540, 498];
+            var top = Bb.top || 452;
+            var n = moment.still ? 3 : 12;
+            for (var b = 0; b < n; b++) {
+              (function(b) {
+                later(function() {
+                  var at = [bx[0] + ((b * 53) % (bx[2] - bx[0])), bx[1] + ((b * 17) % (bx[3] - bx[1]))];
+                  var bub = Bb.sheet ? being({sheet: Bb.sheet}, at, 'sube', 5) : null;
+                  if (bub) {
+                    bub.setScale(bub.scale * (0.6 + (b % 3) * 0.3) / 0.5 * 0.5);
+                  } else {
+                    var p0 = point(at);
+                    bub = S.add.circle(p0.x, p0.y, (3 + b % 3) * (W / 1440), 0xeaffff, 0.85).setDepth(5);
+                  }
+                  S.tweens.add({targets: bub, y: point([0, top]).y, duration: moment.still ? 0 : 900 + (b % 3) * 200,
+                    ease: 'Sine.easeOut', onComplete: function() {
+                      if (Bb.sheet && bub.anims) {
+                        clipOf(bub, Bb.sheet, 'revienta');
+                      }
+                      later(function() {
+                        bub.destroy();
+                      }, 250);
+                    }});
+                }, 300 + b * 300);
+              })(b);
+            }
+          },
+          // The camera goes down to the green pool: not one flea there. A water flea of the lake jumps in, then many;
+          // the green clears little by little and the bottom plants see the light again.
+          greenwater: function() {
+            var Q = P.pool || {};
+            var at = point(Q.cam || Q.at || [650, 740]);
+            var cam = S.cameras.main;
+            var was = cam.zoom;
+            if (!moment.still) {
+              S.camFocus = {x: at.x, y: at.y};
+              cam.zoomTo(was * 1.6, 700, 'Sine.easeInOut');
+            }
+            var froms = Q.from && Array.isArray(Q.from[0]) ? Q.from : [Q.from || [880, 690]];
+            var into = point(Q.at || [650, 760]);
+            for (var f = 0; f < (moment.still ? 2 : 9); f++) {
+              (function(f) {
+                later(function() {
+                  var src = froms[f % froms.length];
+                  var flea = Q.flea && sheetOf(Q.flea) ? being({sheet: Q.flea}, src, 'salta', 6) : null;
+                  var p0 = point(src);
+                  if (flea) {
+                    flea.setScale(flea.scale * 0.5);
+                  } else if (S.textures.exists(Q.flea || '')) {
+                    var sz = 26 * (W / 1440);
+                    flea = S.add.image(p0.x, p0.y, Q.flea).setDisplaySize(sz, sz).setDepth(6);
+                  }
+                  if (!flea) {
+                    return;
+                  }
+                  var to = {x: into.x + ((f * 29) % 140 - 70) * (W / 1440), y: into.y + ((f * 13) % 30 - 15) * (W / 1440)};
+                  var mid = {x: (p0.x + to.x) / 2, y: Math.min(p0.y, to.y) - 60 * (W / 1440)};
+                  var prog = {k: 0};
+                  S.tweens.add({targets: prog, k: 1, duration: moment.still ? 0 : 600, ease: 'Linear', onUpdate: function() {
+                    var k = prog.k;
+                    flea.setPosition((1 - k) * (1 - k) * p0.x + 2 * (1 - k) * k * mid.x + k * k * to.x,
+                      (1 - k) * (1 - k) * p0.y + 2 * (1 - k) * k * mid.y + k * k * to.y);
+                  }, onComplete: function() {
+                    sound('lago.salto', 'tap');
+                    if (flea.anims && Q.flea) {
+                      clipOf(flea, Q.flea, 'quieta');
+                    }
+                  }});
+                }, 500 + f * (f ? 300 : 900));
+              })(f);
+            }
+            if (R2.poolClear) {
+              S.tweens.add({targets: R2.poolClear, alpha: 1, duration: moment.still ? 0 : 5000, delay: moment.still ? 0 : 1500});
+            }
+            if (R2.green) {
+              S.tweens.add({targets: R2.green, fillAlpha: 0.04, duration: moment.still ? 0 : 2600, delay: moment.still ? 0 : 2200});
+            }
+            later(function() {
+              S.camFocus = frame();
+              cam.zoomTo(was, 700, 'Sine.easeInOut');
+            }, 6800);
+          },
+          // The lens leaves the plank for the clear water and counts it by floors: algae in heaps, water fleas in
+          // hundreds, three little fish and, on top, one heron that looks down. In each step most of the energy is lost.
+          pyramid: function() {
+            var Lp = P.lens || {};
+            var u = W / 1440;
+            var made = [];
+            sound('look', 'chime');
+            if (R2.lens && Lp.to) {
+              var to = point(Lp.to);
+              S.tweens.add({targets: R2.lens, x: to.x, y: to.y, duration: moment.still ? 0 : 700, ease: 'Sine.easeInOut'});
+            }
+            var Py = Lp.pyramid || {};
+            var c = point(Py.at || [1000, 400]);
+            var keys = (Py.keys || []).filter(function(k) {
+              return S.textures.exists(k);
+            });
+            if (keys.length) {
+              keys.forEach(function(key, i) {
+                later(function() {
+                  var im = S.add.image(c.x, c.y, key).setDepth(8).setAlpha(0);
+                  im.setDisplaySize((Py.size || [918, 856])[0] * 0.5 * u, (Py.size || [918, 856])[1] * 0.5 * u);
+                  S.tweens.add({targets: im, alpha: 1, duration: moment.still ? 0 : 350});
+                  made.push(im);
+                  sound('tap');
+                }, 700 + i * 700);
+              });
+            } else {
+              var floors = [['being.eslabon.algas', 7], ['being.eslabon.pulga', 5], ['being.eslabon.alevin', 3],
+                ['being.eslabon.garza', 1]];
+              floors.forEach(function(fl, i) {
+                later(function() {
+                  var size = (54 - i * 4) * u;
+                  var y = c.y + (150 - i * 84) * u;
+                  for (var c2 = 0; c2 < fl[1]; c2++) {
+                    if (!S.textures.exists(fl[0])) {
+                      break;
+                    }
+                    var im = S.add.image(c.x + (c2 - (fl[1] - 1) / 2) * (size + 8 * u), y, fl[0]).setDisplaySize(size, size)
+                      .setDepth(8).setAlpha(0);
+                    S.tweens.add({targets: im, alpha: 1, duration: moment.still ? 0 : 250});
+                    made.push(im);
+                  }
+                  sound('tap');
+                }, 700 + i * 700);
+              });
+            }
+            later(function() {
+              made.forEach(function(im) {
+                S.tweens.add({targets: im, alpha: 0, duration: moment.still ? 0 : 400, onComplete: function() {
+                  im.destroy();
+                }});
+              });
+              if (R2.lens) {
+                var home = point(Lp.at);
+                S.tweens.add({targets: R2.lens, x: home.x, y: home.y, duration: moment.still ? 0 : 600});
+              }
+            }, 6200);
           },
           stake: function() {
             var z = zones[how.stake || 'estaca'];

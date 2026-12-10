@@ -1147,6 +1147,8 @@
         darkList(n);
       } else if (n.type === 'molt') {
         moltList(n);
+      } else if (n.type === 'pond') {
+        pondList(n);
       } else if (n.type === 'shelf') {
         shelfList(n);
       } else if (n.type === 'ending') {
@@ -1647,6 +1649,63 @@
             t('app_molt_ui_embrollo')},
           onplay: function(ev) {
             run.events.push({n: id, molt: ev.molt});
+          },
+          onwon: function() {
+            won = true;
+            moment.close();
+            go(n.next);
+          },
+          onleave: function() {
+            moment.close();
+          }
+        });
+      }).catch(function(e) {
+        window.console.error(e);
+        if (moment) {
+          moment.close();
+        }
+        box.innerHTML = '<p class="scene-text">' + esc(t('app_error')) + '</p>';
+      });
+    }
+    /**
+     * «Eslabón» out of its place (the scene as a list): the game is played all the same, in a moment of its own
+     * (app/pond.js); each day that ends goes as an event of the node, and the first won goes on.
+     *
+     * @param {Object} n
+     */
+    function pondList(n) {
+      var id = run.node;
+      var box = show('<p class="scene-text">' + esc(t('app_pond_ui_abriendo')) + '</p>');
+      var moment = null;
+      var won = false;
+      T.stage.open({
+        title: sc.title || '',
+        onleave: function(close) {
+          close();
+        },
+        onclose: function() {
+          if (!won) {
+            T.pond.close();
+            show('<p class="scene-text">' + esc(t('app_pond_ui_otravez')) + '</p><p><button type="button" class="btn btn-main" ' +
+              'data-pond-again>' + esc(t('app_pond_ui_jugar')) + '</button></p>').querySelector('[data-pond-again]').onclick = function() {
+              pondList(n);
+            };
+          }
+        },
+        scene: {create: function() {
+          return null;
+        }}
+      }).then(function(m) {
+        moment = m;
+        return T.pond.open({
+          moment: m,
+          level: n.level,
+          pond: data.pond,
+          presented: !!n.presented,
+          names: {druida: data.speakers['druida-mayor'] || t('app_pond_ui_druida'), embrollo: data.speakers.embrollo ||
+            t('app_pond_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, pond: ev.pond});
           },
           onwon: function() {
             won = true;
@@ -4808,6 +4867,8 @@
         data.dark = d.dark ? JSON.parse(d.dark) : null;
         // «Cinco mudas»: the same, for the games of the caterpillar.
         data.molt = d.molt ? JSON.parse(d.molt) : null;
+        // «Eslabón»: the same, for the days of the lake's food web.
+        data.pond = d.pond ? JSON.parse(d.pond) : null;
         // «Estantes revueltos»: the same, for the sack of beings.
         data.shelf = d.shelf ? JSON.parse(d.shelf) : null;
         sc = JSON.parse(d.definition);

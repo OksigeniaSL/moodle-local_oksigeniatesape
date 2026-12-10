@@ -37,6 +37,8 @@ namespace local_oksigeniatesape\local;
  *   won (see dark()).
  * - {"n": node, "molt": {v, level, steps, log, seed, seal, notes}} for each game of «Cinco mudas» in a molt node, lost
  *   or won (see molt()).
+ * - {"n": node, "pond": {v, level, steps, log, seed, seal, notes}} for each day of «Eslabón» in a pond node, lost or
+ *   won (see pond()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -140,6 +142,8 @@ final class scene_runner {
     private array $darks = [];
     /** @var array What each molt node of the scene played: level, games (the result of each game), notes. */
     private array $molts = [];
+    /** @var array What each pond node of the scene played: level, games (the result of each day), notes. */
+    private array $ponds = [];
     /** @var array The plays of «Estantes revueltos»: node => level, games (the result of each play), notes. */
     private array $shelves = [];
 
@@ -175,6 +179,12 @@ final class scene_runner {
      *     won (level => the earliest day it hung) and sealed (whether a seed with its seal was given to this student here).
      */
     private ?array $molting = null;
+
+    /**
+     * @var array|null What the days of «Eslabón» need from the server: loss (level => days lost in a row before), won
+     *     (level => 1 or 2, with the star) and sealed (whether a seed with its seal was given to this student here).
+     */
+    private ?array $ponding = null;
 
     /** @var array Events not yet used. */
     private array $events = [];
@@ -291,6 +301,19 @@ final class scene_runner {
      */
     public function molting(array $loss, array $won, callable $sealed): self {
         $this->molting = ['loss' => $loss, 'won' => $won, 'sealed' => $sealed];
+        return $this;
+    }
+
+    /**
+     * What the days of «Eslabón» need from the server, for a scene that has the game.
+     *
+     * @param array $loss Level => days lost in a row on it before this one.
+     * @param array $won Level => how it was won (a level never won nor lost is played the first time).
+     * @param callable $sealed fn(int $seed, string $seal): bool, whether this server gave that seed to this student here.
+     * @return self
+     */
+    public function ponding(array $loss, array $won, callable $sealed): self {
+        $this->ponding = ['loss' => $loss, 'won' => $won, 'sealed' => $sealed];
         return $this;
     }
 
@@ -509,6 +532,9 @@ final class scene_runner {
                 case 'molt':
                     $node = $this->molt($node, $n);
                     break;
+                case 'pond':
+                    $node = $this->pond($node, $n);
+                    break;
                 case 'shelf':
                     $node = $this->shelf($node, $n);
                     break;
@@ -539,6 +565,7 @@ final class scene_runner {
                         'flies' => $this->flies,
                         'darks' => $this->darks,
                         'molts' => $this->molts,
+                        'ponds' => $this->ponds,
                         'shelves' => $this->shelves,
                         'awakens' => $this->awakens,
                     ];
@@ -1532,6 +1559,65 @@ final class scene_runner {
         $this->points += 2;
         $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
         $this->molts[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
+        return (string) $n['next'];
+    }
+
+    /**
+     * «Eslabón»: the student ties again the arrows of the lake's food web that the Embrollo cuts, until the evening, on a
+     * level of the node (charca, carrizal or fondo). Each day the browser sends is played again here from its log
+     * (chainsim), with the seed this server gave for the scene, the days before it in the node (the k-th has its own
+     * seed) and the help after days lost in a row on the level; the browser does not say who won nor whether the star was
+     * kept. A level never won nor lost is played the first time (the practice cut, a gentler day). The node goes on to
+     * `next` once a day is won; the days lost before it are kept too, and so are those played again after it, to win the
+     * star.
+     *
+     * @param string $node
+     * @param array $n level, next, objective.
+     * @return string Next node.
+     */
+    private function pond(string $node, array $n): string {
+        $level = (string) ($n['level'] ?? '');
+        if (!in_array($level, chainsim::NAMES, true) || $this->ponding === null) {
+            $this->fail('no game of links in ' . $node);
+        }
+        $lost = (int) ($this->ponding['loss'][$level] ?? 0);
+        $first = !$lost && !isset($this->ponding['won'][$level]);
+        $games = [];
+        $notes = [];
+        $won = 0;
+        // Until the first day won; after it, the days the student wanted to play again in the same node.
+        while (!$won || ($this->events && ($this->events[0]['n'] ?? null) === $node)) {
+            $event = $this->take($node);
+            $play = $event['pond'] ?? null;
+            $log = is_array($play) ? ($play['log'] ?? null) : null;
+            if (!is_string($log) || strlen($log) > chainsim::LOGMAX || count($games) >= pond::GAMESMAX) {
+                $this->fail('not a day of ' . $node);
+            }
+            if ((int) ($play['v'] ?? 0) !== chainsim::V || ($play['level'] ?? '') !== $level) {
+                $this->fail('a day of another kind in ' . $node);
+            }
+            $seed = (int) ($play['seed'] ?? 0);
+            if (!($this->ponding['sealed'])($seed, (string) ($play['seal'] ?? ''))) {
+                $this->fail('a seed not given in ' . $node);
+            }
+            $steps = empty($play['steps']) ? 0 : 1;
+            $ease = pond::ease($lost);
+            $state = chainsim::replay($level, pond::seed($seed, count($games)), $log, ['ease' => $ease, 'steps' => $steps,
+                'first' => $first && !$games ? 1 : 0]);
+            $games[] = chainsim::result($state) + ['star' => chainsim::star($state), 'ease' => $ease, 'steps' => $steps];
+            if (isset($play['notes']) && is_array($play['notes'])) {
+                $notes = $play['notes'];
+            }
+            if ($state['won'] === 1) {
+                $won = $won ?: count($games);
+                $lost = 0;
+            } else if (!$won) {
+                $lost++;
+            }
+        }
+        $this->points += 2;
+        $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
+        $this->ponds[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
         return (string) $n['next'];
     }
 

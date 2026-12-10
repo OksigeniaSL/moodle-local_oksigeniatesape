@@ -42,7 +42,8 @@ final class climb {
         'secretseahorse', 'secretmold', 'bibnext', 'bosfirst', 'bosbetstart', 'bosbetend', 'bossurprise', 'secretbutterfly',
         'secretflower', 'secretowl', 'secretsnail', 'bossleeper', 'bosnext', 'bospellet', 'jarfirst', 'jarbetstart',
         'jarbetend', 'jarsurprise', 'secretorchid', 'secretmimosa', 'secretburdock', 'secretflytrap', 'jarsleeper', 'jarnext',
-        'jarcucumber'];
+        'jarcucumber', 'lagfirst', 'lagbetstart', 'lagbetend', 'lagsurprise', 'secretriver', 'secretflea', 'secretstrider',
+        'secretstickleback', 'lagsleeper', 'lagnext', 'lagspider', 'lagcall'];
 
     /**
      * The mission of the game, if it brings a climb.

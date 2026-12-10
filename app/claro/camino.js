@@ -19,9 +19,11 @@
  * the attic, which are the rooms of «Estantes revueltos» for whoever gets there. And (10 December 2026) the names on
  * any side of the stone, and the place done folded into one stone, that unfolds when touched; the signs of the cave
  * and the tangle of the Bosque; and the signs of the Jardín: the milkweed with its caterpillar, the wasp, the swapped
- * leaves and the greenhouse of the Jardín folded.
+ * leaves and the greenhouse of the Jardín folded; and the signs of the Lago: the pond with a fish leaping out of it, the
+ * reeds and the bottom of the lake.
  *
- *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada', lado: ''|'izq'|'der'|'arriba'});
+ *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada',
+ *     lado: ''|'abajo'|'izq'|'der'|'arriba'});   // '' and 'abajo', the name under the stone
  *   CL.camino.rama(map, [[x, y], …], {dibuja: true});
  *   CL.camino.lugar(map, {x, y, signo, nombre, lado, pendiente});   a place done, folded into one stone
  *   CL.camino.despliega(map, [elements], [x, y]);  CL.camino.pliega(map, [elements], [x, y]).then(…);
@@ -81,8 +83,7 @@
       '<path d="M15 7.4l3 4.9M12.5 12.3H21M16.8 12.3v8.2" stroke-width="1"/><path d="M8 20.5v-3.6" stroke-width="1.7"/>' +
       '<path d="M8 17.2c-.2-1.6-1.3-2.6-3-2.6.2 1.6 1.3 2.6 3 2.6zM8 17.2c.2-1.6 1.3-2.6 3-2.6-.2 1.6-1.3 2.6-3 2.6z" ' +
       'fill="currentColor" stroke-width="1"/></svg>',
-    // the place still to come, for its folded stone: the pier of the Lake over its water, with its lamppost and the
-    // lantern hanging from its arm
+    // the Lago as a whole place, folded: its pier over the water, with its lamppost and the lantern hanging from its arm
     lago: ABRE + '<path d="M3 17.5c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
       '<path d="M3 21c1.5-1.3 3-1.3 4.5 0s3 1.3 4.5 0 3-1.3 4.5 0 3 1.3 4.5 0"/>' +
       '<path d="M3.5 10.5h13M6 10.5v4.5M10.5 10.5v4.5M15 10.5v4.5"/>' +
@@ -127,7 +128,26 @@
       '<path d="M6 22v-8" stroke-width="1.2"/>' +
       '<path d="M17.6 22c-3-.4-5-2.8-4.6-5.8.4-2.8 2.2-5 4.6-6.4 2.4 1.4 4.2 3.6 4.6 6.4.4 3-1.6 5.4-4.6 5.8z" ' +
       'fill="currentColor" fill-opacity=".3"/><path d="M17.6 22v-8.6" stroke-width="1.2"/>' +
-      '<path d="M5.4 6.6c3.4-4.2 9.4-4.2 12.8 0"/><path d="M5.4 6.6l-.2-3M5.4 6.6l2.8-1M18.2 6.6l.2-3M18.2 6.6l-2.8-1"/></svg>'
+      '<path d="M5.4 6.6c3.4-4.2 9.4-4.2 12.8 0"/><path d="M5.4 6.6l-.2-3M5.4 6.6l2.8-1M18.2 6.6l.2-3M18.2 6.6l-2.8-1"/></svg>',
+    // the pond of «Eslabón»: the pool a little from above, and a fish leaping out of it, level, with its forked tail and
+    // its trail of drops (the lily pad on the water read as an eye)
+    charca: ABRE + '<ellipse cx="11" cy="17.6" rx="9" ry="4.4" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M5 14.8c.4-3 2-5.2 4.6-6.4" stroke-width="1.3" stroke-dasharray="1 1.8"/>' +
+      '<path d="M13.4 8.2c2-1.8 5-1.9 7.4.1-2.2 2-5.4 2.1-7.4-.1z" fill="currentColor" stroke-width="1.4"/>' +
+      '<path d="M13.6 8.2 10.6 6v4.4z" fill="currentColor" stroke-width="1.2"/></svg>',
+    // the reeds: three cattails on the water, their brown heads and two long leaves
+    carrizal: ABRE + '<path d="M3 21.2c1.6-.9 3.2-.9 4.8 0s3.2.9 4.8 0 3.2-.9 4.8 0 2.4.6 3.6.3" stroke-width="1.5"/>' +
+      '<path d="M7 20V12.6M12 20V9.6M17 20v-6.4" stroke-width="1.4"/>' +
+      '<rect x="5.6" y="7.4" width="2.8" height="5.6" rx="1.4" fill="currentColor"/>' +
+      '<rect x="10.6" y="4.4" width="2.8" height="5.6" rx="1.4" fill="currentColor"/>' +
+      '<rect x="15.6" y="8.6" width="2.8" height="5.4" rx="1.4" fill="currentColor"/>' +
+      '<path d="M7 7.4V5.4M12 4.4V2.4M17 8.6V6.8" stroke-width="1.2"/>' +
+      '<path d="M9.4 20c-.2-3.6.8-6.4 2.4-8.6M14.8 20c.6-3 2.2-5 4.6-6.2" stroke-width="1.2"/></svg>',
+    // the bottom of the lake: the water's top, a dotted arrow down, and the mud with an earthworm in it
+    fondo: ABRE + '<path d="M2.5 4.6c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0 3.2-1.2 4.8 0 3.2 1.2 4.8 0" stroke-width="1.6"/>' +
+      '<path d="M12 7.6v6" stroke-width="1.6" stroke-dasharray="1.2 2"/><path d="M9.6 12.2 12 14.6l2.4-2.4" stroke-width="1.6"/>' +
+      '<path d="M2.5 21.5c2.2-3.4 5.4-4.8 9.5-4.8s7.3 1.4 9.5 4.8z" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M7.6 19.6c1-.9 2-.9 3 0s2 .9 3 0 1.6-.7 2.4-.2" stroke-width="1.8"/></svg>'
   };
   var CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" ' +
     'stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="currentColor"/></svg>';

@@ -1,0 +1,114 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The Lago on the path (lake.js), over claro.css, library.css, forest.css and garden.css: the dragonfly over the still
+ * water, the cloud of water fleas, the Embrollo sat on its knot, the heron that pulls it, the creature that calls and
+ * the shapes in the water, the night on the jetty, and what answers for whoever comes. In pixels of the painting
+ * (1440 × 810). Still with less movement. */
+
+.op-claro.la-claro { overflow: hidden; }
+
+/* What flies from one place to another: the dragonfly, the heron. */
+.bi-hoja.la-vuela, .la-ser.la-vuela { transition: left 1.2s ease-in-out, top 1.2s ease-in-out; }
+.bi-hoja.la-vuela.la-lejos, .la-ser.la-vuela.la-lejos { transition: left .9s ease-in, top .9s ease-in, opacity .9s ease-in;
+  opacity: 0; }
+.bi-hoja.la-libelula { z-index: 2; }
+.la-ser.la-garza { z-index: 2; }
+.la-ser.la-tira { animation: la-tira .35s ease-in-out 2; }
+@keyframes la-tira { 50% { translate: -8px 10px; rotate: -8deg; } }
+
+/* The cloud of water fleas, jumping in the water of the shore. */
+.la-pulgas { width: 150px; height: 90px; pointer-events: none; }
+.la-pulgas img, .la-pulgas i { position: absolute; width: 22px; height: 22px; animation: la-salta .9s ease-in-out infinite; }
+.la-pulgas i { border-radius: 50%; background: rgba(230, 240, 255, .7); width: 7px; height: 7px; }
+@keyframes la-salta { 0%, 100% { translate: 0 0; } 40% { translate: 2px -12px; } 60% { translate: -1px -9px; } }
+
+/* The Embrollo, sat on the knot of the walkway: it bounces once. */
+.bi-rueda.la-sentado { animation: la-bota .5s ease-out 1; }
+@keyframes la-bota { 40% { translate: 0 -14px; } 70% { translate: 0 3px; } }
+
+/* The knot of the walkway comes undone. */
+.la-capa { pointer-events: none; transition: opacity .9s ease, translate .9s ease; }
+.la-capa.la-suelta { opacity: 0; translate: 0 18px; }
+.op-claro .la-paso-botones { display: flex; gap: 12px; }
+
+/* The creature that calls: its picture grows a little and raises its head; its call goes over the water. */
+.la-linterna .bi-criatura { z-index: 2; transform-origin: 50% 100%; transition: scale 1.2s ease; cursor: pointer; }
+.la-linterna .bi-criatura.la-crece { scale: 1.08; }
+.la-linterna .bi-criatura.la-llama { animation: la-llama .9s ease-out 1; }
+@keyframes la-llama { 30% { rotate: -8deg; translate: 0 -6px; } 60% { rotate: -4deg; } }
+.la-kapo3d { z-index: 2; pointer-events: none; }
+.la-mano-llama { z-index: 3; }
+
+/* The beings of the lake: the medallions of «Eslabón», round, coming back to their places. */
+.la-ser { z-index: 1; pointer-events: none; border-radius: 50%; }
+.la-ser.la-vuelve { animation: la-vuelve .9s cubic-bezier(.3, .7, .4, 1.2) 1 both;
+  filter: drop-shadow(0 0 10px rgba(255, 236, 170, .55)); }
+@keyframes la-vuelve { 0% { opacity: 0; translate: 0 40px; scale: .7; } 100% { opacity: 1; translate: 0 0; scale: 1; } }
+
+/* The shapes in the water (painted dark, under the surface): they come up (from nothing and 6 px up), the one touched
+   comes back and sinks, or rises a little more and sinks again. Where a shape is not in the packs, the being's picture,
+   darkened and half under the water. */
+.la-silueta { padding: 0; border: 0; background: none; z-index: 2; cursor: pointer; animation: la-sube .4s ease-out 1 both; }
+.la-silueta img { display: block; width: 100%; height: 100%; }
+.la-silueta.la-silueta-ser img { border-radius: 50%; filter: brightness(0) opacity(.55);
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 85%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 85%); }
+.la-silueta:focus-visible { outline: 3px solid #ffe27a; outline-offset: 4px; border-radius: 40%; }
+.la-silueta.la-asoma { animation: la-asoma .8s ease-in-out 1; }
+.la-silueta.la-hunde { transition: opacity .4s ease, translate .4s ease; opacity: 0; translate: 0 10px; }
+@keyframes la-sube { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+@keyframes la-asoma { 40% { translate: 0 -14px; } 100% { translate: 0 0; } }
+/* The algae that shine, once back: their shape, lit green and warm. */
+.la-brillan { filter: brightness(2.4) sepia(.5) hue-rotate(50deg) saturate(2.2) drop-shadow(0 0 10px rgba(170, 255, 170, .7));
+  animation: la-brillan 2.4s ease-in-out infinite alternate; }
+@keyframes la-brillan { to { filter: brightness(2.8) sepia(.5) hue-rotate(50deg) saturate(2.4)
+  drop-shadow(0 0 16px rgba(190, 255, 190, .85)); } }
+.la-pulgas.la-vuelven { z-index: 2; }
+
+/* The night on the jetty, over the dusk, under the lantern's light. */
+.la-noche { pointer-events: none; opacity: 0; transition: opacity 2s ease; }
+.la-noche.la-cae { opacity: 1; }
+
+/* Pieces of the place, in front of the painting. */
+.la-pieza { z-index: 1; pointer-events: none; }
+.la-cartel { z-index: 1; pointer-events: none; transition: transform .3s ease-in; }
+.la-cartel.la-gira { transform: scaleX(0); }
+.la-pulga { z-index: 1; opacity: .85; }
+.bi-hoja.la-patina { transition: left .9s cubic-bezier(.2, .8, .4, 1), top .9s cubic-bezier(.2, .8, .4, 1); }
+
+/* The algae lit and the water fleas that jump, once called back. */
+.la-capa-sube { pointer-events: none; opacity: 0; transition: opacity .6s ease; }
+.la-capa-sube.la-arriba { opacity: 1; }
+.bi-hoja.la-brinca { animation: la-salta .9s ease-in-out infinite; }
+
+/* At night, what answers: the boat that rocks on its mooring, the buoy that goes up and down, the lamp that flickers,
+   the frog under the ice that shines, the down of the bulrush, the spider that dives, the gnat that falls on the water,
+   the fish that come and go, the flea's heart. */
+.la-barca.la-mece { animation: la-mece 2.2s ease-in-out 1; }
+@keyframes la-mece { 25% { rotate: -2.5deg; } 55% { rotate: 1.8deg; } 80% { rotate: -.8deg; } }
+.la-boya.la-sube-baja { animation: la-boya 1.8s ease-in-out 2; }
+@keyframes la-boya { 50% { translate: 0 6px; rotate: 4deg; } }
+.la-farol { pointer-events: none; opacity: 0; mix-blend-mode: screen; }
+.la-hielo { transition: filter .9s ease; }
+.la-hielo.la-brilla { filter: brightness(1.45) drop-shadow(0 0 10px rgba(200, 235, 255, .8)); }
+.la-pelusa { transition-property: left, top, opacity; transition-timing-function: ease-out; z-index: 3; }
+.bi-hoja.la-bucea { transition: left 1.2s ease-in-out, top 1.2s ease-in-out; z-index: 2; }
+.la-cae-agua { animation: la-cae-agua .5s ease-in 1 both; z-index: 2; }
+@keyframes la-cae-agua { from { translate: 0 -40px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+.bi-hoja.la-nada { transition: left 1s ease-in-out, top 1s ease-in-out; z-index: 2; }
+.la-nido { z-index: 1; }
+.bi-hoja.la-corazon { z-index: 5; }
+.la-cerca img { object-fit: contain; }
+
+[data-movimiento="menos"] .la-pulgas img, [data-movimiento="menos"] .la-pulgas i,
+[data-movimiento="menos"] .bi-rueda.la-sentado, [data-movimiento="menos"] .la-ser.la-tira,
+[data-movimiento="menos"] .la-linterna .bi-criatura.la-llama, [data-movimiento="menos"] .la-silueta,
+[data-movimiento="menos"] .la-silueta.la-asoma, [data-movimiento="menos"] .la-ser.la-vuelve,
+[data-movimiento="menos"] .la-brillan, [data-movimiento="menos"] .bi-hoja.la-brinca,
+[data-movimiento="menos"] .la-barca.la-mece, [data-movimiento="menos"] .la-boya.la-sube-baja { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .la-pulgas img, .la-pulgas i, .bi-rueda.la-sentado, .la-ser.la-tira, .la-linterna .bi-criatura.la-llama, .la-silueta,
+  .la-silueta.la-asoma, .la-ser.la-vuelve, .la-brillan, .bi-hoja.la-brinca, .la-barca.la-mece,
+  .la-boya.la-sube-baja { animation: none !important; }
+  .bi-hoja.la-vuela, .la-ser.la-vuela, .la-capa, .la-noche, .la-cartel, .bi-hoja.la-patina,
+  .la-linterna .bi-criatura { transition: none !important; }
+}

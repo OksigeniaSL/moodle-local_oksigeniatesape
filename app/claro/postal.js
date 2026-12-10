@@ -22,7 +22,7 @@
  *
  *   CL.postal.datos                                    the facts
  *   CL.postal.elegir(place, won, ruta, onChoose)       the choice: big cards with their drawing
- *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca'|'prado'|'bosque'|'jardin')
+ *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca'|'prado'|'bosque'|'jardin'|'lago')
  *
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -93,7 +93,24 @@
     atrapamoscas: {titulo: 'La planta que cuenta', dato: 'la atrapamoscas cuenta: un toque no la cierra; dos, sí',
       dibujos: []},
     pepinillo: {titulo: 'Semillas disparadas', dato: 'hay una planta que dispara sus semillas', dibujos: []},
-    semillas: {titulo: 'Cien años dormidas', dato: 'hay semillas que esperan más de cien años para brotar', dibujos: []}
+    semillas: {titulo: 'Cien años dormidas', dato: 'hay semillas que esperan más de cien años para brotar', dibujos: []},
+    // The Lago's (lago-sesion.md, 2.9): the pond of «Eslabón», the second bet, the reed bed, the bottom, the duel, the
+    // four secrets, the surprise and the sleeper.
+    garza: {titulo: 'Mil kilos de algas', dibujos: ['pececillo-garza-algas'],
+      dato: 'para un kilo de garza hacen falta unos mil kilos de algas'},
+    pulgas: {titulo: 'Si faltan las pulgas', dibujos: ['pulga'], dato: 'si faltan las pulgas de agua, lo nota todo el lago'},
+    carrizal: {titulo: 'El agua que se aclaró', dibujos: ['pececillo'],
+      dato: 'en unos lagos del norte de Estados Unidos, al meter peces grandes, el agua se aclaró'},
+    lombrices: {titulo: 'Las que mueven la tierra', dibujos: [],
+      dato: 'las lombrices de una hectárea mueven unas 25 toneladas de tierra al año'},
+    algas: {titulo: 'Comida hecha de luz', dibujos: ['pececillo-garza-algas'], dato: 'las algas fabrican su comida con la luz'},
+    rio: {titulo: 'El río que volvió', dibujos: [],
+      dato: 'un río que se dio por muerto en 1957 tiene hoy más de 115 clases de peces'},
+    corazon: {titulo: 'Un corazón que se ve', dibujos: ['pulga'], dato: 'a la pulga de agua se le ve latir el corazón'},
+    zapatero: {titulo: 'Ondas en el agua', dibujos: [], dato: 'el zapatero encuentra su comida por las ondas del agua'},
+    espinoso: {titulo: 'El padre que cuida', dibujos: [], dato: 'en el pez espinoso, el padre hace el nido y cuida los huevos'},
+    arana: {titulo: 'Una casa de aire', dibujos: [], dato: 'hay una araña que vive bajo el agua, en una burbuja de aire'},
+    rana: {titulo: 'Helada y viva', dibujos: [], dato: 'hay ranas que pasan el invierno heladas y en primavera se despiertan'}
   };
   // Each place: its words, its experiment's two drawings, and its photo (where the valley is cut, its lantern's light,
   // and what the creature does: sniff the acorn or look closer at a beetle).
@@ -124,7 +141,13 @@
     jardin: {dato: 'peso', centro: 1169, luz: 'luz-4', rastrea: true, experimento: ['crisalida'],
       textos: {titulo: '¡Hoy he ayudado a una oruga a hacerse mariposa en el Jardín del valle!',
         texto: 'El Embrollo decía que eran bichos distintos, y era la misma.',
-        experimento: 'abran una flor grande, como un lirio o una del patio, y busquen el polvillo del polen y, en el centro, el sitio donde crecerán las semillas. ¿Cuántas partes encuentran?'}}
+        experimento: 'abran una flor grande, como un lirio o una del patio, y busquen el polvillo del polen y, en el centro, el sitio donde crecerán las semillas. ¿Cuántas partes encuentran?'}},
+    // The Lago (lago-sesion.md, 2.9): the valley with its fifth lantern lit at the end of the jetty, the hero and the
+    // creature, as the Jardín's.
+    lago: {dato: 'garza', centro: 900, luz: 'luz-5', rastrea: true, experimento: ['pececillo-garza-algas'],
+      textos: {titulo: '¡Hoy he vuelto a atar el Lago del valle!',
+        texto: 'El Embrollo decía que quitar un bicho no importa, y lo notaban todos.',
+        experimento: 'miren un rato una maceta, un charco o un rincón del patio y apunten quién se come a quién. Dibujen las flechas hacia quien come. ¿Qué pasaría si faltara uno?'}}
   };
   var PAINTS = {gold: 'hue-rotate(17deg) saturate(1.6) brightness(1.18)', night: 'hue-rotate(190deg) saturate(.9) brightness(.75)',
     snow: 'grayscale(.92) brightness(1.25)', ember: 'hue-rotate(-22deg) saturate(1.6) brightness(1.05)',

@@ -327,6 +327,9 @@
             if (T.molt && T.molt.close) {
               T.molt.close();
             }
+            if (T.pond && T.pond.close) {
+              T.pond.close();
+            }
             window.removeEventListener('resize', resize);
             loseGame(made.game);
             layer.remove();

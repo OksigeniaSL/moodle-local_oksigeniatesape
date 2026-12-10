@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 9,
+ "version": 10,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -46,6 +46,9 @@
   },
   "hierba": {
    "valley": "El lampazo"
+  },
+  "arana": {
+   "valley": "La araña"
   }
  },
  "chapters": [
@@ -64,6 +67,10 @@
   {
    "code": "jardin",
    "name": "El Jardín"
+  },
+  {
+   "code": "lago",
+   "name": "El Lago"
   }
  ],
  "items": {
@@ -3380,6 +3387,831 @@
     "at": [
      840,
      465
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "¡Esa no se abre hoy! La estoy enredando."
+      ]
+     ]
+    }
+   }
+  },
+  "lake": {
+   "chapter": "lago",
+   "opens": "lit:jardin",
+   "enter": "Entrar en el Lago",
+   "door": [
+    840,
+    465
+   ],
+   "steps": {
+    "P1-charca": [
+     840,
+     465
+    ],
+    "P1-duelo": [
+     985,
+     450
+    ],
+    "P1-carrizal": [
+     630,
+     405
+    ],
+    "P1-fondo": [
+     500,
+     330
+    ]
+   },
+   "names": {
+    "P1-charca": "La charca",
+    "P1-duelo": "La linterna",
+    "P1-carrizal": "El carrizal",
+    "P1-fondo": "El fondo"
+   },
+   "sides": {
+    "P1-charca": "abajo",
+    "P1-duelo": "der",
+    "P1-carrizal": "abajo",
+    "P1-fondo": "arriba"
+   },
+   "signs": {
+    "P1-charca": "charca",
+    "P1-duelo": "linterna",
+    "P1-carrizal": "carrizal",
+    "P1-fondo": "fondo"
+   },
+   "branch": [
+    [
+     840,
+     465
+    ],
+    [
+     630,
+     405
+    ],
+    [
+     500,
+     330
+    ]
+   ],
+   "fold": {
+    "at": [
+     840,
+     465
+    ],
+    "name": "El Lago",
+    "sign": "lago",
+    "side": "der"
+   },
+   "centre": 740,
+   "painting": "scene.lago-embarcadero",
+   "night": "scene.lago-embarcadero.noche",
+   "outside": "scene.lago-orilla",
+   "dragonfly": {
+    "sheet": "spr.jardin.libelula",
+    "flying": "spr.lago.libelula.vuela",
+    "route": [
+     [
+      1100,
+      300,
+      0.0
+     ],
+     [
+      520,
+      430,
+      1.0
+     ],
+     [
+      600,
+      400,
+      1.8
+     ],
+     [
+      700,
+      440,
+      2.6
+     ],
+     [
+      660,
+      500,
+      3.4
+     ],
+     [
+      560,
+      450,
+      4.2
+     ]
+    ],
+    "reed": [
+     639,
+     528
+    ],
+    "by": 5
+   },
+   "druid": [
+    420,
+    790
+   ],
+   "hero": [
+    120,
+    790
+   ],
+   "creature": [
+    270,
+    790
+   ],
+   "hook": {
+    "fleas": [
+     290,
+     557
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "Si falta uno, ¿quién lo nota?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "¿Tú qué apuestas?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca un dibujo."
+    ]
+   },
+   "quiet": {
+    "climb": [
+     [
+      858,
+      445
+     ],
+     [
+      905,
+      500
+     ],
+     [
+      955,
+      545
+     ],
+     [
+      985,
+      550
+     ]
+    ],
+    "seat": [
+     985,
+     550
+    ]
+   },
+   "passage": {
+    "after": "P1-charca",
+    "scene": "P1-duelo",
+    "knot": [
+     1003,
+     579
+    ],
+    "layer": "layer.lago-orilla.nudo",
+    "sheet": "spr.lago.garza",
+    "from": [
+     700,
+     150
+    ],
+    "pull": [
+     1102,
+     475
+    ],
+    "say": [
+     [
+      "embrollo",
+      "¡Mi nudo! ¡Con lo que me costó!"
+     ],
+     [
+      "druida-mayor",
+      "¡Paso libre! Al final, la linterna."
+     ]
+    ]
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "¡Ya llama! Y vienen por orden."
+     ]
+    ],
+    "verb": "call",
+    "creature": [
+     260,
+     770
+    ],
+    "order": [
+     "algas",
+     "pulga",
+     "alevin",
+     "garza"
+    ],
+    "shapes": [
+     [
+      790,
+      600
+     ],
+     [
+      985,
+      625
+     ],
+     [
+      1180,
+      565
+     ]
+    ],
+    "wrong": [
+     "druida-mayor",
+     "Aún no hay qué comer."
+    ],
+    "again": [
+     "druida-mayor",
+     "Primero, quien da de comer."
+    ],
+    "beings": {
+     "algas": {
+      "shape": "thing.lago.silueta.algas",
+      "size": [
+       284,
+       122
+      ],
+      "anchor": [
+       139,
+       60
+      ],
+      "at": [
+       458,
+       472
+      ],
+      "layer": "layer.lago-embarcadero.algas.luz"
+     },
+     "pulga": {
+      "shape": "thing.lago.silueta.pulgas",
+      "size": [
+       202,
+       151
+      ],
+      "anchor": [
+       100.5,
+       75.5
+      ],
+      "at": [
+       [
+        600,
+        750
+       ],
+       [
+        650,
+        765
+       ],
+       [
+        700,
+        745
+       ]
+      ],
+      "sheet": "spr.lago.pulga"
+     },
+     "alevin": {
+      "shape": "thing.lago.silueta.pececillo",
+      "size": [
+       251,
+       132
+      ],
+      "anchor": [
+       124.5,
+       65
+      ],
+      "at": [
+       [
+        890,
+        602
+       ],
+       [
+        1085,
+        588
+       ]
+      ],
+      "sheet": "spr.lago.pececillo"
+     },
+     "garza": {
+      "shape": "thing.lago.silueta.garza",
+      "size": [
+       204,
+       185
+      ],
+      "anchor": [
+       102.5,
+       93
+      ],
+      "at": [
+       276,
+       493
+      ],
+      "sheet": "spr.lago.garza"
+     }
+    },
+    "clear": "layer.lago-embarcadero.charco.claro",
+    "counter": "Tu camino: 5 de 6"
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "¿Y ahora?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "¡Yo aposté por el pez! ¡Lo notan todos!"
+    ]
+   },
+   "postcard": {
+    "title": "¿Qué les cuentas en casa?",
+    "facts": {
+     "garza": {
+      "when": "P1-charca"
+     },
+     "pulgas": {
+      "when": "lagbetend"
+     },
+     "carrizal": {
+      "when": "P1-carrizal"
+     },
+     "lombrices": {
+      "when": "P1-fondo"
+     },
+     "algas": {
+      "when": "P1-duelo"
+     },
+     "rio": {
+      "when": "secretriver"
+     },
+     "corazon": {
+      "when": "secretflea"
+     },
+     "zapatero": {
+      "when": "secretstrider"
+     },
+     "espinoso": {
+      "when": "secretstickleback"
+     },
+     "arana": {
+      "when": "lagspider"
+     },
+     "rana": {
+      "when": "lagsleeper"
+     }
+    }
+   },
+   "answers": [
+    {
+     "id": "agua",
+     "at": [
+      800,
+      640
+     ],
+     "r": 60,
+     "sound": "agua"
+    },
+    {
+     "id": "rana",
+     "at": [
+      880,
+      561
+     ],
+     "r": 45,
+     "sheet": "spr.lago.rana",
+     "idle": "quieta",
+     "touch": "croa",
+     "sound": "croar"
+    },
+    {
+     "id": "barca",
+     "at": [
+      944,
+      478
+     ],
+     "r": 70,
+     "piece": {
+      "key": "thing.lago.barca",
+      "size": [
+       575,
+       252
+      ],
+      "pivot": [
+       74,
+       62
+      ]
+     },
+     "pivot": [
+      837,
+      443
+     ],
+     "sound": "agua"
+    },
+    {
+     "id": "luciernagas",
+     "at": [
+      100,
+      390
+     ],
+     "r": 80,
+     "sheet": "fx.lago.luciernaga",
+     "points": [
+      [
+       42,
+       335
+      ],
+      [
+       96,
+       300
+      ],
+      [
+       150,
+       362
+      ],
+      [
+       70,
+       418
+      ],
+      [
+       128,
+       446
+      ],
+      [
+       186,
+       398
+      ],
+      [
+       24,
+       470
+      ]
+     ],
+     "pattern": [
+      [
+       0.0,
+       0
+      ],
+      [
+       0.45,
+       2
+      ],
+      [
+       0.9,
+       4
+      ],
+      [
+       1.5,
+       1
+      ],
+      [
+       1.95,
+       5
+      ],
+      [
+       2.5,
+       3
+      ],
+      [
+       2.95,
+       6
+      ],
+      [
+       3.6,
+       0
+      ],
+      [
+       4.05,
+       2
+      ]
+     ]
+    },
+    {
+     "id": "boya",
+     "at": [
+      1178,
+      450
+     ],
+     "r": 40,
+     "piece": {
+      "key": "thing.lago.boya",
+      "size": [
+       53,
+       146
+      ],
+      "pivot": [
+       26,
+       88
+      ]
+     },
+     "pivot": [
+      1178,
+      470
+     ],
+     "say": [
+      "druida-mayor",
+      "Se mueve, pero no vive."
+     ]
+    },
+    {
+     "id": "pez",
+     "at": [
+      1110,
+      548
+     ],
+     "r": 55,
+     "jump": "spr.lago.pez",
+     "gnat": "spr.lago.mosquito",
+     "arc": [
+      [
+       1080,
+       548
+      ],
+      [
+       1110,
+       505
+      ],
+      [
+       1140,
+       548
+      ]
+     ],
+     "gnatAt": [
+      1126,
+      498
+     ]
+    },
+    {
+     "id": "farol",
+     "at": [
+      376,
+      350
+     ],
+     "r": 45,
+     "sound": "farol",
+     "layer": "layer.lago-embarcadero.farol",
+     "flicker": [
+      [
+       0.0,
+       0.22,
+       1
+      ],
+      [
+       0.22,
+       0.28,
+       0
+      ],
+      [
+       0.28,
+       0.47,
+       1
+      ],
+      [
+       0.47,
+       0.5,
+       0
+      ],
+      [
+       0.5,
+       0.56,
+       1
+      ],
+      [
+       0.56,
+       0.65,
+       0
+      ],
+      [
+       0.65,
+       0.95,
+       1
+      ],
+      [
+       0.95,
+       0.99,
+       0
+      ],
+      [
+       0.99,
+       1.36,
+       1
+      ]
+     ]
+    },
+    {
+     "id": "espadana",
+     "at": [
+      1330,
+      500
+     ],
+     "r": 50,
+     "sheet": "spr.lago.espadana",
+     "foot": [
+      1330,
+      549
+     ],
+     "idle": "entera",
+     "touch": "abierta",
+     "after": "abierta",
+     "down": "thing.lago.pelusa",
+     "sound": "pelusa"
+    }
+   ],
+   "sleeper": {
+    "at": [
+     140,
+     586
+    ],
+    "r": 60,
+    "piece": {
+     "key": "thing.lago.dormilon",
+     "eye": "thing.lago.dormilon.ojo",
+     "at": [
+      50,
+      543
+     ],
+     "size": [
+      430,
+      170
+     ]
+    },
+    "say": [
+     [
+      "embrollo",
+      "¡Esa rana está helada! ¡Muerta del todo!"
+     ],
+     [
+      "druida-mayor",
+      "Dormía helada. En primavera se despierta."
+     ]
+    ]
+   },
+   "surprise": {
+    "at": [
+     1238,
+     735
+    ],
+    "r": 55,
+    "bell": {
+     "sheet": "spr.lago.campana",
+     "at": [
+      1238,
+      758
+     ]
+    },
+    "sheet": "spr.lago.arana",
+    "surface": [
+     1238,
+     690
+    ],
+    "say": [
+     "arana",
+     "Vivo bajo el agua, en mi burbuja."
+    ]
+   },
+   "secrets": {
+    "river": {
+     "at": [
+      372,
+      424
+     ],
+     "r": 45,
+     "art": {
+      "key": "thing.lago.cartel.frente",
+      "back": "thing.lago.cartel.detras",
+      "size": [
+       148,
+       106
+      ],
+      "close": "thing.lago.cartel.detras.cerca"
+     },
+     "say": [
+      "druida-mayor",
+      "Lo limpiaron, y volvieron los peces."
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "Ese cartel cuenta una historia."
+     ]
+    },
+    "flea": {
+     "at": [
+      603,
+      720
+     ],
+     "r": 50,
+     "sheet": "spr.lago.pulga",
+     "close": {
+      "key": "thing.lago.pulga.cerca",
+      "size": [
+       560,
+       352
+      ],
+      "heart": "spr.lago.pulga.corazon",
+      "at": [
+       200.7,
+       156.9
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "¡Se le ve latir el corazón!"
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "Esa pulga se ve por dentro."
+     ]
+    },
+    "strider": {
+     "at": [
+      1100,
+      548
+     ],
+     "r": 55,
+     "sheet": "spr.lago.zapatero",
+     "gnat": {
+      "key": "thing.lago.mosquito.agua",
+      "at": [
+       1185,
+       556
+      ],
+      "size": [
+       50,
+       30
+      ],
+      "anchor": [
+       20.5,
+       16.9
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "Nota las ondas, como el murciélago el eco."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "Algo patina sobre el agua."
+     ]
+    },
+    "stickleback": {
+     "at": [
+      1068,
+      740
+     ],
+     "r": 60,
+     "sheet": "spr.lago.espinoso",
+     "fish": [
+      1068,
+      726
+     ],
+     "other": {
+      "sheet": "spr.lago.espinoso.otro",
+      "from": [
+       985,
+       706
+      ]
+     },
+     "nest": {
+      "key": "thing.lago.espinoso.nido",
+      "at": [
+       1100,
+       762
+      ],
+      "size": [
+       271,
+       116
+      ],
+      "anchor": [
+       153.5,
+       115
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "Es el padre: hace el nido y cuida."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "Ese pez guarda algo."
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     1320,
+     368
     ],
     "touch": {
      "say": [

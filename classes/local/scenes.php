@@ -557,6 +557,13 @@ final class scenes {
             $runner->molting($moltmemory['loss'], $moltmemory['won'], fn(int $seed, string $seal): bool =>
                 molt::sealed((int) $userid, $moltscene, $seed, $seal));
         }
+        if (pond::in($scene->data)) {
+            // The game «Eslabón»: the seeds this server gave, and what the character remembers of it.
+            $pondmemory = pond::memory($char, (int) $scene->missionid);
+            $pondscene = (int) $scene->id;
+            $runner->ponding($pondmemory['loss'], $pondmemory['won'], fn(int $seed, string $seal): bool =>
+                pond::sealed((int) $userid, $pondscene, $seed, $seal));
+        }
         if (shelf::in($scene->data)) {
             // The game «Estantes revueltos»: the seeds this server gave, and the plays of the big room lost in a row.
             $shelfmemory = shelf::memory($char, (int) $scene->missionid);
@@ -732,6 +739,17 @@ final class scenes {
                         $player['member'],
                         (int) $scene->missionid,
                         $result['molts'],
+                        $now
+                    );
+                    $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
+                }
+                if (!empty($result['ponds'])) {
+                    $again = pond::keep(
+                        $courseid,
+                        $player['char'],
+                        $player['member'],
+                        (int) $scene->missionid,
+                        $result['ponds'],
                         $now
                     );
                     $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;

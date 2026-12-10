@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.267.0 (2026-12-10)
+
+- Mission `claro` (version 10): the Lago, the fifth lantern (the web), opens once the Jardín's lantern is lit.
+  - The arrival on the shore at dusk, with the Jardín's dragonfly over the still water; the first bet in the notebook
+    over a cloud of water fleas (if the fleas are missing, who notices: only the little fish, the fish and the heron,
+    or everyone down to the algae); the Embrollo climbs the walkway and sits on its knot of wool.
+  - The pond of «Eslabón», the node `pond`: the Embrollo cuts the arrows of the lake's food web and the student ties
+    them again until the evening; each day played again on the server, with recorded days that the browser and the
+    server play the same. The reed bed and the bottom stay for whoever wants more.
+  - The heron that pulls the knot of the walkway; the duel of the three lies at the end of the jetty (the algae make
+    their food with light and give off bubbles under the creature's light, the green pool clears when the water fleas
+    jump in, and the lens counts the water by floors).
+  - The lantern, where the creature calls (art pack `modelos-3d`, version 31: the clip «llama») and the beings of the
+    lake come back in the order of the chain: three shapes in the water at each call, and whoever has nothing to eat
+    yet sinks again.
+  - The night on the jetty: eight things that answer, the frog asleep under the ice, the diving bell spider and four
+    secrets (the old sign of the jetty, the water flea's heart, the pond skaters and the stickleback father), each
+    with the hint of a role; the second bet, the postcard of the Lago and the close towards the Tower.
+  - Art pack `mission-lago` (version 1); the Lago's stones and signs on the path, folded once the child is further on.
+- The seed of «Eslabón» that the server gives with the scene is read by the client (the day was refused without it).
+
 ## 0.266.1 (2026-12-10)
 
 - The path says nothing over a moment of a place: «Sigue por el sendero» waits until no scene, arrival, passage or

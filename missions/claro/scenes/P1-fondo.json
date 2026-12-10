@@ -1,0 +1,92 @@
+{
+ "id": "P1-fondo",
+ "mission": "claro",
+ "chapter": "lago",
+ "step": 0,
+ "quest": true,
+ "title": "El fondo",
+ "objectives": [
+  "SV-07"
+ ],
+ "minutes": 4,
+ "start": "lago",
+ "nodes": {
+  "lago": {
+   "type": "pond",
+   "level": "fondo",
+   "objective": "SV-07",
+   "goal": "Que la comida vuelva a las plantas",
+   "sight": "El fondo del lago, con el cieno y los restos que caen",
+   "next": "fin"
+  },
+  "fin": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "lago.fondo"
+    }
+   ],
+   "sight": "Los restos van al cieno y del cieno a las plantas; llega la tarde"
+  }
+ },
+ "code": "P1-fondo",
+ "adventure": {
+  "place": "eslabon.fondo",
+  "title": "El fondo",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   200,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "lago": {
+    "play": "lake",
+    "goal": "Que la comida vuelva a las plantas"
+   },
+   "fin": {
+    "told": true
+   }
+  }
+ }
+}
