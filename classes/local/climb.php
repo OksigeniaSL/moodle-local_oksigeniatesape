@@ -140,10 +140,12 @@ final class climb {
             'hero' => $char ? ['role' => $char->role, 'nameform' => $char->nameform, 'skin' => (string) ($look['skin'] ?? '')] : null,
             'gems' => $char ? (int) $char->gems : 0,
             // The name: given, waiting for a teacher, the names offered (a creature that was born) and whether the
-            // course lets the student give their own.
+            // course lets the student give their own. Its look, as the scenes draw it: its branch (coat) and its colour
+            // (the turn of its hue, unless a paint is worn).
             'creature' => ['name' => (string) ($traits['name'] ?? ''), 'pending' => (string) ($traits['pending'] ?? ''),
                 'names' => $char && (int) $char->creaturestage > 0 ? names::creature_options($char) : [],
-                'own' => (int) (regions::get($courseid)->nicknames ?? 0) === 2, 'paint' => (string) ($worn['paint'] ?? '')],
+                'own' => (int) (regions::get($courseid)->nicknames ?? 0) === 2, 'paint' => (string) ($worn['paint'] ?? ''),
+                'hue' => (int) ($traits['hue'] ?? 0), 'coat' => (string) ($traits['coat'] ?? '')],
             'paints' => $paints,
             // What was noted already (the client does not send it again).
             'marks' => array_values(array_map(fn($code) => strstr($code, '=', true), array_keys($found['mark'] ?? []))),

@@ -363,7 +363,8 @@
         box.appendChild(hero);
       }
       var c = L.creature || [880, 790];
-      pet = K.inBox(box, ['creature.2.fur', 'creature.2'], [c[0] - 50, c[1] - 100, 100, 100], 'bi-criatura bi-entra');
+      pet = K.inBox(box, K.pet().keys, [c[0] - 50, c[1] - 100, 100, 100], 'bi-criatura bi-entra');
+      pet.style.filter = K.pet().filter;
       T.fx.sound('steps');
       return K.wait(900);
     }).then(function() {
@@ -560,7 +561,8 @@
       return K.inBox(box, s.art, r, 'bi-ser');
     });
     var c = says.creature || [900, 770];
-    var pet = K.inBox(box, ['creature.2.fur', 'creature.2'], [c[0] - 70, c[1] - 140, 140, 140], 'bi-criatura');
+    var pet = K.inBox(box, K.pet().keys, [c[0] - 70, c[1] - 140, 140, 140], 'bi-criatura');
+    pet.style.filter = K.pet().filter;
     void light.offsetWidth;
     light.classList.add('cl-encendida');
     T.fx.sound('lantern');
@@ -571,7 +573,7 @@
       return K.gems();
     }).then(function() {
       // The light comes down to the creature: it grows a little and its eyes open like two lenses.
-      var eyes = T.artUrl(['creature.2.fur.lupa']);
+      var eyes = T.artUrl(K.pet('lupa').keys.slice(0, 1));
       if (eyes) {
         pet.src = eyes;
       }
@@ -878,13 +880,13 @@
       var lit = ((K.state.climb.valley || {}).lit || [])[1];
       window.CL.postal.pinta(canvas, {lugar: 'biblioteca', dato: id, nombre: cfg.firstname || '',
         heroe: hero.nameform === 'm' ? 'chico' : 'chica',
-        pintura: String((K.state.creature || {}).paint || '').replace(/^paint-/, ''), apaisada: !upright,
+        pintura: String((K.state.creature || {}).paint || '').replace(/^paint-/, ''), color: K.pet().filter, apaisada: !upright,
         capas: lit ? {'luz-2': {caja: lit}} : null, textos: w.card, src: function(name) {
           if (/^dibujo\./.test(name)) {
             return K.pencil(name.slice(7));
           }
           return {valle: T.artUrl(['scene.valle']), 'luz-2': T.artUrl(['scene.valle.luz-2']),
-            'criatura-mira': T.artUrl(['creature.2.fur.lupa']), criatura: T.artUrl(['creature.2.fur.sniff', 'creature.2.fur']),
+            'criatura-mira': K.pet('lupa').url, criatura: K.pet('sniff').url,
             escarabajo: T.artUrl(['being.escarabajo', 'shelf.being.escarabajo']), heroe: K.heroPicture()}[name] || '';
         }}).then(function() {
         main.querySelector('.pl-guardar').href = canvas.toDataURL('image/png');

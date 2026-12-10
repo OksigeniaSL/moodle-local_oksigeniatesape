@@ -72,7 +72,13 @@
     biblioteca: {dato: 'murcielago', centro: 750, luz: 'luz-2', mira: true, experimento: ['maceta-levantada', 'patas-contadas'],
       textos: {titulo: '¡Hoy he ordenado la Biblioteca del valle!',
         texto: 'El Embrollo lo tenía todo revuelto por cómo se mueve cada animal.',
-        experimento: 'levanten una maceta o una piedra y cuenten las patas del primer animalito que salga. ¿Seis, ocho o muchas más? Luego, déjenlo donde estaba.'}}
+        experimento: 'levanten una maceta o una piedra y cuenten las patas del primer animalito que salga. ¿Seis, ocho o muchas más? Luego, déjenlo donde estaba.'}},
+    // The Claro's second day (claro-2.md, 2.6): the meadow of «Sin parar», the hummingbird drinking at a honeysuckle
+    // flower over the creature, and the creature's name on the photo.
+    prado: {dato: 'colibri', prado: true, experimento: ['colibri'],
+      textos: {titulo: '¡Mi criatura ya huele el néctar!',
+        texto: 'Hoy he llevado a un colibrí de flor en flor, de día y de noche.',
+        experimento: 'pongan la mano en el pecho y cuenten sus latidos durante un minuto. ¿Cuántos les salen? El de un colibrí da 1.200.'}}
   };
   var PAINTS = {gold: 'hue-rotate(17deg) saturate(1.6) brightness(1.18)', night: 'hue-rotate(190deg) saturate(.9) brightness(.75)',
     snow: 'grayscale(.92) brightness(1.25)', ember: 'hue-rotate(-22deg) saturate(1.6) brightness(1.05)',
@@ -255,9 +261,10 @@
           return r.json();
         }),
         criaturaSrc,
-        lugar.mira ? cargar(src('escarabajo', R.seres + 'being.escarabajo.webp')) : cargar(src('bellota', R.figuras + 'being.bellota.webp')),
+        lugar.mira ? cargar(src('escarabajo', R.seres + 'being.escarabajo.webp')) : lugar.prado ? Promise.resolve(null) :
+          cargar(src('bellota', R.figuras + 'being.bellota.webp')),
         cargar(src('heroe', R.figuras + 'postal/heroe-' + (op.heroe === 'chico' ? 'chico' : 'chica') + '.webp')),
-        lugar.mira ? Promise.resolve(null) : cargar(src('estela', R.figuras + 'estela.svg')),
+        lugar.mira || lugar.prado ? Promise.resolve(null) : cargar(src('estela', R.figuras + 'estela.svg')),
         Promise.all(d.dibujos.map(function (f) {
           return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
         })),
@@ -265,8 +272,13 @@
         Promise.all((op.probar || lugar.experimento).map(function (f) {
           return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
         })),
-        document.fonts.load('700 40px "Cherry Swash"'), document.fonts.load('500 30px "Lexend"'), document.fonts.load('700 30px "Lexend"')
+        document.fonts.load('700 40px "Cherry Swash"'), document.fonts.load('500 30px "Lexend"'), document.fonts.load('700 30px "Lexend"'),
+        // the meadow's photo: its four layers, the hummingbird and the flower
+        lugar.prado ? Promise.all(['prado.lejos', 'prado.medio', 'prado.cerca', 'prado.delante', 'colibri', 'flor'].map(function (n) {
+          return cargar(src(n, (R.prado || '') + n + '.webp'));
+        })) : Promise.resolve(null)
       ]).then(function (r) {
+        var prado = r[12];
         var fondo = r[0], luz = r[1], capas = r[2], criatura = r[3], bellota = r[4], heroe = r[5], estela = r[6];
         var dibDato = r[7].filter(Boolean), probar = r[8].filter(Boolean);
         // the picture: the valley with the place's lantern lit, the hero, and the creature sniffing the acorn it came
@@ -277,10 +289,24 @@
         ctx.clip();
         var sh = Math.min(1080, 1060 * ph / pw), sw = sh * pw / ph;
         var sx = Math.max(0, Math.min(1920 - sw, lugar.centro - sw / 2)), sy = 1080 - sh;
-        if (fondo) {
+        if (prado) {
+          // the meadow as the game draws it (1440 × 810: the sky and its hills, then the strips repeated side to side)
+          var m = document.createElement('canvas');
+          m.width = 1440;
+          m.height = 810;
+          var mc = m.getContext('2d');
+          [[prado[0], 0, 1520, 810], [prado[1], 355, 2194.5, 456], [prado[2], 407.5, 1737, 325.5],
+            [prado[3], 589, 525.5, 221]].forEach(function (c) {
+            for (var x = 0; c[0] && x < 1440; x += c[2]) {
+              mc.drawImage(c[0], x, c[1], c[2], c[3]);
+            }
+          });
+          var mw = Math.min(1440, 810 * pw / ph), mh = mw * ph / pw;
+          ctx.drawImage(m, (1440 - mw) / 2, 810 - mh, mw, mh, px, py, pw, ph);
+        } else if (fondo) {
           ctx.drawImage(fondo, sx, sy, sw, sh, px, py, pw, ph);
         }
-        if (luz && capas && capas[lugar.luz]) {
+        if (!prado && luz && capas && capas[lugar.luz]) {
           var k = capas[lugar.luz].caja;
           ctx.drawImage(luz, px + (k[0] - sx) * pw / sw, py + (k[1] - sy) * ph / sh, (k[2] - k[0]) * pw / sw, (k[3] - k[1]) * ph / sh);
         }
@@ -295,12 +321,44 @@
         }
         var ks = ph * .72, kx = px + pw * .25, ky = py + ph - ks * .98;
         if (criatura) {
-          ctx.filter = PAINTS[op.pintura] || 'none';
+          // the child's creature: its colour as the game gives it (op.color, a filter), or its paint
+          ctx.filter = op.color || PAINTS[op.pintura] || 'none';
           ctx.drawImage(criatura, kx, ky, ks, ks);
           ctx.filter = 'none';
         }
         if (lugar.mira) {
           lupa(bellota, kx + ks * 1.08, ky + ks * .74, ks);
+        }
+        if (prado) {
+          // the honeysuckle hanging from the top, its flowers just in front of the creature's nose, and the hummingbird
+          // drinking at them from the other side (both drawings turned: the flowers look left, the bird right)
+          var flip = function (img, x, y, w, h) {
+            ctx.save();
+            ctx.translate(x + w, y);
+            ctx.scale(-1, 1);
+            ctx.drawImage(img, 0, 0, w, h);
+            ctx.restore();
+          };
+          var nose = [kx + ks * .86, ky + ks * .45];
+          var vh = (nose[1] - py) / .88, vw = vh * 460 / 1156, mouth = nose[0] + ks * .15;
+          if (prado[5]) {
+            flip(prado[5], mouth - vw * .96, py, vw, vh);
+          }
+          if (prado[4]) {
+            var bw = ks * .38, bh = bw * prado[4].height / prado[4].width;
+            flip(prado[4], mouth + ks * .01, nose[1] - bh * .35, bw, bh);
+          }
+          if (op.criatura) {
+            ctx.font = '700 ' + Math.round(ks * .13) + 'px "Cherry Swash", Georgia, serif';
+            var tw = ctx.measureText(op.criatura).width, tx = kx + ks * .5, ty = ky + ks * .04;
+            ctx.fillStyle = 'rgba(243, 234, 212, .92)';
+            redondo(tx - tw / 2 - 16, ty - ks * .11, tw + 32, ks * .16, ks * .08);
+            ctx.fill();
+            ctx.fillStyle = '#16304a';
+            ctx.textAlign = 'center';
+            ctx.fillText(op.criatura, tx, ty);
+            ctx.textAlign = 'left';
+          }
         }
         // the trail of the smell, warm, from the acorn to the nose (the creature's nose at .86, .45 of its box)
         var nx = kx + ks * .86, ny = ky + ks * .45, ew = ks * .49, eh = ew / 2;

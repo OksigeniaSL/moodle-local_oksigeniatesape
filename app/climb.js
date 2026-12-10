@@ -1681,7 +1681,8 @@
     };
     // The creature, at the foot of the post: what the mist of the oak rains on.
     var pet = {x: 985, y: 772, k: 0.73};
-    var still2 = inBox(box, ['creature.2.fur.sniff', 'creature.2.fur'], [pet.x - 55, pet.y - 110, 110, 110], 'cl-kapo');
+    var still2 = inBox(box, petLook('sniff').keys, [pet.x - 55, pet.y - 110, 110, 110], 'cl-kapo');
+    still2.style.filter = petLook().filter;
     var taps = 0;
     var last = 0;
     var zone = document.createElement('button');
@@ -1795,6 +1796,7 @@
         sheet.className = 'cl-pieza cl-kapo-hoja';
         sheet.style.left = (pet.x - 160 * pet.k) + 'px';
         sheet.style.top = (pet.y - 232 * pet.k) + 'px';
+        sheet.style.filter = petLook().filter;
         box.appendChild(sheet);
         still2.style.visibility = 'hidden';
         setTimeout(function() {
@@ -1912,6 +1914,113 @@
    * The postcard of the Claro: «What do you tell at home?», a big card for each fact won, then the postcard drawn with
    * the fact chosen, the experiment of the two lentils and the child's name; saved as a picture.
    */
+  /**
+   * The hummingbird leads the creature to the door of the next place (claro-2.md, 2.6), once the meadow is won: it
+   * flies from the stone of the meadow along the road, the creature trotting behind, and hovers at the door, which
+   * lights; then the druid says it. Without movement, both are at the door at once.
+   *
+   * @return {Promise}
+   */
+  function guide() {
+    var g = (state.climb.valley || {}).guide || {};
+    var map = app.querySelector('.pl-mapa');
+    var road = g.road || [];
+    if (!map || road.length < 2) {
+      return chain(g.say);
+    }
+    stopPath();
+    clearTimeout(pointing);
+    // The length along the road at each point, to go at an even speed.
+    var lengths = [0];
+    road.slice(1).forEach(function(p, i) {
+      lengths.push(lengths[i] + Math.hypot(p[0] - road[i][0], p[1] - road[i][1]));
+    });
+    var total = lengths[lengths.length - 1];
+    var along = function(d) {
+      d = Math.max(0, Math.min(total, d));
+      var k = 1;
+      while (k < road.length - 1 && lengths[k] < d) {
+        k++;
+      }
+      var f = (d - lengths[k - 1]) / ((lengths[k] - lengths[k - 1]) || 1);
+      return [road[k - 1][0] + (road[k][0] - road[k - 1][0]) * f, road[k - 1][1] + (road[k][1] - road[k - 1][1]) * f];
+    };
+    var pet = document.createElement('img');
+    pet.className = 'pl-marca pl-guia-criatura';
+    pet.alt = '';
+    var look = petLook();
+    pet.src = look.url;
+    pet.style.filter = (look.filter === 'none' ? '' : look.filter + ' ') + 'drop-shadow(0 4px 4px rgba(0, 0, 0, .4))';
+    var bird = document.createElement('i');
+    bird.className = 'pl-marca pl-guia-colibri';
+    bird.style.backgroundImage = 'url("' + (T.artUrl(['spr.colibri']) || '') + '")';
+    map.appendChild(at(pet, road[0]));
+    map.appendChild(at(bird, road[0]));
+    var door = map.querySelector('.pl-siguiente');
+    var end = g.door || road[road.length - 1];
+    // Its wings: the frames of its flight, from the sheet of the game (8 × 3 frames, looking left).
+    var frames = [0, 1, 2, 1];
+    var frame = 0;
+    var flap = setInterval(function() {
+      var f = frames[frame++ % frames.length];
+      bird.style.backgroundPosition = (f % 8) / 7 * 100 + '% ' + Math.floor(f / 8) / 2 * 100 + '%';
+    }, 62);
+    var wings = null;
+    if (!still && !(T.fx.muted && T.fx.muted()) && T.artUrl(['sound.sp.aleteo.suave'])) {
+      wings = new Audio(T.artUrl(['sound.sp.aleteo.suave']));
+      wings.loop = true;
+      wings.volume = 0.45;
+      wings.play().catch(function() {
+        return null;
+      });
+    }
+    var done = function() {
+      clearInterval(flap);
+      if (wings) {
+        wings.pause();
+      }
+      pet.classList.remove('trota');
+      pet.classList.add('salta');
+      if (door) {
+        door.classList.add('pl-llama');
+      }
+      T.fx.sound('chime');
+      return wait(still ? 300 : 900).then(function() {
+        return chain(g.say);
+      });
+    };
+    if (still) {
+      at(bird, end);
+      at(pet, road[road.length - 1]);
+      return done();
+    }
+    pet.classList.add('trota');
+    var speed = g.speed || 75;
+    var behind = g.behind || 70;
+    var started = performance.now();
+    return new Promise(function(resolve) {
+      var step = function(now) {
+        var d = (now - started) / 1000 * speed;
+        var b = along(d);
+        // Past the end of the road, the hummingbird rises to the door; the creature stops at the end of the road.
+        if (d > total) {
+          var up = Math.min(1, (d - total) / 60);
+          b = [b[0] + (end[0] - b[0]) * up, b[1] + (end[1] - b[1]) * up];
+        }
+        var ahead = along(d + 4);
+        bird.style.transform = 'translate(-50%, -50%)' + (ahead[0] >= b[0] - 0.01 ? ' scaleX(-1)' : '');
+        at(bird, [b[0], b[1] - 26 + Math.sin(now / 160) * 5]);
+        at(pet, along(d - behind));
+        if (d < total + 60 + behind) {
+          requestAnimationFrame(step);
+        } else {
+          resolve();
+        }
+      };
+      requestAnimationFrame(step);
+    }).then(done);
+  }
+
   function postcardClaro(second) {
     var words = claroWords(second);
     window.CL.postal.textos(words.facts);
@@ -1941,7 +2050,9 @@
       made.hidden = false;
       var upright = window.innerHeight > window.innerWidth;
       var box = ((state.climb.valley || {}).lit || [])[0];
-      window.CL.postal.pinta(canvas, {dato: id, nombre: cfg.firstname || '', heroe: hero.nameform === 'm' ? 'chico' : 'chica',
+      // The second day's photo is of the meadow, with the hummingbird and the creature by its name.
+      window.CL.postal.pinta(canvas, {lugar: second ? 'prado' : 'claro', dato: id, nombre: cfg.firstname || '',
+        heroe: hero.nameform === 'm' ? 'chico' : 'chica', criatura: (state.creature || {}).name || '', color: petLook().filter,
         pintura: String((state.creature || {}).paint || '').replace(/^paint-/, ''), apaisada: !upright,
         capas: box ? {'luz-1': {caja: box}} : null, textos: words.card, probar: second ? ['colibri'] : null,
         src: function(name) {
@@ -1949,8 +2060,12 @@
             return pencil(name.slice(7));
           }
           return {valle: T.artUrl(['scene.valle']), luz: T.artUrl(['scene.valle.luz-1']),
-            criatura: T.artUrl(['creature.2.fur.sniff', 'creature.2.fur']), bellota: T.artUrl(['being.bellota']),
-            heroe: heroPicture(), estela: cfg.wwwroot + '/local/oksigeniatesape/app/scent.svg'}[name] || '';
+            criatura: petLook('sniff').url, bellota: T.artUrl(['being.bellota']),
+            heroe: heroPicture(), estela: cfg.wwwroot + '/local/oksigeniatesape/app/scent.svg',
+            'prado.lejos': T.artUrl(['layer.prado.lejos']), 'prado.medio': T.artUrl(['layer.prado.medio.1x', 'layer.prado.medio']),
+            'prado.cerca': T.artUrl(['layer.prado.cerca.1x', 'layer.prado.cerca']),
+            'prado.delante': T.artUrl(['layer.prado.delante.1x', 'layer.prado.delante']),
+            colibri: T.artUrl(['ui.fly.colibri-entero']), flor: T.artUrl(['thing.flor.alta.abierta'])}[name] || '';
         }}).then(function() {
         main.querySelector('.pl-guardar').href = canvas.toDataURL('image/png');
         canvas.setAttribute('aria-label', t('app_climb_postcard_of', (window.CL.postal.datos[id] || {}).dato || ''));
@@ -2515,8 +2630,10 @@
     }).then(function(w) {
       comfort(w);
       T.playScene({sceneid: s.id, world: world, bare: true, onclose: function() {
-        playing = false;
+        // Until the path comes back as it is now, its stones wait: the stone of the scene just played is still the one
+        // of now, and a quick touch would play it again.
         call('get_climb').then(function() {
+          playing = false;
           // The crest won, in the Claro: the lookout, with its secret, before the path.
           var crest = /cumbre/.test(s.code) && claro() && state.scenes.some(function(x) {
             return x.code === s.code && x.done;
@@ -2536,10 +2653,16 @@
             lookout();
           } else if (claro() && session(s) > 1 && secondDone() && (state.marks || []).indexOf('surprise2') < 0 &&
               state.climb.postcard2) {
-            // The second day ends as the first: with the postcard of what was found today.
-            postcardClaro(true);
+            // The second day ends as the first, with the postcard of what was found today; before it, the hummingbird
+            // leads the creature to the door of the Library.
+            guide().then(function() {
+              postcardClaro(true);
+            });
           }
-        }, failed);
+        }, function(e) {
+          playing = false;
+          failed(e);
+        });
       }});
     }).catch(function(e) {
       playing = false;
@@ -2662,6 +2785,23 @@
     'paint-coral': {pot: '#f07b86', filter: 'hue-rotate(-38deg) saturate(1.2) brightness(1.15)'}
   };
 
+  /**
+   * The child's creature as the scenes draw it: its picture by its branch (its coat; the fur one while it has none), in
+   * the pose asked if the packs bring it, and its colour as a filter of the page: its paint if it wears one, else the
+   * turn of its hue.
+   *
+   * @param {string} [pose] sniff, lupa…
+   * @return {Object} keys (of its picture, in order), url and filter.
+   */
+  function petLook(pose) {
+    var c = state.creature || {};
+    var coat = c.coat && c.coat !== 'none' ? c.coat : 'fur';
+    var keys = (pose ? ['creature.2.' + coat + '.' + pose] : []).concat(['creature.2.' + coat],
+      pose ? ['creature.2.fur.' + pose] : [], ['creature.2.fur', 'creature.2']);
+    var paint = (POTS[c.paint] || {}).filter;
+    return {keys: keys, url: T.artUrl(keys) || '', filter: paint || (c.hue ? 'hue-rotate(' + c.hue + 'deg)' : 'none')};
+  }
+
   /** @var {Array} The skins of the camp, by the tone of the pictures of the heroes (t1, t2, t3). */
   var TONES = [['t1', 0], ['t2', 2], ['t3', 4]];
 
@@ -2758,7 +2898,7 @@
     main.innerHTML = '<section class="pl-heroe" aria-label="' + esc(t('app_climb_hero')) + '">' + heroHtml() + '</section>' +
       '<section class="pl-criatura" aria-label="' + esc(t('app_climb_creature')) + '">' +
       '<button type="button" class="pl-criatura-boton" aria-label="' + esc(t('app_climb_name_it')) + '"><img src="' +
-      esc(T.artUrl(['creature.2.fur', 'creature.2']) || '') + '" alt=""></button><span class="pl-nombre"></span></section>' +
+      esc(petLook().url) + '" alt=""></button><span class="pl-nombre"></span></section>' +
       '<section class="pl-pinturas" aria-label="' + esc(t('app_climb_paints')) + '"><div class="pl-estante">' +
       Object.keys(POTS).map(function(code) {
         return '<button type="button" class="pl-bote" data-code="' + code + '" aria-pressed="false" aria-label="' +
@@ -2796,7 +2936,7 @@
       var name = main.querySelector('.pl-nombre');
       name.textContent = state.creature.name || (says.name || {}).default || '';
       name.classList.toggle('puesto', !!state.creature.name);
-      var paint = (POTS[trying || state.creature.paint] || {}).filter || 'none';
+      var paint = (POTS[trying || state.creature.paint] || {}).filter || petLook().filter;
       if (creature.style.getPropertyValue('--paint') !== paint) {
         creature.style.setProperty('--paint', paint);
         // A shake, as if the paint went on: the creature answers.
@@ -3113,7 +3253,7 @@
       };
       var box = ((state.climb.valley || {}).lit || [])[0];
       Promise.all([picture(T.artUrl(['scene.valle'])), picture(T.artUrl(['scene.valle.luz-1'])),
-        picture(T.artUrl(['creature.2.fur.sniff', 'creature.2.fur'])), picture(T.artUrl([surprises[id].art])),
+        picture(petLook('sniff').url), picture(T.artUrl([surprises[id].art])),
         picture(heroPicture()), picture(cfg.wwwroot + '/local/oksigeniatesape/app/' + (alive ? 'scent.svg' : 'scent-cold.svg')),
         document.fonts ? document.fonts.ready : null]).then(function(r) {
         var valleyPic = r[0];
@@ -3160,7 +3300,7 @@
         var ky = L.py + L.ph - 450;
         var ks = 430;
         if (creature) {
-          ctx.filter = (POTS[state.creature.paint] || {}).filter || 'none';
+          ctx.filter = petLook().filter;
           ctx.drawImage(creature, kx, ky, ks, ks);
           ctx.filter = 'none';
         }
@@ -3328,7 +3468,7 @@
       gems: function() {
         return gems(lib());
       },
-      failed: failed, heroPicture: heroPicture, lit: lit, entered: enteredAt
+      failed: failed, heroPicture: heroPicture, lit: lit, entered: enteredAt, pet: petLook
     };
   }
 
@@ -3339,12 +3479,14 @@
     path();
   }, camp: function() {
     campsite();
-  }, postcard: function() {
+  }, postcard: function(second) {
     if (claro()) {
-      postcardClaro();
+      postcardClaro(second);
     } else {
       postcard();
     }
+  }, guide: function() {
+    return guide();
   }};
 
   /**

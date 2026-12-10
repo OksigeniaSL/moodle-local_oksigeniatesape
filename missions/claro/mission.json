@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 3,
+ "version": 4,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -101,8 +101,8 @@
     735
    ],
    "camp": [
-    1330,
-    900
+    318,
+    872
    ],
    "names": {
     "L1-nido": "El Nido",
@@ -158,6 +158,56 @@
      985
     ]
    ],
+   "guide": {
+    "road": [
+     [
+      820,
+      888
+     ],
+     [
+      862,
+      881
+     ],
+     [
+      884,
+      875
+     ],
+     [
+      905,
+      865
+     ],
+     [
+      921,
+      849
+     ],
+     [
+      940,
+      837
+     ],
+     [
+      972,
+      834
+     ],
+     [
+      1004,
+      832
+     ],
+     [
+      1030,
+      829
+     ]
+    ],
+    "door": [
+     1040,
+     786
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "¡Ahí está! La Biblioteca."
+     ]
+    ]
+   },
    "say": [
     [
      "druida-mayor",

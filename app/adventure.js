@@ -2696,9 +2696,20 @@
           }
           bubbles.push(g);
         };
-        // 2.1: it comes back like an arrow and drinks at the open flower.
+        // 2.1: it comes back like an arrow and drinks at the open flower. The creature knows it if it found its secret
+        // the first day (a mark of the path): a jump of joy; if not, it looks at it with its head tilted.
         fly(flower.x, flower.y, 1300, 'llega', function() {
           clip('liba');
+          if (S.pet) {
+            var climbed = T.climb && T.climb.state ? T.climb.state() || {} : {};
+            var knew = (climbed.marks || []).indexOf(intro.secret || 'secretbird') >= 0;
+            if (!T.cast.act(S.pet, knew ? 'celebrate' : 'think') && knew) {
+              T.cast.act(S.pet, 'happy');
+            }
+            if (knew) {
+              sound('chime', 'tap');
+            }
+          }
           line(intro.back, function() {
             // 2.3: the creature smells the two flowers of the post, when it is touched.
             if (!S.pet) {
@@ -3030,6 +3041,10 @@
               });
             }
             say(sec.say[0], sec.say[1], function() {
+              // The scene may have closed while it was said.
+              if (!moment) {
+                return;
+              }
               S.time.delayedCall(moment.still ? 0 : 1800, function() {
                 S.tweens.add({targets: bits, alpha: 0, duration: 260, onComplete: function() {
                   bits.forEach(function(b) {

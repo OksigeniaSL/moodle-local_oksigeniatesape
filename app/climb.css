@@ -203,6 +203,20 @@ body.climb { overflow: hidden; }
 /* the next place, once the way there is open: its light, lit */
 .pl-siguiente.abierta { width: 10%; background: radial-gradient(circle, rgba(255, 236, 170, .95) 0%, rgba(255, 210, 110, .5) 38%,
   rgba(255, 200, 87, 0) 70%); animation-duration: 1.8s; }
+/* the door lights when the hummingbird gets there with the creature */
+.pl-siguiente.pl-llama { animation: pl-puerta 1s ease-in-out 3; }
+@keyframes pl-puerta { 50% { transform: translate(-50%, -50%) scale(1.45); opacity: 1; } }
+
+/* The meadow won: the hummingbird leads the creature to the Library (claro-2.md, 2.6). The bird, a frame of the sheet of
+   the game (8 × 3 frames); the creature trots behind it, and jumps at the door. */
+.pl-guia-colibri { z-index: 4; width: 4.2%; aspect-ratio: 320 / 224; background: no-repeat 0 0 / 800% 300%;
+  pointer-events: none; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .35)); }
+.pl-guia-criatura { z-index: 3; width: 4.4%; aspect-ratio: 1; object-fit: contain; pointer-events: none;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .4)); }
+.pl-guia-criatura.trota { animation: pl-trota .32s ease-in-out infinite; }
+.pl-guia-criatura.salta { animation: pl-salta .5s ease-out 2; }
+@keyframes pl-trota { 50% { transform: translate(-50%, -62%) rotate(-4deg); } }
+@keyframes pl-salta { 40% { transform: translate(-50%, -90%) scale(1.08); } }
 
 /* The way in (22 November 2026; guion §1, second 0): the valley at dusk, the tower lit up there, and one button.
    Nothing can sound before the first touch, so nothing else is on the screen to be read. */

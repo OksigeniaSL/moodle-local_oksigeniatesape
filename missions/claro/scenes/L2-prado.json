@@ -52,10 +52,7 @@
   },
   "camino": {
    "type": "story",
-   "say": [
-    "druida-mayor",
-    "¡Ahí está! La Biblioteca."
-   ],
+   "quiet": true,
    "text": "¡Ahí está! La Biblioteca.",
    "speaker": "druida-mayor",
    "sight": "El colibrí sale de la rama y la criatura lo sigue por el camino hasta la piedra de la Biblioteca",
@@ -185,11 +182,6 @@
       "¡Volar no cansa! La fuerza sale de la nada."
      ]
     }
-   },
-   "camino": {
-    "say": [
-     "¡Ahí está! La Biblioteca."
-    ]
    },
    "biblioteca": {
     "told": true

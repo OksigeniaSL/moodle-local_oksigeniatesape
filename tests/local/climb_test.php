@@ -92,6 +92,10 @@ final class climb_test extends \advanced_testcase {
         $offered = $state['creature']['names'];
         $this->assertGreaterThanOrEqual(2, count($offered));
         $this->assertFalse($state['creature']['own']);
+        // Its look as the scenes draw it, for the pictures of the path (the postcards, the camp): its hue and its coat.
+        $traits = json_decode((string) $DB->get_field(self::T . 'char', 'creature', ['userid' => $user->id]), true) ?: [];
+        $this->assertSame((int) ($traits['hue'] ?? 0), $state['creature']['hue']);
+        $this->assertSame((string) ($traits['coat'] ?? ''), $state['creature']['coat']);
         $this->assertSame($offered[1], climb::name($course->id, $user->id, 1)['creature']['name']);
         try {
             climb::name($course->id, $user->id, -1, 'Kapi');

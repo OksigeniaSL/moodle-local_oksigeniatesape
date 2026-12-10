@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.263.1 (2026-12-10)
+
+- Mission `claro` (version 4), the second day of the Claro:
+  - the meadow won, the hummingbird leads the creature on the path, from the stone of the meadow along the road to the
+    Library's door, which lights; there the druid says it (`climb.valley.guide`); a part told can be quiet in its place
+    (`quiet`), its line said elsewhere;
+  - the postcard of the day has its own photo: the meadow of «Sin parar», the hummingbird drinking at a honeysuckle
+    flower over the creature, and the creature's name;
+  - the camp is by the clearing, in sight at any width;
+  - when the hummingbird comes back, the creature jumps for joy if it found its secret the first day, or looks at it
+    with its head tilted.
+- On the path, the child's creature is drawn as the scenes draw it, with its branch and its colour (the turn of its hue,
+  or its paint): in the postcards of the Claro and of the Library, at the camp, on the bank of the first lantern and in
+  the Library; the state of the path gives its hue and its coat.
+- The stones of now glow again without growing: an animation of the same name made them grow and never stand still.
+- After a scene, the stones of the path wait until it comes back as it is now: a quick touch on the stone of the scene
+  just played played it again.
+- A secret's line that ends after its scene has closed does nothing (it stopped the Library's session with an error).
+
 ## 0.263.0 (2026-12-10)
 
 - Mission `claro` (version 3): the Library, the second lantern (the kinship), opens once the meadow is won.
