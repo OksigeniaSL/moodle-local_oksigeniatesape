@@ -95,7 +95,16 @@
     // the tangle: the Embrollo's ball of wool, and its thread loose on the ground in a loop
     marana: ABRE + '<circle cx="12" cy="9" r="6.2" fill="currentColor" fill-opacity=".3"/>' +
       '<path d="M6.4 6.4c4 .2 8 3 10 7.2M8.8 3.6c3.4 1 6.8 3.6 9 7M6 11.6c1-3.8 3.6-7 6.8-8.6"/>' +
-      '<path d="M7.6 13.4c-2.4 1.6-4.6 3.8-3.6 5.6 1 1.8 4 1 4.2-1 .2-1.8-2.2-2.2-2.8-.2-.6 2.4 2.4 3.4 6 3l10-.9"/></svg>'
+      '<path d="M7.6 13.4c-2.4 1.6-4.6 3.8-3.6 5.6 1 1.8 4 1 4.2-1 .2-1.8-2.2-2.2-2.8-.2-.6 2.4 2.4 3.4 6 3l10-.9"/></svg>',
+    // the wasps of the Garden: a wasp seen from the side, its striped body, its waist and its two wings up
+    avispas: ABRE + '<path d="M9.5 13.5c1.6-1.4 4.6-1.6 7-.4 2.3 1.2 3.4 3.4 2.6 4.6-.8 1.2-3.4.9-5.6-.4-2.2-1.2-4.3-2.6-4-3.8z" ' +
+      'fill="currentColor" fill-opacity=".3"/><path d="M13.2 12.6l-.8 4.6M16 13l-.9 4.4"/>' +
+      '<circle cx="7.4" cy="12.6" r="2.2"/><path d="M5.6 11 4.4 9.4"/>' +
+      '<path d="M10.6 12.2c-.6-3 .4-6.2 2.4-7.2 1.4 1.2.6 4.6-2.4 7.2zM11.6 12.6c1.4-2.6 4.4-4 6.4-3.2-.2 1.8-3.4 3.4-6.4 3.2z"/></svg>',
+    // the swapped leaves of the Garden: the milkweed's long leaf, and another leaf of another shape, crossed
+    hojas: ABRE + '<path d="M4 20c.4-6.4 3.4-12 8.6-15.4.8 6.6-2.4 12.6-8.6 15.4z" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M4 20 10.6 9"/><path d="M14.6 21c-1.6-2.6-1.4-5.8.8-7.6 2.2 1.4 4.2.2 5.6 1.6-.4 3.2-3 5.8-6.4 6z"/>' +
+      '<path d="M15 12.2l5.6 5.6M20.6 12.2 15 17.8"/></svg>'
   };
   var CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" ' +
     'stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="currentColor"/></svg>';

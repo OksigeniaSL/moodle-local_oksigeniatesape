@@ -1,0 +1,259 @@
+/* «Cinco mudas» (app/molt/game.js): the frame of the game and its interface, every rule under .tesape-molt, the
+   layer of the game over the moment of its place. The scene is 1440 × 810 and the game scales it whole (--k); the
+   pictures the styles name are variables (--molt-*) the game fills with the addresses of the art packs.
+   @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+   @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later */
+.tesape-molt { position: absolute; inset: 0; z-index: 5; overflow: hidden; touch-action: none; user-select: none;
+  -webkit-user-select: none; font-family: var(--f-text); color: #f3ead4; }
+.stage-layer.molt-on .stage-ui { display: none; }
+.stage-layer.molt-on .stage-world { position: absolute; }
+.stage-layer.molt-on .stage-world canvas.model-layer { visibility: hidden; }
+.tesape-molt [hidden] { display: none !important; }
+.tesape-molt .ao-escena, .tesape-molt .ao-escena button { color: #f3ead4; }
+.tesape-molt .ao-escena .btn-main { color: #2b1a00; }
+.tesape-molt #marco { position: absolute; inset: 0; display: grid; place-items: center; }
+.tesape-molt .ao-escena { position: absolute; width: 1440px; height: 810px; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) scale(var(--k, 1)); transform-origin: 50% 50%; }
+.tesape-molt .ao-escena { pointer-events: none; }
+.tesape-molt .ao-escena button, .tesape-molt .ao-tarjeta, .tesape-molt #panel-ajustes, .tesape-molt #final { pointer-events: auto; }
+.tesape-molt .ao-escena kbd { display: none; }
+.tesape-molt.teclado .ao-escena kbd { display: inline-block; font: 600 14px var(--f-text); opacity: .7; margin-left: 6px; }
+
+.tesape-molt .jg-esquina { position: absolute; top: 24px; font-size: 18px; background: rgba(8, 18, 28, .78); color: inherit; }
+.tesape-molt #volver { left: 24px; }
+.tesape-molt #ajustes { right: 24px; }
+/* Over the cards too: on the card, «Volver» leaves the game. */
+.tesape-molt .jg-esquina, .tesape-molt #panel-ajustes { z-index: 4; }
+.tesape-molt .jg-esquina svg { width: 26px; height: 26px; flex: none; }
+.tesape-molt #panel-ajustes { position: absolute; right: 24px; top: 86px; display: flex; flex-direction: column; gap: 10px;
+  background: rgba(8, 18, 28, .94); padding: 16px; border-radius: 18px; }
+.tesape-molt .jg-interruptor { justify-content: space-between; min-width: 260px; background: rgba(255, 255, 255, .06); color: inherit; }
+.tesape-molt .jg-interruptor i { width: 44px; height: 24px; border-radius: 12px; background: rgba(255, 255, 255, .2); position: relative; }
+.tesape-molt .jg-interruptor i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: left .15s; }
+.tesape-molt .jg-interruptor[aria-pressed="true"] i { background: #3f9e4a; }
+.tesape-molt .jg-interruptor[aria-pressed="true"] i::after { left: 23px; }
+
+/* The bubble, with the face and the name of who speaks: the Embrollo's lies never look like a rule of the game. */
+.tesape-molt #bocadillo { position: absolute; left: 50%; top: 104px; transform: translateX(-50%); width: max-content; display: flex; gap: 14px;
+  align-items: center; background: rgba(8, 18, 28, .95); border: 3px solid rgba(63, 158, 74, .9); border-radius: 44px;
+  padding: 10px 28px 10px 10px; box-shadow: 0 12px 28px rgba(0, 0, 0, .5); }
+.tesape-molt #bocadillo.embrollo { border-color: #8a72e8; background: rgba(38, 24, 70, .96); }
+.tesape-molt #bocadillo i { width: 68px; height: 68px; border-radius: 50%; flex: none; border: 3px solid #3f9e4a;
+  background: #f1e3c5 center / cover no-repeat var(--molt-portrait-druida, none); }
+.tesape-molt #bocadillo.embrollo i { border-color: #8a72e8; background: #e8defc center / cover no-repeat var(--molt-cara-embrollo, none); }
+.tesape-molt #bocadillo .quien { display: block; font: 700 18px var(--f-text); color: #9fd8a4; letter-spacing: .02em; }
+.tesape-molt #bocadillo.embrollo .quien { color: #c9b8ff; }
+.tesape-molt #bocadillo p { margin: 0; font: 600 28px/1.25 var(--f-text); }
+.tesape-molt #bocadillo.abajo { top: auto; bottom: 150px; }
+
+/* The drawn hand: its fingertip is the point it shows; pressing, it goes down a little and a ring opens. */
+.tesape-molt #mano { position: absolute; width: 0; height: 0; pointer-events: none; z-index: 9; }
+.tesape-molt #mano img { position: absolute; left: -37px; top: -11px; width: 96px; height: 96px; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .5)); }
+.tesape-molt #mano i { position: absolute; left: -34px; top: -34px; width: 68px; height: 68px; border-radius: 50%;
+  border: 4px solid rgba(255, 247, 224, .9); opacity: 0; }
+.tesape-molt #mano span { position: absolute; left: 50%; top: 96px; transform: translateX(-30%); white-space: nowrap;
+  font: 700 30px var(--f-title); color: #fff7e0; text-shadow: 0 3px 0 #3a2a10, 0 0 12px rgba(0, 0, 0, .7); }
+.tesape-molt #mano span:empty { display: none; }
+.tesape-molt #mano.aprieta img { animation: ao-dedo 1.4s ease-in-out infinite; }
+.tesape-molt #mano.aprieta i { animation: ao-aro 1.4s ease-out infinite; }
+.tesape-molt #mano.arrastra img { animation: ao-arrastra 2s ease-in-out infinite; }
+@keyframes ao-dedo { 0%, 100% { transform: translateY(-14px); } 15%, 45% { transform: translateY(0); } }
+@keyframes ao-aro { 0%, 14% { opacity: 0; transform: scale(.4); } 20% { opacity: 1; transform: scale(.6); } 55% { opacity: 0; transform: scale(1.6); } 100% { opacity: 0; } }
+@keyframes ao-arrastra { 0% { transform: translate(-90px, 0); } 50% { transform: translate(90px, -30px); } 100% { transform: translate(-90px, 0); } }
+
+.tesape-molt #gira { display: none; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .tesape-molt #gira { display: grid; place-items: center; position: fixed; inset: 0; background: #04080e; pointer-events: auto; z-index: 9; }
+}
+
+/* ---------- The HUD: the night's catch on the left, the night in the middle ---------- */
+.tesape-molt .ao-hud { position: absolute; inset: 0; }
+.tesape-molt .ao-cena { position: absolute; left: 150px; top: 26px; display: flex; align-items: center; gap: 4px; padding: 8px 14px;
+  border-radius: 26px; background: rgba(8, 18, 28, .72); }
+.tesape-molt .ao-cena svg { width: 38px; height: 30px; color: rgba(255, 255, 255, .18); transition: color .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.tesape-molt .ao-cena svg.si { color: #ffd77a; transform: scale(1.12); filter: drop-shadow(0 0 6px rgba(255, 200, 87, .7)); }
+.tesape-molt .ao-cena b { margin-left: 6px; font: 700 30px var(--f-title); color: #ffe2a0; }
+.tesape-molt .ao-cena b:empty { display: none; }
+.tesape-molt .ao-noche { position: absolute; left: 50%; top: 30px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px;
+  width: 320px; padding: 6px 14px; border-radius: 26px; background: rgba(8, 18, 28, .72); }
+.tesape-molt .ao-noche svg { width: 38px; height: 38px; flex: none; }
+.tesape-molt .ao-noche i { position: relative; flex: 1; height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, #16304a, #2b4f7a 60%, #ff9f43); }
+.tesape-molt .ao-noche i::after { content: ""; position: absolute; left: var(--p, 0%); top: 50%; width: 22px; height: 22px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: #fffbe8; box-shadow: 0 0 12px rgba(255, 251, 232, .8); }
+.tesape-molt .ao-noche.clarea i::after { background: #ffd27a; box-shadow: 0 0 16px rgba(255, 159, 67, .9); }
+.tesape-molt .ao-noche.clarea { animation: ao-late 1s ease-in-out infinite; }
+@keyframes ao-late { 50% { box-shadow: 0 0 0 3px rgba(255, 159, 67, .55); } }
+.tesape-molt .ao-nariz { position: absolute; left: 260px; bottom: 34px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  width: 116px; height: 116px; justify-content: center; border: 3px solid rgba(201, 184, 255, .9); border-radius: 50%;
+  background: rgba(38, 24, 70, .88); font: 700 20px var(--f-text); cursor: pointer; }
+.tesape-molt .ao-nariz svg { width: 56px; height: 56px; }
+.tesape-molt .ao-nariz b { position: absolute; inset: -9px; border-radius: 50%;
+  background: conic-gradient(rgba(201, 184, 255, .9) var(--p, 100%), transparent 0); -webkit-mask: radial-gradient(circle, transparent 62px, #000 63px);
+  mask: radial-gradient(circle, transparent 62px, #000 63px); }
+.tesape-molt .ao-nariz.espera { opacity: .55; }
+.tesape-molt .ao-pasos { position: absolute; right: 40px; bottom: 30px; display: flex; align-items: center; gap: 18px; }
+.tesape-molt .ao-grita { min-height: 96px; padding: 0 34px 0 26px; font-family: var(--f-title); font-size: 38px; gap: 12px; }
+.tesape-molt .ao-grita svg { width: 44px; height: 44px; }
+.tesape-molt .ao-pista { font: 600 22px var(--f-text); color: #cfe6ff; background: rgba(8, 18, 28, .72); padding: 10px 18px; border-radius: 20px; }
+
+/* ---------- The cards: the entry and the end ---------- */
+.tesape-molt .ao-entrada { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: auto;
+  background: radial-gradient(ellipse at 50% 45%, rgba(4, 8, 14, .3), rgba(2, 5, 10, .8)); }
+.tesape-molt .ao-tarjeta { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 700px; padding: 28px 40px 32px;
+  border: 3px solid var(--lantern, #ffc857); border-radius: 32px; background: rgba(10, 22, 34, .96); color: #eef3f6;
+  text-align: center; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+.tesape-molt .ao-tarjeta h1 { margin: 0; font-family: var(--f-title); font-size: 46px; font-weight: 700; line-height: 1.1; color: var(--lantern-text, #ffe2a0); }
+.tesape-molt .ao-tarjeta h2 { margin: 0; font-family: var(--f-title); font-size: 40px; color: var(--lantern-text, #ffe2a0); }
+.tesape-molt .ao-premio { width: 220px; height: 150px; display: grid; place-items: center; border-radius: 75px;
+  background: radial-gradient(circle, rgba(143, 211, 255, .25), rgba(143, 211, 255, 0) 70%); }
+.tesape-molt .ao-premio img { width: 200px; height: 200px; object-fit: contain; filter: drop-shadow(0 0 18px rgba(143, 211, 255, .55)); }
+.tesape-molt .ao-piedras { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.tesape-molt .ao-piedra { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px;
+  width: 186px; height: 150px; padding: 0 0 12px; border: 3px solid rgba(255, 255, 255, .14); border-radius: 26px;
+  background: linear-gradient(180deg, rgba(38, 80, 107, .5), rgba(15, 33, 49, .6)); color: inherit; font: inherit; cursor: pointer; }
+.tesape-molt .ao-piedra img { width: 84px; height: 84px; object-fit: contain; }
+.tesape-molt .ao-piedra > span { font-size: 22px; font-weight: 700; }
+.tesape-molt .ao-piedra .ao-marca { position: absolute; top: 8px; right: 10px; font-size: 16px; font-weight: 700; color: #ffe2a0;
+  background: rgba(255, 226, 160, .16); border-radius: 12px; padding: 2px 8px; }
+.tesape-molt .ao-piedra[aria-pressed="true"] { border-color: var(--lantern, #ffc857); box-shadow: 0 0 18px rgba(255, 200, 87, .5); }
+.tesape-molt .ao-piedra[aria-pressed="true"] > span { color: #ffe2a0; }
+.tesape-molt .ao-piedra:disabled { cursor: default; opacity: .6; }
+.tesape-molt .ao-piedra:disabled img { filter: grayscale(1) brightness(.6); }
+.tesape-molt .ao-piedra .ao-cerrada { position: absolute; top: 34px; width: 48px; height: 48px; }
+.tesape-molt .ao-jugar { min-width: 300px; min-height: 96px; padding: 0 44px 0 34px; font-family: var(--f-title); font-size: 44px; gap: 14px; }
+.tesape-molt .ao-jugar svg { width: 40px; height: 40px; }
+.tesape-molt .ao-tarjeta .btn:focus-visible, .tesape-molt .ao-piedra:focus-visible { outline: 5px solid #fff1bd; outline-offset: 6px; }
+
+.tesape-molt .ao-fin { width: 860px; gap: 16px; }
+.tesape-molt .ao-polillas { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; }
+.tesape-molt .ao-polillas svg { width: 52px; height: 40px; color: #ffd77a; filter: drop-shadow(0 0 6px rgba(255, 200, 87, .6)); }
+.tesape-molt .ao-polillas svg.no { color: rgba(255, 255, 255, .16); filter: none; }
+.tesape-molt .ao-polillas svg.extra { color: #8fd3ff; filter: drop-shadow(0 0 6px rgba(143, 211, 255, .6)); }
+.tesape-molt .ao-dice { margin: 0; font-size: 24px; font-weight: 600; color: #e9f2f8; }
+/* Your fastest second beside the bat's: one tick a shout. */
+.tesape-molt .ao-segundo { display: grid; grid-template-columns: 370px 1fr; gap: 8px 14px; align-items: center; align-self: stretch; margin: 0; }
+.tesape-molt .ao-segundo dt { font-size: 19px; font-weight: 700; text-align: right; color: #cfe6ff; }
+.tesape-molt .ao-segundo dd { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; }
+.tesape-molt .ao-segundo dd i { width: 5px; height: 16px; border-radius: 2px; background: #8fd3ff; }
+.tesape-molt .ao-segundo dd.tu i { width: 12px; height: 26px; background: #ffd77a; }
+.tesape-molt .ao-segundo dd i { opacity: 0; animation: ao-sale .01s linear forwards; animation-delay: calc(var(--i, 0) * 6ms); }
+@keyframes ao-sale { to { opacity: 1; } }
+.tesape-molt .ao-botones { display: flex; justify-content: center; gap: 18px; margin-top: 4px; }
+.tesape-molt .ao-botones .btn { min-height: 92px; padding: 0 40px 0 30px; font-family: var(--f-title); font-size: 38px; gap: 14px; }
+.tesape-molt .ao-botones .btn svg { width: 38px; height: 38px; }
+.tesape-molt .ao-botones .ao-secundario { min-height: 72px; font-family: var(--f-text); font-size: 24px; font-weight: 700; background: rgba(10, 22, 34, .92);
+  border: 3px solid rgba(255, 226, 160, .55); color: #ffe2a0; }
+
+[data-theme="day"] .tesape-molt .ao-tarjeta { background: rgba(255, 255, 255, .97); color: #13283a; border-color: var(--lantern-deep, #dc961c); }
+[data-theme="day"] .tesape-molt .ao-tarjeta h1, [data-theme="day"] .tesape-molt .ao-tarjeta h2 { color: #8a4b00; }
+[data-theme="day"] .tesape-molt .ao-piedra { background: linear-gradient(180deg, #f2f7fb, #e2ecf3); border-color: #c8d7e2; color: #13283a; }
+[data-theme="day"] .tesape-molt .ao-piedra[aria-pressed="true"] > span { color: #8a4b00; }
+[data-theme="day"] .tesape-molt .ao-dice { color: #13283a; }
+[data-theme="day"] .tesape-molt .ao-segundo dt { color: #1f4a6b; }
+[data-theme="day"] .tesape-molt .ao-polillas svg { color: #e9a92b; }
+[data-theme="day"] .tesape-molt .ao-polillas svg.no { color: rgba(19, 40, 58, .16); }
+[data-theme="day"] .tesape-molt .ao-polillas svg.extra { color: #2f8fd0; filter: none; }
+[data-theme="day"] .tesape-molt .ao-botones .ao-secundario { background: #fff; color: #8a4b00; border-color: #e0b46a; }
+[data-theme="day"] .tesape-molt .jg-esquina, [data-theme="day"] .tesape-molt #panel-ajustes, [data-theme="day"] .tesape-molt .ao-cena, [data-theme="day"] .tesape-molt .ao-noche, [data-theme="day"] .tesape-molt .ao-pista { background: rgba(255, 255, 255, .92); color: #13283a; }
+[data-theme="day"] .tesape-molt .ao-cena b { color: #8a4b00; }
+[data-theme="day"] .tesape-molt .ao-cena svg { color: rgba(19, 40, 58, .2); }
+[data-theme="day"] .tesape-molt #bocadillo { background: rgba(255, 255, 255, .97); color: #13283a; }
+[data-theme="day"] .tesape-molt #bocadillo .quien { color: #2b7a33; }
+[data-theme="day"] .tesape-molt #bocadillo.embrollo { background: rgba(244, 239, 255, .98); }
+[data-theme="day"] .tesape-molt #bocadillo.embrollo .quien { color: #5a3fc0; }
+
+.tesape-molt #medidas { position: absolute; left: 10px; bottom: 10px; margin: 0; padding: 8px; font: 13px monospace;
+  background: rgba(0, 0, 0, .6); color: #cfe; pointer-events: none; }
+.tesape-molt.menos * { animation: none !important; transition: none !important; }
+
+/* Kapo in 3D, on the garden's ground at the left (kapo.js). */
+.tesape-molt #kapo { position: absolute; left: 20px; top: 540px; width: 300px; height: 240px; pointer-events: none; }
+/* Its feet on the painted floor: y = 700 in the forests, 775 in the cave. */
+.tesape-molt #kapo.cueva { top: 607px; }
+.tesape-molt #kapo.apagado { display: none; }
+
+/* ---------- Cinco mudas ---------- */
+/* The five skins, from small to big: the current one fills as it eats and throbs when it is full. */
+.tesape-molt .cm-pieles { left: 176px; gap: 8px; padding: 8px 16px; }
+.tesape-molt .cm-piel { position: relative; display: grid; place-items: center; width: 60px; height: 34px; }
+.tesape-molt .cm-piel svg { width: calc(62px * var(--z, 1)); height: calc(21px * var(--z, 1)); opacity: .28; filter: grayscale(1); }
+.tesape-molt .cm-piel.hecha svg, .tesape-molt .cm-piel.ahora svg { opacity: 1; filter: none; }
+.tesape-molt .cm-piel i { position: absolute; left: 4px; right: 4px; bottom: -6px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .18); }
+.tesape-molt .cm-piel i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--p, 0%); border-radius: 3px; background: #9be07a; }
+.tesape-molt .cm-piel.hecha i::after { background: #ffd77a; }
+.tesape-molt .cm-piel.llena i::after { background: #ff8a3a; }
+.tesape-molt .cm-piel.llena { animation: cm-aprieta .5s ease-in-out infinite; }
+@keyframes cm-aprieta { 50% { transform: scale(1.12); } }
+.tesape-molt .cm-peso { margin-left: 6px; font: 700 26px var(--f-title); color: #ffe2a0; min-width: 112px; display: flex; align-items: baseline; gap: 6px; }
+.tesape-molt .cm-peso small { font: 700 17px var(--f-text); color: #cfe6ff; }
+.tesape-molt .cm-dias { left: auto; right: 296px; transform: none; width: 360px; flex-wrap: wrap; justify-content: center; row-gap: 0;
+  padding-bottom: 4px; }
+.tesape-molt .cm-dias i { background: linear-gradient(90deg, #4f9a5a, #9be07a 70%, #ff9f43); }
+.tesape-molt .cm-dias span { flex-basis: 100%; text-align: center; font: 700 17px var(--f-text); color: #e9f2f8; margin-top: -2px; }
+.tesape-molt .ao-piedra .cm-icono { width: 96px; height: 72px; }
+.tesape-molt .ao-piedra:disabled .cm-icono { filter: grayscale(1) brightness(.6); }
+.tesape-molt .cm-portada { background: radial-gradient(circle, rgba(155, 224, 122, .3), rgba(155, 224, 122, 0) 70%); }
+.tesape-molt .cm-portada { height: 160px; }
+.tesape-molt .cm-portada img { width: 200px; height: 160px; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+/* The bet: three drawings, one touch. */
+.tesape-molt .cm-apuesta .ao-tarjeta { width: 900px; }
+.tesape-molt .cm-opciones { display: flex; gap: 18px; }
+.tesape-molt .cm-opcion { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 250px; padding: 16px 10px 18px;
+  border: 3px solid rgba(255, 255, 255, .16); border-radius: 26px; background: rgba(38, 80, 107, .45); color: inherit;
+  font: 700 24px var(--f-text); cursor: pointer; }
+.tesape-molt .cm-opcion img { width: 180px; height: 180px; }
+.tesape-molt .cm-opcion:focus-visible { border-color: var(--lantern, #ffc857); outline: none; box-shadow: 0 0 18px rgba(255, 200, 87, .5); }
+/* No option looks chosen before a touch: the mouse resting over one would give the answer away. */
+.tesape-molt .cm-opcion:active { transform: scale(.97); }
+/* The end: the five skins and the chrysalis; the weight as a dot and a disc of the same area. */
+.tesape-molt .cm-fin-pieles { display: flex; align-items: center; gap: 6px; }
+.tesape-molt .cm-fin-pieles .cm-piel { width: 84px; height: 44px; }
+.tesape-molt .cm-fin-pieles .cm-piel:last-child svg { width: 44px; height: 44px; }
+.tesape-molt .cm-peso-fin { display: grid; grid-template-columns: 330px 1fr; gap: 6px 16px; align-items: center; align-self: stretch; margin: 0; }
+.tesape-molt .cm-peso-fin dt { font-size: 19px; font-weight: 700; text-align: right; color: #cfe6ff; }
+.tesape-molt .cm-peso-fin dd { display: flex; align-items: center; gap: 14px; margin: 0; font: 700 24px var(--f-title); color: #ffe2a0; }
+.tesape-molt .cm-punto { width: 3px; height: 3px; border-radius: 50%; background: #f6d53e; box-shadow: 0 0 0 1px #1d1410; }
+.tesape-molt .cm-disco { width: var(--d); height: var(--d); border-radius: 50%; background: radial-gradient(circle at 35% 35%, #ffe27a, #f6c53e 60%, #d99a1c);
+  box-shadow: 0 0 0 2px #1d1410; flex: none; }
+.tesape-molt .cm-disco.real { background: radial-gradient(circle at 35% 35%, #ffd0a0, #f08a1c 60%, #b8560a); }
+[data-theme="day"] .tesape-molt .cm-peso, [data-theme="day"] .tesape-molt .cm-peso-fin dd { color: #8a4b00; }
+[data-theme="day"] .tesape-molt .cm-peso-fin dt, [data-theme="day"] .tesape-molt .cm-dias span, [data-theme="day"] .tesape-molt .cm-peso small { color: #1f4a6b; }
+[data-theme="day"] .tesape-molt .cm-opcion { background: linear-gradient(180deg, #f2f7fb, #e2ecf3); border-color: #c8d7e2; color: #13283a; }
+[data-theme="day"] .tesape-molt .cm-piel i { background: rgba(19, 40, 58, .14); }
+
+/* The pause, in sight beside Ajustes; its card goes on with one touch. */
+.tesape-molt #pausa { right: 160px; }
+.tesape-molt #pausa[aria-pressed="true"] { background: rgba(255, 200, 87, .9); color: #2b1a00; }
+.tesape-molt .cm-en-pausa .ao-tarjeta { width: 460px; }
+.tesape-molt .ao-pista { line-height: 1.35; }
+/* The end: a right bet, and what the place teaches with the child's own numbers. */
+.tesape-molt .cm-acierto { margin: 0; font: 700 24px var(--f-text); color: #ffe27a; }
+.tesape-molt .cm-acierto b { font-size: 30px; color: #ffd34a; }
+.tesape-molt .cm-leccion { margin: 0; font-size: 21px; font-weight: 600; color: #e9f2f8; }
+.tesape-molt .cm-leccion b { color: #c9f2a0; }
+[data-theme="day"] .tesape-molt .cm-acierto { color: #8a4b00; }
+[data-theme="day"] .tesape-molt .cm-leccion { color: #13283a; }
+[data-theme="day"] .tesape-molt .cm-leccion b { color: #2b7a33; }
+
+/* The goal of the record on the days bar: a gold notch. */
+.tesape-molt .cm-dias i::before { content: ""; position: absolute; left: var(--meta, 75%); top: -5px; bottom: -5px; width: 4px;
+  border-radius: 2px; background: #ffd34a; box-shadow: 0 0 6px rgba(255, 211, 74, .9); }
+.tesape-molt .ao-piedra .ao-marca { z-index: 1; background: rgba(10, 22, 34, .9); }
+[data-theme="day"] .tesape-molt .ao-piedra .ao-marca { background: rgba(255, 255, 255, .95); }
+.tesape-molt .cm-meta-fin, .tesape-molt .cm-consejo { margin: 0; font-size: 21px; font-weight: 600; color: #e9f2f8; }
+.tesape-molt .cm-meta-fin b { color: #ffd34a; }
+.tesape-molt .cm-consejo { color: #ffd2a8; }
+/* Where the days went: one bar in parts, each with its name and its days. */
+.tesape-molt .cm-tiempo { align-self: stretch; display: flex; flex-direction: column; gap: 6px; font-size: 18px; color: #cfe6ff; }
+.tesape-molt .cm-barras { display: flex; height: 34px; border-radius: 10px; overflow: hidden; }
+.tesape-molt .cm-trozo { flex: 0 0 var(--w); display: grid; place-items: center; font: 700 14px var(--f-text); color: #13283a;
+  white-space: nowrap; overflow: hidden; }
+.tesape-molt .cm-t-andando { background: #9fd3ff; }
+.tesape-molt .cm-t-comiendo { background: #9be07a; }
+.tesape-molt .cm-t-mudando { background: #ffd77a; }
+.tesape-molt .cm-t-colgada { background: #ff9c8a; }
+.tesape-molt .cm-t-escupiendo { background: #c9b8ff; }
+.tesape-molt .cm-t-parada { background: #c8ced6; }
+[data-theme="day"] .tesape-molt .cm-meta-fin, [data-theme="day"] .tesape-molt .cm-tiempo { color: #13283a; }
+[data-theme="day"] .tesape-molt .cm-consejo { color: #8a3b00; }

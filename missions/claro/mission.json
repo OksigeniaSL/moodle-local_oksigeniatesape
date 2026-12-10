@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 7,
+ "version": 8,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -37,6 +37,15 @@
   },
   "moho": {
    "valley": "El moho"
+  },
+  "buho": {
+   "valley": "El búho"
+  },
+  "semilla-voladora": {
+   "valley": "El pepinillo del diablo"
+  },
+  "hierba": {
+   "valley": "El lampazo"
   }
  },
  "chapters": [
@@ -51,6 +60,10 @@
   {
    "code": "bosque",
    "name": "El Bosque"
+  },
+  {
+   "code": "jardin",
+   "name": "El Jardín"
   }
  ],
  "items": {
@@ -2678,6 +2691,696 @@
     "at": [
      1480,
      540
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "¡Esa no se abre hoy! La estoy enredando."
+      ]
+     ]
+    }
+   }
+  },
+  "garden": {
+   "chapter": "jardin",
+   "opens": "lit:bosque",
+   "enter": "Entrar en el Jardín",
+   "door": [
+    1480,
+    540
+   ],
+   "steps": {
+    "G1-mudas": [
+     1300,
+     625
+    ],
+    "G1-duelo": [
+     1120,
+     580
+    ],
+    "G1-avispas": [
+     1470,
+     615
+    ],
+    "G1-cambiadas": [
+     1530,
+     475
+    ]
+   },
+   "names": {
+    "G1-mudas": "El algodoncillo",
+    "G1-duelo": "La linterna",
+    "G1-avispas": "Las avispas",
+    "G1-cambiadas": "Las hojas cambiadas"
+   },
+   "sides": {
+    "G1-duelo": "izq",
+    "G1-avispas": "der",
+    "G1-cambiadas": "arriba"
+   },
+   "signs": {
+    "G1-mudas": "jardin",
+    "G1-duelo": "linterna",
+    "G1-avispas": "avispas",
+    "G1-cambiadas": "hojas"
+   },
+   "branch": [
+    [
+     1300,
+     625
+    ],
+    [
+     1385,
+     640
+    ],
+    [
+     1470,
+     615
+    ],
+    [
+     1530,
+     475
+    ]
+   ],
+   "fold": {
+    "at": [
+     1480,
+     540
+    ],
+    "name": "El Jardín",
+    "sign": "jardin",
+    "side": "der"
+   },
+   "centre": 640,
+   "painting": "scene.jardin-invernadero",
+   "outside": "scene.jardin-reja",
+   "butterfly": {
+    "sheet": "spr.blanquita",
+    "route": [
+     [
+      1305,
+      420,
+      0.0
+     ],
+     [
+      1250,
+      280,
+      0.6
+     ],
+     [
+      1050,
+      330,
+      1.2
+     ],
+     [
+      725,
+      232,
+      1.8
+     ],
+     [
+      690,
+      235,
+      2.2
+     ],
+     [
+      340,
+      355,
+      2.9
+     ],
+     [
+      300,
+      350,
+      3.2
+     ],
+     [
+      140,
+      325,
+      3.8
+     ],
+     [
+      105,
+      305,
+      4.1
+     ],
+     [
+      420,
+      260,
+      4.7
+     ]
+    ],
+    "gate": [
+     760,
+     350
+    ],
+    "out": [
+     1500,
+     140
+    ],
+    "by": 5
+   },
+   "druid": [
+    470,
+    790
+   ],
+   "hero": [
+    170,
+    790
+   ],
+   "creature": [
+    310,
+    790
+   ],
+   "hook": {
+    "chrysalis": [
+     703,
+     457
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "¿Qué pasa ahí dentro, en la crisálida?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "¿Tú qué apuestas?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca un dibujo."
+    ]
+   },
+   "visitors": {
+    "roll": [
+     [
+      700,
+      290
+     ],
+     [
+      600,
+      330
+     ],
+     [
+      480,
+      420
+     ],
+     [
+      402,
+      466
+     ]
+    ],
+    "seat": [
+     402,
+     466
+    ]
+   },
+   "passage": {
+    "after": "G1-mudas",
+    "scene": "G1-duelo",
+    "knot": [
+     838,
+     452
+    ],
+    "pull": [
+     871,
+     360
+    ],
+    "say": [
+     [
+      "embrollo",
+      "¡Mi reja! ¡Era mi mejor nudo!"
+     ],
+     [
+      "druida-mayor",
+      "¡Reja abierta! Dentro, la linterna."
+     ]
+    ]
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "¡Ya alumbra! Las plantas lo notan."
+     ]
+    ],
+    "verb": "light",
+    "creature": [
+     300,
+     790
+    ],
+    "answers": [
+     {
+      "id": "girasol",
+      "at": [
+       520,
+       532
+      ],
+      "sheet": "spr.girasol",
+      "idle": "quieto",
+      "touch": "se_gira",
+      "after": "mira",
+      "word": "El girasol"
+     },
+     {
+      "id": "judia",
+      "at": [
+       1023,
+       364
+      ],
+      "sheet": "spr.judia.bote",
+      "idle": "asoma",
+      "touch": "se_estira",
+      "after": "estirada",
+      "word": "La judía"
+     },
+     {
+      "id": "polilla",
+      "from": [
+       1440,
+       150
+      ],
+      "sheet": "spr.polilla.luz",
+      "word": "Una polilla"
+     }
+    ],
+    "counter": "Tu camino: 4 de 6"
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "¿Y ahora?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "¡Yo aposté por la mariposa! ¡Casi todo se deshace!"
+    ]
+   },
+   "postcard": {
+    "title": "¿Qué les cuentas en casa?",
+    "facts": {
+     "peso": {
+      "when": "G1-mudas"
+     },
+     "crisalida": {
+      "when": "jarbetend"
+     },
+     "avispas": {
+      "when": "G1-avispas"
+     },
+     "algodoncillo": {
+      "when": "G1-cambiadas"
+     },
+     "libelula": {
+      "when": "G1-duelo"
+     },
+     "orquidea": {
+      "when": "secretorchid"
+     },
+     "mimosa": {
+      "when": "secretmimosa"
+     },
+     "lampazo": {
+      "when": "secretburdock"
+     },
+     "atrapamoscas": {
+      "when": "secretflytrap"
+     },
+     "pepinillo": {
+      "when": "jarcucumber"
+     },
+     "semillas": {
+      "when": "jarsleeper"
+     }
+    }
+   },
+   "answers": [
+    {
+     "id": "regadera",
+     "at": [
+      914,
+      680
+     ],
+     "r": 45,
+     "drip": {
+      "key": "thing.gota",
+      "from": [
+       914,
+       656
+      ],
+      "to": [
+       914,
+       712
+      ]
+     }
+    },
+    {
+     "id": "diente",
+     "at": [
+      1150,
+      715
+     ],
+     "r": 45,
+     "sheet": "spr.diente.leon",
+     "idle": "bola",
+     "touch": "suelta",
+     "after": "pelado",
+     "seeds": {
+      "sheet": "spr.vilano",
+      "to": [
+       1300,
+       220
+      ]
+     }
+    },
+    {
+     "id": "abeja",
+     "at": [
+      248,
+      255
+     ],
+     "r": 50,
+     "sheet": "spr.jardin.abeja",
+     "idle": "posada",
+     "touch": "vuela_con_polen",
+     "to": [
+      345,
+      323
+     ]
+    },
+    {
+     "id": "maceta",
+     "at": [
+      577,
+      515
+     ],
+     "r": 40,
+     "sound": "maceta"
+    },
+    {
+     "id": "pila",
+     "at": [
+      700,
+      680
+     ],
+     "r": 70,
+     "leaf": {
+      "key": "thing.hoja.flota",
+      "size": [
+       84,
+       58
+      ],
+      "anchor": [
+       41.5,
+       28.5
+      ]
+     },
+     "swim": {
+      "sheet": "spr.jardin.renacuajo.patas",
+      "zone": [
+       560,
+       655,
+       800,
+       702
+      ]
+     },
+     "sound": "pila"
+    },
+    {
+     "id": "molinillo",
+     "at": [
+      1225,
+      640
+     ],
+     "r": 45,
+     "pot": {
+      "key": "thing.molinillo.maceta",
+      "size": [
+       73,
+       110
+      ],
+      "anchor": [
+       36,
+       107
+      ]
+     },
+     "wheel": {
+      "key": "thing.molinillo.rueda",
+      "size": [
+       72,
+       68
+      ],
+      "anchor": [
+       35.5,
+       33.5
+      ],
+      "True": [
+       37,
+       2
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "Se mueve, pero no vive."
+     ]
+    },
+    {
+     "id": "nido",
+     "at": [
+      1388,
+      345
+     ],
+     "r": 55,
+     "sheet": "spr.nido",
+     "idle": "quieto",
+     "touch": "bocas",
+     "bird": {
+      "fly": "spr.mirlo.vuela",
+      "perch": "spr.mirlo.posado",
+      "from": [
+       1440,
+       160
+      ],
+      "at": [
+       1416,
+       330
+      ]
+     }
+    }
+   ],
+   "sleeper": {
+    "at": [
+     1063,
+     264
+    ],
+    "r": 45,
+    "sheet": "spr.bote.1879",
+    "say": [
+     [
+      "embrollo",
+      "¡Semillas viejísimas! ¡Muertas del todo!"
+     ],
+     [
+      "druida-mayor",
+      "Dormían: hay semillas que esperan cien años."
+     ]
+    ]
+   },
+   "surprise": {
+    "at": [
+     1290,
+     720
+    ],
+    "r": 60,
+    "plant": {
+     "key": "thing.pepinillo.mata",
+     "size": [
+      260,
+      192
+     ],
+     "anchor": [
+      119,
+      186
+     ]
+    },
+    "fruit": {
+     "sheet": "spr.pepinillo.fruto",
+     "at": [
+      1328,
+      674
+     ]
+    },
+    "empty": {
+     "key": "thing.pepinillo.vacio",
+     "size": [
+      52,
+      38
+     ],
+     "anchor": [
+      25.5,
+      19
+     ]
+    },
+    "seed": {
+     "key": "thing.pepinillo.semilla",
+     "size": [
+      18,
+      10
+     ],
+     "anchor": [
+      8,
+      4.5
+     ]
+    },
+    "say": [
+     "semilla-voladora",
+     "¡Así viajan mis semillas: disparadas!"
+    ]
+   },
+   "secrets": {
+    "orchid": {
+     "at": [
+      880,
+      330
+     ],
+     "r": 50,
+     "art": {
+      "key": "thing.jardin.orquidea",
+      "at": [
+       880,
+       364
+      ],
+      "size": [
+       128,
+       168
+      ],
+      "anchor": [
+       62,
+       167
+      ]
+     },
+     "close": "thing.jardin.orquidea.cerca",
+     "moth": {
+      "sheet": "spr.jardin.esfinge",
+      "at": [
+       929,
+       276
+      ],
+      "scale": 0.249
+     },
+     "say": [
+      "druida-mayor",
+      "Darwin adivinó esta polilla antes de verla."
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "Su néctar está muy al fondo."
+     ]
+    },
+    "mimosa": {
+     "at": [
+      905,
+      500
+     ],
+     "r": 50,
+     "sheet": "spr.jardin.mimosa",
+     "foot": [
+      905,
+      532
+     ],
+     "say": [
+      "druida-mayor",
+      "¡Nota el toque! Las plantas también notan."
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "Esa planta se encoge si la tocas."
+     ]
+    },
+    "burdock": {
+     "at": [
+      1395,
+      520
+     ],
+     "r": 60,
+     "art": {
+      "key": "thing.jardin.lampazo",
+      "at": [
+       1395,
+       600
+      ],
+      "size": [
+       228,
+       360
+      ],
+      "anchor": [
+       112,
+       359
+      ]
+     },
+     "burrs": [
+      "thing.jardin.lampazo.bolita.1",
+      "thing.jardin.lampazo.bolita.2",
+      "thing.jardin.lampazo.bolita.3"
+     ],
+     "close": "thing.jardin.lampazo.ganchos",
+     "say": [
+      "hierba",
+      "Me pego para viajar. Así se inventó el velcro."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "Se me pegan bolitas al pasar."
+     ]
+    },
+    "flytrap": {
+     "at": [
+      822,
+      505
+     ],
+     "r": 45,
+     "sheet": "spr.jardin.atrapamoscas",
+     "foot": [
+      822,
+      532
+     ],
+     "fly": {
+      "sheet": "spr.jardin.mosca",
+      "round": [
+       792,
+       468
+      ],
+      "True": [
+       808,
+       500
+      ]
+     },
+     "first": [
+      "druida-mayor",
+      "Un toque no la cierra. Espera."
+     ],
+     "say": [
+      "druida-mayor",
+      "Un toque puede ser viento. Dos, una mosca."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "Esa planta tiene dientes. Cuidado."
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     840,
+     465
     ],
     "touch": {
      "say": [

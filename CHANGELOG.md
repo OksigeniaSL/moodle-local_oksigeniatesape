@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.266.0 (2026-12-10)
+
+- Mission `claro` (version 8): the Jardín, the fourth lantern (the young), opens once the Bosque's lantern is lit.
+  - The arrival before the tangled gate of the greenhouse, with a cabbage white that flutters from closed flower to
+    closed flower; the first bet in the notebook (what happens inside a chrysalis: a caterpillar asleep, a folded
+    butterfly or almost a soup); the milkweed of «Cinco mudas», the node `molt` (a monarch caterpillar eats, moults
+    five times and hangs its chrysalis before the days run out; each game played again on the server, with recorded
+    games that the browser and the server play the same); the monarch that pulls the knot of the gate; the duel of
+    what will come out (a flower that turns into a little apple when a bee brings pollen, tadpoles out of frog's eggs,
+    the empty skin of a dragonfly up a reed); the lantern, with the creature that lights inside (art pack
+    `modelos-3d`, version 30: the clip «alumbra» and its skin of light) and the sunflower, the bean and a moth
+    that answer its light; what answers for whoever comes, the sleeper (the seeds of 1879), the squirting cucumber and
+    four secrets (Darwin's orchid, the sensitive plant, the burdock and the flytrap), each with the hint of a role; the
+    second bet and the postcard with an open flower to look at home.
+  - The wasps and the swapped leaves of «Cinco mudas», for whoever wants more, once the lantern is lit; the Jardín
+    folds into one stone when the child is elsewhere.
+
 ## 0.265.1 (2026-12-10)
 
 - The Bosque, mission `claro` (version 7):

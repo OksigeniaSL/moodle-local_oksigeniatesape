@@ -1,0 +1,120 @@
+{
+ "id": "G1-mudas",
+ "mission": "claro",
+ "chapter": "jardin",
+ "step": 0,
+ "title": "El algodoncillo",
+ "objectives": [
+  "SV-06"
+ ],
+ "minutes": 4,
+ "start": "mata",
+ "nodes": {
+  "mata": {
+   "type": "molt",
+   "level": "algodoncillo",
+   "objective": "SV-06",
+   "presented": true,
+   "goal": "Ayuda a la oruga a crecer",
+   "sight": "Un jardín en flor sin un fruto; en el rincón, una mata de algodoncillo con una oruga pequeña en una hoja",
+   "say": [
+    [
+     "embrollo",
+     "¡Sin visitantes no hay frutos! ¡Ja!"
+    ],
+    [
+     "embrollo",
+     "¡Esa oruga nunca será mariposa! Son bichos distintos."
+    ],
+    [
+     "druida-mayor",
+     "¡Ayúdala a crecer!"
+    ]
+   ],
+   "next": "reja"
+  },
+  "reja": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "jardin.reja"
+    }
+   ],
+   "sight": "La mariposa vuela hasta la reja del invernadero, tira del nudo de lana con las patas y la reja se abre"
+  }
+ },
+ "code": "G1-mudas",
+ "adventure": {
+  "place": "mudas.algodoncillo",
+  "title": "El algodoncillo",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   430,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "mata": {
+    "play": "caterpillar",
+    "goal": "Ayuda a la oruga a crecer",
+    "say": [
+     [
+      "embrollo",
+      "¡Sin visitantes no hay frutos! ¡Ja!"
+     ],
+     [
+      "embrollo",
+      "¡Esa oruga nunca será mariposa! Son bichos distintos."
+     ],
+     [
+      "druida-mayor",
+      "¡Ayúdala a crecer!"
+     ]
+    ]
+   },
+   "reja": {
+    "told": true
+   }
+  }
+ }
+}

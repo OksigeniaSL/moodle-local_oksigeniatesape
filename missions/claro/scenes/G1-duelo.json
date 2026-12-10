@@ -1,0 +1,758 @@
+{
+ "id": "G1-duelo",
+ "mission": "claro",
+ "chapter": "jardin",
+ "step": 0,
+ "title": "¿Qué saldrá?",
+ "objectives": [
+  "SV-06"
+ ],
+ "minutes": 2,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "proof": true,
+   "objective": "SV-06",
+   "lose": 2,
+   "decoy": "ovillo",
+   "goal": "Compruébalo",
+   "sight": "La linterna sobre la mesa de macetas, enredada en tres hilos; el Embrollo, sentado encima; un manzano enano en flor sin una abeja, unos huevos de rana en el borde de la pila y una larva de libélula agarrada a un tallo bajo el agua; una abeja posada en el cristal, renacuajos en el fondo de la pila y una piel vacía en lo alto de un junco",
+   "claims": [
+    {
+     "id": "flores",
+     "proof": "abeja",
+     "shows": "pollen",
+     "say": [
+      "embrollo",
+      "¡De esas flores no saldrá nada!"
+     ]
+    },
+    {
+     "id": "huevos",
+     "proof": "renacuajos",
+     "shows": "tadpole",
+     "say": [
+      "embrollo",
+      "¡De esos huevos saldrán ranitas!"
+     ]
+    },
+    {
+     "id": "larva",
+     "proof": "junco",
+     "shows": "exuvia",
+     "say": [
+      "embrollo",
+      "¡Esa larva nunca volará!"
+     ]
+    }
+   ],
+   "looks": {
+    "sage": [
+     "heroe",
+     "Mira quién vive al lado."
+    ],
+    "healer": [
+     "heroe",
+     "En el agua nada algo."
+    ],
+    "scout": [
+     "heroe",
+     "Esa abeja quiere salir."
+    ],
+    "protector": [
+     "heroe",
+     "En el junco cuelga una piel."
+    ]
+   },
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "¡Apuesto lo que quieras! ¡Mira!"
+     ],
+     [
+      "druida-mayor",
+      "¿Qué saldrá? ¡Compruébalo!"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "¡Busca la prueba!"
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "knot": [
+     "embrollo",
+     "¡Ja! ¡Un nudo para tu linterna!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "¡Dos nudos! ¡Tu linterna, enredada!"
+     ],
+     [
+      "druida-mayor",
+      "¡Se enciende igual! Con nudos, pero se enciende."
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "pierde"
+  },
+  "pierde": {
+   "type": "story",
+   "effects": [
+    {
+     "flag": "jardin.nudos"
+    }
+   ],
+   "sight": "Dos nudos de lana en la linterna de la mesa; el Embrollo se ríe",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "¿Revancha? Ahora tu criatura te ayuda."
+     ],
+     [
+      "embrollo",
+      "¿Revancha? ¡Mis hilos no se rinden!"
+     ]
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "gana"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "jardin.duelo"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "El ovillo del Embrollo se deshace y se va rodando por la puerta; la linterna de la mesa queda libre"
+  }
+ },
+ "code": "G1-duelo",
+ "adventure": {
+  "place": "jardin-invernadero",
+  "title": "¿Qué saldrá?",
+  "ambient": "claro",
+  "walk": [
+   [
+    60,
+    700
+   ],
+   [
+    420,
+    700
+   ],
+   [
+    420,
+    790
+   ],
+   [
+    60,
+    790
+   ]
+  ],
+  "start": [
+   240,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Compruébalo",
+    "embrollo": [
+     710,
+     376
+    ],
+    "embrolloFoot": [
+     710,
+     376
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "threads": [
+      "layer.jardin-invernadero.hilo.1",
+      "layer.jardin-invernadero.hilo.2",
+      "layer.jardin-invernadero.hilo.3"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.jardin-invernadero.nudo.1",
+      "layer.jardin-invernadero.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       692,
+       384
+      ],
+      [
+       660,
+       410
+      ],
+      [
+       650,
+       455
+      ],
+      [
+       648,
+       500
+      ],
+      [
+       646,
+       528
+      ],
+      [
+       610,
+       534
+      ],
+      [
+       570,
+       536
+      ],
+      [
+       548,
+       548
+      ],
+      [
+       556,
+       566
+      ],
+      [
+       600,
+       560
+      ],
+      [
+       640,
+       552
+      ],
+      [
+       668,
+       540
+      ],
+      [
+       690,
+       520
+      ],
+      [
+       706,
+       500
+      ],
+      [
+       711,
+       489
+      ]
+     ],
+     "hit": [
+      700,
+      300
+     ],
+     "arc": [
+      640,
+      280
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "abeja": [
+      500,
+      210,
+      70
+     ],
+     "renacuajos": [
+      680,
+      678,
+      80
+     ],
+     "junco": [
+      1118,
+      375,
+      70
+     ],
+     "ovillo": [
+      710,
+      336,
+      60
+     ]
+    },
+    "props": {
+     "flower": {
+      "keys": [
+       "thing.jardin.flor.0",
+       "thing.jardin.flor.1",
+       "thing.jardin.flor.2",
+       "thing.jardin.flor.3",
+       "thing.jardin.flor.4"
+      ],
+      "at": [
+       328,
+       324
+      ],
+      "size": [
+       131,
+       160
+      ],
+      "anchor": [
+       9,
+       88
+      ],
+      "scale": 0.5
+     },
+     "bee": {
+      "sheet": "spr.jardin.abeja",
+      "at": [
+       500,
+       210
+      ],
+      "flowers": [
+       [
+        248,
+        255
+       ],
+       [
+        345,
+        323
+       ]
+      ]
+     },
+     "eggs": {
+      "key": "thing.jardin.huevos",
+      "hatch": "thing.jardin.huevos.sale",
+      "at": [
+       585,
+       701
+      ],
+      "size": [
+       116,
+       91
+      ],
+      "anchor": [
+       57,
+       82
+      ],
+      "scale": 0.5
+     },
+     "tadpole": {
+      "sheet": "spr.jardin.renacuajo",
+      "from": [
+       585,
+       701
+      ],
+      "zone": [
+       560,
+       655,
+       800,
+       702
+      ]
+     },
+     "tadpoles": {
+      "sheet": "spr.jardin.renacuajo.patas",
+      "zone": [
+       560,
+       655,
+       800,
+       702
+      ]
+     },
+     "larva": {
+      "key": "thing.jardin.libelula.larva",
+      "at": [
+       1075,
+       583
+      ],
+      "size": [
+       48,
+       65
+      ],
+      "anchor": [
+       24,
+       32
+      ],
+      "scale": 0.5
+     },
+     "exuvia": {
+      "key": "thing.jardin.libelula.muda",
+      "at": [
+       1118,
+       375
+      ],
+      "size": [
+       34,
+       98
+      ],
+      "anchor": [
+       1,
+       48
+      ],
+      "scale": 0.5
+     },
+     "dragonfly": {
+      "sheet": "spr.jardin.libelula",
+      "at": [
+       1118,
+       322
+      ]
+     }
+    },
+    "sheets": [
+     "spr.jardin.abeja",
+     "spr.jardin.renacuajo",
+     "spr.jardin.renacuajo.patas",
+     "spr.jardin.libelula"
+    ],
+    "load": {
+     "layer.jardin-invernadero.hilo.1": "layer.jardin-invernadero.hilo.1",
+     "layer.jardin-invernadero.hilo.2": "layer.jardin-invernadero.hilo.2",
+     "layer.jardin-invernadero.hilo.3": "layer.jardin-invernadero.hilo.3",
+     "layer.jardin-invernadero.nudo.1": "layer.jardin-invernadero.nudo.1",
+     "layer.jardin-invernadero.nudo.2": "layer.jardin-invernadero.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.jardin.flor.0": "thing.jardin.flor.0",
+     "thing.jardin.flor.1": "thing.jardin.flor.1",
+     "thing.jardin.flor.2": "thing.jardin.flor.2",
+     "thing.jardin.flor.3": "thing.jardin.flor.3",
+     "thing.jardin.flor.4": "thing.jardin.flor.4",
+     "thing.jardin.huevos": "thing.jardin.huevos",
+     "thing.jardin.huevos.sale": "thing.jardin.huevos.sale",
+     "thing.jardin.libelula.larva": "thing.jardin.libelula.larva",
+     "thing.jardin.libelula.muda": "thing.jardin.libelula.muda"
+    }
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "Compruébalo",
+    "embrollo": [
+     710,
+     376
+    ],
+    "embrolloFoot": [
+     710,
+     376
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "threads": [
+      "layer.jardin-invernadero.hilo.1",
+      "layer.jardin-invernadero.hilo.2",
+      "layer.jardin-invernadero.hilo.3"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.jardin-invernadero.nudo.1",
+      "layer.jardin-invernadero.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       692,
+       384
+      ],
+      [
+       660,
+       410
+      ],
+      [
+       650,
+       455
+      ],
+      [
+       648,
+       500
+      ],
+      [
+       646,
+       528
+      ],
+      [
+       610,
+       534
+      ],
+      [
+       570,
+       536
+      ],
+      [
+       548,
+       548
+      ],
+      [
+       556,
+       566
+      ],
+      [
+       600,
+       560
+      ],
+      [
+       640,
+       552
+      ],
+      [
+       668,
+       540
+      ],
+      [
+       690,
+       520
+      ],
+      [
+       706,
+       500
+      ],
+      [
+       711,
+       489
+      ]
+     ],
+     "hit": [
+      700,
+      300
+     ],
+     "arc": [
+      640,
+      280
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "abeja": [
+      500,
+      210,
+      70
+     ],
+     "renacuajos": [
+      680,
+      678,
+      80
+     ],
+     "junco": [
+      1118,
+      375,
+      70
+     ],
+     "ovillo": [
+      710,
+      336,
+      60
+     ]
+    },
+    "props": {
+     "flower": {
+      "keys": [
+       "thing.jardin.flor.0",
+       "thing.jardin.flor.1",
+       "thing.jardin.flor.2",
+       "thing.jardin.flor.3",
+       "thing.jardin.flor.4"
+      ],
+      "at": [
+       328,
+       324
+      ],
+      "size": [
+       131,
+       160
+      ],
+      "anchor": [
+       9,
+       88
+      ],
+      "scale": 0.5
+     },
+     "bee": {
+      "sheet": "spr.jardin.abeja",
+      "at": [
+       500,
+       210
+      ],
+      "flowers": [
+       [
+        248,
+        255
+       ],
+       [
+        345,
+        323
+       ]
+      ]
+     },
+     "eggs": {
+      "key": "thing.jardin.huevos",
+      "hatch": "thing.jardin.huevos.sale",
+      "at": [
+       585,
+       701
+      ],
+      "size": [
+       116,
+       91
+      ],
+      "anchor": [
+       57,
+       82
+      ],
+      "scale": 0.5
+     },
+     "tadpole": {
+      "sheet": "spr.jardin.renacuajo",
+      "from": [
+       585,
+       701
+      ],
+      "zone": [
+       560,
+       655,
+       800,
+       702
+      ]
+     },
+     "tadpoles": {
+      "sheet": "spr.jardin.renacuajo.patas",
+      "zone": [
+       560,
+       655,
+       800,
+       702
+      ]
+     },
+     "larva": {
+      "key": "thing.jardin.libelula.larva",
+      "at": [
+       1075,
+       583
+      ],
+      "size": [
+       48,
+       65
+      ],
+      "anchor": [
+       24,
+       32
+      ],
+      "scale": 0.5
+     },
+     "exuvia": {
+      "key": "thing.jardin.libelula.muda",
+      "at": [
+       1118,
+       375
+      ],
+      "size": [
+       34,
+       98
+      ],
+      "anchor": [
+       1,
+       48
+      ],
+      "scale": 0.5
+     },
+     "dragonfly": {
+      "sheet": "spr.jardin.libelula",
+      "at": [
+       1118,
+       322
+      ]
+     }
+    },
+    "sheets": [
+     "spr.jardin.abeja",
+     "spr.jardin.renacuajo",
+     "spr.jardin.renacuajo.patas",
+     "spr.jardin.libelula"
+    ],
+    "load": {
+     "layer.jardin-invernadero.hilo.1": "layer.jardin-invernadero.hilo.1",
+     "layer.jardin-invernadero.hilo.2": "layer.jardin-invernadero.hilo.2",
+     "layer.jardin-invernadero.hilo.3": "layer.jardin-invernadero.hilo.3",
+     "layer.jardin-invernadero.nudo.1": "layer.jardin-invernadero.nudo.1",
+     "layer.jardin-invernadero.nudo.2": "layer.jardin-invernadero.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.jardin.flor.0": "thing.jardin.flor.0",
+     "thing.jardin.flor.1": "thing.jardin.flor.1",
+     "thing.jardin.flor.2": "thing.jardin.flor.2",
+     "thing.jardin.flor.3": "thing.jardin.flor.3",
+     "thing.jardin.flor.4": "thing.jardin.flor.4",
+     "thing.jardin.huevos": "thing.jardin.huevos",
+     "thing.jardin.huevos.sale": "thing.jardin.huevos.sale",
+     "thing.jardin.libelula.larva": "thing.jardin.libelula.larva",
+     "thing.jardin.libelula.muda": "thing.jardin.libelula.muda"
+    }
+   },
+   "gana": {
+    "told": true
+   }
+  }
+ }
+}

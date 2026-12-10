@@ -35,7 +35,7 @@
   /** @var {Object} How each node type is played here. */
   var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
     rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird'],
-    dark: ['bat'], shelf: ['shelves']};
+    dark: ['bat'], molt: ['caterpillar'], shelf: ['shelves']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
@@ -461,6 +461,8 @@
               hummingbird(id, n, how, run, go);
             } else if (how.play === 'bat') {
               bat(id, n, how, run, go);
+            } else if (how.play === 'caterpillar') {
+              caterpillar(id, n, how, run, go);
             } else if (how.play === 'shelves') {
               shelves(id, n, how, run, go);
             } else {
@@ -2887,6 +2889,54 @@
       };
 
       /**
+       * «Cinco mudas» (a node `molt`): the game over the place (app/molt.js), with the engine of the place lent and the place
+       * asleep under it, after what the place says first (`say`). Each game that ends goes as an event of the node;
+       * «Seguir» gives the place back and goes to the next node. If the game cannot open, the scene goes on as a list.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var caterpillar = function(id, n, how, run, go) {
+        state.phase = 'busy';
+        if (how.say && !how.said) {
+          how.said = true;
+          tell(how.say, function() {
+            caterpillar(id, n, how, run, go);
+          });
+          return;
+        }
+        T.molt.open({
+          moment: moment,
+          scene: S,
+          level: n.level,
+          molt: data.molt,
+          presented: !!n.presented,
+          names: {druida: (data.speakers || {})['druida-mayor'] || t('app_molt_ui_druida'),
+            embrollo: (data.speakers || {}).embrollo || t('app_molt_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, molt: ev.molt});
+          },
+          onwon: function() {
+            go(n.next);
+          },
+          onleave: function() {
+            var x = moment.layer.querySelector('[data-stage-close]');
+            if (x) {
+              x.click();
+            }
+          }
+        }).catch(function(e) {
+          window.console.error(e);
+          if (moment.toList) {
+            moment.toList();
+          }
+        });
+      };
+
+      /**
        * «Estantes revueltos» (a node `shelf`): the game over the place (app/shelf.js), as «Hoja a hoja», with the engine
        * of the place lent and the place asleep under it. Each play that ends goes as an event of the node; «Seguir»,
        * with the room in order, gives the place back and goes to the next node. If the game cannot open, the scene goes
@@ -4321,6 +4371,46 @@
             S.tweens.add({targets: R.woolmoth, angle: {from: -4, to: 4}, duration: 900, yoyo: true, repeat: -1,
               ease: 'Sine.easeInOut'});
           }
+          // The greenhouse of the Jardín: the flower of the apple tree in its five states (one over the other, the
+          // open one shown), the bee on the glass, the frog's eggs at the edge of the basin, tadpoles with legs at the
+          // bottom, the dragonfly's larva under the water of the tub and its empty skin up the reed.
+          if (P.flower) {
+            R.flowers = (P.flower.keys || []).map(function(key, i) {
+              var im = piece({key: key, at: P.flower.at, size: P.flower.size, anchor: P.flower.anchor,
+                scale: P.flower.scale}, 4);
+              if (im) {
+                im.setAlpha(i ? 0 : 1);
+              }
+              return im;
+            });
+          }
+          R.bee = P.bee ? being(P.bee, P.bee.at, 'posada', 5) : null;
+          R.eggs = piece(P.eggs, 4);
+          R.larva = piece(P.larva, 4);
+          R.exuvia = piece(P.exuvia, 4);
+          if (R.exuvia) {
+            R.exuvia.setAlpha(0);
+          }
+          R.swimmers = [];
+          if (P.tadpoles) {
+            var zt = P.tadpoles.zone;
+            [0.2, 0.55, 0.85].forEach(function(u, i) {
+              var sp = being(P.tadpoles, [zt[0] + (zt[2] - zt[0]) * u, zt[1] + (zt[3] - zt[1]) * (i % 2 ? 0.7 : 0.35)],
+                'nada', 4);
+              if (sp) {
+                sp.setFlipX(i % 2 === 1);
+                R.swimmers.push(sp);
+                if (!moment.still) {
+                  S.tweens.add({targets: sp, x: sp.x + (i % 2 ? -30 : 30) * (W / 1440), duration: 1800 + i * 400,
+                    yoyo: true, repeat: -1, ease: 'Sine.easeInOut', onYoyo: function() {
+                      sp.setFlipX(!sp.flipX);
+                    }, onRepeat: function() {
+                      sp.setFlipX(!sp.flipX);
+                    }});
+                }
+              }
+            });
+          }
           // The clockwork beetle walks straight to and fro in front of the twig, stiff as a toy.
           if (P.toy) {
             R.toy = being(P.toy, P.toy.from, 'anda', P.toy.from[1]);
@@ -4635,6 +4725,97 @@
                   }});
                 }});
             }});
+          },
+          // The bee leaves the glass, goes into a flower of the apple tree, comes out with its legs full of pollen and
+          // carries it to the other flower: that one closes, loses its petals and swells into a little green apple.
+          pollen: function() {
+            var b = R2.bee;
+            var fl = (P.bee || {}).flowers || [];
+            if (b && fl.length > 1) {
+              sound('jardin.abeja', 'tap');
+              clipOf(b, P.bee.sheet, 'vuela');
+              var f0 = point(fl[0]);
+              var f1 = point(fl[1]);
+              b.setFlipX(f0.x < b.x);
+              S.tweens.add({targets: b, x: f0.x, y: f0.y, duration: moment.still ? 0 : 900, ease: 'Sine.easeInOut',
+                onComplete: function() {
+                  later(function() {
+                    clipOf(b, P.bee.sheet, 'vuela_con_polen');
+                    b.setFlipX(f1.x < b.x);
+                    S.tweens.add({targets: b, x: f1.x, y: f1.y, duration: moment.still ? 0 : 900, ease: 'Sine.easeInOut',
+                      onComplete: function() {
+                        later(function() {
+                          S.tweens.add({targets: b, x: b.x + 200 * (W / 1440), y: b.y - 160 * (W / 1440), alpha: 0,
+                            duration: moment.still ? 0 : 900});
+                        }, 500);
+                      }});
+                  }, 500);
+                }});
+            }
+            var states = R2.flowers || [];
+            states.forEach(function(im, i) {
+              if (!im || !i) {
+                return;
+              }
+              later(function() {
+                S.tweens.add({targets: im, alpha: 1, duration: moment.still ? 0 : 500});
+                if (states[i - 1]) {
+                  S.tweens.add({targets: states[i - 1], alpha: 0, duration: moment.still ? 0 : 500});
+                }
+              }, 2600 + i * 700);
+            });
+          },
+          // One of the eggs at the edge of the basin opens: a tadpole with a tail and no legs comes out and swims to the
+          // others, which already have back legs. Not a little frog: a tadpole, which changes little by little.
+          tadpole: function() {
+            var E = P.eggs || {};
+            if (R2.eggs && E.hatch && S.textures.exists(E.hatch)) {
+              R2.eggs.setTexture(E.hatch);
+            }
+            sound('jardin.pila', 'tap');
+            var T0 = P.tadpole;
+            var tp = T0 ? being(T0, T0.from, 'nada', 5) : null;
+            if (!tp) {
+              return;
+            }
+            var zt = T0.zone;
+            var to = point([(zt[0] + zt[2]) / 2, (zt[1] + zt[3]) / 2]);
+            tp.setAlpha(0);
+            S.tweens.add({targets: tp, alpha: 1, duration: moment.still ? 0 : 400});
+            S.tweens.add({targets: tp, x: to.x, y: to.y, duration: moment.still ? 0 : 2200, delay: moment.still ? 0 : 500,
+              ease: 'Sine.easeInOut'});
+          },
+          // The camera goes up the reed: the empty skin, split down the back, and above it the dragonfly that came out,
+          // its wings still milky, then open in the sun. No chrysalis: it climbed out of the water and its skin opened.
+          exuvia: function() {
+            var spec = P.exuvia;
+            if (!spec) {
+              return;
+            }
+            if (R2.exuvia) {
+              S.tweens.add({targets: R2.exuvia, alpha: 1, duration: moment.still ? 0 : 400});
+            }
+            var z = point(spec.at);
+            var cam = S.cameras.main;
+            var was = cam.zoom;
+            if (!moment.still) {
+              S.camFocus = {x: z.x, y: z.y - 30};
+              cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
+            }
+            var D = P.dragonfly;
+            var d = D ? being(D, D.at, 'recien_salida', 6) : null;
+            if (d) {
+              d.setAlpha(0);
+              S.tweens.add({targets: d, alpha: 1, duration: moment.still ? 0 : 500, delay: moment.still ? 0 : 600});
+              later(function() {
+                clipOf(d, D.sheet, 'seca_las_alas');
+                sound('flutter', 'tap');
+              }, 1800);
+            }
+            later(function() {
+              S.camFocus = frame();
+              cam.zoomTo(was, 700, 'Sine.easeInOut');
+            }, 3400);
           },
           stake: function() {
             var z = zones[how.stake || 'estaca'];

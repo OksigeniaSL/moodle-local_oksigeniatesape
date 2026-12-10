@@ -40,7 +40,9 @@ final class climb {
     private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute', 'betstart', 'betend', 'secretbird',
         'secretoak', 'secretvale', 'gemsshown', 'surprise2', 'bibfirst', 'bibbetstart', 'bibbetend', 'bibsurprise', 'secretbug',
         'secretseahorse', 'secretmold', 'bibnext', 'bosfirst', 'bosbetstart', 'bosbetend', 'bossurprise', 'secretbutterfly',
-        'secretflower', 'secretowl', 'secretsnail', 'bossleeper', 'bosnext', 'bospellet'];
+        'secretflower', 'secretowl', 'secretsnail', 'bossleeper', 'bosnext', 'bospellet', 'jarfirst', 'jarbetstart',
+        'jarbetend', 'jarsurprise', 'secretorchid', 'secretmimosa', 'secretburdock', 'secretflytrap', 'jarsleeper', 'jarnext',
+        'jarcucumber'];
 
     /**
      * The mission of the game, if it brings a climb.

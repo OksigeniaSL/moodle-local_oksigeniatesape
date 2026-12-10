@@ -1,0 +1,63 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The Jardín on the path (garden.js), over claro.css, library.css and forest.css: the cabbage white at the gate, the
+ * chrysalis looked at, the Embrollo sat in its flowerpot, the knot that comes undone, the creature that lights inside,
+ * and what answers for whoever comes. In pixels of the painting (1440 × 810). Still with less movement. */
+
+.op-claro.ja-claro { overflow: hidden; }
+
+/* What flies from one place to another: the cabbage white, the monarch, the bee, the bird, the hawkmoth. */
+.bi-hoja.ja-vuela { transition: left 1.2s ease-in-out, top 1.2s ease-in-out; }
+.bi-hoja.ja-vuela.ja-lejos { transition: left .9s ease-in, top .9s ease-in, opacity .9s ease-in; opacity: 0; }
+.bi-hoja.ja-blanquita { z-index: 2; }
+
+/* The ring of light round the chrysalis hanging from the gate, while the druid asks. */
+.ja-aro { width: 80px; height: 100px; border-radius: 50%; border: 4px solid rgba(255, 241, 189, .95);
+  box-shadow: 0 0 22px rgba(255, 220, 140, .85); pointer-events: none; animation: fo-pista 1.4s ease-in-out 3 both; }
+
+/* The Embrollo, sat in the big empty flowerpot: it bounces once. */
+.bi-rueda.ja-sentado { animation: ja-bota .5s ease-out 1; }
+@keyframes ja-bota { 40% { translate: 0 -14px; } 70% { translate: 0 3px; } }
+
+/* The knot of the gate comes undone. */
+.ja-capa { pointer-events: none; transition: opacity .9s ease, translate .9s ease; }
+.ja-capa.ja-suelta { opacity: 0; translate: 0 18px; }
+.op-claro .ja-paso-botones { display: flex; gap: 12px; }
+
+/* The creature that lights inside: its picture glows (the model in 3D has its own light), and its light on the floor. */
+.ja-linterna .bi-criatura { z-index: 2; transform-origin: 50% 100%; transition: scale 1.2s ease, filter 1.2s ease; }
+.ja-linterna .bi-criatura.ja-brilla { scale: 1.08; filter: drop-shadow(0 0 18px rgba(255, 214, 120, .95))
+  drop-shadow(0 0 6px rgba(255, 240, 200, .9)) !important; }
+.ja-kapo3d { z-index: 2; pointer-events: none; }
+.ja-luz-suelo { z-index: 1; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity .8s ease; }
+.ja-luz-suelo.ja-enciende { opacity: 1; }
+.bi-hoja.ja-polilla { transition: left 1.3s ease-out, top 1.3s ease-out; }
+
+/* Pieces of the place, in front of the painting. */
+.ja-pieza { z-index: 1; pointer-events: none; }
+.ja-gota { transition: top .8s cubic-bezier(.5, 0, .9, .6), opacity .2s ease .7s; }
+.ja-gota.cae { opacity: 0; }
+.bi-hoja.ja-vilano { transition-property: left, top, opacity; transition-timing-function: ease-out; z-index: 2; }
+.bi-hoja.ja-nada { transition: left 1s ease-in-out, top 1s ease-in-out, opacity .6s ease; }
+.bi-hoja.ja-nada.ja-escondido { opacity: .35; }
+.ja-hoja-flota { z-index: 2; }
+.ja-hoja-flota.ja-mece { animation: ja-mece 1.2s ease-in-out 1; }
+@keyframes ja-mece { 30% { rotate: -6deg; } 70% { rotate: 4deg; } }
+.ja-rueda { animation: ja-gira 6s linear infinite; }
+.ja-rueda.deprisa { animation: ja-gira .5s linear 4, ja-gira 6s linear 2s infinite; }
+@keyframes ja-gira { to { rotate: 360deg; } }
+.ja-semilla { transition-property: left, top, opacity; transition-timing-function: cubic-bezier(.2, .6, .4, 1); z-index: 3; }
+.ja-bolita { transition: left .6s cubic-bezier(.3, .7, .5, 1.2), top .6s cubic-bezier(.3, .7, .5, 1.2); z-index: 3; }
+.ja-cerca img { width: 240px; height: 240px; }
+.bi-hoja.ja-tiembla { animation: ja-tiembla .35s ease-in-out 1; }
+@keyframes ja-tiembla { 25% { translate: -2px 0; } 75% { translate: 2px 0; } }
+.bi-hoja.ja-pasito { animation: ja-tiembla .25s ease-in-out 2; }
+
+[data-movimiento="menos"] .ja-aro, [data-movimiento="menos"] .ja-rueda, [data-movimiento="menos"] .ja-hoja-flota,
+[data-movimiento="menos"] .bi-rueda.ja-sentado, [data-movimiento="menos"] .bi-hoja.ja-tiembla,
+[data-movimiento="menos"] .bi-hoja.ja-pasito { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .ja-aro, .ja-rueda, .ja-rueda.deprisa, .ja-hoja-flota.ja-mece, .bi-rueda.ja-sentado, .bi-hoja.ja-tiembla,
+  .bi-hoja.ja-pasito { animation: none !important; }
+  .bi-hoja.ja-vuela, .bi-hoja.ja-nada, .ja-gota, .ja-semilla, .ja-bolita, .ja-capa, .bi-hoja.ja-vilano,
+  .bi-hoja.ja-polilla, .ja-linterna .bi-criatura { transition: none !important; }
+}

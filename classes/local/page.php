@@ -28,13 +28,13 @@ final class page {
     /** @var array Scripts of each app, after the core. */
     private const SCRIPTS = [
         'game' => ['fx', 'critters', 'scene', 'minigame', 'nest', 'errors', 'whack', 'venn', 'whoami', 'guesswho', 'terrarium', 'leaf', 'chain',
-            'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'intruder', 'grow', 'fly', 'dark', 'shelf',
-            'sceneworld', 'nestworld', 'game', 'exercises', 'battle', 'huddle'],
+            'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'intruder', 'grow', 'fly', 'dark', 'molt',
+            'shelf', 'sceneworld', 'nestworld', 'game', 'exercises', 'battle', 'huddle'],
         // The climb to the tower: the engine of the places and the scenes, and its own path instead of the map.
         'climb' => ['fx', 'critters', 'scene', 'minigame', 'nest', 'errors', 'whack', 'venn', 'whoami', 'guesswho', 'terrarium',
             'leaf', 'chain', 'burst', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'walk', 'adventure', 'intruder', 'grow', 'fly',
-            'dark', 'shelf', 'sceneworld', 'nestworld', 'exercises', 'claro/cuaderno', 'claro/olfato', 'claro/camino',
-            'claro/postal', 'claro/lupa', 'library', 'forest', 'climb'],
+            'dark', 'molt', 'shelf', 'sceneworld', 'nestworld', 'exercises', 'claro/cuaderno', 'claro/olfato', 'claro/camino',
+            'claro/postal', 'claro/lupa', 'library', 'forest', 'garden', 'climb'],
         'teach' => ['fx', 'scene', 'workshop', 'author', 'teach'],
         'board' => ['fx', 'critters', 'scene', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'sceneworld', 'battleworld', 'exercises',
             'board'],
@@ -125,7 +125,8 @@ final class page {
             '<link rel="stylesheet" href="' . $base . 'claro/claro.css?v=' . $version . '">' . "\n" .
             '<link rel="stylesheet" href="' . $base . 'claro/biblioteca.css?v=' . $version . '">' . "\n" .
             '<link rel="stylesheet" href="' . $base . 'library.css?v=' . $version . '">' . "\n" .
-            '<link rel="stylesheet" href="' . $base . 'forest.css?v=' . $version . '">' . "\n" : '';
+            '<link rel="stylesheet" href="' . $base . 'forest.css?v=' . $version . '">' . "\n" .
+            '<link rel="stylesheet" href="' . $base . 'garden.css?v=' . $version . '">' . "\n" : '';
         // «Sugerencias», the common piece of the tools, where the page carries its button: its sheet goes before the
         // colours of the game, which dress it; its texts and its script, as files, at the end.
         $proposal = ['css' => '', 'js' => ''];

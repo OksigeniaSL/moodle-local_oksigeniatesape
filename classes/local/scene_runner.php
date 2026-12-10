@@ -35,6 +35,8 @@ namespace local_oksigeniatesape\local;
  *   lost or won (see shelf()).
  * - {"n": node, "dark": {v, level, steps, log, seed, seal, notes}} for each night of «A oscuras» in a dark node, lost or
  *   won (see dark()).
+ * - {"n": node, "molt": {v, level, steps, log, seed, seal, notes}} for each game of «Cinco mudas» in a molt node, lost
+ *   or won (see molt()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -136,6 +138,8 @@ final class scene_runner {
 
     /** @var array What each dark node of the scene played: level, games (the result of each night), notes. */
     private array $darks = [];
+    /** @var array What each molt node of the scene played: level, games (the result of each game), notes. */
+    private array $molts = [];
     /** @var array The plays of «Estantes revueltos»: node => level, games (the result of each play), notes. */
     private array $shelves = [];
 
@@ -165,6 +169,12 @@ final class scene_runner {
      *     won (level => the most moths caught) and sealed (whether a seed with its seal was given to this student here).
      */
     private ?array $darking = null;
+
+    /**
+     * @var array|null What the games of «Cinco mudas» need from the server: loss (level => games lost in a row before),
+     *     won (level => the earliest day it hung) and sealed (whether a seed with its seal was given to this student here).
+     */
+    private ?array $molting = null;
 
     /** @var array Events not yet used. */
     private array $events = [];
@@ -268,6 +278,19 @@ final class scene_runner {
      */
     public function darking(array $loss, array $won, callable $sealed): self {
         $this->darking = ['loss' => $loss, 'won' => $won, 'sealed' => $sealed];
+        return $this;
+    }
+
+    /**
+     * What the games of «Cinco mudas» need from the server, for a scene that has the game.
+     *
+     * @param array $loss Level => games lost in a row on it before this one.
+     * @param array $won Level => the earliest day it hung (a level never won nor lost is played the first time).
+     * @param callable $sealed fn(int $seed, string $seal): bool, whether this server gave that seed to this student here.
+     * @return self
+     */
+    public function molting(array $loss, array $won, callable $sealed): self {
+        $this->molting = ['loss' => $loss, 'won' => $won, 'sealed' => $sealed];
         return $this;
     }
 
@@ -483,6 +506,9 @@ final class scene_runner {
                 case 'dark':
                     $node = $this->dark($node, $n);
                     break;
+                case 'molt':
+                    $node = $this->molt($node, $n);
+                    break;
                 case 'shelf':
                     $node = $this->shelf($node, $n);
                     break;
@@ -512,6 +538,7 @@ final class scene_runner {
                         'grows' => $this->grows,
                         'flies' => $this->flies,
                         'darks' => $this->darks,
+                        'molts' => $this->molts,
                         'shelves' => $this->shelves,
                         'awakens' => $this->awakens,
                     ];
@@ -1447,6 +1474,64 @@ final class scene_runner {
         $this->points += 2;
         $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
         $this->darks[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
+        return (string) $n['next'];
+    }
+
+    /**
+     * «Cinco mudas»: the caterpillar of a monarch eats, moults and hangs its chrysalis before the days run out, on a level
+     * of the node (algodoncillo, avispas or cambiadas). Each game the browser sends is played again here from its log
+     * (moltsim), with the seed this server gave for the scene, the games before it in the node (the k-th has its own
+     * seed) and the help after games lost in a row on the level; the browser does not say who won. A level never won nor
+     * lost is played the first time (a gentler game). The node goes on to `next` once a game is won; the games lost
+     * before it are kept too, and so are those played again after it, to better the mark.
+     *
+     * @param string $node
+     * @param array $n level, next, objective.
+     * @return string Next node.
+     */
+    private function molt(string $node, array $n): string {
+        $level = (string) ($n['level'] ?? '');
+        if (!in_array($level, moltsim::NAMES, true) || $this->molting === null) {
+            $this->fail('no game of moults in ' . $node);
+        }
+        $lost = (int) ($this->molting['loss'][$level] ?? 0);
+        $first = !$lost && !isset($this->molting['won'][$level]);
+        $games = [];
+        $notes = [];
+        $won = 0;
+        // Until the first game won; after it, the games the student wanted to play again in the same node.
+        while (!$won || ($this->events && ($this->events[0]['n'] ?? null) === $node)) {
+            $event = $this->take($node);
+            $play = $event['molt'] ?? null;
+            $log = is_array($play) ? ($play['log'] ?? null) : null;
+            if (!is_string($log) || strlen($log) > moltsim::LOGMAX || count($games) >= molt::GAMESMAX) {
+                $this->fail('not a game of ' . $node);
+            }
+            if ((int) ($play['v'] ?? 0) !== moltsim::V || ($play['level'] ?? '') !== $level) {
+                $this->fail('a game of another kind in ' . $node);
+            }
+            $seed = (int) ($play['seed'] ?? 0);
+            if (!($this->molting['sealed'])($seed, (string) ($play['seal'] ?? ''))) {
+                $this->fail('a seed not given in ' . $node);
+            }
+            $steps = empty($play['steps']) ? 0 : 1;
+            $ease = molt::ease($lost);
+            $state = moltsim::replay($level, molt::seed($seed, count($games)), $log, ['ease' => $ease, 'steps' => $steps,
+                'first' => $first && !$games ? 1 : 0]);
+            $games[] = moltsim::result($state) + ['ease' => $ease, 'steps' => $steps];
+            if (isset($play['notes']) && is_array($play['notes'])) {
+                $notes = $play['notes'];
+            }
+            if ($state['won'] === 1) {
+                $won = $won ?: count($games);
+                $lost = 0;
+            } else if (!$won) {
+                $lost++;
+            }
+        }
+        $this->points += 2;
+        $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
+        $this->molts[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
         return (string) $n['next'];
     }
 

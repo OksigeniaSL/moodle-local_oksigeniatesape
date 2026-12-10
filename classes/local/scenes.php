@@ -550,6 +550,13 @@ final class scenes {
             $runner->darking($darkmemory['loss'], $darkmemory['won'], fn(int $seed, string $seal): bool =>
                 dark::sealed((int) $userid, $darkscene, $seed, $seal));
         }
+        if (molt::in($scene->data)) {
+            // The game «Cinco mudas»: the seeds this server gave, and what the character remembers of it.
+            $moltmemory = molt::memory($char, (int) $scene->missionid);
+            $moltscene = (int) $scene->id;
+            $runner->molting($moltmemory['loss'], $moltmemory['won'], fn(int $seed, string $seal): bool =>
+                molt::sealed((int) $userid, $moltscene, $seed, $seal));
+        }
         if (shelf::in($scene->data)) {
             // The game «Estantes revueltos»: the seeds this server gave, and the plays of the big room lost in a row.
             $shelfmemory = shelf::memory($char, (int) $scene->missionid);
@@ -714,6 +721,17 @@ final class scenes {
                         $player['member'],
                         (int) $scene->missionid,
                         $result['darks'],
+                        $now
+                    );
+                    $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
+                }
+                if (!empty($result['molts'])) {
+                    $again = molt::keep(
+                        $courseid,
+                        $player['char'],
+                        $player['member'],
+                        (int) $scene->missionid,
+                        $result['molts'],
                         $now
                     );
                     $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;

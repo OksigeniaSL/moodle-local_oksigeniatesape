@@ -22,7 +22,7 @@
  *
  *   CL.postal.datos                                    the facts
  *   CL.postal.elegir(place, won, ruta, onChoose)       the choice: big cards with their drawing
- *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca'|'prado'|'bosque')
+ *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca'|'prado'|'bosque'|'jardin')
  *
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -75,7 +75,25 @@
       dato: 'una lechuza puede cazar un ratón en completa oscuridad, solo con el oído'},
     caracol: {titulo: 'El caracol al revés', dato: 'hay caracoles con la concha enrollada al revés', dibujos: ['caracol']},
     bolita: {titulo: 'La bolita del búho', dato: 'el búho devuelve en una bolita los huesos de lo que come',
-      dibujos: ['bolita-abierta']}
+      dibujos: ['bolita-abierta']},
+    // The Jardín's (jardin-sesion.md, 2.9): the milkweed, the second bet, the wasps, the swapped leaves, the duel, the
+    // four secrets, the surprise and the sleeper.
+    peso: {titulo: 'La oruga que crece', dibujos: ['oruga-dormida'],
+      dato: 'una oruga de monarca multiplica su peso unas 2.000 veces en dos semanas'},
+    crisalida: {titulo: 'Dentro de la crisálida', dibujos: ['crisalida'],
+      dato: 'dentro de la crisálida, la oruga deshace buena parte de su cuerpo'},
+    avispas: {titulo: 'Mudar sin huir', dato: 'mientras muda, una oruga no puede huir', dibujos: ['oruga-dormida']},
+    algodoncillo: {titulo: 'Solo algodoncillo', dato: 'la oruga de la monarca solo come algodoncillo',
+      dibujos: ['oruga-dormida']},
+    libelula: {titulo: 'Años bajo el agua', dato: 'una libélula pasa uno o dos años bajo el agua antes de volar',
+      dibujos: []},
+    orquidea: {titulo: 'La polilla de Darwin', dato: 'Darwin adivinó una polilla por la forma de una flor', dibujos: []},
+    mimosa: {titulo: 'La planta que se encoge', dato: 'hay plantas que pliegan las hojas si las tocas', dibujos: []},
+    lampazo: {titulo: 'El velcro', dato: 'el velcro se inventó copiando una semilla', dibujos: []},
+    atrapamoscas: {titulo: 'La planta que cuenta', dato: 'la atrapamoscas cuenta: un toque no la cierra; dos, sí',
+      dibujos: []},
+    pepinillo: {titulo: 'Semillas disparadas', dato: 'hay una planta que dispara sus semillas', dibujos: []},
+    semillas: {titulo: 'Cien años dormidas', dato: 'hay semillas que esperan más de cien años para brotar', dibujos: []}
   };
   // Each place: its words, its experiment's two drawings, and its photo (where the valley is cut, its lantern's light,
   // and what the creature does: sniff the acorn or look closer at a beetle).
@@ -100,7 +118,13 @@
     bosque: {dato: 'eco', centro: 745, luz: 'luz-3', rastrea: true, experimento: ['cochinillas-caja'],
       textos: {titulo: '¡Hoy he cazado a oscuras en el Bosque del valle!',
         texto: 'El Embrollo tapó la luna y había que encontrar las polillas sin luz.',
-        experimento: 'pongan cinco cochinillas en una caja con un lado húmedo y a oscuras y otro seco y con luz. ¿Dónde están a los diez minutos? Luego, devuélvanlas a su piedra.'}}
+        experimento: 'pongan cinco cochinillas en una caja con un lado húmedo y a oscuras y otro seco y con luz. ¿Dónde están a los diez minutos? Luego, devuélvanlas a su piedra.'}},
+    // The Jardín (jardin-sesion.md, 2.9): the valley with its fourth lantern lit by the greenhouse, the hero and the
+    // creature, without the acorn and its trail (as the Bosque's).
+    jardin: {dato: 'peso', centro: 1169, luz: 'luz-4', rastrea: true, experimento: ['crisalida'],
+      textos: {titulo: '¡Hoy he ayudado a una oruga a hacerse mariposa en el Jardín del valle!',
+        texto: 'El Embrollo decía que eran bichos distintos, y era la misma.',
+        experimento: 'abran una flor grande, como un lirio o una del patio, y busquen el polvillo del polen y, en el centro, el sitio donde crecerán las semillas. ¿Cuántas partes encuentran?'}}
   };
   var PAINTS = {gold: 'hue-rotate(17deg) saturate(1.6) brightness(1.18)', night: 'hue-rotate(190deg) saturate(.9) brightness(.75)',
     snow: 'grayscale(.92) brightness(1.25)', ember: 'hue-rotate(-22deg) saturate(1.6) brightness(1.05)',

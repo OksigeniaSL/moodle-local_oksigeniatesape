@@ -19,11 +19,13 @@
  * with her arrow into the trunk). And of the Library (biblioteca.md, 2.2 and 2.8): the bat in the middle with the owl,
  * the mouse and the butterfly around it; one is chosen and a pencil line joins it to the bat, and the druid's page has
  * her thick line to the owl. And of the Bosque (bosque-sesion.md, 2.2 and 2.8): the same bat with an eye, a nose and
- * an ear around it, how it hunts moths without light, and the druid's page with her thick line to the eye. It fits its
- * frame, landscape or upright, and keeps still with less movement.
+ * an ear around it, how it hunts moths without light, and the druid's page with her thick line to the eye. And of the
+ * Jardín (jardin-sesion.md, 2.2 and 2.8): a chrysalis cut in half in the middle, what is inside it, with a sleeping
+ * caterpillar, a little folded butterfly and a jar of thick soup around it, and the druid's page with her thick line to
+ * the butterfly. It fits its frame, landscape or upright, and keeps still with less movement.
  *
  *   var c = CL.cuaderno(frame, {tipo: 'roble'|'estaca'|'druida'|'murcielago'|'murcielago-druida'|'sentidos'|
- *     'sentidos-druida',
+ *     'sentidos-druida'|'crisalida'|'crisalida-druida',
  *     dibujos: folder or function(name), elegidos: [],
  *     embrollo: null, textos: {}, alCambiar: fn});
  *   c.abre().then(function(chosen) { … });   // resolved on «Apostado» (on the druid's page, once it is all drawn)
@@ -57,13 +59,17 @@
   // The drawings of each kind, in order, with their words (the game passes its own strings in textos).
   var CLAVES = {roble: ['sol', 'gota', 'aire', 'terron'], estaca: ['mucho', 'poco', 'igual'], druida: [],
     murcielago: ['buho', 'raton', 'mariposa'], 'murcielago-druida': ['buho', 'raton', 'mariposa'],
-    sentidos: ['ojo', 'nariz', 'oreja'], 'sentidos-druida': ['ojo', 'nariz', 'oreja']};
+    sentidos: ['ojo', 'nariz', 'oreja'], 'sentidos-druida': ['ojo', 'nariz', 'oreja'],
+    crisalida: ['oruga', 'doblada', 'sopa'], 'crisalida-druida': ['oruga', 'doblada', 'sopa']};
   // The kinds where one drawing only is chosen, and the druid's pages, where nothing is.
-  var UNO = {estaca: 1, murcielago: 1, sentidos: 1};
-  var SUYA = {druida: 1, 'murcielago-druida': 1, 'sentidos-druida': 1};
-  // The pages with the bat in the middle, by their layout, and the drawing the druid's thick line goes to on hers.
-  var CENTRO = {murcielago: 'murcielago', 'murcielago-druida': 'murcielago', sentidos: 'sentidos', 'sentidos-druida': 'sentidos'};
-  var LINEA_SUYA = {'murcielago-druida': 'buho', 'sentidos-druida': 'ojo'};
+  var UNO = {estaca: 1, murcielago: 1, sentidos: 1, crisalida: 1};
+  var SUYA = {druida: 1, 'murcielago-druida': 1, 'sentidos-druida': 1, 'crisalida-druida': 1};
+  // The pages with a drawing in the middle, by their layout; the drawing in the middle of each layout; and the drawing
+  // the druid's thick line goes to on hers.
+  var CENTRO = {murcielago: 'murcielago', 'murcielago-druida': 'murcielago', sentidos: 'sentidos', 'sentidos-druida': 'sentidos',
+    crisalida: 'crisalida', 'crisalida-druida': 'crisalida'};
+  var MEDIO = {murcielago: 'murcielago', sentidos: 'murcielago', crisalida: 'crisalida'};
+  var LINEA_SUYA = {'murcielago-druida': 'buho', 'sentidos-druida': 'ojo', 'crisalida-druida': 'doblada'};
   var TEXTOS = {
     apostado: 'Apostado', sol: 'Sol', gota: 'Agua', aire: 'Aire', terron: 'Tierra',
     mucho: 'Baja mucho', poco: 'Baja un poco', igual: 'Sigue igual', roble: 'El roble', embrollo: 'La apuesta del Embrollo',
@@ -71,10 +77,14 @@
     murcielago: 'El murciélago', buho: 'El búho', raton: 'El ratón', mariposa: 'La mariposa',
     'murcielago-druida': 'La apuesta de la druida: el murciélago, con una línea gruesa al búho',
     ojo: 'Los ojos', nariz: 'La nariz', oreja: 'Las orejas',
-    'sentidos-druida': 'La apuesta de la druida: el murciélago, con una línea gruesa a los ojos'
+    'sentidos-druida': 'La apuesta de la druida: el murciélago, con una línea gruesa a los ojos',
+    crisalida: 'Una crisálida, cortada por la mitad', oruga: 'Una oruga dormida', doblada: 'Una mariposa doblada',
+    sopa: 'Casi una sopa',
+    'crisalida-druida': 'La apuesta de la druida: la crisálida, con una línea gruesa a la mariposa doblada'
   };
   var FICHEROS = {sol: 'sol', gota: 'gota', aire: 'aire', terron: 'terron', mucho: 'estaca-mucho', poco: 'estaca-poco',
-    igual: 'estaca-igual', buho: 'buho', raton: 'raton', mariposa: 'mariposa', ojo: 'ojo', nariz: 'nariz', oreja: 'oreja'};
+    igual: 'estaca-igual', buho: 'buho', raton: 'raton', mariposa: 'mariposa', ojo: 'ojo', nariz: 'nariz', oreja: 'oreja',
+    oruga: 'oruga-dormida', doblada: 'mariposa-doblada', sopa: 'sopa'};
 
   /*
    * The layouts, in page pixels. Each drawing: its home [x, y] (its centre), its bet place and, for the oak, the point of
@@ -121,6 +131,15 @@
         sitios: {ojo: {casa: [150, 170]}, oreja: {casa: [810, 170]}, nariz: {casa: [480, 515]}}},
       alto: {w: 640, h: 960, centro: {x: 320, y: 440, alto: 220, ancho: 2.18}, casa: 190, desde: .44, hasta: .4, pie: 50,
         sitios: {ojo: {casa: [140, 150]}, oreja: {casa: [500, 150]}, nariz: {casa: [320, 790]}}}
+    },
+    // The Jardín's page: the chrysalis cut in half, upright in the middle (its width follows its drawing), and what could
+    // be inside it around it: the sleeping caterpillar and the folded butterfly up, on either side, and the soup under it.
+    // The jar is lower than its box, so its line leaves nearer its middle (desde of its own).
+    crisalida: {
+      ancho: {w: 960, h: 640, centro: {x: 480, y: 250, alto: 290}, casa: 200, desde: .44, hasta: .42, pie: 50,
+        sitios: {oruga: {casa: [165, 165]}, doblada: {casa: [795, 165]}, sopa: {casa: [480, 530], desde: .3}}},
+      alto: {w: 640, h: 960, centro: {x: 320, y: 440, alto: 330}, casa: 220, desde: .44, hasta: .42, pie: 50,
+        sitios: {oruga: {casa: [170, 150]}, doblada: {casa: [470, 150]}, sopa: {casa: [320, 800], desde: .3}}}
     },
     estaca: {
       ancho: {w: 960, h: 640, casa: 290,
@@ -187,9 +206,10 @@
     return 'M' + r(p) + ' Q' + r(c) + ' ' + r(q);
   }
 
-  // The bat's edge, for the lines: half its width and half its height, a little inside (hasta).
-  function borde(p) {
-    return [p.centro.alto * (p.centro.ancho || 1) * p.hasta, p.centro.alto * p.hasta];
+  // The edge of the drawing in the middle, for the lines: half its width and half its height, a little inside (hasta).
+  // Its width over its height is the layout's (ancho) or, where the layout has none, the drawing's own once loaded.
+  function borde(p, aspecto) {
+    return [p.centro.alto * (p.centro.ancho || aspecto || 1) * p.hasta, p.centro.alto * p.hasta];
   }
 
   // A pencil ring around a drawing: two loops that do not quite close, as a hand circles an answer.
@@ -231,7 +251,8 @@
       elegidos = elegidos.slice(0, 1);
     }
 
-    var raiz = el('div', 'cl-cuaderno cl-tipo-' + tipo, marco);
+    // cl-centrada: a page with a drawing in the middle; cl-suya, the druid's, which turns over towards the child.
+    var raiz = el('div', 'cl-cuaderno cl-tipo-' + tipo + (centrada ? ' cl-centrada' : '') + (SUYA[tipo] ? ' cl-suya' : ''), marco);
     raiz.hidden = true;
     el('div', 'cl-cuaderno-velo', raiz);
     var caja = el('div', 'cl-cuaderno-caja', raiz);
@@ -247,12 +268,19 @@
     svg('feDisplacementMap', {'in': 'SourceGraphic', in2: 'ruido', scale: '2.6', xChannelSelector: 'R', yChannelSelector: 'G'}, filtro);
     var capa = svg('g', {filter: 'url(#cl-lapiz-' + tipo + ')'}, lienzo);
 
-    var roble = null, terron = null, suya = null;
+    var roble = null, terron = null, suya = null, aspecto = null;
     if (centrada) {
-      // the bat in the middle of the page (it takes the oak's place)
+      // the drawing in the middle of the page (it takes the oak's place): the bat, or the chrysalis; once loaded, its
+      // shape gives the lines their end where the layout does not say it
       roble = el('img', 'cl-hoja-roble cl-hoja-centro', hoja);
-      roble.src = CL.src(ruta, 'murcielago');
-      roble.alt = SUYA[tipo] ? '' : textos.murcielago;
+      roble.onload = function () {
+        aspecto = roble.naturalWidth / roble.naturalHeight || null;
+        if (forma && !PAGINAS[centrada][forma].centro.ancho) {
+          trazado();
+        }
+      };
+      roble.src = CL.src(ruta, MEDIO[centrada]);
+      roble.alt = SUYA[tipo] ? '' : textos[MEDIO[centrada]];
     } else if (tipo !== 'estaca') {
       roble = el('img', 'cl-hoja-roble', hoja);
       roble.src = CL.src(ruta, 'roble');
@@ -267,7 +295,8 @@
       suya = svg('path', {'class': 'cl-trazo cl-flecha cl-flecha-druida'}, capa);
     }
     if (LINEA_SUYA[tipo]) {
-      // her page: nothing to touch, her thick line from the bat to the owl (the Library) or to the eye (the Bosque)
+      // her page: nothing to touch, her thick line from the middle to the owl (the Library), to the eye (the Bosque) or
+      // to the folded butterfly (the Jardín)
       hoja.setAttribute('role', 'img');
       hoja.setAttribute('aria-label', textos[tipo]);
       suya = svg('path', {'class': 'cl-trazo cl-linea cl-flecha-druida'}, capa);
@@ -339,7 +368,7 @@
         var desde = [s.apuesta[0] + dx / l * r, s.apuesta[1] + dy / l * r];
         t.setAttribute('d', flecha(desde, s.punta, s.apuesta[1] < s.punta[1] ? -.18 : .18));
       } else if (centrada) {
-        t.setAttribute('d', linea(s.casa, [p.centro.x, p.centro.y], p.casa * p.desde, borde(p), p.pie));
+        t.setAttribute('d', linea(s.casa, [p.centro.x, p.centro.y], p.casa * (s.desde || p.desde), borde(p, aspecto), p.pie));
       } else {
         t.setAttribute('d', anillo(s.casa[0], s.casa[1] + 14, p.casa * .62, p.casa * .66));
       }
@@ -412,14 +441,31 @@
           dibuja(suya, false, false);
         }
         if (LINEA_SUYA[tipo]) {
-          suya.setAttribute('d', linea(p.sitios[LINEA_SUYA[tipo]].casa, [p.centro.x, p.centro.y], p.casa * p.desde, borde(p),
-            p.pie));
+          suya.setAttribute('d', lineaSuya(p));
           dibuja(suya, false, false);
         }
         if (lanaEl) {
           var s = p.sitios[op.embrollo].casa;
           lanaEl.setAttribute('d', lana(s[0], s[1] + 14, p.casa * .7, p.casa * .74));
         }
+      }
+    }
+
+    function lineaSuya(p) {
+      var s = p.sitios[LINEA_SUYA[tipo]];
+      return linea(s.casa, [p.centro.x, p.centro.y], p.casa * (s.desde || p.desde), borde(p, aspecto), p.pie);
+    }
+
+    // The lines again, as they are (the child's drawn or not, hers drawn or not), once the drawing in the middle is
+    // loaded and its shape is known.
+    function trazado() {
+      claves.forEach(function (x) {
+        coloca(x, false);
+      });
+      if (LINEA_SUYA[tipo]) {
+        var dibujada = suya.style.strokeDashoffset === '0';
+        suya.setAttribute('d', lineaSuya(PAGINAS[centrada][forma]));
+        dibuja(suya, dibujada, false);
       }
     }
 

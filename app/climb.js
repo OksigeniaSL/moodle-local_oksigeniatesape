@@ -378,7 +378,8 @@
 
   /**
    * The places that open after the first one, in the order of the path, where the mission has them in its climb and
-   * their module is on the page: the Library (`library`, app/library.js) and the Bosque (`forest`, app/forest.js). Each
+   * their module is on the page: the Library (`library`, app/library.js), the Bosque (`forest`, app/forest.js) and the
+   * Jardín (`garden`, app/garden.js). Each
    * with the mark of its first bet (the child has been in), the words of its close, its mark of the next place and
    * where its door is when the place before it is lit.
    *
@@ -386,7 +387,8 @@
    */
   var PLACES = [
     {key: 'biblioteca', block: 'library', mod: 'library', first: 'bibbetstart', stay: 'app_biblio_stay', next: 'bibnext'},
-    {key: 'bosque', block: 'forest', mod: 'forest', first: 'bosbetstart', stay: 'app_bosque_stay', next: 'bosnext'}
+    {key: 'bosque', block: 'forest', mod: 'forest', first: 'bosbetstart', stay: 'app_bosque_stay', next: 'bosnext'},
+    {key: 'jardin', block: 'garden', mod: 'garden', first: 'jarbetstart', stay: 'app_jardin_stay', next: 'jarnext'}
   ];
 
   /**

@@ -324,6 +324,9 @@
             if (T.dark && T.dark.close) {
               T.dark.close();
             }
+            if (T.molt && T.molt.close) {
+              T.molt.close();
+            }
             window.removeEventListener('resize', resize);
             loseGame(made.game);
             layer.remove();

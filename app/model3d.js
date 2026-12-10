@@ -509,6 +509,15 @@
         return;
       }
       o.frustumCulled = false;
+      // A skin of light (the creature that lights, in the Jardín): its own colour by vertex, added, with no light of the
+      // place on it.
+      if (o.material.name === 'luz') {
+        o.material = new THREE.MeshBasicMaterial({vertexColors: true, transparent: true, depthWrite: false,
+          blending: THREE.AdditiveBlending});
+        o.material.name = 'luz';
+        o.renderOrder = 2;
+        return;
+      }
       o.material = o.material.name === 'outline' ? outlineMaterial(o.material, self.layer.outline) :
         toonMaterial(o.material, painted, self.layer.light, self.tint,
           toon && o.material.name === (toon.material || 'body') ? toon : null);
