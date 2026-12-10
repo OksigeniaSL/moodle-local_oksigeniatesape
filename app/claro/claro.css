@@ -150,6 +150,14 @@
 @media (prefers-reduced-motion: reduce) { .cl-pendiente { animation: none; } }
 [data-movimiento="menos"] .cl-pendiente { animation: none; }
 
+/* On the path, what is said goes up, between the counter and the way out, as in the camp: at the foot of the screen
+   it covered the stone it names on a short window (a Chromebook in its browser, 1366 × 643). climb.js's subtitle()
+   puts pl-arriba on it while the valley shows with nothing over it (no scene, no painting of a place, no camp). */
+.pl-subtitulos.pl-arriba { top: max(14px, env(safe-area-inset-top)); bottom: auto; left: 262px; right: 250px; }
+@media (orientation: portrait) and (max-width: 700px) {
+  .pl-subtitulos.pl-arriba { top: calc(max(14px, env(safe-area-inset-top)) + 70px); left: 12px; right: 12px; }
+}
+
 /* --- The postcard (postal.js): the choice of the fact, big cards with their pencil drawing, on the parchment of the
    postcard of «La primera linterna»; then the postcard, as big as the screen lets it be. */
 .cl-postal { position: fixed; inset: 0; display: grid; place-items: center; overflow: auto;

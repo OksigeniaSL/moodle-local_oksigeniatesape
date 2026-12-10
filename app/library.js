@@ -913,6 +913,8 @@
   }
 
   T.library = {arrive: arrive, passage: passage, lantern: lantern, betAgain: betAgain, postcard: postcard,
+    /** The pieces another place of the path takes (app/forest.js): a sheet of frames and the camera that comes close. */
+    sheet: sheet, zoom: zoom,
     /** The first bet, for the tests (and a page opened again in the middle of the session). */
     bet: function(list) {
       if (list) {

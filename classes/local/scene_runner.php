@@ -33,6 +33,8 @@ namespace local_oksigeniatesape\local;
  *   won (see fly()).
  * - {"n": node, "shelf": {v, level, log, seed, seal, calm, notes}} for each play of «Estantes revueltos» in a shelf node,
  *   lost or won (see shelf()).
+ * - {"n": node, "dark": {v, level, steps, log, seed, seal, notes}} for each night of «A oscuras» in a dark node, lost or
+ *   won (see dark()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -131,6 +133,9 @@ final class scene_runner {
 
     /** @var array The plays of «Sin parar»: node => level, games (the result of each play), notes. */
     private array $flies = [];
+
+    /** @var array What each dark node of the scene played: level, games (the result of each night), notes. */
+    private array $darks = [];
     /** @var array The plays of «Estantes revueltos»: node => level, games (the result of each play), notes. */
     private array $shelves = [];
 
@@ -154,6 +159,12 @@ final class scene_runner {
      *     first (never played) and sealed (whether a seed with its seal was given to this student here).
      */
     private ?array $flying = null;
+
+    /**
+     * @var array|null What the nights of «A oscuras» need from the server: loss (level => nights lost in a row before),
+     *     won (level => the most moths caught) and sealed (whether a seed with its seal was given to this student here).
+     */
+    private ?array $darking = null;
 
     /** @var array Events not yet used. */
     private array $events = [];
@@ -244,6 +255,19 @@ final class scene_runner {
      */
     public function flying(array $loss, bool $first, callable $sealed): self {
         $this->flying = ['loss' => $loss, 'first' => $first, 'sealed' => $sealed];
+        return $this;
+    }
+
+    /**
+     * What the nights of «A oscuras» need from the server, for a scene that has the game.
+     *
+     * @param array $loss Level => nights lost in a row on it before this one.
+     * @param array $won Level => the most moths caught on it (a level never won nor lost is played the first time).
+     * @param callable $sealed fn(int $seed, string $seal): bool, whether this server gave that seed to this student here.
+     * @return self
+     */
+    public function darking(array $loss, array $won, callable $sealed): self {
+        $this->darking = ['loss' => $loss, 'won' => $won, 'sealed' => $sealed];
         return $this;
     }
 
@@ -456,6 +480,9 @@ final class scene_runner {
                 case 'fly':
                     $node = $this->fly($node, $n);
                     break;
+                case 'dark':
+                    $node = $this->dark($node, $n);
+                    break;
                 case 'shelf':
                     $node = $this->shelf($node, $n);
                     break;
@@ -484,6 +511,7 @@ final class scene_runner {
                         'rescues' => $this->rescues,
                         'grows' => $this->grows,
                         'flies' => $this->flies,
+                        'darks' => $this->darks,
                         'shelves' => $this->shelves,
                         'awakens' => $this->awakens,
                     ];
@@ -1361,6 +1389,64 @@ final class scene_runner {
         $this->points += 2;
         $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
         $this->flies[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
+        return (string) $n['next'];
+    }
+
+    /**
+     * «A oscuras»: the bat hunts moths by its echo before dawn, on a level of the node (bosque, cueva or marana). Each
+     * night the browser sends is played again here from its log (darksim), with the seed this server gave for the scene,
+     * the nights before it in the node (the k-th has its own seed) and the help after nights lost in a row on the level;
+     * the browser does not say who won. A level never won nor lost is played the first time (a gentler night). The node
+     * goes on to `next` once a night is won; the nights lost before it are kept too, and so are those played again after
+     * it, to better the mark.
+     *
+     * @param string $node
+     * @param array $n level, next, objective.
+     * @return string Next node.
+     */
+    private function dark(string $node, array $n): string {
+        $level = (string) ($n['level'] ?? '');
+        if (!in_array($level, darksim::NAMES, true) || $this->darking === null) {
+            $this->fail('no night in ' . $node);
+        }
+        $lost = (int) ($this->darking['loss'][$level] ?? 0);
+        $first = !$lost && !isset($this->darking['won'][$level]);
+        $games = [];
+        $notes = [];
+        $won = 0;
+        // Until the first night won; after it, the nights the student wanted to play again in the same node.
+        while (!$won || ($this->events && ($this->events[0]['n'] ?? null) === $node)) {
+            $event = $this->take($node);
+            $play = $event['dark'] ?? null;
+            $log = is_array($play) ? ($play['log'] ?? null) : null;
+            if (!is_string($log) || strlen($log) > darksim::LOGMAX || count($games) >= dark::GAMESMAX) {
+                $this->fail('not a night of ' . $node);
+            }
+            if ((int) ($play['v'] ?? 0) !== darksim::V || ($play['level'] ?? '') !== $level) {
+                $this->fail('a night of another game in ' . $node);
+            }
+            $seed = (int) ($play['seed'] ?? 0);
+            if (!($this->darking['sealed'])($seed, (string) ($play['seal'] ?? ''))) {
+                $this->fail('a seed not given in ' . $node);
+            }
+            $steps = empty($play['steps']) ? 0 : 1;
+            $ease = dark::ease($lost);
+            $state = darksim::replay($level, dark::seed($seed, count($games)), $log, ['ease' => $ease, 'steps' => $steps,
+                'first' => $first && !$games ? 1 : 0]);
+            $games[] = darksim::result($state) + ['ease' => $ease, 'steps' => $steps];
+            if (isset($play['notes']) && is_array($play['notes'])) {
+                $notes = $play['notes'];
+            }
+            if ($state['won'] === 1) {
+                $won = $won ?: count($games);
+                $lost = 0;
+            } else if (!$won) {
+                $lost++;
+            }
+        }
+        $this->points += 2;
+        $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
+        $this->darks[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
         return (string) $n['next'];
     }
 

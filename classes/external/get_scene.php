@@ -24,6 +24,7 @@ use core_external\external_value;
 use local_oksigeniatesape\local\characters;
 use local_oksigeniatesape\local\edits;
 use local_oksigeniatesape\local\engine;
+use local_oksigeniatesape\local\dark;
 use local_oksigeniatesape\local\fly;
 use local_oksigeniatesape\local\grow;
 use local_oksigeniatesape\local\minigames;
@@ -132,6 +133,9 @@ final class get_scene extends external_api {
             // The game «Sin parar»: the same, for its plays.
             'fly' => fly::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
                 json_encode(fly::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
+            // The game «A oscuras»: the same, for its nights.
+            'dark' => dark::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
+                json_encode(dark::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
             // The game «Estantes revueltos»: the same, for the sack of beings.
             'shelf' => shelf::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
                 json_encode(shelf::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
@@ -202,6 +206,8 @@ final class get_scene extends external_api {
                 'scene has it', VALUE_DEFAULT, ''),
             'shelf' => new external_value(PARAM_RAW, 'The seed and the memory of the game of the shelves (JSON), if the scene ' .
                 'has it', VALUE_DEFAULT, ''),
+            'dark' => new external_value(PARAM_RAW, 'The seed and the memory of the game of the bat in the dark (JSON), if the ' .
+                'scene has it', VALUE_DEFAULT, ''),
         ]);
     }
 }

@@ -543,6 +543,13 @@ final class scenes {
             $runner->flying($flown['loss'], !$flown['plays'], fn(int $seed, string $seal): bool =>
                 fly::sealed((int) $userid, $sceneid, $seed, $seal));
         }
+        if (dark::in($scene->data)) {
+            // The game «A oscuras»: the seeds this server gave, and what the character remembers of it.
+            $darkmemory = dark::memory($char, (int) $scene->missionid);
+            $darkscene = (int) $scene->id;
+            $runner->darking($darkmemory['loss'], $darkmemory['won'], fn(int $seed, string $seal): bool =>
+                dark::sealed((int) $userid, $darkscene, $seed, $seal));
+        }
         if (shelf::in($scene->data)) {
             // The game «Estantes revueltos»: the seeds this server gave, and the plays of the big room lost in a row.
             $shelfmemory = shelf::memory($char, (int) $scene->missionid);
@@ -630,6 +637,10 @@ final class scenes {
                 $events[$i]['fly'] = ['level' => (string) ($event['fly']['level'] ?? ''),
                     'touches' => count(explode(';', (string) ($event['fly']['log'] ?? '')))];
             }
+            if (isset($event['dark']) && is_array($event['dark'])) {
+                $events[$i]['dark'] = ['level' => (string) ($event['dark']['level'] ?? ''),
+                    'touches' => count(explode(';', (string) ($event['dark']['log'] ?? '')))];
+            }
             // And so do the drops of a play of «Estantes revueltos».
             if (isset($event['shelf']) && is_array($event['shelf'])) {
                 $events[$i]['shelf'] = ['level' => (string) ($event['shelf']['level'] ?? ''),
@@ -692,6 +703,17 @@ final class scenes {
                         $player['member'],
                         (int) $scene->missionid,
                         $result['flies'],
+                        $now
+                    );
+                    $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
+                }
+                if (!empty($result['darks'])) {
+                    $again = dark::keep(
+                        $courseid,
+                        $player['char'],
+                        $player['member'],
+                        (int) $scene->missionid,
+                        $result['darks'],
                         $now
                     );
                     $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;

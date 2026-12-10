@@ -18,9 +18,12 @@
  * trunk with a pencil arrow), the stake (how much the soil goes down) and the druid's own page (the oak and a huge clod
  * with her arrow into the trunk). And of the Library (biblioteca.md, 2.2 and 2.8): the bat in the middle with the owl,
  * the mouse and the butterfly around it; one is chosen and a pencil line joins it to the bat, and the druid's page has
- * her thick line to the owl. It fits its frame, landscape or upright, and keeps still with less movement.
+ * her thick line to the owl. And of the Bosque (bosque-sesion.md, 2.2 and 2.8): the same bat with an eye, a nose and
+ * an ear around it, how it hunts moths without light, and the druid's page with her thick line to the eye. It fits its
+ * frame, landscape or upright, and keeps still with less movement.
  *
- *   var c = CL.cuaderno(frame, {tipo: 'roble'|'estaca'|'druida'|'murcielago'|'murcielago-druida',
+ *   var c = CL.cuaderno(frame, {tipo: 'roble'|'estaca'|'druida'|'murcielago'|'murcielago-druida'|'sentidos'|
+ *     'sentidos-druida',
  *     dibujos: folder or function(name), elegidos: [],
  *     embrollo: null, textos: {}, alCambiar: fn});
  *   c.abre().then(function(chosen) { … });   // resolved on «Apostado» (on the druid's page, once it is all drawn)
@@ -53,19 +56,25 @@
 
   // The drawings of each kind, in order, with their words (the game passes its own strings in textos).
   var CLAVES = {roble: ['sol', 'gota', 'aire', 'terron'], estaca: ['mucho', 'poco', 'igual'], druida: [],
-    murcielago: ['buho', 'raton', 'mariposa'], 'murcielago-druida': ['buho', 'raton', 'mariposa']};
+    murcielago: ['buho', 'raton', 'mariposa'], 'murcielago-druida': ['buho', 'raton', 'mariposa'],
+    sentidos: ['ojo', 'nariz', 'oreja'], 'sentidos-druida': ['ojo', 'nariz', 'oreja']};
   // The kinds where one drawing only is chosen, and the druid's pages, where nothing is.
-  var UNO = {estaca: 1, murcielago: 1};
-  var SUYA = {druida: 1, 'murcielago-druida': 1};
+  var UNO = {estaca: 1, murcielago: 1, sentidos: 1};
+  var SUYA = {druida: 1, 'murcielago-druida': 1, 'sentidos-druida': 1};
+  // The pages with the bat in the middle, by their layout, and the drawing the druid's thick line goes to on hers.
+  var CENTRO = {murcielago: 'murcielago', 'murcielago-druida': 'murcielago', sentidos: 'sentidos', 'sentidos-druida': 'sentidos'};
+  var LINEA_SUYA = {'murcielago-druida': 'buho', 'sentidos-druida': 'ojo'};
   var TEXTOS = {
     apostado: 'Apostado', sol: 'Sol', gota: 'Agua', aire: 'Aire', terron: 'Tierra',
     mucho: 'Baja mucho', poco: 'Baja un poco', igual: 'Sigue igual', roble: 'El roble', embrollo: 'La apuesta del Embrollo',
     druida: 'La apuesta de la druida: un terrón enorme, con su flecha al roble',
     murcielago: 'El murciélago', buho: 'El búho', raton: 'El ratón', mariposa: 'La mariposa',
-    'murcielago-druida': 'La apuesta de la druida: el murciélago, con una línea gruesa al búho'
+    'murcielago-druida': 'La apuesta de la druida: el murciélago, con una línea gruesa al búho',
+    ojo: 'Los ojos', nariz: 'La nariz', oreja: 'Las orejas',
+    'sentidos-druida': 'La apuesta de la druida: el murciélago, con una línea gruesa a los ojos'
   };
   var FICHEROS = {sol: 'sol', gota: 'gota', aire: 'aire', terron: 'terron', mucho: 'estaca-mucho', poco: 'estaca-poco',
-    igual: 'estaca-igual', buho: 'buho', raton: 'raton', mariposa: 'mariposa'};
+    igual: 'estaca-igual', buho: 'buho', raton: 'raton', mariposa: 'mariposa', ojo: 'ojo', nariz: 'nariz', oreja: 'oreja'};
 
   /*
    * The layouts, in page pixels. Each drawing: its home [x, y] (its centre), its bet place and, for the oak, the point of
@@ -100,10 +109,18 @@
     // three possible relatives around it. Two of them fly, and the relative is the one that does not. Each line leaves
     // the drawing's edge (desde, a share of its box) and stops at the bat's (hasta, a share of its width and height).
     murcielago: {
-      ancho: {w: 960, h: 640, centro: {x: 480, y: 285, alto: 210, ancho: 2.18}, casa: 180, desde: .44, hasta: .4,
+      ancho: {w: 960, h: 640, centro: {x: 480, y: 285, alto: 210, ancho: 2.18}, casa: 180, desde: .44, hasta: .4, pie: 50,
         sitios: {buho: {casa: [150, 170]}, mariposa: {casa: [810, 170]}, raton: {casa: [480, 515]}}},
-      alto: {w: 640, h: 960, centro: {x: 320, y: 440, alto: 220, ancho: 2.18}, casa: 200, desde: .44, hasta: .4,
+      alto: {w: 640, h: 960, centro: {x: 320, y: 440, alto: 220, ancho: 2.18}, casa: 200, desde: .44, hasta: .4, pie: 50,
         sitios: {buho: {casa: [140, 150]}, mariposa: {casa: [500, 150]}, raton: {casa: [320, 790]}}}
+    },
+    // The Bosque's page: the same bat, and how it could find a moth in the dark around it: the eye and the ear up, on
+    // either side of its head, and the nose under it.
+    sentidos: {
+      ancho: {w: 960, h: 640, centro: {x: 480, y: 285, alto: 210, ancho: 2.18}, casa: 170, desde: .44, hasta: .4, pie: 50,
+        sitios: {ojo: {casa: [150, 170]}, oreja: {casa: [810, 170]}, nariz: {casa: [480, 515]}}},
+      alto: {w: 640, h: 960, centro: {x: 320, y: 440, alto: 220, ancho: 2.18}, casa: 190, desde: .44, hasta: .4, pie: 50,
+        sitios: {ojo: {casa: [140, 150]}, oreja: {casa: [500, 150]}, nariz: {casa: [320, 790]}}}
     },
     estaca: {
       ancho: {w: 960, h: 640, casa: 290,
@@ -154,10 +171,11 @@
   }
 
   // A pencil line from drawing a to drawing b, leaving a's edge (ra) and stopping at b's, an ellipse of half-sizes
-  // rb = [rx, ry], with a slight bow.
-  function linea(a, b, ra, rb) {
+  // rb = [rx, ry], with a slight bow. Going down, it leaves under a's word (pie, the word's height), not across it.
+  function linea(a, b, ra, rb, pie) {
     var dx = b[0] - a[0], dy = b[1] - a[1], l = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / l, uy = dy / l;
+    ra += (pie || 0) * Math.max(0, uy);
     var tb = 1 / Math.sqrt(Math.pow(ux / rb[0], 2) + Math.pow(uy / rb[1], 2));
     rb = tb;
     var p = [a[0] + ux * ra, a[1] + uy * ra], q = [b[0] - ux * rb, b[1] - uy * rb];
@@ -199,7 +217,7 @@
   CL.cuaderno = function (marco, op) {
     op = op || {};
     var tipo = CLAVES[op.tipo] ? op.tipo : 'roble';
-    var murcielago = tipo === 'murcielago' || tipo === 'murcielago-druida';
+    var centrada = CENTRO[tipo] || null;
     var claves = CLAVES[tipo];
     var textos = {};
     Object.keys(TEXTOS).forEach(function (k) {
@@ -230,7 +248,7 @@
     var capa = svg('g', {filter: 'url(#cl-lapiz-' + tipo + ')'}, lienzo);
 
     var roble = null, terron = null, suya = null;
-    if (murcielago) {
+    if (centrada) {
       // the bat in the middle of the page (it takes the oak's place)
       roble = el('img', 'cl-hoja-roble cl-hoja-centro', hoja);
       roble.src = CL.src(ruta, 'murcielago');
@@ -248,10 +266,10 @@
       terron.alt = '';
       suya = svg('path', {'class': 'cl-trazo cl-flecha cl-flecha-druida'}, capa);
     }
-    if (tipo === 'murcielago-druida') {
-      // her page: nothing to touch, her thick line from the bat to the owl
+    if (LINEA_SUYA[tipo]) {
+      // her page: nothing to touch, her thick line from the bat to the owl (the Library) or to the eye (the Bosque)
       hoja.setAttribute('role', 'img');
-      hoja.setAttribute('aria-label', textos['murcielago-druida']);
+      hoja.setAttribute('aria-label', textos[tipo]);
       suya = svg('path', {'class': 'cl-trazo cl-linea cl-flecha-druida'}, capa);
     }
 
@@ -282,7 +300,7 @@
         b.classList.add('cl-quieto');
       }
       botones[k] = b;
-      trazos[k] = svg('path', {'class': 'cl-trazo' + (tipo === 'estaca' ? ' cl-anillo' : (murcielago ? ' cl-linea' : ' cl-flecha'))}, capa);
+      trazos[k] = svg('path', {'class': 'cl-trazo' + (tipo === 'estaca' ? ' cl-anillo' : (centrada ? ' cl-linea' : ' cl-flecha'))}, capa);
     });
     var lanaEl = null;
     if (tipo === 'estaca' && op.embrollo && botones[op.embrollo]) {
@@ -301,7 +319,7 @@
 
     // Where each drawing is now, in page pixels, for the layout of now.
     function coloca(k, animar) {
-      var p = PAGINAS[murcielago ? 'murcielago' : tipo][forma];
+      var p = PAGINAS[centrada || tipo][forma];
       var s = p.sitios[k];
       var dentro = elegidos.indexOf(k) >= 0;
       var en = dentro && s.apuesta ? s.apuesta : s.casa;
@@ -320,8 +338,8 @@
         var r = p.apuesta * .5;
         var desde = [s.apuesta[0] + dx / l * r, s.apuesta[1] + dy / l * r];
         t.setAttribute('d', flecha(desde, s.punta, s.apuesta[1] < s.punta[1] ? -.18 : .18));
-      } else if (murcielago) {
-        t.setAttribute('d', linea(s.casa, [p.centro.x, p.centro.y], p.casa * p.desde, borde(p)));
+      } else if (centrada) {
+        t.setAttribute('d', linea(s.casa, [p.centro.x, p.centro.y], p.casa * p.desde, borde(p), p.pie));
       } else {
         t.setAttribute('d', anillo(s.casa[0], s.casa[1] + 14, p.casa * .62, p.casa * .66));
       }
@@ -365,7 +383,7 @@
         return;
       }
       var nueva = w >= h ? 'ancho' : 'alto';
-      var p = PAGINAS[murcielago ? 'murcielago' : tipo][nueva];
+      var p = PAGINAS[centrada || tipo][nueva];
       var pieAlto = SUYA[tipo] ? 24 : 128;
       var k = Math.min(w * .94 / p.w, (h * .96) / (p.h + pieAlto));
       caja.style.width = p.w + 'px';
@@ -377,7 +395,7 @@
         hoja.style.width = p.w + 'px';
         hoja.style.height = p.h + 'px';
         lienzo.setAttribute('viewBox', '0 0 ' + p.w + ' ' + p.h);
-        var centro = murcielago ? p.centro : p.roble;
+        var centro = centrada ? p.centro : p.roble;
         if (roble) {
           roble.style.left = centro.x + 'px';
           roble.style.top = centro.y + 'px';
@@ -393,8 +411,9 @@
           suya.setAttribute('d', flecha(p.flecha.desde, p.flecha.punta, p.flecha.curva, 34));
           dibuja(suya, false, false);
         }
-        if (tipo === 'murcielago-druida') {
-          suya.setAttribute('d', linea(p.sitios.buho.casa, [p.centro.x, p.centro.y], p.casa * p.desde, borde(p)));
+        if (LINEA_SUYA[tipo]) {
+          suya.setAttribute('d', linea(p.sitios[LINEA_SUYA[tipo]].casa, [p.centro.x, p.centro.y], p.casa * p.desde, borde(p),
+            p.pie));
           dibuja(suya, false, false);
         }
         if (lanaEl) {

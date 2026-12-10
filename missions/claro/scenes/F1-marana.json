@@ -1,0 +1,92 @@
+{
+ "id": "F1-marana",
+ "mission": "claro",
+ "chapter": "bosque",
+ "step": 0,
+ "quest": true,
+ "title": "La maraña",
+ "objectives": [
+  "SV-05"
+ ],
+ "minutes": 4,
+ "start": "noche",
+ "nodes": {
+  "noche": {
+   "type": "dark",
+   "level": "marana",
+   "objective": "SV-05",
+   "goal": "Caza polillas en la maraña",
+   "sight": "Hilos de lana del Embrollo cruzan el bosque de noche; el eco no los ve, la nariz de la criatura sí",
+   "next": "fuera"
+  },
+  "fuera": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "bosque.marana"
+    }
+   ],
+   "sight": "La criatura deja un rastro de olor por cada hilo de lana, y el murciélago pasa sin enredarse"
+  }
+ },
+ "code": "F1-marana",
+ "adventure": {
+  "place": "oscuras.bosque",
+  "title": "La maraña",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   430,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "noche": {
+    "play": "bat",
+    "goal": "Caza polillas en la maraña"
+   },
+   "fuera": {
+    "told": true
+   }
+  }
+ }
+}

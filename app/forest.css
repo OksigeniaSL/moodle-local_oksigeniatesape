@@ -1,0 +1,90 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The Bosque on the path (forest.js), over claro.css and library.css: the bat that turns over the hero and goes into the
+ * trees, the tangle that covers the moon and opens by a hole, the trails the creature follows and what answers.
+ * In pixels of the painting (1440 × 810). Still with less movement. */
+
+.op-claro.fo-claro { overflow: hidden; }
+
+/* The bat of the arrival, after it is touched: one turn over the hero, then in between the trees. */
+.bi-murcielago.fo-vuelta { transition: left .42s ease-in-out, top .42s ease-in-out; }
+
+/* The Embrollo's ball thrown at the sky, and the night of the tangle that covers the moon. */
+.bi-rueda.fo-lanza { transition: left .6s cubic-bezier(.3, .7, .5, 1), top .6s cubic-bezier(.3, .7, .5, 1), scale .6s ease;
+  scale: .4; }
+.fo-noche { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s ease;
+  background: radial-gradient(circle at var(--hx, 1180px) var(--hy, 120px), rgba(6, 10, 24, .2) 0, rgba(6, 10, 24, .88) 70px,
+  rgba(4, 7, 18, .9) 100%); }
+.fo-noche.cerrada { opacity: 1; }
+/* the hole of the tangle opens: the dark goes back from it */
+.fo-noche.abre { animation: fo-abre 1.6s ease-out .2s both; }
+@keyframes fo-abre { to { opacity: .25; } }
+
+/* A trail: dots that come out along it, and the bubble at its end. */
+.fo-rastro { position: absolute; inset: 0; width: 1440px; height: 810px; pointer-events: none; overflow: visible; }
+.fo-rastro polyline { fill: none; stroke: #fff1bd; stroke-width: 7; stroke-linecap: round;
+  filter: drop-shadow(0 0 4px rgba(255, 220, 140, .8)); clip-path: inset(0 100% 0 0); }
+.fo-rastro.sale polyline { animation: fo-sale 1.3s ease-out both; }
+@keyframes fo-sale { to { clip-path: inset(0 0 0 0); } }
+.fo-rastro.fuera, .fo-burbuja.fuera { opacity: 0; transition: opacity .4s ease; }
+.fo-burbuja { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 120px; padding: 10px 8px;
+  border-radius: 22px; background: #f6efdc; color: #16304a; box-shadow: 0 6px 18px rgba(0, 0, 0, .35);
+  font: 700 18px/1.15 Lexend, system-ui, sans-serif; text-align: center; animation: fo-burbuja .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.fo-burbuja img { width: 84px; height: 84px; object-fit: contain; }
+@keyframes fo-burbuja { from { scale: .3; opacity: 0; } to { scale: 1; opacity: 1; } }
+/* the creature with its nose to the ground */
+.bi-criatura.fo-rastrea { transform-origin: 50% 100%; }
+
+/* What answers for whoever comes: each thing a target of its size, round its drawing. */
+button.fo-toca { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+button.fo-toca img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+button.fo-toca:focus-visible { outline: 4px dashed #fff1bd; outline-offset: 2px; }
+button.fo-toca.fo-contesta img { animation: fo-contesta .5s ease-out 1; }
+@keyframes fo-contesta { 30% { scale: 1.12; } 60% { scale: .96; } }
+
+[data-movimiento="menos"] .fo-noche, [data-movimiento="menos"] .fo-rastro polyline, [data-movimiento="menos"] .fo-burbuja,
+[data-movimiento="menos"] .fo-toca img { animation: none !important; transition: none !important; }
+[data-movimiento="menos"] .fo-rastro polyline { clip-path: none; }
+@media (prefers-reduced-motion: reduce) {
+  .fo-noche, .fo-burbuja, .fo-toca img, .bi-murcielago.fo-vuelta, .bi-rueda.fo-lanza { animation: none !important;
+    transition: none !important; }
+  .fo-rastro polyline { animation: none !important; clip-path: none; }
+}
+
+/* The pieces of the trails, in front of the painting and behind the creature: each one comes out where it is. */
+.fo-pieza { z-index: 1; pointer-events: none; }
+.fo-pieza.fo-sale { animation: fo-pieza .35s ease-out both; }
+@keyframes fo-pieza { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+.fo-linterna .bi-criatura { z-index: 2; }
+[data-movimiento="menos"] .fo-pieza.fo-sale { animation: none; }
+@media (prefers-reduced-motion: reduce) { .fo-pieza.fo-sale { animation: none; } }
+
+/* The beings that answer for whoever comes: a sheet of frames, touched round its anchor (a target of --r). */
+button.fo-ser { cursor: pointer; -webkit-tap-highlight-color: transparent; z-index: 1; }
+button.fo-ser::before { content: ""; position: absolute; left: calc(-1 * var(--r, 60px)); top: calc(-1 * var(--r, 60px));
+  width: calc(2 * var(--r, 60px)); height: calc(2 * var(--r, 60px)); border-radius: 50%; }
+button.fo-ser:focus-visible::before { outline: 4px dashed #fff1bd; }
+.fo-arana { transition: left .8s ease-in, top .8s ease-in; z-index: 1; }
+.fo-ser.fo-cae { transition: left 3.2s ease-in-out, top 3.2s cubic-bezier(.4, .1, .6, 1); }
+.fo-ser.fo-vuela { transition: left 1.6s ease-in, top 1.6s ease-in, opacity 1.6s ease-in; opacity: 0; }
+button.fo-toca.fo-pieza-toca { border-radius: 8px; }
+button.fo-toca.fo-pieza-toca::before { content: ""; position: absolute; left: -30px; top: -30px; right: -30px; bottom: -30px; }
+.fo-bolita img { width: 150px; height: 150px; }
+@media (prefers-reduced-motion: reduce) { .fo-arana, .fo-ser.fo-cae, .fo-ser.fo-vuela { transition: none; } }
+
+/* The secrets: the owl that swoops, and a close look over the place (the flower melting into the bee's, the shells). */
+.fo-ser.fo-lanza-ave { transition: left 1.1s cubic-bezier(.4, 0, .6, 1), top 1.1s cubic-bezier(.5, -.3, .7, 1); }
+.fo-cerca { flex-direction: row; width: auto; gap: 18px; padding: 16px; opacity: 0; transition: opacity .4s ease; }
+.fo-cerca.sale { opacity: 1; }
+.fo-cerca img { width: 220px; height: 220px; object-fit: contain; }
+.fo-cerca.fo-funde { position: absolute; display: block; width: 252px; height: 252px; }
+.fo-cerca.fo-funde img { position: absolute; left: 16px; top: 16px; }
+.fo-cerca.fo-funde img + img { opacity: 0; transition: opacity 1.6s ease 1s; }
+.fo-cerca.fo-funde.sale img + img { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .fo-ser.fo-lanza-ave, .fo-cerca, .fo-cerca.fo-funde img + img { transition: none; } }
+
+/* The night of «A oscuras» over the clearing and its tangle rising until it covers the sky; the hole of the passage. */
+.fo-capa { opacity: 0; transition: opacity 1.3s ease, translate 1.5s cubic-bezier(.3, .6, .4, 1); pointer-events: none; }
+.fo-capa.fo-marana { translate: 0 45%; }
+.fo-capa.sube { opacity: 1; translate: 0 0; }
+.fo-capa.fo-agujero { transition: opacity 1.4s ease; }
+@media (prefers-reduced-motion: reduce) { .fo-capa { transition: none; } }

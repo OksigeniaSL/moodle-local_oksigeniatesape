@@ -39,7 +39,8 @@ final class climb {
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
     private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute', 'betstart', 'betend', 'secretbird',
         'secretoak', 'secretvale', 'gemsshown', 'surprise2', 'bibfirst', 'bibbetstart', 'bibbetend', 'bibsurprise', 'secretbug',
-        'secretseahorse', 'secretmold', 'bibnext'];
+        'secretseahorse', 'secretmold', 'bibnext', 'bosfirst', 'bosbetstart', 'bosbetend', 'bossurprise', 'secretbutterfly',
+        'secretflower', 'secretowl', 'secretsnail', 'bossleeper', 'bosnext', 'bospellet'];
 
     /**
      * The mission of the game, if it brings a climb.
@@ -101,12 +102,15 @@ final class climb {
                 'done' => !empty($found['scene'][$scene->code]), 'ending' => $last ? (string) reset($last)->ending : '',
                 'gems' => $gems, 'quest' => !empty($scene->quest), 'session' => max(1, (int) ($definition['session'] ?? 1))];
         }
-        // In the order of the steps of the places on the path (the scenes go by their code): the first place's, then the
-        // Library's.
-        $order = array_flip(array_merge(
-            array_keys((array) ($mission->data['climb']['valley']['steps'] ?? [])),
-            array_keys((array) ($mission->data['climb']['library']['steps'] ?? []))
-        ));
+        // In the order of the steps of the places on the path (the scenes go by their code): the first place's, then
+        // those of each place that opens after it, as the climb has them (the Library, the Bosque).
+        $steps = [array_keys((array) ($mission->data['climb']['valley']['steps'] ?? []))];
+        foreach ((array) ($mission->data['climb'] ?? []) as $block) {
+            if (is_array($block) && isset($block['chapter']) && isset($block['steps'])) {
+                $steps[] = array_keys((array) $block['steps']);
+            }
+        }
+        $order = array_flip(array_merge(...$steps));
         usort($scenes, fn($a, $b) => ($order[$a['code']] ?? PHP_INT_MAX) <=> ($order[$b['code']] ?? PHP_INT_MAX) ?:
             strcmp($a['code'], $b['code']));
         // The places whose lantern was lit on the path (its moment came and its gems were given), in the order of the

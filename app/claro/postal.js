@@ -22,7 +22,7 @@
  *
  *   CL.postal.datos                                    the facts
  *   CL.postal.elegir(place, won, ruta, onChoose)       the choice: big cards with their drawing
- *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca')
+ *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca'|'prado'|'bosque')
  *
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -59,7 +59,23 @@
     caballito: {titulo: 'El caballito de mar', dato: 'el caballito de mar es un pez, y sus crías las lleva el padre',
       dibujos: ['caballito']},
     moho: {titulo: 'El moho no es una planta', dato: 'los hongos son más parientes de los animales que de las plantas',
-      dibujos: ['moho']}
+      dibujos: ['moho']},
+    // The Bosque's (bosque-sesion.md, 2.9): the wood, the second bet, the cave, the duel, the four secrets and the
+    // owl's pellet.
+    eco: {titulo: 'El grito del murciélago', dibujos: ['murcielago'],
+      dato: 'un murciélago, al acercarse a su presa, grita hasta 200 veces por segundo'},
+    orejas: {titulo: 'Caza con las orejas', dato: 'el murciélago caza con las orejas: oye el eco de sus gritos',
+      dibujos: ['oreja']},
+    cueva: {titulo: 'Polillas que oyen', dato: 'muchas polillas oyen el grito del murciélago y se dejan caer',
+      dibujos: ['polilla']},
+    cigarra: {titulo: 'La piel de la cigarra', dato: 'la cigarra deja su piel dura entera al crecer', dibujos: ['cigarra']},
+    mariposa: {titulo: 'Saborear con las patas', dato: 'las mariposas saborean con las patas', dibujos: ['mariposa']},
+    flor: {titulo: 'Lo que ve la abeja', dato: 'las abejas ven un color que nosotros no vemos', dibujos: ['abeja']},
+    lechuza: {titulo: 'La lechuza a oscuras', dibujos: ['lechuza'],
+      dato: 'una lechuza puede cazar un ratón en completa oscuridad, solo con el oído'},
+    caracol: {titulo: 'El caracol al revés', dato: 'hay caracoles con la concha enrollada al revés', dibujos: ['caracol']},
+    bolita: {titulo: 'La bolita del búho', dato: 'el búho devuelve en una bolita los huesos de lo que come',
+      dibujos: ['bolita-abierta']}
   };
   // Each place: its words, its experiment's two drawings, and its photo (where the valley is cut, its lantern's light,
   // and what the creature does: sniff the acorn or look closer at a beetle).
@@ -78,7 +94,13 @@
     prado: {dato: 'colibri', prado: true, experimento: ['colibri'],
       textos: {titulo: '¡Mi criatura ya huele el néctar!',
         texto: 'Hoy he llevado a un colibrí de flor en flor, de día y de noche.',
-        experimento: 'pongan la mano en el pecho y cuenten sus latidos durante un minuto. ¿Cuántos les salen? El de un colibrí da 1.200.'}}
+        experimento: 'pongan la mano en el pecho y cuenten sus latidos durante un minuto. ¿Cuántos les salen? El de un colibrí da 1.200.'}},
+    // The Bosque (bosque-sesion.md, 2.9): the valley with its third lantern lit, the hero and the creature with its nose
+    // to the ground, tracking.
+    bosque: {dato: 'eco', centro: 745, luz: 'luz-3', rastrea: true, experimento: ['cochinillas-caja'],
+      textos: {titulo: '¡Hoy he cazado a oscuras en el Bosque del valle!',
+        texto: 'El Embrollo tapó la luna y había que encontrar las polillas sin luz.',
+        experimento: 'pongan cinco cochinillas en una caja con un lado húmedo y a oscuras y otro seco y con luz. ¿Dónde están a los diez minutos? Luego, devuélvanlas a su piedra.'}}
   };
   var PAINTS = {gold: 'hue-rotate(17deg) saturate(1.6) brightness(1.18)', night: 'hue-rotate(190deg) saturate(.9) brightness(.75)',
     snow: 'grayscale(.92) brightness(1.25)', ember: 'hue-rotate(-22deg) saturate(1.6) brightness(1.05)',
@@ -261,10 +283,11 @@
           return r.json();
         }),
         criaturaSrc,
-        lugar.mira ? cargar(src('escarabajo', R.seres + 'being.escarabajo.webp')) : lugar.prado ? Promise.resolve(null) :
+        lugar.mira ? cargar(src('escarabajo', R.seres + 'being.escarabajo.webp')) : lugar.prado || lugar.rastrea ?
+          Promise.resolve(null) :
           cargar(src('bellota', R.figuras + 'being.bellota.webp')),
         cargar(src('heroe', R.figuras + 'postal/heroe-' + (op.heroe === 'chico' ? 'chico' : 'chica') + '.webp')),
-        lugar.mira || lugar.prado ? Promise.resolve(null) : cargar(src('estela', R.figuras + 'estela.svg')),
+        lugar.mira || lugar.prado || lugar.rastrea ? Promise.resolve(null) : cargar(src('estela', R.figuras + 'estela.svg')),
         Promise.all(d.dibujos.map(function (f) {
           return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
         })),

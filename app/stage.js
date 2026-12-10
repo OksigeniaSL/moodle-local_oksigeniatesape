@@ -321,6 +321,9 @@
             if (T.fly && T.fly.close) {
               T.fly.close();
             }
+            if (T.dark && T.dark.close) {
+              T.dark.close();
+            }
             window.removeEventListener('resize', resize);
             loseGame(made.game);
             layer.remove();

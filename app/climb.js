@@ -246,6 +246,10 @@
       place.setAttribute('aria-live', 'polite');
       place.innerHTML = '<p class="pl-subtitulo"></p>';
     }
+    // On the path with nothing over it (a scene, the painting of a place, the camp), what is said goes up (claro.css):
+    // at the foot it covered the stone it names on a short window.
+    place.classList.toggle('pl-arriba', !!document.querySelector('.pl-mapa') && !document.querySelector('.op-claro') &&
+      !document.body.classList.contains('stage-open') && !document.body.classList.contains('pl-en-campa'));
     var p = place.firstChild;
     var hero = who === 'heroe' || who === 'hero';
     var name = hero ? t('app_climb_hero') : (state.speakers || {})[who] || '';
@@ -373,12 +377,128 @@
   }
 
   /**
+   * The places that open after the first one, in the order of the path, where the mission has them in its climb and
+   * their module is on the page: the Library (`library`, app/library.js) and the Bosque (`forest`, app/forest.js). Each
+   * with the mark of its first bet (the child has been in), the words of its close, its mark of the next place and
+   * where its door is when the place before it is lit.
+   *
+   * @var {Object[]}
+   */
+  var PLACES = [
+    {key: 'biblioteca', block: 'library', mod: 'library', first: 'bibbetstart', stay: 'app_biblio_stay', next: 'bibnext'},
+    {key: 'bosque', block: 'forest', mod: 'forest', first: 'bosbetstart', stay: 'app_bosque_stay', next: 'bosnext'}
+  ];
+
+  /**
+   * The places of the path after the first one that this mission has.
+   *
+   * @return {Object[]}
+   */
+  function places() {
+    return claro() ? PLACES.filter(function(p) {
+      return (state.climb || {})[p.block] && T[p.mod];
+    }) : [];
+  }
+
+  /**
+   * What the climb says of a place (its block).
+   *
+   * @param {Object|null} p
+   * @return {Object}
+   */
+  function blockOf(p) {
+    return p ? state.climb[p.block] || {} : {};
+  }
+
+  /**
+   * The place of a step (by its chapter), or null for one of the first place.
+   *
+   * @param {Object} s
+   * @return {Object|null}
+   */
+  function placeOfStep(s) {
+    return places().filter(function(p) {
+      return blockOf(p).chapter === s.chapter;
+    })[0] || null;
+  }
+
+  /**
+   * Whether a place is open: the flag its block names (the meadow won, for the Library; also that day done), or the
+   * lantern of another place lit (`lit:<chapter>`, for the Bosque).
+   *
+   * @param {Object} p
+   * @return {boolean}
+   */
+  function placeOpen(p) {
+    var o = String(blockOf(p).opens || '');
+    if (/^lit:/.test(o)) {
+      return (state.lanterns || []).indexOf(o.slice(4)) >= 0;
+    }
+    return (state.flags || []).indexOf(o) >= 0 || (p.key === 'biblioteca' && secondDone());
+  }
+
+  /**
+   * Whether the child has been into a place: its arrival and first bet, or a step of it done.
+   *
+   * @param {Object} p
+   * @return {boolean}
+   */
+  function placeIn(p) {
+    return (state.marks || []).indexOf(p.first) >= 0 || state.scenes.some(function(x) {
+      return placeOfStep(x) === p && x.done;
+    });
+  }
+
+  /**
+   * Whether the lantern of a place is lit.
+   *
+   * @param {Object} p
+   * @return {boolean}
+   */
+  function placeLit(p) {
+    return (state.lanterns || []).indexOf(blockOf(p).chapter) >= 0;
+  }
+
+  /**
+   * A step of a place by its code.
+   *
+   * @param {Object} p
+   * @param {string} code
+   * @return {Object|null}
+   */
+  function placeStep(p, code) {
+    return state.scenes.filter(function(x) {
+      return placeOfStep(x) === p && x.code === code;
+    })[0] || null;
+  }
+
+  /**
+   * The place the child is in now: the last one of the path they have been into (null: the first place).
+   *
+   * @return {Object|null}
+   */
+  function placeHere() {
+    return places().filter(placeIn).pop() || null;
+  }
+
+  /**
    * The Library, the second place of the path, where the mission has it (`library` of the climb, with its chapter).
    *
    * @return {Object|null}
    */
   function lib() {
     return claro() && (state.climb || {}).library && T.library ? state.climb.library : null;
+  }
+
+  /**
+   * The Library as a place of the list.
+   *
+   * @return {Object|null}
+   */
+  function libPlace() {
+    return places().filter(function(p) {
+      return p.key === 'biblioteca';
+    })[0] || null;
   }
 
   /**
@@ -397,18 +517,16 @@
    * @return {boolean}
    */
   function libraryOpen() {
-    return !!lib() && ((state.flags || []).indexOf(lib().opens) >= 0 || secondDone());
+    return !!libPlace() && placeOpen(libPlace());
   }
 
   /**
-   * Whether the child has been into the Library: its arrival and first bet, or a step of it done.
+   * Whether the child has been into the Library.
    *
    * @return {boolean}
    */
   function libraryIn() {
-    return !!lib() && ((state.marks || []).indexOf('bibbetstart') >= 0 || state.scenes.some(function(x) {
-      return ofLibrary(x) && x.done;
-    }));
+    return !!libPlace() && placeIn(libPlace());
   }
 
   /**
@@ -417,7 +535,7 @@
    * @return {boolean}
    */
   function libraryLit() {
-    return !!lib() && (state.lanterns || []).indexOf(lib().chapter) >= 0;
+    return !!libPlace() && placeLit(libPlace());
   }
 
   /**
@@ -427,47 +545,60 @@
    * @return {Object|null}
    */
   function libraryStep(code) {
-    return state.scenes.filter(function(x) {
-      return ofLibrary(x) && x.code === code;
-    })[0] || null;
+    return libPlace() ? placeStep(libPlace(), code) : null;
   }
 
   /**
-   * Into the Library (biblioteca.md, 2.1 to 2.3): the bat, the hook and the first bet, the room turned upside down; then
-   * its big room is played.
+   * Into a place (the Library, biblioteca.md 2.1 to 2.3; the Bosque, bosque-sesion.md 2.1 to 2.3): its arrival, the
+   * hook and the first bet, and what happens before its first play; then its first step is played.
+   *
+   * @param {Object} p
    */
-  function enterLibrary() {
+  function enterPlace(p) {
     stopPath();
     clearTimeout(pointing);
     libraryBusy = true;
-    T.library.arrive(kit()).then(function() {
+    unfolded = null;
+    T[p.mod].arrive(kit(p)).then(function() {
       return call('get_climb');
     }).then(function() {
       libraryBusy = false;
       path();
-      var room = libraryStep((lib().jumble || {}).scene || '');
-      if (room) {
-        play(room);
+      var first = state.scenes.filter(function(x) {
+        return placeOfStep(x) === p && !x.done && !x.quest;
+      })[0];
+      if (first) {
+        play(first);
       }
     }).catch(failed);
   }
 
   /**
-   * The lantern of the Library (2.7 to 2.9), once its big room and its duel are done: the light and the creature that
-   * looks closer, the secrets of the room, the second bet, the postcard and the close.
+   * Into the Library.
    */
-  function libraryLantern() {
-    var K = kit();
+  function enterLibrary() {
+    enterPlace(libPlace());
+  }
+
+  /**
+   * The lantern of a place (the Library, 2.7 to 2.9; the Bosque, the same), once its steps are done: the light and what
+   * the creature learns, the secrets, the second bet, the postcard and the close.
+   *
+   * @param {Object} p
+   */
+  function placeLantern(p) {
+    var K = kit(p);
+    var mod = T[p.mod];
     libraryBusy = true;
-    K.call('climb_act', {action: 'light', chapter: lib().chapter}).then(function() {
-      return T.library.lantern(K);
+    K.call('climb_act', {action: 'light', chapter: blockOf(p).chapter}).then(function() {
+      return mod.lantern(K);
     }).then(function() {
-      return T.library.betAgain(K);
+      return mod.betAgain(K);
     }).then(function() {
-      T.library.postcard(K, function() {
+      mod.postcard(K, function() {
         libraryBusy = false;
         path();
-        dayEnds(t('app_biblio_stay'));
+        dayEnds(t(p.stay));
       });
     }).catch(function(e) {
       libraryBusy = false;
@@ -475,6 +606,7 @@
       path();
     });
   }
+
 
   /**
    * The valley, at the size of the screen (or sliding sideways on a phone held upright), with its lanterns lit and every
@@ -661,11 +793,14 @@
     v.scene.appendChild(veil);
     document.querySelector('.pl-contador').remove();
     var first = (state.climb.opening || [])[0] || {};
-    // Back with the Library open and not entered yet: the way in is the Library's (biblioteca.md, 2.1).
-    var library = libraryOpen() && !libraryIn();
+    // Back with a place open and not entered yet (the Library, the Bosque): the way in is that place's (2.1).
+    var into = places().filter(function(p) {
+      return placeOpen(p) && !placeIn(p);
+    })[0] || null;
+    var library = !!into;
     var place = document.createElement('div');
     place.className = 'pl-entrar-sitio';
-    place.innerHTML = '<button type="button" class="btn btn-main pl-entrar">' + esc(library ? lib().enter ||
+    place.innerHTML = '<button type="button" class="btn btn-main pl-entrar">' + esc(library ? blockOf(into).enter ||
       t('app_climb_enter') : first.button || t('app_climb_enter')) + '</button>';
     app.appendChild(place);
     centre(v.scene, 1230);
@@ -673,7 +808,7 @@
       this.classList.add('pl-fuera');
       v.scene.classList.add('pl-dentro');
       enteredAt = Date.now();
-      T.fx.ambient('night', library ? 'biblioteca' : 'claro');
+      T.fx.ambient('night', library ? into.key : 'claro');
       // The voices of the first minute, asked for now, before the short sounds of the page: on the network of a
       // classroom the first ones would come too late and not be said.
       setTimeout(function() {
@@ -697,7 +832,7 @@
         place.remove();
         if (library && state.hero) {
           path();
-          enterLibrary();
+          enterPlace(into);
         } else if (state.hero) {
           path();
         } else if (claro()) {
@@ -2367,9 +2502,10 @@
       glow.className = 'pl-lugar';
       v.map.appendChild(at(glow, c.place || [445, 905]));
     }
-    // The Library's steps wait for the child to go in (through its door, the next place of the Claro).
+    // The steps of a place after the first wait for the child to go in (through its door, the next place).
     var now = state.scenes.filter(function(s) {
-      return !s.done && !s.quest && session(s) <= (lit() ? 2 : 1) && (!ofLibrary(s) || libraryIn());
+      var p = placeOfStep(s);
+      return !s.done && !s.quest && session(s) <= (lit() ? 2 : 1) && (!p || placeIn(p));
     })[0] || null;
     // The quests of the place (the way up of «Hoja a hoja», and of «Sin parar») come out once its lantern is lit: each
     // one open when the steps of its session before it are done, and nobody asks to play them.
@@ -2377,24 +2513,32 @@
       var before = state.scenes.slice(0, state.scenes.indexOf(s)).filter(function(x) {
         return session(x) === session(s) && x.chapter === s.chapter;
       });
-      return (ofLibrary(s) ? libraryLit() : lit()) && before.every(function(x) {
+      return (placeOfStep(s) ? placeLit(placeOfStep(s)) : lit()) && before.every(function(x) {
         return x.done;
       });
     };
-    var L = lib() || {};
     // The places done fold: once the child is in the Library, the Claro is one stone (and the other way round when the
-    // child unfolds the Claro by touching it). Only one place unfolded at a time; its stones, names and branches drawn
-    // are kept, to fold them back into its stone.
-    var folding = claro() && libraryIn();
-    var here = folding ? 'biblioteca' : 'claro';
+    // child unfolds the Claro by touching it); in the Bosque, the Claro and the Library. Only one place unfolded at a
+    // time; its stones, names and branches drawn are kept, to fold them back into its stone.
+    var hereP = placeHere();
+    var folding = claro() && !!hereP;
+    var here = folding ? hereP.key : 'claro';
     var shown = folding ? unfolded || here : null;
     var placeOf = function(s) {
-      return ofLibrary(s) ? 'biblioteca' : 'claro';
+      var p = placeOfStep(s);
+      return p ? p.key : 'claro';
     };
+    var B = function(s) {
+      return blockOf(placeOfStep(s));
+    };
+    var shownP = places().filter(function(p) {
+      return p.key === shown;
+    })[0] || null;
+    var L = blockOf(shownP || hereP);
     var drawn = [];
     var hidden = null;
     state.scenes.forEach(function(s) {
-      var where = (c.steps || {})[s.code] || (ofLibrary(s) ? (L.steps || {})[s.code] : null);
+      var where = (c.steps || {})[s.code] || (B(s).steps || {})[s.code] || null;
       if (folding && placeOf(s) !== shown) {
         // A step of a place folded: the stone of now among them is shown by its place's stone.
         if (s === now) {
@@ -2404,8 +2548,9 @@
       }
       // The steps of the second session come out with the lantern lit; the Library's, once the child went in, and its
       // cellar and attic with its own lantern lit.
+      var P = placeOfStep(s);
       if (!where || ((s.quest || session(s) > 1) && !lit()) ||
-          (ofLibrary(s) && (!libraryIn() || (s.quest && !libraryLit())))) {
+          (P && (!placeIn(P) || (s.quest && !placeLit(P))))) {
         return;
       }
       var how = s.done ? 'hecha' : s === now ? 'ahora' : s.quest && open(s) ? 'extra' : 'luego';
@@ -2415,14 +2560,14 @@
       if (claro() && window.CL && window.CL.camino) {
         // The stones of the Claro: each with its sign and its name under it; the branch of the slope and the crest, its
         // names on the left; a quest not open yet, with its padlock.
-        var signo = /nido/.test(s.code) ? 'nido' : /arroyo/.test(s.code) ? 'arroyo' : /duelo/.test(s.code) ? 'linterna' :
+        var signo = (B(s).signs || {})[s.code] || (/nido/.test(s.code) ? 'nido' : /arroyo/.test(s.code) ? 'arroyo' : /duelo/.test(s.code) ? 'linterna' :
           /ladera/.test(s.code) ? 'ladera' : /prado/.test(s.code) ? 'colibri' : /bosque/.test(s.code) ? 'bosque' :
           /viento/.test(s.code) ? 'viento' : /estantes/.test(s.code) ? 'estantes' : /sotano/.test(s.code) ? 'sotano' :
-          /atico/.test(s.code) ? 'atico' : 'cumbre';
+          /atico/.test(s.code) ? 'atico' : 'cumbre');
         b = window.CL.camino.piedra(v.map, {x: where[0], y: where[1], signo: signo,
-          nombre: (c.names || {})[s.code] || (L.names || {})[s.code] || s.title,
+          nombre: (c.names || {})[s.code] || (B(s).names || {})[s.code] || s.title,
           estado: how === 'extra' ? 'ahora' : s.quest && how === 'luego' ? 'cerrada' : how,
-          lado: (c.sides || {})[s.code] || (L.sides || {})[s.code] || (s.quest && session(s) === 1 ? 'izq' : ''),
+          lado: (c.sides || {})[s.code] || (B(s).sides || {})[s.code] || (s.quest && session(s) === 1 ? 'izq' : ''),
           estadoTexto: s.done ?
           t('app_climb_done').replace(/^[\s,·]+/, '') : s === now ? t('app_climb_now').replace(/^[\s,·]+/, '') : ''});
       } else {
@@ -2475,13 +2620,21 @@
       drawn.push(window.CL.camino.rama(v.map, c.branch2, {dibuja: !branch2Drawn}));
       branch2Drawn = true;
     }
-    if (libraryLit() && !claroShown && window.CL && window.CL.camino && (L.branch || []).length) {
-      // The branch of the cellar and the attic of the Library, once its lantern is lit.
-      drawn.push(window.CL.camino.rama(v.map, L.branch, {dibuja: !branch3Drawn}));
-      branch3Drawn = true;
+    if (shownP && placeLit(shownP) && window.CL && window.CL.camino && (L.branch || []).length) {
+      // The branch of a place's quests (the cellar and the attic of the Library; the cave and the tangle of the
+      // Bosque), once its lantern is lit.
+      drawn.push(window.CL.camino.rama(v.map, L.branch, {dibuja: !branchesDrawn[shownP.key]}));
+      branchesDrawn[shownP.key] = true;
     }
     if (folding && window.CL && window.CL.camino) {
-      folded(v, {claro: c.fold, biblioteca: L.fold}, here, shown, drawn, hidden, placeOf, open);
+      // The folded stones: the Claro, and every place the child has been in.
+      var folds = {claro: c.fold};
+      places().forEach(function(p) {
+        if (placeIn(p)) {
+          folds[p.key] = blockOf(p).fold;
+        }
+      });
+      folded(v, folds, here, shown, drawn, hidden, placeOf, open);
     }
     if (lit()) {
       // The camp: in the Claro of the energy it comes with the second session, where its gems are shown.
@@ -2496,27 +2649,37 @@
       var opened = claro() && secondDone() && state.scenes.some(function(x) {
         return session(x) > 1;
       });
-      // With the Library lit, the next place is the third one, asleep: it does not open today.
-      var further = libraryLit() && L.next;
-      var next = mark(v.map, 'pl-siguiente' + (opened && !further ? ' abierta' : ''), further ? L.next.at : c.next ||
-        [1075, 735], t('app_climb_next'));
-      next.onclick = function() {
-        // The measure that decides: touched with nobody asking, and after how many seconds.
-        if (invitedAt) {
-          note(further ? 'bibnext' : 'next', Math.round((Date.now() - invitedAt) / 1000));
-          note('mute', T.fx.muted && T.fx.muted() ? 'yes' : 'no');
-        }
-        if (further) {
-          chain((L.next.touch || {}).say);
-          return;
-        }
-        // The door of the Library, open: in, the first time.
-        if (opened && libraryOpen() && !libraryIn()) {
-          enterLibrary();
-          return;
-        }
-        chain(((state.climb.next || {})[opened ? 'open' : 'touch'] || ((state.climb.next || {}).touch) || {}).say);
-      };
+      // With a place lit, the next one: the place after it, open (its door: the Bosque after the Library), or, with no
+      // place after it in the mission, asleep: it does not open today.
+      var lastLit = places().filter(placeLit).pop() || null;
+      var after = lastLit ? places()[places().indexOf(lastLit) + 1] || null : null;
+      var further = lastLit && !after ? blockOf(lastLit).next : null;
+      var door = after && placeOpen(after) && !placeIn(after);
+      if (!(after && placeIn(after))) {
+        var next = mark(v.map, 'pl-siguiente' + ((opened && !lastLit) || door ? ' abierta' : ''), further ? further.at :
+          after ? blockOf(after).door || blockOf(lastLit).next.at : c.next || [1075, 735], t('app_climb_next'));
+        next.onclick = function() {
+          // The measure that decides: touched with nobody asking, and after how many seconds.
+          if (invitedAt) {
+            note(lastLit ? lastLit.next : 'next', Math.round((Date.now() - invitedAt) / 1000));
+            note('mute', T.fx.muted && T.fx.muted() ? 'yes' : 'no');
+          }
+          if (further) {
+            chain((further.touch || {}).say);
+            return;
+          }
+          // The door of the next place, open: in, the first time.
+          if (door) {
+            enterPlace(after);
+            return;
+          }
+          if (!lastLit && opened && libraryOpen() && !libraryIn()) {
+            enterLibrary();
+            return;
+          }
+          chain(((state.climb.next || {})[opened ? 'open' : 'touch'] || ((state.climb.next || {}).touch) || {}).say);
+        };
+      }
     }
     awake(v);
     // Back from the first scene, once: what to do on the path, and in other words if no stone is touched.
@@ -2533,7 +2696,7 @@
       });
     }
     // On a phone held upright, the place shown in the middle.
-    centre(v.scene, shown === 'biblioteca' ? L.centre || 1130 : lit() ? 540 : 490);
+    centre(v.scene, shownP ? L.centre || (shown === 'biblioteca' ? 1130 : 640) : lit() ? 540 : 490);
     if (folding && unfoldFrom && window.CL && window.CL.camino) {
       // The stones of the place just unfolded come out of its stone to their places.
       window.CL.camino.despliega(v.map, drawn, unfoldFrom);
@@ -2549,12 +2712,16 @@
         lantern(v);
       }
     }
-    // The Library's big room and its duel done: its lantern lights.
-    if (libraryIn() && !libraryLit() && !state.scenes.some(function(x) {
-      return ofLibrary(x) && !x.done && !x.quest;
-    })) {
-      libraryLantern();
-    }
+    // A place's steps done (the Library's big room and its duel; the Bosque's wood and its duel): its lantern lights.
+    places().some(function(p) {
+      if (!libraryBusy && placeIn(p) && !placeLit(p) && !state.scenes.some(function(x) {
+        return placeOfStep(x) === p && !x.done && !x.quest;
+      })) {
+        placeLantern(p);
+        return true;
+      }
+      return false;
+    });
   }
 
   /** @var {string|null} A place done the child unfolded by touching its stone (claro); null: the place of now. */
@@ -2578,7 +2745,7 @@
    * @param {Function} open Whether a quest is open.
    */
   function folded(v, folds, here, shown, drawn, hidden, placeOf, open) {
-    ['claro', 'biblioteca'].forEach(function(place) {
+    Object.keys(folds).forEach(function(place) {
       var f = folds[place];
       if (!f || place === shown) {
         return;
@@ -2623,8 +2790,8 @@
   var branchDrawn = false;
   /** @var {boolean} The branch of the wood and the wind, the same. */
   var branch2Drawn = false;
-  /** @var {boolean} The branch of the cellar and the attic of the Library, the same. */
-  var branch3Drawn = false;
+  /** @var {Object} The branch of the quests of each place, the same (by the key of the place). */
+  var branchesDrawn = {};
   /** @var {boolean} A moment of the Library goes on (its arrival, the passage, its lantern): the path keeps quiet. */
   var libraryBusy = false;
 
@@ -2732,14 +2899,17 @@
           var crest = /cumbre/.test(s.code) && claro() && state.scenes.some(function(x) {
             return x.code === s.code && x.done;
           });
-          var room = ofLibrary(s) && s.code === ((lib() || {}).jumble || {}).scene;
-          var duel = libraryStep(((lib() || {}).passage || {}).scene || '');
-          var through = room && libraryStep(s.code).done && duel && !duel.done;
+          // Won the first play of a place (the Library's big room, the Bosque's wood), the passage to its duel.
+          var P = placeOfStep(s);
+          var pass = blockOf(P).passage || {};
+          var room = P && s.code === (pass.after || (blockOf(P).jumble || {}).scene);
+          var duel = P ? placeStep(P, pass.scene || '') : null;
+          var through = room && placeStep(P, s.code).done && duel && !duel.done;
           libraryBusy = libraryBusy || through;
           path();
           if (through) {
-            // Won the big room, through the arch, without words, to the duel.
-            T.library.passage(kit()).then(function() {
+            // Won the big room, through the arch, without words, to the duel; in the Bosque, the tangle opens.
+            T[P.mod].passage(kit(P)).then(function() {
               libraryBusy = false;
               play(duel);
             });
@@ -2835,7 +3005,8 @@
     // Of a place (the Library): its own steps and its lantern; else all of them, with the first lantern.
     var from = state.scenes.reduce(function(n, s) {
       return n + (!place || s.chapter === place.chapter ? s.gems : 0);
-    }, 0) + ((place ? libraryLit() : state.paid) ? ((state.climb.gems || {}).from || {}).lantern || 0 : 0);
+    }, 0) + ((place ? (state.lanterns || []).indexOf(place.chapter) >= 0 : state.paid) ?
+      ((state.climb.gems || {}).from || {}).lantern || 0 : 0);
     var bag = document.createElement('div');
     bag.className = 'pl-bolsa-dia';
     bag.setAttribute('role', 'status');
@@ -3548,9 +3719,10 @@
    * What the moments of another place of the path take from the climb (app/library.js, the Library): its pieces of the
    * page, the voices and what is noted, called each time so that they read the page as it is.
    *
+   * @param {Object} [p] The place whose gems are counted (the Library when none is given).
    * @return {Object}
    */
-  function kit() {
+  function kit(p) {
     return {
       app: app,
       // The state as it is when it is read (a call to the server replaces it).
@@ -3560,7 +3732,7 @@
       still: still, hand: HAND, say: say, chain: chain, nudge: nudge, wait: wait, note: note, call: call,
       subtitle: subtitle, paintingBox: paintingBox, inBox: inBox, figure: figure, pencil: pencil, counter: counter,
       gems: function() {
-        return gems(lib());
+        return gems(p ? blockOf(p) : lib());
       },
       failed: failed, heroPicture: heroPicture, lit: lit, entered: enteredAt, pet: petLook
     };

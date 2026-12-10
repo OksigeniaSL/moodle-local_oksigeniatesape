@@ -1,0 +1,30 @@
+/**
+ * The nights recorded in tests/fixtures/darksim/, played again by app/darksim.js: each must give what was recorded. The
+ * PHPUnit test darksim_test.php plays the same ones with classes/local/darksim.php, so the server and the browser agree.
+ *
+ *   node tests/darksim.test.js
+ *
+ * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const D = require('../app/darksim.js');
+
+const dir = path.join(__dirname, 'fixtures', 'darksim');
+let n = 0;
+let bad = 0;
+fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().forEach((f) => {
+  const play = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+  const s = D.replay(play.level, play.seed, play.log, play.opts);
+  const got = JSON.stringify(D.result(s));
+  const want = JSON.stringify(play.result);
+  n++;
+  if (play.v !== D.V || got !== want) {
+    bad++;
+    console.log('Differs: ' + f + '\n  got  ' + got + '\n  want ' + want);
+  }
+});
+console.log(n + ' nights, ' + (bad ? bad + ' differ' : 'all the same'));
+process.exitCode = bad || !n ? 1 : 0;

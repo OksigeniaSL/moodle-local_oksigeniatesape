@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 5,
+ "version": 6,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -47,6 +47,10 @@
   {
    "code": "biblioteca",
    "name": "La Biblioteca"
+  },
+  {
+   "code": "bosque",
+   "name": "El Bosque"
   }
  ],
  "items": {
@@ -1595,6 +1599,1066 @@
     "at": [
      745,
      600
+    ],
+    "touch": {
+     "say": [
+      [
+       "embrollo",
+       "¡Esa no se abre hoy! La estoy enredando."
+      ]
+     ]
+    }
+   }
+  },
+  "forest": {
+   "chapter": "bosque",
+   "opens": "lit:biblioteca",
+   "enter": "Entrar en el Bosque",
+   "door": [
+    720,
+    560
+   ],
+   "steps": {
+    "F1-oscuras": [
+     600,
+     640
+    ],
+    "F1-duelo": [
+     745,
+     600
+    ],
+    "F1-cueva": [
+     480,
+     560
+    ],
+    "F1-marana": [
+     380,
+     480
+    ]
+   },
+   "names": {
+    "F1-oscuras": "El bosque",
+    "F1-duelo": "La linterna",
+    "F1-cueva": "La cueva",
+    "F1-marana": "La maraña"
+   },
+   "sides": {
+    "F1-oscuras": "izq",
+    "F1-duelo": "der",
+    "F1-cueva": "izq",
+    "F1-marana": "izq"
+   },
+   "signs": {
+    "F1-oscuras": "bosque",
+    "F1-duelo": "linterna",
+    "F1-cueva": "sotano",
+    "F1-marana": "viento"
+   },
+   "branch": [
+    [
+     600,
+     640
+    ],
+    [
+     480,
+     560
+    ],
+    [
+     380,
+     480
+    ]
+   ],
+   "fold": {
+    "at": [
+     720,
+     560
+    ],
+    "name": "El Bosque",
+    "sign": "bosque",
+    "side": "izq"
+   },
+   "centre": 640,
+   "painting": "scene.bosque-claro",
+   "bat": {
+    "route": [
+     [
+      1330,
+      240,
+      0.0
+     ],
+     [
+      1150,
+      320,
+      0.55
+     ],
+     [
+      980,
+      250,
+      1.1
+     ],
+     [
+      820,
+      330,
+      1.65
+     ],
+     [
+      660,
+      260,
+      2.2
+     ],
+     [
+      520,
+      330,
+      2.75
+     ],
+     [
+      640,
+      210,
+      3.3
+     ],
+     [
+      860,
+      270,
+      3.85
+     ],
+     [
+      1060,
+      210,
+      4.4
+     ]
+    ],
+    "loop": [
+     [
+      300,
+      560
+     ],
+     [
+      190,
+      610
+     ],
+     [
+      300,
+      660
+     ],
+     [
+      420,
+      600
+     ]
+    ],
+    "out": [
+     1500,
+     120
+    ],
+    "by": 5
+   },
+   "druid": [
+    400,
+    790
+   ],
+   "hero": [
+    150,
+    790
+   ],
+   "creature": [
+    280,
+    790
+   ],
+   "hook": {
+    "say": [
+     [
+      "druida-mayor",
+      "¿Cómo caza polillas sin luz?"
+     ]
+    ]
+   },
+   "bet": {
+    "say": [
+     [
+      "druida-mayor",
+      "¿Tú qué apuestas?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca un dibujo."
+    ]
+   },
+   "tangle": {
+    "roll": [
+     [
+      1500,
+      760
+     ],
+     [
+      1300,
+      740
+     ],
+     [
+      1160,
+      700
+     ],
+     [
+      1120,
+      560
+     ],
+     [
+      1110,
+      400
+     ],
+     [
+      1100,
+      260
+     ]
+    ],
+    "throw": [
+     980,
+     60
+    ]
+   },
+   "passage": {
+    "after": "F1-oscuras",
+    "scene": "F1-duelo",
+    "say": [
+     [
+      "embrollo",
+      "¡Bah! ¡Pues sí que caza a oscuras!"
+     ],
+     [
+      "druida-mayor",
+      "¡Paso abierto! La linterna, al fondo."
+     ]
+    ],
+    "hole": [
+     1180,
+     120
+    ]
+   },
+   "lantern": {
+    "say": [
+     [
+      "druida-mayor",
+      "¡Ya rastrea, como un zorro!"
+     ]
+    ],
+    "verb": "track",
+    "creature": [
+     300,
+     790
+    ],
+    "trails": [
+     {
+      "id": "erizo",
+      "from": "erizo",
+      "drawing": "erizo",
+      "word": "Un erizo",
+      "route": [
+       [
+        1040,
+        797
+       ],
+       [
+        1150,
+        801
+       ],
+       [
+        1260,
+        801
+       ],
+       [
+        1330,
+        784
+       ],
+       [
+        1366,
+        760
+       ]
+      ],
+      "pieces": [
+       [
+        "thing.rastro.erizo.mano",
+        1040.2,
+        791.0,
+        89.3,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1063.8,
+        803.9,
+        86.5,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1088.2,
+        792.7,
+        94.5,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1111.7,
+        805.6,
+        85.2,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1136.2,
+        794.5,
+        92.7,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1159.9,
+        807.0,
+        87.9,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1183.9,
+        795.0,
+        82.9,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1207.9,
+        807.0,
+        90.1,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1231.9,
+        795.0,
+        82.6,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1255.9,
+        807.0,
+        88.9,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1277.9,
+        790.5,
+        69.5,
+        0
+       ],
+       [
+        "thing.rastro.erizo.pie",
+        1304.1,
+        796.5,
+        69.8,
+        0
+       ],
+       [
+        "thing.rastro.erizo.mano",
+        1324.6,
+        779.1,
+        75.1,
+        0
+       ]
+      ],
+      "end": {
+       "pieza": "thing.hojarasca",
+       "pie": [
+        1385,
+        748
+       ]
+      }
+     },
+     {
+      "id": "hormigas",
+      "from": "hormigas",
+      "drawing": "hormiga",
+      "word": "Hormigas",
+      "route": [
+       [
+        640,
+        660
+       ],
+       [
+        700,
+        765
+       ],
+       [
+        920,
+        772
+       ],
+       [
+        1000,
+        705
+       ]
+      ],
+      "pieces": [
+       [
+        "spr.hormiga",
+        640.0,
+        661.3,
+        60.3,
+        0
+       ],
+       [
+        "spr.hormiga",
+        650.4,
+        676.7,
+        60.3,
+        1
+       ],
+       [
+        "spr.hormiga",
+        660.8,
+        695.4,
+        60.3,
+        2
+       ],
+       [
+        "spr.hormiga",
+        671.3,
+        715.2,
+        60.3,
+        0
+       ],
+       [
+        "spr.hormiga",
+        681.7,
+        734.7,
+        60.3,
+        1
+       ],
+       [
+        "spr.hormiga",
+        692.1,
+        751.5,
+        60.3,
+        2
+       ],
+       [
+        "spr.hormiga",
+        705.1,
+        764.7,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        726.1,
+        767.7,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        747.0,
+        764.7,
+        1.8,
+        2
+       ],
+       [
+        "spr.hormiga",
+        768.0,
+        768.6,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        789.0,
+        767.0,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        810.0,
+        767.1,
+        1.8,
+        2
+       ],
+       [
+        "spr.hormiga",
+        831.0,
+        767.6,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        852.0,
+        769.1,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        873.0,
+        771.8,
+        1.8,
+        2
+       ],
+       [
+        "spr.hormiga",
+        894.0,
+        769.9,
+        1.8,
+        0
+       ],
+       [
+        "spr.hormiga",
+        915.0,
+        772.2,
+        1.8,
+        1
+       ],
+       [
+        "spr.hormiga",
+        932.2,
+        762.3,
+        -39.9,
+        2
+       ],
+       [
+        "spr.hormiga",
+        948.3,
+        747.8,
+        -39.9,
+        0
+       ],
+       [
+        "spr.hormiga",
+        964.4,
+        735.0,
+        -39.9,
+        1
+       ],
+       [
+        "spr.hormiga",
+        980.5,
+        719.6,
+        -39.9,
+        2
+       ],
+       [
+        "spr.hormiga",
+        996.6,
+        706.1,
+        -39.9,
+        0
+       ]
+      ],
+      "end": {
+       "pieza": "thing.hormiguero",
+       "pie": [
+        1003,
+        712
+       ]
+      }
+     },
+     {
+      "id": "buho",
+      "from": "plumas",
+      "drawing": "buho",
+      "word": "El búho",
+      "route": [
+       [
+        800,
+        792
+       ],
+       [
+        690,
+        752
+       ],
+       [
+        600,
+        720
+       ],
+       [
+        520,
+        690
+       ],
+       [
+        430,
+        668
+       ]
+      ],
+      "pieces": [
+       [
+        "thing.rastro.pluma.1",
+        795.3,
+        793.8,
+        153.9,
+        0
+       ],
+       [
+        "thing.rastro.pluma.2",
+        748.2,
+        775.1,
+        163.1,
+        0
+       ],
+       [
+        "thing.rastro.pluma.3",
+        699.1,
+        759.4,
+        251.6,
+        0
+       ],
+       [
+        "thing.rastro.pluma.1",
+        649.2,
+        739.7,
+        189.1,
+        0
+       ],
+       [
+        "thing.rastro.pluma.2",
+        610.3,
+        723.8,
+        103.7,
+        0
+       ],
+       [
+        "thing.rastro.pluma.3",
+        563.3,
+        699.5,
+        150.5,
+        0
+       ],
+       [
+        "thing.rastro.pluma.1",
+        510.5,
+        683.2,
+        176.0,
+        0
+       ],
+       [
+        "thing.rastro.pluma.2",
+        448.5,
+        676.0,
+        275.2,
+        0
+       ]
+      ],
+      "end": {
+       "pie": [
+        400,
+        660
+       ]
+      }
+     }
+    ],
+    "counter": "Tu camino: 3 de 6",
+    "pieces": {
+     "thing.rastro.erizo.mano": {
+      "size": [
+       44,
+       44
+      ],
+      "ancla": [
+       22.0,
+       22.0
+      ]
+     },
+     "thing.rastro.erizo.pie": {
+      "size": [
+       29,
+       48
+      ],
+      "ancla": [
+       14.5,
+       24.0
+      ]
+     },
+     "thing.hormiguero": {
+      "size": [
+       144,
+       99
+      ],
+      "ancla": [
+       72.0,
+       96
+      ]
+     },
+     "thing.hojarasca": {
+      "size": [
+       192,
+       114
+      ],
+      "ancla": [
+       96.0,
+       111
+      ]
+     },
+     "thing.rastro.pluma.1": {
+      "size": [
+       29,
+       52
+      ],
+      "ancla": [
+       14.5,
+       26.0
+      ]
+     },
+     "thing.rastro.pluma.2": {
+      "size": [
+       28,
+       48
+      ],
+      "ancla": [
+       14.0,
+       24.0
+      ]
+     },
+     "thing.rastro.pluma.3": {
+      "size": [
+       28,
+       36
+      ],
+      "ancla": [
+       14.0,
+       18.0
+      ]
+     },
+     "spr.hormiga": {
+      "ancla": [
+       22.0,
+       14.5
+      ],
+      "frame": [
+       44,
+       29
+      ],
+      "cols": 3,
+      "clips": {
+       "anda": {
+        "frames": [
+         0,
+         1,
+         2
+        ],
+        "fps": 10,
+        "loop": true
+       }
+      }
+     }
+    },
+    "scale": 0.5
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "¿Y ahora?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "¡Yo aposté por los ojos! ¡Caza con las orejas!"
+    ]
+   },
+   "postcard": {
+    "title": "¿Qué les cuentas en casa?",
+    "facts": {
+     "eco": {
+      "when": "F1-oscuras"
+     },
+     "orejas": {
+      "when": "bosbetend"
+     },
+     "cueva": {
+      "when": "F1-cueva"
+     },
+     "cigarra": {
+      "when": "F1-duelo"
+     },
+     "mariposa": {
+      "when": "secretbutterfly"
+     },
+     "flor": {
+      "when": "secretflower"
+     },
+     "lechuza": {
+      "when": "secretowl"
+     },
+     "caracol": {
+      "when": "secretsnail"
+     },
+     "bolita": {
+      "when": "bospellet"
+     }
+    }
+   },
+   "answers": [
+    {
+     "id": "telarana",
+     "at": [
+      1250,
+      290
+     ],
+     "r": 75,
+     "sheet": "spr.telarana",
+     "idle": "quieta",
+     "touch": "vibra",
+     "spider": {
+      "sheet": "spr.arana.tela",
+      "from": [
+       1292.6,
+       247.4
+      ],
+      "to": [
+       1250,
+       290
+      ]
+     }
+    },
+    {
+     "id": "tronco",
+     "at": [
+      940,
+      630
+     ],
+     "r": 70,
+     "sound": "knock"
+    },
+    {
+     "id": "pina",
+     "at": [
+      440,
+      690
+     ],
+     "r": 45,
+     "sheet": "spr.pina",
+     "idle": "abierta",
+     "touch": "cerrada",
+     "say": [
+      "druida-mayor",
+      "Se mueve, pero no vive."
+     ]
+    },
+    {
+     "id": "erizo",
+     "at": [
+      1385,
+      745
+     ],
+     "r": 70,
+     "sheet": "spr.hojarasca.erizo",
+     "idle": "monton",
+     "touch": "se_hace_bola",
+     "after": "bola"
+    },
+    {
+     "id": "pluma",
+     "at": [
+      620,
+      222
+     ],
+     "r": 45,
+     "sheet": "spr.pluma.cae",
+     "fall": [
+      600,
+      770
+     ]
+    },
+    {
+     "id": "corteza",
+     "at": [
+      232,
+      470
+     ],
+     "r": 50,
+     "sheet": "spr.polilla.corteza",
+     "idle": "posada",
+     "touch": "abre",
+     "then": "vuela",
+     "away": [
+      40,
+      120
+     ]
+    }
+   ],
+   "sleeper": {
+    "at": [
+     952,
+     596
+    ],
+    "art": "thing.dormilon",
+    "size": [
+     39,
+     80
+    ],
+    "anchor": [
+     19.8,
+     0.9
+    ],
+    "say": [
+     [
+      "embrollo",
+      "¡Ese está muerto! ¡Ni se mueve!"
+     ],
+     [
+      "druida-mayor",
+      "Hiberna: duerme todo el invierno."
+     ]
+    ]
+   },
+   "surprise": {
+    "at": [
+     505,
+     640
+    ],
+    "art": "thing.bolita.buho",
+    "size": [
+     52,
+     28
+    ],
+    "anchor": [
+     25,
+     25
+    ],
+    "drawing": "bolita-abierta",
+    "say": [
+     "buho",
+     "Los huesos no los digiero, así que los devuelvo."
+    ]
+   },
+   "secrets": {
+    "butterfly": {
+     "at": [
+      815,
+      634
+     ],
+     "r": 55,
+     "sheet": "spr.bosque.vanesa",
+     "egg": {
+      "key": "thing.bosque.huevo",
+      "at": [
+       807,
+       634
+      ],
+      "size": [
+       14,
+       16
+      ],
+      "anchor": [
+       7,
+       15
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "¡Prueba la hoja con las patas!"
+     ]
+    },
+    "flower": {
+     "at": [
+      1246,
+      712
+     ],
+     "r": 55,
+     "art": "thing.bosque.flor",
+     "bee": "thing.bosque.flor.abeja",
+     "say": [
+      "druida-mayor",
+      "La abeja ve un color que tú no."
+     ]
+    },
+    "owl": {
+     "at": [
+      470,
+      206
+     ],
+     "r": 70,
+     "sheet": "spr.bosque.lechuza",
+     "catch": [
+      1340,
+      772
+     ],
+     "mouse": {
+      "sheet": "spr.bosque.raton",
+      "at": [
+       1338,
+       768
+      ]
+     },
+     "litter": {
+      "key": "thing.bosque.hojarasca",
+      "at": [
+       1340,
+       776
+      ],
+      "size": [
+       150,
+       44
+      ],
+      "anchor": [
+       75,
+       43
+      ]
+     },
+     "say": [
+      "druida-mayor",
+      "Caza sin ver: solo con el oído."
+     ]
+    },
+    "snail": {
+     "snails": [
+      [
+       "thing.bosque.caracol.1",
+       1262,
+       404,
+       70,
+       42,
+       26,
+       41
+      ],
+      [
+       "thing.bosque.caracol.2",
+       1330,
+       352,
+       87,
+       42,
+       32,
+       41
+      ],
+      [
+       "thing.bosque.caracol.3",
+       1376,
+       432,
+       83,
+       41,
+       32,
+       40
+      ]
+     ],
+     "odd": [
+      "thing.bosque.caracol.siniestro",
+      1300,
+      452,
+      97,
+      38,
+      41,
+      37
+     ],
+     "shells": [
+      "thing.bosque.concha.diestra",
+      "thing.bosque.concha.siniestra"
+     ],
+     "say": [
+      "caracol",
+      "Mi casa gira al revés que la de casi todos."
+     ]
+    }
+   },
+   "next": {
+    "at": [
+     1480,
+     540
     ],
     "touch": {
      "say": [

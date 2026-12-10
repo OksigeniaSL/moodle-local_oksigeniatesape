@@ -3,23 +3,27 @@
  * the notebook and the druid's, the creature's magnifier (the duel's two lenses and the lantern's three) and the pencil
  * that counts the legs. In light and dark, and still with less movement. */
 
-/* --- The bat's page (cuaderno.js, tipo 'murcielago'): the drawings stay where they are; the pencil line joins the
-   chosen one to the bat. */
+/* --- The bat's page (cuaderno.js, tipo 'murcielago', and the Bosque's, 'sentidos'): the drawings stay where they
+   are; the pencil line joins the chosen one to the bat. */
 .cl-hoja-centro { filter: drop-shadow(0 2px 0 rgba(57, 52, 46, .12)); }
 .cl-linea { stroke-width: 4.2; }
-.cl-tipo-murcielago .cl-dibujo.elegido .cl-dibujo-palabra { font-size: 25px; }
-.cl-tipo-murcielago .cl-dibujo.elegido img { animation: cl-marcado .44s ease-out; }
+.cl-tipo-murcielago .cl-dibujo.elegido .cl-dibujo-palabra,
+.cl-tipo-sentidos .cl-dibujo.elegido .cl-dibujo-palabra { font-size: 25px; }
+.cl-tipo-murcielago .cl-dibujo.elegido img, .cl-tipo-sentidos .cl-dibujo.elegido img { animation: cl-marcado .44s ease-out; }
 @keyframes cl-marcado { 40% { transform: translate(-50%, -50%) scale(1.08); } }
-/* the druid's page with the bat: as her page of the oak, turned over towards the child; her line is heavier */
-.cl-tipo-murcielago-druida .cl-cuaderno-caja { perspective: 1800px; }
-.cl-tipo-murcielago-druida .cl-hoja { transform: rotate(1.4deg) rotateY(-88deg); transform-origin: 50% 50%;
-  transition: transform .6s cubic-bezier(.3, 1.2, .5, 1), opacity .2s ease; }
-.cl-tipo-murcielago-druida.abierto .cl-hoja { transform: rotate(1.4deg); opacity: 1; }
-.cl-tipo-murcielago-druida .cl-cuaderno-pie { display: none; }
+/* the druid's pages with the bat: as her page of the oak, turned over towards the child; her line is heavier */
+.cl-tipo-murcielago-druida .cl-cuaderno-caja, .cl-tipo-sentidos-druida .cl-cuaderno-caja { perspective: 1800px; }
+.cl-tipo-murcielago-druida .cl-hoja, .cl-tipo-sentidos-druida .cl-hoja { transform: rotate(1.4deg) rotateY(-88deg);
+  transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.3, 1.2, .5, 1), opacity .2s ease; }
+.cl-tipo-murcielago-druida.abierto .cl-hoja, .cl-tipo-sentidos-druida.abierto .cl-hoja { transform: rotate(1.4deg); opacity: 1; }
+.cl-tipo-murcielago-druida .cl-cuaderno-pie, .cl-tipo-sentidos-druida .cl-cuaderno-pie { display: none; }
 .cl-dibujo.cl-quieto { cursor: default; }
 .cl-dibujo.cl-quieto img { animation: none; }
-[data-movimiento="menos"] .cl-tipo-murcielago-druida .cl-hoja { transition: none; }
-@media (prefers-reduced-motion: reduce) { .cl-tipo-murcielago-druida .cl-hoja { transition: none; } }
+[data-movimiento="menos"] .cl-tipo-murcielago-druida .cl-hoja, [data-movimiento="menos"] .cl-tipo-sentidos-druida .cl-hoja {
+  transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-tipo-murcielago-druida .cl-hoja, .cl-tipo-sentidos-druida .cl-hoja { transition: none; }
+}
 
 /* --- The creature's magnifier (lupa.js), in the scene's pixels. --d is the lens's width: 150 px of the painting, more
    than the guion's 96. The glass is dark and the same in every lens, so the ivory drawings stand out on it and
@@ -83,11 +87,13 @@
 
 @media (prefers-reduced-motion: reduce) {
   .cl-lupa-boton, .cl-lupa-cuerpo, .cl-num-lapiz { transition: none; }
-  .cl-lupa-par .cl-lente, .cl-lupa-mira, .cl-tipo-murcielago .cl-dibujo img { animation: none !important; }
+  .cl-lupa-par .cl-lente, .cl-lupa-mira, .cl-tipo-murcielago .cl-dibujo img, .cl-tipo-sentidos .cl-dibujo img {
+    animation: none !important; }
 }
 [data-movimiento="menos"] .cl-lupa-boton, [data-movimiento="menos"] .cl-lupa-cuerpo, [data-movimiento="menos"] .cl-num-lapiz { transition: none; }
 [data-movimiento="menos"] .cl-lupa-par .cl-lente, [data-movimiento="menos"] .cl-lupa-mira,
-[data-movimiento="menos"] .cl-tipo-murcielago .cl-dibujo img { animation: none !important; }
+[data-movimiento="menos"] .cl-tipo-murcielago .cl-dibujo img, [data-movimiento="menos"] .cl-tipo-sentidos .cl-dibujo img {
+  animation: none !important; }
 
 /* --- The postcard's cards to choose a fact (postal.js, CL.postal.elegir): a wide drawing (the bat, the whale, the three
    without bones) shrinks to its card instead of spilling into the next one */

@@ -1,0 +1,782 @@
+{
+ "id": "F1-duelo",
+ "mission": "claro",
+ "chapter": "bosque",
+ "step": 0,
+ "title": "Lo que parece vivo",
+ "objectives": [
+  "SV-05"
+ ],
+ "minutes": 2,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "proof": true,
+   "objective": "SV-05",
+   "lose": 2,
+   "decoy": "ovillo",
+   "goal": "Pruébalo",
+   "sight": "La linterna sobre un tocón, enredada en tres hilos; el Embrollo, sentado encima; un escarabajo de cuerda que anda recto, la piel vacía de una cigarra pegada al pino y una polilla de lana colgada de su hilo; una ramita caída, una cigarra que canta en lo alto del pino y el murciélago colgado de la rama baja",
+   "claims": [
+    {
+     "id": "escarabajo",
+     "proof": "ramita",
+     "shows": "beetle",
+     "say": [
+      "embrollo",
+      "¡Mi escarabajo anda solito!"
+     ]
+    },
+    {
+     "id": "cigarra",
+     "proof": "cigarra",
+     "shows": "moult",
+     "say": [
+      "embrollo",
+      "¡Mi cigarra duerme! ¡No la toques!"
+     ]
+    },
+    {
+     "id": "polilla",
+     "proof": "murcielago",
+     "shows": "echo",
+     "say": [
+      "embrollo",
+      "¡Mi polilla vuela de verdad!"
+     ]
+    }
+   ],
+   "looks": {
+    "sage": [
+     "heroe",
+     "Lo vivo nota lo que pasa."
+    ],
+    "healer": [
+     "heroe",
+     "Escucha: ¿hay alguien dentro?"
+    ],
+    "scout": [
+     "heroe",
+     "Ponle algo en el camino."
+    ],
+    "protector": [
+     "heroe",
+     "Asústalo un poco, a ver."
+    ]
+   },
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "¡Mira mis bichos! ¡Están vivos!"
+     ],
+     [
+      "druida-mayor",
+      "¡Pruébalo! ¿Notan algo?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "¡Busca la prueba!"
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "knot": [
+     "embrollo",
+     "¡Ja! ¡Un nudo para tu linterna!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "¡Dos nudos! ¡Tu linterna, enredada!"
+     ],
+     [
+      "druida-mayor",
+      "¡Se enciende igual! Con nudos, pero se enciende."
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "pierde"
+  },
+  "pierde": {
+   "type": "story",
+   "effects": [
+    {
+     "flag": "bosque.nudos"
+    }
+   ],
+   "sight": "Dos nudos de lana en la linterna del tocón; el Embrollo se ríe",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "¿Revancha? Ahora tu criatura te ayuda."
+     ],
+     [
+      "embrollo",
+      "¿Revancha? ¡Mis hilos no se rinden!"
+     ]
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡Me deshilacho! ¡Esto no se queda así!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "gana"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "bosque.duelo"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "El ovillo del Embrollo se deshace y se va rodando entre los troncos; la linterna del tocón queda libre"
+  }
+ },
+ "code": "F1-duelo",
+ "adventure": {
+  "place": "bosque-claro",
+  "title": "Lo que parece vivo",
+  "ambient": "claro",
+  "walk": [
+   [
+    60,
+    700
+   ],
+   [
+    420,
+    700
+   ],
+   [
+    420,
+    790
+   ],
+   [
+    60,
+    790
+   ]
+  ],
+  "start": [
+   240,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Pruébalo",
+    "embrollo": [
+     765,
+     399
+    ],
+    "embrolloFoot": [
+     765,
+     399
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "threads": [
+      "layer.bosque-claro.hilo.1",
+      "layer.bosque-claro.hilo.2",
+      "layer.bosque-claro.hilo.3"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.bosque-claro.nudo.1",
+      "layer.bosque-claro.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       748,
+       404
+      ],
+      [
+       712,
+       430
+      ],
+      [
+       700,
+       470
+      ],
+      [
+       698,
+       515
+      ],
+      [
+       676,
+       548
+      ],
+      [
+       662,
+       592
+      ],
+      [
+       652,
+       636
+      ],
+      [
+       656,
+       668
+      ],
+      [
+       686,
+       684
+      ],
+      [
+       722,
+       680
+      ],
+      [
+       738,
+       646
+      ],
+      [
+       744,
+       598
+      ],
+      [
+       752,
+       556
+      ],
+      [
+       760,
+       528
+      ],
+      [
+       764,
+       502
+      ]
+     ],
+     "hit": [
+      752,
+      318
+     ],
+     "arc": [
+      690,
+      296
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "ramita": [
+      650,
+      702,
+      70
+     ],
+     "cigarra": [
+      352,
+      92,
+      70
+     ],
+     "murcielago": [
+      560,
+      289,
+      75
+     ],
+     "ovillo": [
+      765,
+      359,
+      60
+     ]
+    },
+    "props": {
+     "twig": {
+      "key": "thing.bosque.ramita",
+      "at": [
+       650,
+       702
+      ],
+      "size": [
+       128,
+       79
+      ],
+      "anchor": [
+       63,
+       76
+      ],
+      "scale": 0.5
+     },
+     "leaf": {
+      "key": "thing.bosque.hoja",
+      "at": [
+       596,
+       728
+      ],
+      "size": [
+       150,
+       82
+      ],
+      "anchor": [
+       74,
+       79
+      ],
+      "scale": 0.5
+     },
+     "moult": {
+      "key": "thing.bosque.cigarra.muda",
+      "at": [
+       338,
+       430
+      ],
+      "size": [
+       48,
+       80
+      ],
+      "anchor": [
+       23,
+       39
+      ],
+      "scale": 0.5
+     },
+     "closeup": {
+      "key": "being.cigarra.muda",
+      "at": [
+       338,
+       430
+      ],
+      "size": 300
+     },
+     "toy": {
+      "sheet": "spr.bosque.escarabajo.cuerda",
+      "from": [
+       470,
+       700
+      ],
+      "hit": [
+       618,
+       700
+      ]
+     },
+     "beetle": {
+      "sheet": "spr.bosque.carabo",
+      "under": [
+       596,
+       728
+      ],
+      "touch": [
+       628,
+       712
+      ],
+      "round": [
+       [
+        628,
+        712
+       ],
+       [
+        650,
+        724
+       ],
+       [
+        690,
+        718
+       ],
+       [
+        724,
+        704
+       ],
+       [
+        780,
+        700
+       ]
+      ]
+     },
+     "cicada": {
+      "sheet": "spr.bosque.cigarra",
+      "at": [
+       352,
+       92
+      ]
+     },
+     "woolmoth": {
+      "sheet": "spr.bosque.polilla.lana",
+      "at": [
+       700,
+       210
+      ]
+     },
+     "bat": {
+      "sheet": "spr.murcielago",
+      "at": [
+       560,
+       229
+      ]
+     },
+     "moth": {
+      "sheet": "spr.polilla",
+      "from": [
+       1240,
+       250
+      ],
+      "to": [
+       600,
+       319
+      ]
+     }
+    },
+    "sheets": [
+     "spr.bosque.escarabajo.cuerda",
+     "spr.bosque.carabo",
+     "spr.bosque.cigarra",
+     "spr.bosque.polilla.lana",
+     "spr.murcielago",
+     "spr.polilla"
+    ],
+    "load": {
+     "layer.bosque-claro.hilo.1": "layer.bosque-claro.hilo.1",
+     "layer.bosque-claro.hilo.2": "layer.bosque-claro.hilo.2",
+     "layer.bosque-claro.hilo.3": "layer.bosque-claro.hilo.3",
+     "layer.bosque-claro.nudo.1": "layer.bosque-claro.nudo.1",
+     "layer.bosque-claro.nudo.2": "layer.bosque-claro.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.bosque.ramita": "thing.bosque.ramita",
+     "thing.bosque.hoja": "thing.bosque.hoja",
+     "thing.bosque.cigarra.muda": "thing.bosque.cigarra.muda",
+     "being.cigarra.muda": "being.cigarra.muda"
+    }
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "Pruébalo",
+    "embrollo": [
+     765,
+     399
+    ],
+    "embrolloFoot": [
+     765,
+     399
+    ],
+    "embrolloTall": 110,
+    "layers": {
+     "threads": [
+      "layer.bosque-claro.hilo.1",
+      "layer.bosque-claro.hilo.2",
+      "layer.bosque-claro.hilo.3"
+     ],
+     "firstOnTop": true,
+     "knots": [
+      "layer.bosque-claro.nudo.1",
+      "layer.bosque-claro.nudo.2"
+     ]
+    },
+    "thread": {
+     "route": [
+      [
+       748,
+       404
+      ],
+      [
+       712,
+       430
+      ],
+      [
+       700,
+       470
+      ],
+      [
+       698,
+       515
+      ],
+      [
+       676,
+       548
+      ],
+      [
+       662,
+       592
+      ],
+      [
+       652,
+       636
+      ],
+      [
+       656,
+       668
+      ],
+      [
+       686,
+       684
+      ],
+      [
+       722,
+       680
+      ],
+      [
+       738,
+       646
+      ],
+      [
+       744,
+       598
+      ],
+      [
+       752,
+       556
+      ],
+      [
+       760,
+       528
+      ],
+      [
+       764,
+       502
+      ]
+     ],
+     "hit": [
+      752,
+      318
+     ],
+     "arc": [
+      690,
+      296
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "ramita": [
+      650,
+      702,
+      70
+     ],
+     "cigarra": [
+      352,
+      92,
+      70
+     ],
+     "murcielago": [
+      560,
+      289,
+      75
+     ],
+     "ovillo": [
+      765,
+      359,
+      60
+     ]
+    },
+    "props": {
+     "twig": {
+      "key": "thing.bosque.ramita",
+      "at": [
+       650,
+       702
+      ],
+      "size": [
+       128,
+       79
+      ],
+      "anchor": [
+       63,
+       76
+      ],
+      "scale": 0.5
+     },
+     "leaf": {
+      "key": "thing.bosque.hoja",
+      "at": [
+       596,
+       728
+      ],
+      "size": [
+       150,
+       82
+      ],
+      "anchor": [
+       74,
+       79
+      ],
+      "scale": 0.5
+     },
+     "moult": {
+      "key": "thing.bosque.cigarra.muda",
+      "at": [
+       338,
+       430
+      ],
+      "size": [
+       48,
+       80
+      ],
+      "anchor": [
+       23,
+       39
+      ],
+      "scale": 0.5
+     },
+     "closeup": {
+      "key": "being.cigarra.muda",
+      "at": [
+       338,
+       430
+      ],
+      "size": 300
+     },
+     "toy": {
+      "sheet": "spr.bosque.escarabajo.cuerda",
+      "from": [
+       470,
+       700
+      ],
+      "hit": [
+       618,
+       700
+      ]
+     },
+     "beetle": {
+      "sheet": "spr.bosque.carabo",
+      "under": [
+       596,
+       728
+      ],
+      "touch": [
+       628,
+       712
+      ],
+      "round": [
+       [
+        628,
+        712
+       ],
+       [
+        650,
+        724
+       ],
+       [
+        690,
+        718
+       ],
+       [
+        724,
+        704
+       ],
+       [
+        780,
+        700
+       ]
+      ]
+     },
+     "cicada": {
+      "sheet": "spr.bosque.cigarra",
+      "at": [
+       352,
+       92
+      ]
+     },
+     "woolmoth": {
+      "sheet": "spr.bosque.polilla.lana",
+      "at": [
+       700,
+       210
+      ]
+     },
+     "bat": {
+      "sheet": "spr.murcielago",
+      "at": [
+       560,
+       229
+      ]
+     },
+     "moth": {
+      "sheet": "spr.polilla",
+      "from": [
+       1240,
+       250
+      ],
+      "to": [
+       600,
+       319
+      ]
+     }
+    },
+    "sheets": [
+     "spr.bosque.escarabajo.cuerda",
+     "spr.bosque.carabo",
+     "spr.bosque.cigarra",
+     "spr.bosque.polilla.lana",
+     "spr.murcielago",
+     "spr.polilla"
+    ],
+    "load": {
+     "layer.bosque-claro.hilo.1": "layer.bosque-claro.hilo.1",
+     "layer.bosque-claro.hilo.2": "layer.bosque-claro.hilo.2",
+     "layer.bosque-claro.hilo.3": "layer.bosque-claro.hilo.3",
+     "layer.bosque-claro.nudo.1": "layer.bosque-claro.nudo.1",
+     "layer.bosque-claro.nudo.2": "layer.bosque-claro.nudo.2",
+     "tex.hilo.lana": "tex.hilo.lana",
+     "thing.bosque.ramita": "thing.bosque.ramita",
+     "thing.bosque.hoja": "thing.bosque.hoja",
+     "thing.bosque.cigarra.muda": "thing.bosque.cigarra.muda",
+     "being.cigarra.muda": "being.cigarra.muda"
+    }
+   },
+   "gana": {
+    "told": true
+   }
+  }
+ }
+}

@@ -36,7 +36,8 @@
    * the first time they sound, since they come with a moment that opens slowly; a session where none comes does not
    * download them.
    */
-  var RARE = ['applause', 'drumroll', 'hatch', 'heart', 'lantern', 'levelup', 'path', 'win'];
+  var RARE = ['applause', 'drumroll', 'hatch', 'heart', 'lantern', 'levelup', 'path', 'win', 'camino.pliega',
+    'camino.despliega'];
 
   /**
    * The volume of the device, as it was left; low the first time.

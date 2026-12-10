@@ -34,7 +34,8 @@
   };
   /** @var {Object} How each node type is played here. */
   var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
-    rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird'], shelf: ['shelves']};
+    rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird'],
+    dark: ['bat'], shelf: ['shelves']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
@@ -458,6 +459,8 @@
               oak(id, n, how, run, go);
             } else if (how.play === 'hummingbird') {
               hummingbird(id, n, how, run, go);
+            } else if (how.play === 'bat') {
+              bat(id, n, how, run, go);
             } else if (how.play === 'shelves') {
               shelves(id, n, how, run, go);
             } else {
@@ -2836,6 +2839,54 @@
       };
 
       /**
+       * «A oscuras» (a node `dark`): the game over the place (app/dark.js), with the engine of the place lent and the place
+       * asleep under it, after what the place says first (`say`). Each night that ends goes as an event of the node;
+       * «Seguir» gives the place back and goes to the next node. If the game cannot open, the scene goes on as a list.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var bat = function(id, n, how, run, go) {
+        state.phase = 'busy';
+        if (how.say && !how.said) {
+          how.said = true;
+          tell(how.say, function() {
+            bat(id, n, how, run, go);
+          });
+          return;
+        }
+        T.dark.open({
+          moment: moment,
+          scene: S,
+          level: n.level,
+          dark: data.dark,
+          presented: !!n.presented,
+          names: {druida: (data.speakers || {})['druida-mayor'] || t('app_dark_ui_druida'),
+            embrollo: (data.speakers || {}).embrollo || t('app_dark_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, dark: ev.dark});
+          },
+          onwon: function() {
+            go(n.next);
+          },
+          onleave: function() {
+            var x = moment.layer.querySelector('[data-stage-close]');
+            if (x) {
+              x.click();
+            }
+          }
+        }).catch(function(e) {
+          window.console.error(e);
+          if (moment.toList) {
+            moment.toList();
+          }
+        });
+      };
+
+      /**
        * «Estantes revueltos» (a node `shelf`): the game over the place (app/shelf.js), as «Hoja a hoja», with the engine
        * of the place lent and the place asleep under it. Each play that ends goes as an event of the node; «Seguir»,
        * with the room in order, gives the place back and goes to the next node. If the game cannot open, the scene goes
@@ -4210,6 +4261,84 @@
             L.railing = layer(lay.railing, 2.3);
           }
         }
+        // The beings of the place that answer (the duel of the Bosque): pieces of the packs where they stand, and
+        // sheets of frames that play their clips (anim.<key>: frame, clips with frames, fps, loop and anchor, and the
+        // scale of the drawing).
+        var P = how.props || {};
+        var sheetOf = function(key) {
+          var m = S.cache.json.get('anim.' + key);
+          return m && S.textures.exists(key) ? m : null;
+        };
+        var clipOf = function(sp, key, name) {
+          var m = sheetOf(key);
+          var c = m && (m.clips || {})[name];
+          if (!sp || !c) {
+            return;
+          }
+          var a = c.ancla || m.ancla || [m.frame[0] / 2, m.frame[1]];
+          sp.setOrigin(a[0] / m.frame[0], a[1] / m.frame[1]);
+          var k = key + '.' + name;
+          if (!S.anims.exists(k)) {
+            S.anims.create({key: k, frames: (c.frames || [0]).map(function(f) {
+              return {key: key, frame: f};
+            }), frameRate: c.fps || 8, repeat: c.loop ? -1 : 0});
+          }
+          sp.play(k);
+        };
+        var being = function(spec, at, name, depth) {
+          var m = spec && sheetOf(spec.sheet);
+          if (!m) {
+            return null;
+          }
+          var p0 = point(at);
+          var sp = S.add.sprite(p0.x, p0.y, spec.sheet, 0).setScale((m.escala || 0.5) * (W / 1440)).setDepth(depth);
+          clipOf(sp, spec.sheet, name);
+          return sp;
+        };
+        var piece = function(spec, depth) {
+          if (!spec || !S.textures.exists(spec.key)) {
+            return null;
+          }
+          var p0 = point(spec.at);
+          var im = S.add.image(p0.x, p0.y, spec.key).setDepth(depth);
+          var a = spec.anchor || [spec.size[0] / 2, spec.size[1] / 2];
+          im.setOrigin(a[0] / spec.size[0], a[1] / spec.size[1]).setScale((spec.scale || 0.5) * (W / 1440));
+          return im;
+        };
+        if (Object.keys(P).length && !S.proofProps) {
+          var R = S.proofProps = {};
+          R.twig = piece(P.twig, (P.twig || {at: [0, 0]}).at[1]);
+          R.beetle = P.beetle ? being(P.beetle, P.beetle.under, 'anda', P.beetle.under[1] - 2) : null;
+          if (R.beetle) {
+            R.beetle.setVisible(false);
+          }
+          R.leaf = piece(P.leaf, (P.leaf || {at: [0, 0]}).at[1] + 1);
+          R.moult = piece(P.moult, 4);
+          R.cicada = P.cicada ? being(P.cicada, P.cicada.at, 'canta', 4) : null;
+          R.woolmoth = P.woolmoth ? being(P.woolmoth, P.woolmoth.at, 'aletea', 4) : null;
+          R.bat = P.bat ? being(P.bat, P.bat.at, 'colgado', 4) : null;
+          if (R.woolmoth && !moment.still) {
+            S.tweens.add({targets: R.woolmoth, angle: {from: -4, to: 4}, duration: 900, yoyo: true, repeat: -1,
+              ease: 'Sine.easeInOut'});
+          }
+          // The clockwork beetle walks straight to and fro in front of the twig, stiff as a toy.
+          if (P.toy) {
+            R.toy = being(P.toy, P.toy.from, 'anda', P.toy.from[1]);
+            var a0 = point(P.toy.from);
+            var b0 = point([P.toy.hit[0] - 40, P.toy.hit[1]]);
+            if (R.toy && !moment.still) {
+              R.toyWalk = S.tweens.add({targets: R.toy, x: b0.x, duration: 2600, yoyo: true, repeat: -1, ease: 'Linear',
+                onYoyo: function() {
+                  R.toy.setFlipX(true);
+                }, onRepeat: function() {
+                  R.toy.setFlipX(false);
+                }});
+            } else if (R.toy) {
+              R.toy.setPosition(a0.x, a0.y);
+            }
+          }
+        }
+        var R2 = S.proofProps || {};
         var cutCount = function() {
           return Object.keys(page.cut).length;
         };
@@ -4392,6 +4521,120 @@
             if (L.cover) {
               S.tweens.add({targets: L.cover, y: -140, alpha: 0, duration: moment.still ? 0 : 700, ease: 'Back.easeIn'});
             }
+          },
+          // The clockwork beetle walks into the twig and falls on its side, its key turning; a real one comes out from
+          // under its leaf, touches the twig with its antennae and goes round it.
+          beetle: function() {
+            var toy = R2.toy;
+            var hitAt = point((P.toy || {}).hit || [618, 700]);
+            if (toy) {
+              if (R2.toyWalk) {
+                R2.toyWalk.stop();
+              }
+              toy.setFlipX(false);
+              S.tweens.add({targets: toy, x: hitAt.x, duration: moment.still ? 0 : 500, onComplete: function() {
+                clipOf(toy, P.toy.sheet, 'tumbado');
+                S.tweens.add({targets: toy, y: toy.y - 6, duration: 150, yoyo: true});
+                sound('knock', 'tap');
+              }});
+            }
+            var b = R2.beetle;
+            if (!b || !P.beetle) {
+              return;
+            }
+            later(function() {
+              b.setVisible(true);
+              clipOf(b, P.beetle.sheet, 'anda');
+              var to = point(P.beetle.touch);
+              S.tweens.add({targets: b, x: to.x, y: to.y, duration: moment.still ? 0 : 700, onComplete: function() {
+                clipOf(b, P.beetle.sheet, 'toca');
+                later(function() {
+                  clipOf(b, P.beetle.sheet, 'mira');
+                  later(function() {
+                    clipOf(b, P.beetle.sheet, 'anda');
+                    var pts = (P.beetle.round || []).map(point);
+                    var walk = function(i) {
+                      if (i >= pts.length) {
+                        b.setVisible(false);
+                        return;
+                      }
+                      S.tweens.add({targets: b, x: pts[i].x, y: pts[i].y, duration: moment.still ? 0 : 450,
+                        onComplete: function() {
+                          walk(i + 1);
+                        }});
+                    };
+                    walk(0);
+                  }, 500);
+                }, 600);
+              }});
+            }, 900);
+          },
+          // The cicada up the pine goes quiet, and the camera comes down to the Embrollo's: it is empty, split down the
+          // back. A moult: the hard skin the one above left when it grew.
+          moult: function() {
+            if (R2.cicada) {
+              clipOf(R2.cicada, P.cicada.sheet, 'calla');
+            }
+            var spec = P.closeup;
+            if (!spec) {
+              return;
+            }
+            var z = point(spec.at);
+            var cam = S.cameras.main;
+            var was = cam.zoom;
+            if (!moment.still) {
+              S.camFocus = {x: z.x, y: z.y};
+              cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
+            }
+            if (S.textures.exists(spec.key)) {
+              var big = S.add.image(z.x + 90, z.y - 40, spec.key).setDepth(950).setAlpha(0);
+              big.setDisplaySize(spec.size * (W / 1440) / 1.8, spec.size * (W / 1440) / 1.8);
+              S.tweens.add({targets: big, alpha: 1, duration: moment.still ? 0 : 400, delay: moment.still ? 0 : 500,
+                hold: 2000, yoyo: true, onComplete: function() {
+                  big.destroy();
+                }});
+            }
+            later(function() {
+              S.camFocus = frame();
+              cam.zoomTo(was, 700, 'Sine.easeInOut');
+            }, 3000);
+          },
+          // The bat shouts: the rings of «A oscuras» go out of it. A real moth that was passing drops; the Embrollo's
+          // goes on fluttering on its thread of wool, and the echo does not see it.
+          echo: function() {
+            var b = R2.bat;
+            var from = point(((P.bat || {}).at) || [560, 229]);
+            from = {x: from.x, y: from.y + 50 * (W / 1440)};
+            sound('shout', 'tap');
+            [0, 350, 700].forEach(function(d) {
+              later(function() {
+                var ring = S.add.circle(from.x, from.y, 10).setStrokeStyle(3, 0xcfe8ff, 0.9).setDepth(960);
+                S.tweens.add({targets: ring, radius: 360 * (W / 1440), alpha: 0, duration: moment.still ? 0 : 1400,
+                  onUpdate: function() {
+                    ring.setStrokeStyle(3, 0xcfe8ff, ring.alpha * 0.9);
+                  }, onComplete: function() {
+                    ring.destroy();
+                  }});
+              }, d);
+            });
+            if (b) {
+              S.tweens.add({targets: b, angle: {from: -6, to: 6}, duration: 120, yoyo: true, repeat: 2});
+            }
+            var M = P.moth;
+            var m = M ? being(M, M.from, 'vuela', 960) : null;
+            if (!m) {
+              return;
+            }
+            var to = point(M.to);
+            S.tweens.add({targets: m, x: to.x, y: to.y, duration: moment.still ? 0 : 500, onComplete: function() {
+              clipOf(m, M.sheet, 'cae');
+              S.tweens.add({targets: m, y: point([0, 790]).y, angle: 160, duration: moment.still ? 0 : 900,
+                ease: 'Quad.easeIn', onComplete: function() {
+                  S.tweens.add({targets: m, alpha: 0, duration: 400, delay: 600, onComplete: function() {
+                    m.destroy();
+                  }});
+                }});
+            }});
           },
           stake: function() {
             var z = zones[how.stake || 'estaca'];
@@ -5322,6 +5565,21 @@
                   if (pic && !L.textures.exists(key)) {
                     L.load.image(key, pic);
                   }
+                });
+                // The sheets of frames of the beings of a play (the duel of the Bosque: its beetles, cicadas, moths and
+                // the bat): first what each says of itself (anim.<key>: the size of its frame), then its picture.
+                (how.sheets || []).forEach(function(key) {
+                  var meta = T.artUrl(['anim.' + key]);
+                  var pic = T.artUrl([key]);
+                  if (!meta || !pic || L.cache.json.exists('anim.' + key)) {
+                    return;
+                  }
+                  L.load.once('filecomplete-json-anim.' + key, function(k, type, data) {
+                    if (data && data.frame) {
+                      L.load.spritesheet(key, pic, {frameWidth: data.frame[0], frameHeight: data.frame[1]});
+                    }
+                  });
+                  L.load.json('anim.' + key, meta);
                 });
                 // The hummingbird of «Sin parar», coming back to the post before its game: its sheet and its clips.
                 if (q.nodes[nid] && q.nodes[nid].play === 'hummingbird' && T.artUrl(['spr.colibri']) &&

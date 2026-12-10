@@ -92,6 +92,15 @@
     return el;
   }
 
+  // The sound of the stones folding into their place's stone or coming out of it, from the art packs (each starts with
+  // its animation); without the packs or the sound, nothing.
+  function suena(name) {
+    var T = window.Tesape;
+    if (T && T.fx && T.fx.sound) {
+      T.fx.sound(name);
+    }
+  }
+
   // Less movement: the player's choice or the system's.
   function quieto() {
     return document.documentElement.getAttribute('data-movimiento') === 'menos' ||
@@ -161,6 +170,7 @@
     // The stones of a place (and their names) coming out of its folded stone to their places, one after another, and
     // then its branches lighting up; with less movement, at once.
     despliega: function (mapa, cosas, desde) {
+      suena('camino.despliega');
       if (!quieto()) {
         var piedras = cosas.filter(function (el) {
           return !esRama(el);
@@ -181,6 +191,9 @@
     },
     // And back into it: the promise ends when they are in (the game draws the folded stone then).
     pliega: function (mapa, cosas, hacia) {
+      if (cosas.length) {
+        suena('camino.pliega');
+      }
       if (quieto() || !cosas.length) {
         return Promise.resolve();
       }

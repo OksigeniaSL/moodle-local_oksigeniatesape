@@ -1,0 +1,112 @@
+{
+ "id": "F1-oscuras",
+ "mission": "claro",
+ "chapter": "bosque",
+ "step": 0,
+ "title": "El bosque a oscuras",
+ "objectives": [
+  "SV-05"
+ ],
+ "minutes": 4,
+ "start": "noche",
+ "nodes": {
+  "noche": {
+   "type": "dark",
+   "level": "bosque",
+   "objective": "SV-05",
+   "presented": true,
+   "goal": "Caza polillas a oscuras",
+   "sight": "El Embrollo tapa la luna con su maraña y el bosque se queda a oscuras; el murciélago de la Biblioteca revolotea entre los troncos",
+   "say": [
+    [
+     "embrollo",
+     "¡Los murciélagos son ciegos! No cazará nada."
+    ],
+    [
+     "druida-mayor",
+     "¡Sigue al murciélago!"
+    ]
+   ],
+   "next": "paso"
+  },
+  "paso": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "bosque.paso"
+    }
+   ],
+   "sight": "La maraña se abre por un agujero, entra un rayo de luna y se ve un sendero entre los troncos: al fondo, la linterna"
+  }
+ },
+ "code": "F1-oscuras",
+ "adventure": {
+  "place": "oscuras.bosque",
+  "title": "El bosque a oscuras",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   430,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    1010,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "noche": {
+    "play": "bat",
+    "goal": "Caza polillas a oscuras",
+    "say": [
+     [
+      "embrollo",
+      "¡Los murciélagos son ciegos! No cazará nada."
+     ],
+     [
+      "druida-mayor",
+      "¡Sigue al murciélago!"
+     ]
+    ]
+   },
+   "paso": {
+    "told": true
+   }
+  }
+ }
+}
