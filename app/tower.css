@@ -1,0 +1,97 @@
+/* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
+ * The Torre on the path (tower.js), over claro.css and the other places' styles: the blue tit of the birch, the dark
+ * moth, the bet of the moths, the Embrollo on the tied door, the stairs and their windows, the end (the ball that
+ * shrinks into the basket, the valley that lights, the creature's dance and its growing, the chalk) and what answers for
+ * whoever comes. In pixels of the painting (1440 × 810). Still with less movement. */
+
+.op-claro.to-claro { overflow: hidden; }
+
+/* The blue tit: from the hole of the birch to the trunk, and to the door's wool. */
+.bi-hoja.to-pajaro { z-index: 2; }
+.bi-hoja.to-vuela { transition: left 1.1s ease-in-out, top 1.1s ease-in-out; }
+.bi-hoja.to-tira { animation: to-tira .35s ease-in-out 3; }
+@keyframes to-tira { 50% { translate: -6px 10px; rotate: -10deg; } }
+.bi-hoja.to-polilla { z-index: 1; filter: drop-shadow(0 0 8px rgba(255, 240, 200, .6)); }
+
+/* The bet of the moths, where the notebook has no page for it: three big cards with their pencil drawings. */
+.to-apuesta { position: absolute; inset: auto 0 6% 0; margin: 0 auto; width: min(94%, 980px); padding: 18px 20px;
+  border-radius: 22px; background: rgba(250, 243, 226, .96); box-shadow: 0 12px 40px rgba(0, 0, 0, .35); z-index: 20;
+  color: #2a1d10; }
+.to-pregunta { margin: 0 0 14px; font: 700 1.4rem/1.25 Lexend, sans-serif; text-align: center; }
+.to-opciones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.to-opcion { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 96px; padding: 12px;
+  border: 3px solid #d8c7a2; border-radius: 18px; background: #fffaf0; color: inherit; font: 600 1.05rem/1.25 Lexend,
+  sans-serif; cursor: pointer; }
+.to-opcion img { width: 100%; max-height: 150px; object-fit: contain; }
+.to-opcion:hover, .to-opcion:focus-visible { border-color: #e8a93a; outline: none; }
+.to-opcion.to-elegida { border-color: #e8a93a; background: #fff1cc; }
+@media (max-width: 640px) { .to-opciones { grid-template-columns: 1fr; } .to-opcion img { max-height: 90px; } }
+
+/* The Embrollo on the tied door: it bounces once. The knot of the door comes undone. */
+.bi-rueda.to-sentado { animation: to-bota .5s ease-out 1; }
+@keyframes to-bota { 40% { translate: 0 -14px; } 70% { translate: 0 3px; } }
+.to-capa { pointer-events: none; transition: opacity .9s ease, translate .9s ease; }
+.to-capa.to-suelta { opacity: 0; translate: 0 18px; }
+.op-claro .to-paso-botones { display: flex; gap: 12px; }
+
+/* The stairs: round windows one after another, each with a place of the path below. */
+.to-escalera { position: absolute; inset: 0; z-index: 30; background: radial-gradient(circle at 50% 40%, #3b3128, #120d09);
+  display: flex; align-items: center; justify-content: center; gap: 2vw; transition: opacity .5s ease; }
+.to-escalera.to-arriba { opacity: 0; }
+.to-ventana { width: 16vmin; height: 16vmin; border-radius: 50%; overflow: hidden; border: 6px solid #8a7356;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, .6); animation: to-ventana .6s ease-out both;
+  translate: 0 calc((2 - var(--n)) * 3vmin); }
+.to-ventana img { width: 100%; height: 100%; object-fit: cover; }
+@keyframes to-ventana { from { opacity: 0; scale: .7; } to { opacity: 1; scale: 1; } }
+
+/* The end: the ball that shrinks, rolls and goes into the basket; the basket. */
+.bi-rueda.to-ovillo { transition: left .9s ease-in-out, top .9s ease-in-out, scale 1.4s ease; transform-origin: 50% 100%; }
+.bi-rueda.to-encoge { scale: .45; }
+.bi-rueda.to-rueda { animation: to-rueda .9s linear 1; }
+@keyframes to-rueda { to { rotate: -360deg; } }
+.bi-rueda.to-dentro { scale: .35; z-index: 1; }
+.to-cesto { width: 100px; height: 80px; z-index: 2; pointer-events: none; }
+.to-cesto img { width: 100%; height: 100%; object-fit: contain; }
+.to-cesto span { position: absolute; inset: 30% 0 0; border-radius: 0 0 40% 40%; background:
+  repeating-linear-gradient(45deg, #a87a43 0 8px, #8d6233 8px 16px); box-shadow: inset 0 6px 0 #c9995a; }
+
+/* The whole valley awake over the roof: it comes in, and each place's light comes in after another. */
+.to-valle { position: absolute; inset: 0; z-index: 25; opacity: 0; transition: opacity 1.2s ease; }
+.to-valle.to-se-ve { opacity: 1; }
+.to-luz-lugar { pointer-events: none; opacity: 0; transition: opacity 1.6s ease; }
+.to-luz-lugar.to-enciende { opacity: 1; }
+
+/* The creature: its dance of five verbs, and its growing. */
+.to-linterna .bi-criatura { z-index: 3; transform-origin: 50% 100%; transition: scale 1.4s ease, filter 1.4s ease;
+  cursor: pointer; }
+.to-linterna .bi-criatura.to-baila { animation: to-baila .8s ease-in-out 1; }
+@keyframes to-baila { 25% { rotate: -8deg; translate: 0 -10px; } 60% { rotate: 6deg; translate: 0 -4px; } }
+.to-linterna .bi-criatura.to-crece { scale: 1.35; filter: drop-shadow(0 0 18px rgba(255, 230, 150, .85)); }
+
+/* The chalk with the name, on the stone of the lantern. */
+.to-tiza { width: 440px; text-align: center; color: #f6f1e4; font: 700 30px/1.2 'Patrick Hand', 'Comic Neue', Lexend,
+  sans-serif; text-shadow: 0 0 2px rgba(255, 255, 255, .6), 0 2px 4px rgba(0, 0, 0, .55); z-index: 3;
+  clip-path: inset(0 100% 0 0); transition: clip-path 2.6s steps(26); pointer-events: none; }
+.to-tiza.to-escrita { clip-path: inset(0 0 0 0); }
+
+/* What answers for whoever comes: a soft ring on each target. */
+.to-toca { border-radius: 50%; }
+.to-salta { z-index: 40; }
+
+/* The postcard of the valley: the facts to choose, in big cards. */
+.to-datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.to-dato { display: flex; flex-direction: column; gap: 6px; padding: 16px; min-height: 96px; text-align: left;
+  border: 3px solid #d8c7a2; border-radius: 18px; background: #fffaf0; color: #2a1d10; font: 1rem/1.35 Lexend,
+  sans-serif; cursor: pointer; }
+.to-dato strong { font-size: 1.1rem; }
+.to-dato:hover, .to-dato:focus-visible { border-color: #e8a93a; outline: none; }
+
+[data-movimiento="menos"] .bi-hoja.to-tira, [data-movimiento="menos"] .bi-rueda.to-sentado,
+[data-movimiento="menos"] .to-ventana, [data-movimiento="menos"] .bi-rueda.to-rueda,
+[data-movimiento="menos"] .to-linterna .bi-criatura.to-baila { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .bi-hoja.to-tira, .bi-rueda.to-sentado, .to-ventana, .bi-rueda.to-rueda,
+  .to-linterna .bi-criatura.to-baila { animation: none !important; }
+  .bi-hoja.to-vuela, .to-capa, .bi-rueda.to-ovillo, .to-valle, .to-luz-lugar, .to-tiza,
+  .to-linterna .bi-criatura { transition: none !important; }
+}

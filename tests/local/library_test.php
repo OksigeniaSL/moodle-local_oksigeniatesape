@@ -40,7 +40,7 @@ final class library_test extends \advanced_testcase {
         regions::save($course->id, ['enabled' => 1, 'weeklycap' => 0]);
         $mission = missions::install($course->id, 'claro', 'valley', 'es');
         $places = $DB->get_fieldset_select(self::T . 'chapter', 'code', 'missionid = ? ORDER BY sortorder, id', [$mission->id]);
-        $this->assertSame(['claro', 'biblioteca', 'bosque', 'jardin', 'lago'], array_values($places));
+        $this->assertSame(['claro', 'biblioteca', 'bosque', 'jardin', 'lago', 'torre'], array_values($places));
         $user = $dg->create_and_enrol($course, 'student');
         $char = characters::create($user->id, 'sage', 'f');
         engine::member($char, $course->id);

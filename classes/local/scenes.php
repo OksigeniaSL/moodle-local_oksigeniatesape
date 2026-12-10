@@ -564,6 +564,13 @@ final class scenes {
             $runner->ponding($pondmemory['loss'], $pondmemory['won'], fn(int $seed, string $seal): bool =>
                 pond::sealed((int) $userid, $pondscene, $seed, $seal));
         }
+        if (peck::in($scene->data)) {
+            // The game «Ojo de pájaro»: the seeds this server gave, and what the character remembers of it.
+            $peckmemory = peck::memory($char, (int) $scene->missionid);
+            $peckscene = (int) $scene->id;
+            $runner->pecking($peckmemory['loss'], $peckmemory['won'], fn(int $seed, string $seal): bool =>
+                peck::sealed((int) $userid, $peckscene, $seed, $seal));
+        }
         if (shelf::in($scene->data)) {
             // The game «Estantes revueltos»: the seeds this server gave, and the plays of the big room lost in a row.
             $shelfmemory = shelf::memory($char, (int) $scene->missionid);
@@ -750,6 +757,17 @@ final class scenes {
                         $player['member'],
                         (int) $scene->missionid,
                         $result['ponds'],
+                        $now
+                    );
+                    $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;
+                }
+                if (!empty($result['pecks'])) {
+                    $again = peck::keep(
+                        $courseid,
+                        $player['char'],
+                        $player['member'],
+                        (int) $scene->missionid,
+                        $result['pecks'],
                         $now
                     );
                     $rewards['gems'] = (int) ($rewards['gems'] ?? 0) + $again;

@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 10,
+ "version": 11,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -23,7 +23,8 @@
   "SV-01": "Explicar cómo obtienen materia y energía los animales, las plantas y los hongos",
   "SV-03": "Clasificar con claves por los rasgos del cuerpo",
   "SV-04": "Justificar los casos que engañan",
-  "SV-07": "Trabajar como un científico"
+  "SV-07": "Trabajar como un científico",
+  "SV-11": "Relacionar los rasgos del cuerpo con el lugar donde vive"
  },
  "speakers": {
   "druida-mayor": {
@@ -49,6 +50,9 @@
   },
   "arana": {
    "valley": "La araña"
+  },
+  "planta": {
+   "valley": "Las plantas piedra"
   }
  },
  "chapters": [
@@ -71,6 +75,10 @@
   {
    "code": "lago",
    "name": "El Lago"
+  },
+  {
+   "code": "torre",
+   "name": "La Torre"
   }
  ],
  "items": {
@@ -4221,6 +4229,615 @@
       ]
      ]
     }
+   }
+  },
+  "tower": {
+   "chapter": "torre",
+   "opens": "lit:lago",
+   "enter": "Subir a la Torre",
+   "door": [
+    1320,
+    368
+   ],
+   "steps": {
+    "T1-abedul": [
+     1270,
+     380
+    ],
+    "T1-duelo": [
+     1470,
+     355
+    ],
+    "T1-hollin": [
+     1160,
+     300
+    ],
+    "T1-troncos": [
+     1030,
+     265
+    ]
+   },
+   "names": {
+    "T1-abedul": "El abedul",
+    "T1-duelo": "La linterna",
+    "T1-hollin": "El hollín",
+    "T1-troncos": "Dos troncos"
+   },
+   "sides": {
+    "T1-abedul": "izq",
+    "T1-duelo": "abajo",
+    "T1-hollin": "arriba",
+    "T1-troncos": "izq"
+   },
+   "signs": {
+    "T1-abedul": "abedul",
+    "T1-duelo": "linterna",
+    "T1-hollin": "hollin",
+    "T1-troncos": "troncos"
+   },
+   "branch": [
+    [
+     1270,
+     380
+    ],
+    [
+     1160,
+     300
+    ],
+    [
+     1030,
+     265
+    ]
+   ],
+   "fold": {
+    "at": [
+     1320,
+     368
+    ],
+    "name": "La Torre",
+    "sign": "torre",
+    "side": "izq"
+   },
+   "centre": 1240,
+   "painting": "scene.torre-cima",
+   "day": "scene.torre-cima.dia",
+   "outside": "scene.torre-pie",
+   "bird": {
+    "sheet": "spr.herrerillo",
+    "from": [
+     260,
+     300
+    ],
+    "trunk": [
+     330,
+     470
+    ],
+    "by": 5
+   },
+   "druid": [
+    420,
+    790
+   ],
+   "hero": [
+    120,
+    790
+   ],
+   "creature": [
+    270,
+    790
+   ],
+   "hook": {
+    "moth": [
+     345,
+     430
+    ],
+    "say": [
+     [
+      "druida-mayor",
+      "Si el tronco se tizna, ¿qué pasa?"
+     ]
+    ]
+   },
+   "bet": {
+    "page": "polilla",
+    "say": [
+     [
+      "druida-mayor",
+      "¿Tú qué apuestas?"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "Toca un dibujo."
+    ]
+   },
+   "quiet": {
+    "climb": [
+     [
+      760,
+      40
+     ],
+     [
+      760,
+      200
+     ],
+     [
+      760,
+      360
+     ],
+     [
+      760,
+      470
+     ]
+    ],
+    "seat": [
+     760,
+     470
+    ]
+   },
+   "passage": {
+    "after": "T1-abedul",
+    "scene": "T1-duelo",
+    "knot": [
+     760,
+     520
+    ],
+    "layer": "layer.torre-pie.nudo",
+    "sheet": "spr.herrerillo.tira",
+    "pull": [
+     800,
+     520
+    ],
+    "say": [
+     [
+      "embrollo",
+      "¡Mi puerta! ¡Era la última!"
+     ],
+     [
+      "druida-mayor",
+      "¡Arriba! La última linterna."
+     ]
+    ],
+    "buttons": [
+     "Subir",
+     "Otra"
+    ],
+    "stairs": {
+     "seconds": 6,
+     "windows": [
+      "claro",
+      "biblioteca",
+      "bosque",
+      "jardin",
+      "lago"
+     ]
+    }
+   },
+   "verbs": {
+    "sniff": {
+     "at": [
+      488,
+      690
+     ],
+     "sign": "nariz"
+    },
+    "look": {
+     "at": [
+      624,
+      712
+     ],
+     "sign": "lupa"
+    },
+    "track": {
+     "at": [
+      760,
+      720
+     ],
+     "sign": "huella"
+    },
+    "light": {
+     "at": [
+      896,
+      712
+     ],
+     "sign": "luz"
+    },
+    "call": {
+     "at": [
+      1032,
+      690
+     ],
+     "sign": "onda"
+    }
+   },
+   "arches": {
+    "arroyo": {
+     "at": [
+      180,
+      300
+     ],
+     "layer": "layer.torre-cima.arco.arroyo"
+    },
+    "bosque": {
+     "at": [
+      430,
+      220
+     ],
+     "layer": "layer.torre-cima.arco.bosque"
+    },
+    "jardin": {
+     "at": [
+      720,
+      190
+     ],
+     "layer": "layer.torre-cima.arco.jardin"
+    },
+    "lago": {
+     "at": [
+      1010,
+      220
+     ],
+     "layer": "layer.torre-cima.arco.lago"
+    },
+    "prado": {
+     "at": [
+      1260,
+      300
+     ],
+     "layer": "layer.torre-cima.arco.prado"
+    }
+   },
+   "lantern": {
+    "verb": "all",
+    "counter": "Tu camino: 6 de 6",
+    "finale": [
+     {
+      "at": 0,
+      "beat": "shrink",
+      "say": [
+       "embrollo",
+       "¡Me he quedado en nada!"
+      ]
+     },
+     {
+      "at": 4,
+      "beat": "sneeze",
+      "sound": "sound.ojo.estornudo"
+     },
+     {
+      "at": 6,
+      "beat": "pick",
+      "say": [
+       "druida-mayor",
+       "Cada uno en su sitio. ¿Y el tuyo?"
+      ]
+     },
+     {
+      "at": 10,
+      "beat": "basket",
+      "say": [
+       "embrollo",
+       "¿Un cesto? ¡Qué vergüenza!"
+      ],
+      "sound": "sound.torre.ronroneo"
+     },
+     {
+      "at": 15,
+      "beat": "light",
+      "sound": "sound.torre.fanfarria"
+     },
+     {
+      "at": 20,
+      "beat": "valley",
+      "painting": "scene.valle.despierto",
+      "lanterns": [
+       [
+        "claro",
+        "sound.torre.claro"
+       ],
+       [
+        "biblioteca",
+        "sound.torre.biblioteca"
+       ],
+       [
+        "bosque",
+        "sound.torre.bosque"
+       ],
+       [
+        "jardin",
+        "sound.torre.jardin"
+       ],
+       [
+        "lago",
+        "sound.torre.lago"
+       ],
+       [
+        "torre",
+        "sound.torre.torre"
+       ]
+      ],
+      "music": "sound.music.torre.final"
+     },
+     {
+      "at": 35,
+      "beat": "verbs",
+      "touch": "creature",
+      "by": 42,
+      "verbs": [
+       "sniff",
+       "look",
+       "track",
+       "light",
+       "call"
+      ]
+     },
+     {
+      "at": 45,
+      "beat": "grow",
+      "say": [
+       "druida-mayor",
+       "¡Mírala! Ya sabe hacerlo todo."
+      ]
+     },
+     {
+      "at": 55,
+      "beat": "name",
+      "text": "Aquí encendió el valle {nombre}."
+     },
+     {
+      "at": 60,
+      "beat": "look",
+      "say": [
+       "druida-mayor",
+       "Esto hay que contarlo en casa."
+      ]
+     }
+    ]
+   },
+   "bets": {
+    "again": [
+     "druida-mayor",
+     "¿Y ahora?"
+    ],
+    "druid": [
+     "druida-mayor",
+     "¡Yo aposté por el cambio de color! ¡Ninguna cambió!"
+    ]
+   },
+   "postcard": {
+    "kind": "valley",
+    "title": "¿Qué les cuentas en casa?",
+    "facts": {
+     "abedul": {
+      "when": "T1-abedul"
+     },
+     "hollin": {
+      "when": "T1-hollin"
+     },
+     "troncos": {
+      "when": "T1-troncos"
+     },
+     "cambio": {
+      "when": "torbetend"
+     },
+     "piel": {
+      "when": "T1-duelo"
+     },
+     "tardigrado": {
+      "when": "torsleeper"
+     },
+     "piedras": {
+      "when": "torstones"
+     },
+     "tarros": {
+      "when": "secretjars"
+     },
+     "cactus": {
+      "when": "secretcactus"
+     },
+     "picos": {
+      "when": "secretbeaks"
+     },
+     "ojos": {
+      "when": "secreteyes"
+     }
+    }
+   },
+   "close": {
+    "buttons": [
+     "Volver al curso",
+     "Seguir en el valle"
+    ],
+    "night": "scene.valle.despierto.noche"
+   },
+   "answers": [
+    {
+     "id": "veleta",
+     "at": [
+      1180,
+      140
+     ],
+     "r": 50,
+     "say": [
+      "druida-mayor",
+      "Se mueve, pero no vive."
+     ]
+    },
+    {
+     "id": "campana",
+     "at": [
+      720,
+      120
+     ],
+     "r": 55,
+     "sound": "campana"
+    },
+    {
+     "id": "liquen",
+     "at": [
+      300,
+      560
+     ],
+     "r": 40
+    },
+    {
+     "id": "lagartija",
+     "at": [
+      1040,
+      600
+     ],
+     "r": 45
+    },
+    {
+     "id": "vencejos",
+     "at": [
+      600,
+      90
+     ],
+     "r": 50
+    },
+    {
+     "id": "gargola",
+     "at": [
+      1340,
+      520
+     ],
+     "r": 50
+    },
+    {
+     "id": "hiedra",
+     "at": [
+      90,
+      520
+     ],
+     "r": 55
+    },
+    {
+     "id": "catalejo",
+     "at": [
+      1220,
+      620
+     ],
+     "r": 50
+    }
+   ],
+   "sleeper": {
+    "at": [
+     470,
+     560
+    ],
+    "r": 50,
+    "say": [
+     [
+      "embrollo",
+      "¡Musgo seco! ¡Ahí no vive nada!"
+     ],
+     [
+      "druida-mayor",
+      "Seco, aguanta años. Con agua, despierta."
+     ]
+    ],
+    "muffled": [
+     "embrollo"
+    ]
+   },
+   "surprise": {
+    "at": [
+     1100,
+     560
+    ],
+    "r": 45,
+    "say": [
+     "planta",
+     "¡No somos piedras! Así no nos comen."
+    ]
+   },
+   "basket": {
+    "at": [
+     820,
+     640
+    ],
+    "r": 50,
+    "say": [
+     "embrollo",
+     "¡Déjame dormir!"
+    ],
+    "muffled": [
+     "embrollo"
+    ]
+   },
+   "secrets": {
+    "jars": {
+     "at": [
+      980,
+      650
+     ],
+     "r": 55,
+     "say": [
+      "druida-mayor",
+      "Tapó uno solo. Por eso lo sabe."
+     ],
+     "role": "sage",
+     "hint": [
+      "heroe",
+      "Dos tarros iguales… casi."
+     ]
+    },
+    "cactus": {
+     "at": [
+      640,
+      600
+     ],
+     "r": 45,
+     "say": [
+      "druida-mayor",
+      "Guarda agua para cuando no llueve."
+     ],
+     "role": "healer",
+     "hint": [
+      "heroe",
+      "Esa planta está muy gorda."
+     ]
+    },
+    "beaks": {
+     "at": [
+      1300,
+      420
+     ],
+     "r": 60,
+     "say": [
+      "druida-mayor",
+      "Cada pico, para su comida."
+     ],
+     "role": "scout",
+     "hint": [
+      "heroe",
+      "Mira esos picos."
+     ]
+    },
+    "eyes": {
+     "at": [
+      120,
+      440
+     ],
+     "r": 45,
+     "say": [
+      "druida-mayor",
+      "Asusta con ojos pintados."
+     ],
+     "role": "protector",
+     "hint": [
+      "heroe",
+      "Esa hoja seca tiene ojos."
+     ]
+    }
+   },
+   "after": {
+    "escape": "daily",
+    "catch": [
+     "embrollo",
+     "¡Me pillaste! Vale, al cesto."
+    ]
    }
   }
  }

@@ -330,6 +330,9 @@
             if (T.pond && T.pond.close) {
               T.pond.close();
             }
+            if (T.peck && T.peck.close) {
+              T.peck.close();
+            }
             window.removeEventListener('resize', resize);
             loseGame(made.game);
             layer.remove();

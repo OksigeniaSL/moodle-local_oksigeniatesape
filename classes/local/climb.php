@@ -43,7 +43,9 @@ final class climb {
         'secretflower', 'secretowl', 'secretsnail', 'bossleeper', 'bosnext', 'bospellet', 'jarfirst', 'jarbetstart',
         'jarbetend', 'jarsurprise', 'secretorchid', 'secretmimosa', 'secretburdock', 'secretflytrap', 'jarsleeper', 'jarnext',
         'jarcucumber', 'lagfirst', 'lagbetstart', 'lagbetend', 'lagsurprise', 'secretriver', 'secretflea', 'secretstrider',
-        'secretstickleback', 'lagsleeper', 'lagnext', 'lagspider', 'lagcall'];
+        'secretstickleback', 'lagsleeper', 'lagnext', 'lagspider', 'lagcall', 'torfirst', 'torbetstart', 'torbetend',
+        'torsleeper', 'torstones', 'torsurprise', 'torbasket', 'secretjars', 'secretcactus', 'secretbeaks', 'secreteyes',
+        'torcreature', 'torname', 'tordance', 'torfinale'];
 
     /**
      * The mission of the game, if it brings a climb.
@@ -156,6 +158,8 @@ final class climb {
             'paints' => $paints,
             // What was noted already (the client does not send it again).
             'marks' => array_values(array_map(fn($code) => strstr($code, '=', true), array_keys($found['mark'] ?? []))),
+            // The fact each place's postcard chose (the postcard of the valley gathers them).
+            'chosen' => self::chosen(array_keys($found['mark'] ?? [])),
             // The flags of the mission it carries (the oak of the stream as big as the highest level won, the knots of
             // the duel lost): what the path shows of what was done.
             'flags' => array_values(array_map('strval', array_keys($found['flag'] ?? []))),
@@ -385,5 +389,23 @@ final class climb {
         global $DB;
         return $DB->record_exists_select(self::T . 'ledger', "charid = ? AND courseid = ? AND resource = 'gems'
             AND reason = 'lantern' AND refid = ? AND undoneby = 0", [$char->id, $courseid, $chapter->id]);
+    }
+
+    /**
+     * The fact chosen in the postcard of each place, from the marks noted (code=value): the last one noted of each.
+     *
+     * @param string[] $marks
+     * @return array mark => value
+     */
+    private static function chosen(array $marks): array {
+        $out = [];
+        foreach ($marks as $code) {
+            $parts = explode('=', (string) $code, 2);
+            $places = ['surprise', 'bibsurprise', 'bossurprise', 'jarsurprise', 'lagsurprise', 'torsurprise'];
+            if (count($parts) === 2 && in_array($parts[0], $places, true)) {
+                $out[$parts[0]] = $parts[1];
+            }
+        }
+        return $out;
     }
 }

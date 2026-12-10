@@ -1,0 +1,701 @@
+{
+ "id": "T1-duelo",
+ "mission": "claro",
+ "chapter": "torre",
+ "step": 0,
+ "title": "Cada uno a su sitio",
+ "objectives": [
+  "SV-07"
+ ],
+ "minutes": 2,
+ "start": "duelo",
+ "nodes": {
+  "duelo": {
+   "type": "duel",
+   "proof": true,
+   "objective": "SV-07",
+   "lose": 2,
+   "decoy": "ovillo",
+   "goal": "Cada uno a su sitio",
+   "sight": "La azotea de la Torre al amanecer, con cinco arcos hacia el valle; la linterna enredada en cinco hilos y el Embrollo encima; una rana sobre una teja al sol, un murciélago colgado bajo la campana, una judía pálida en una caja cerrada, una garza en una almena y una abeja sobre la piedra; delante de la criatura, cinco piedras con los signos de sus verbos",
+   "claims": [
+    {
+     "id": "rana",
+     "proof": "look",
+     "being": "rana",
+     "shows": "skin",
+     "home": "arroyo",
+     "say": [
+      "embrollo",
+      "¡La rana, al sol! ¡Ya se acostumbrará!"
+     ]
+    },
+    {
+     "id": "murcielago",
+     "proof": "track",
+     "being": "murcielago",
+     "shows": "ears",
+     "home": "bosque",
+     "say": [
+      "embrollo",
+      "¡Que cace de día! ¡Le saldrán ojazos!"
+     ]
+    },
+    {
+     "id": "judia",
+     "proof": "light",
+     "being": "judia",
+     "shows": "bend",
+     "home": "jardin",
+     "say": [
+      "embrollo",
+      "¡La judía, en la caja! ¡Crecerá igual!"
+     ]
+    },
+    {
+     "id": "garza",
+     "proof": "call",
+     "being": "garza",
+     "shows": "wade",
+     "home": "lago",
+     "say": [
+      "embrollo",
+      "¡Garza en la torre! ¡Encogerá las patas!"
+     ]
+    },
+    {
+     "id": "abeja",
+     "proof": "sniff",
+     "being": "abeja",
+     "shows": "scent",
+     "home": "prado",
+     "say": [
+      "embrollo",
+      "¡Abeja sin flores! ¡Comerá piedras!"
+     ]
+    }
+   ],
+   "looks": {
+    "sage": [
+     "heroe",
+     "Cada cuerpo dice dónde vive."
+    ],
+    "healer": [
+     "heroe",
+     "Esa rana se está secando."
+    ],
+    "scout": [
+     "heroe",
+     "Mira qué come cada uno."
+    ],
+    "protector": [
+     "heroe",
+     "De noche, ¿quién caza con orejas?"
+    ]
+   },
+   "say": {
+    "start": [
+     [
+      "embrollo",
+      "¡Ya se acostumbrarán! ¡Ya verás!"
+     ],
+     [
+      "druida-mayor",
+      "¿Será verdad? ¡Compruébalo!"
+     ]
+    ],
+    "again": [
+     "druida-mayor",
+     "¿Qué haría tu criatura?"
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "knot": [
+     "embrollo",
+     "¡Ja! ¡Un nudo para tu linterna!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡No se acostumbran! ¡Ninguno cambia!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ],
+     [
+      "druida-mayor",
+      "Eso tiene nombre: adaptación."
+     ]
+    ],
+    "lost": [
+     [
+      "embrollo",
+      "¡Dos nudos! ¡Tu linterna, enredada!"
+     ],
+     [
+      "druida-mayor",
+      "¡Se enciende igual! Con nudos, pero se enciende."
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "pierde"
+  },
+  "pierde": {
+   "type": "story",
+   "effects": [
+    {
+     "flag": "torre.nudos"
+    }
+   ],
+   "sight": "Dos nudos de lana en la sexta linterna; el Embrollo se ríe",
+   "next": "revancha"
+  },
+  "revancha": {
+   "type": "duel",
+   "of": "duelo",
+   "hint": "glow",
+   "say": {
+    "start": [
+     [
+      "druida-mayor",
+      "¿Revancha? Ahora tu criatura te ayuda."
+     ],
+     [
+      "embrollo",
+      "¿Revancha? ¡Mis hilos no se rinden!"
+     ]
+    ],
+    "hit": [
+     "embrollo",
+     "¡Ay, mi hilo!"
+    ],
+    "hit_again": [
+     "embrollo",
+     "¿Otro? ¡Mi hilo bueno!"
+    ],
+    "won": [
+     [
+      "embrollo",
+      "¡No se acostumbran! ¡Ninguno cambia!"
+     ],
+     [
+      "heroe",
+      "¡Lo hemos conseguido!"
+     ]
+    ]
+   },
+   "won": "gana",
+   "lost": "gana"
+  },
+  "gana": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "torre.duelo"
+    },
+    {
+     "gems": 5
+    }
+   ],
+   "sight": "Los cinco seres han vuelto a su sitio por sus arcos; el último hilo se rompe y la sexta linterna queda libre"
+  }
+ },
+ "code": "T1-duelo",
+ "adventure": {
+  "place": "torre-cima",
+  "title": "Cada uno a su sitio",
+  "ambient": "claro",
+  "walk": [
+   [
+    60,
+    700
+   ],
+   [
+    420,
+    700
+   ],
+   [
+    420,
+    790
+   ],
+   [
+    60,
+    790
+   ]
+  ],
+  "start": [
+   240,
+   770
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    770
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "duelo": {
+    "play": "duel",
+    "goal": "Cada uno a su sitio",
+    "embrollo": [
+     1285,
+     560
+    ],
+    "embrolloFoot": [
+     1285,
+     560
+    ],
+    "embrolloTall": 120,
+    "layers": {
+     "threads": [],
+     "firstOnTop": true,
+     "knots": []
+    },
+    "thread": {
+     "route": [
+      [
+       1200,
+       560,
+       0
+      ],
+      [
+       1120,
+       620,
+       1.5
+      ],
+      [
+       1060,
+       700,
+       3
+      ],
+      [
+       1180,
+       720,
+       4.5
+      ],
+      [
+       1270,
+       650,
+       6
+      ]
+     ],
+     "hit": [
+      1285,
+      600
+     ],
+     "arc": [
+      1200,
+      520
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "sniff": [
+      488,
+      690,
+      58
+     ],
+     "look": [
+      624,
+      712,
+      58
+     ],
+     "track": [
+      760,
+      720,
+      58
+     ],
+     "light": [
+      896,
+      712,
+      58
+     ],
+     "call": [
+      1032,
+      690,
+      58
+     ],
+     "ovillo": [
+      1285,
+      520,
+      60
+     ]
+    },
+    "props": {
+     "beings": {
+      "rana": {
+       "key": "shelf.being.rana",
+       "at": [
+        250,
+        620
+       ],
+       "size": 110
+      },
+      "murcielago": {
+       "sheet": "spr.murcielago",
+       "at": [
+        700,
+        150
+       ],
+       "idle": "colgado"
+      },
+      "judia": {
+       "sheet": "spr.judia.bote",
+       "at": [
+        520,
+        600
+       ],
+       "idle": "asoma"
+      },
+      "garza": {
+       "sheet": "spr.lago.garza",
+       "at": [
+        980,
+        600
+       ],
+       "idle": "posada",
+       "flip": true
+      },
+      "abeja": {
+       "sheet": "spr.jardin.abeja",
+       "at": [
+        1110,
+        470
+       ],
+       "idle": "posada"
+      }
+     },
+     "arches": {
+      "arroyo": {
+       "at": [
+        180,
+        300
+       ]
+      },
+      "bosque": {
+       "at": [
+        430,
+        220
+       ]
+      },
+      "jardin": {
+       "at": [
+        720,
+        190
+       ]
+      },
+      "lago": {
+       "at": [
+        1010,
+        220
+       ]
+      },
+      "prado": {
+       "at": [
+        1260,
+        300
+       ]
+      }
+     },
+     "stones": {
+      "sniff": {
+       "at": [
+        488,
+        690
+       ],
+       "sign": "ui.verbo.nariz",
+       "name": "Olfatear"
+      },
+      "look": {
+       "at": [
+        624,
+        712
+       ],
+       "sign": "ui.verbo.lupa",
+       "name": "Mirar de cerca"
+      },
+      "track": {
+       "at": [
+        760,
+        720
+       ],
+       "sign": "ui.verbo.huella",
+       "name": "Rastrear"
+      },
+      "light": {
+       "at": [
+        896,
+        712
+       ],
+       "sign": "ui.verbo.luz",
+       "name": "Alumbrar"
+      },
+      "call": {
+       "at": [
+        1032,
+        690
+       ],
+       "sign": "ui.verbo.onda",
+       "name": "Llamar"
+      }
+     }
+    },
+    "sheets": [
+     "spr.jardin.abeja",
+     "spr.judia.bote",
+     "spr.lago.garza",
+     "spr.murcielago"
+    ],
+    "load": {
+     "shelf.being.rana": "shelf.being.rana",
+     "tex.hilo.lana": "tex.hilo.lana"
+    }
+   },
+   "revancha": {
+    "play": "duel",
+    "goal": "Cada uno a su sitio",
+    "embrollo": [
+     1285,
+     560
+    ],
+    "embrolloFoot": [
+     1285,
+     560
+    ],
+    "embrolloTall": 120,
+    "layers": {
+     "threads": [],
+     "firstOnTop": true,
+     "knots": []
+    },
+    "thread": {
+     "route": [
+      [
+       1200,
+       560,
+       0
+      ],
+      [
+       1120,
+       620,
+       1.5
+      ],
+      [
+       1060,
+       700,
+       3
+      ],
+      [
+       1180,
+       720,
+       4.5
+      ],
+      [
+       1270,
+       650,
+       6
+      ]
+     ],
+     "hit": [
+      1285,
+      600
+     ],
+     "arc": [
+      1200,
+      520
+     ],
+     "ms": 6000
+    },
+    "zones": {
+     "sniff": [
+      488,
+      690,
+      58
+     ],
+     "look": [
+      624,
+      712,
+      58
+     ],
+     "track": [
+      760,
+      720,
+      58
+     ],
+     "light": [
+      896,
+      712,
+      58
+     ],
+     "call": [
+      1032,
+      690,
+      58
+     ],
+     "ovillo": [
+      1285,
+      520,
+      60
+     ]
+    },
+    "props": {
+     "beings": {
+      "rana": {
+       "key": "shelf.being.rana",
+       "at": [
+        250,
+        620
+       ],
+       "size": 110
+      },
+      "murcielago": {
+       "sheet": "spr.murcielago",
+       "at": [
+        700,
+        150
+       ],
+       "idle": "colgado"
+      },
+      "judia": {
+       "sheet": "spr.judia.bote",
+       "at": [
+        520,
+        600
+       ],
+       "idle": "asoma"
+      },
+      "garza": {
+       "sheet": "spr.lago.garza",
+       "at": [
+        980,
+        600
+       ],
+       "idle": "posada",
+       "flip": true
+      },
+      "abeja": {
+       "sheet": "spr.jardin.abeja",
+       "at": [
+        1110,
+        470
+       ],
+       "idle": "posada"
+      }
+     },
+     "arches": {
+      "arroyo": {
+       "at": [
+        180,
+        300
+       ]
+      },
+      "bosque": {
+       "at": [
+        430,
+        220
+       ]
+      },
+      "jardin": {
+       "at": [
+        720,
+        190
+       ]
+      },
+      "lago": {
+       "at": [
+        1010,
+        220
+       ]
+      },
+      "prado": {
+       "at": [
+        1260,
+        300
+       ]
+      }
+     },
+     "stones": {
+      "sniff": {
+       "at": [
+        488,
+        690
+       ],
+       "sign": "ui.verbo.nariz",
+       "name": "Olfatear"
+      },
+      "look": {
+       "at": [
+        624,
+        712
+       ],
+       "sign": "ui.verbo.lupa",
+       "name": "Mirar de cerca"
+      },
+      "track": {
+       "at": [
+        760,
+        720
+       ],
+       "sign": "ui.verbo.huella",
+       "name": "Rastrear"
+      },
+      "light": {
+       "at": [
+        896,
+        712
+       ],
+       "sign": "ui.verbo.luz",
+       "name": "Alumbrar"
+      },
+      "call": {
+       "at": [
+        1032,
+        690
+       ],
+       "sign": "ui.verbo.onda",
+       "name": "Llamar"
+      }
+     }
+    },
+    "sheets": [
+     "spr.jardin.abeja",
+     "spr.judia.bote",
+     "spr.lago.garza",
+     "spr.murcielago"
+    ],
+    "load": {
+     "shelf.being.rana": "shelf.being.rana",
+     "tex.hilo.lana": "tex.hilo.lana"
+    }
+   },
+   "gana": {
+    "told": true
+   }
+  }
+ }
+}

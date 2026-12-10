@@ -39,6 +39,8 @@ namespace local_oksigeniatesape\local;
  *   or won (see molt()).
  * - {"n": node, "pond": {v, level, steps, log, seed, seal, notes}} for each day of «Eslabón» in a pond node, lost or
  *   won (see pond()).
+ * - {"n": node, "peck": {v, level, steps, log, seed, seal, notes}} for each game of «Ojo de pájaro» in a peck node, lost
+ *   or won (see peck()).
  * - {"n": node, "hint": index} for each hint opened, before answering that node; with "idle": 1, the first, opened
  *   free by the help that comes by itself when the student stays still (it is help all the same).
  * - {"n": node, "look": id} for each option, item or step looked at with its tool, before answering that node.
@@ -144,6 +146,8 @@ final class scene_runner {
     private array $molts = [];
     /** @var array What each pond node of the scene played: level, games (the result of each day), notes. */
     private array $ponds = [];
+    /** @var array What each peck node of the scene played: level, games (the result of each game), notes. */
+    private array $pecks = [];
     /** @var array The plays of «Estantes revueltos»: node => level, games (the result of each play), notes. */
     private array $shelves = [];
 
@@ -185,6 +189,12 @@ final class scene_runner {
      *     (level => 1 or 2, with the star) and sealed (whether a seed with its seal was given to this student here).
      */
     private ?array $ponding = null;
+
+    /**
+     * @var array|null What the games of «Ojo de pájaro» need from the server: loss (level => games lost in a row before),
+     *     won (level => 1 or 2, with the star) and sealed (whether a seed with its seal was given to this student here).
+     */
+    private ?array $pecking = null;
 
     /** @var array Events not yet used. */
     private array $events = [];
@@ -314,6 +324,19 @@ final class scene_runner {
      */
     public function ponding(array $loss, array $won, callable $sealed): self {
         $this->ponding = ['loss' => $loss, 'won' => $won, 'sealed' => $sealed];
+        return $this;
+    }
+
+    /**
+     * What the games of «Ojo de pájaro» need from the server, for a scene that has the game.
+     *
+     * @param array $loss Level => games lost in a row on it before this one.
+     * @param array $won Level => how it was won (a level never won nor lost is played the first time).
+     * @param callable $sealed fn(int $seed, string $seal): bool, whether this server gave that seed to this student here.
+     * @return self
+     */
+    public function pecking(array $loss, array $won, callable $sealed): self {
+        $this->pecking = ['loss' => $loss, 'won' => $won, 'sealed' => $sealed];
         return $this;
     }
 
@@ -535,6 +558,9 @@ final class scene_runner {
                 case 'pond':
                     $node = $this->pond($node, $n);
                     break;
+                case 'peck':
+                    $node = $this->peck($node, $n);
+                    break;
                 case 'shelf':
                     $node = $this->shelf($node, $n);
                     break;
@@ -566,6 +592,7 @@ final class scene_runner {
                         'darks' => $this->darks,
                         'molts' => $this->molts,
                         'ponds' => $this->ponds,
+                        'pecks' => $this->pecks,
                         'shelves' => $this->shelves,
                         'awakens' => $this->awakens,
                     ];
@@ -1618,6 +1645,65 @@ final class scene_runner {
         $this->points += 2;
         $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
         $this->ponds[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
+        return (string) $n['next'];
+    }
+
+    /**
+     * «Ojo de pájaro»: the student, a blue tit, feeds four nests with the moths that show on the bark, on a level of the
+     * node (abedul, hollin or troncos), and the moths left have young like them. Each game the browser sends is played
+     * again here from its log (pecksim), with the seed this server gave for the scene, the games before it in the node
+     * (the k-th has its own seed) and the help after games lost in a row on the level; the browser does not say who won
+     * nor whether the bet was right. A level never won nor lost is played the first time (gentler rations). The node goes
+     * on to `next` once a game is won; the games lost before it are kept too, and so are those played again after it, to
+     * win the star.
+     *
+     * @param string $node
+     * @param array $n level, next, objective.
+     * @return string Next node.
+     */
+    private function peck(string $node, array $n): string {
+        $level = (string) ($n['level'] ?? '');
+        if (!in_array($level, pecksim::NAMES, true) || $this->pecking === null) {
+            $this->fail('no game of moths in ' . $node);
+        }
+        $lost = (int) ($this->pecking['loss'][$level] ?? 0);
+        $first = !$lost && !isset($this->pecking['won'][$level]);
+        $games = [];
+        $notes = [];
+        $won = 0;
+        // Until the first game won; after it, the games the student wanted to play again in the same node.
+        while (!$won || ($this->events && ($this->events[0]['n'] ?? null) === $node)) {
+            $event = $this->take($node);
+            $play = $event['peck'] ?? null;
+            $log = is_array($play) ? ($play['log'] ?? null) : null;
+            if (!is_string($log) || strlen($log) > pecksim::LOGMAX || count($games) >= peck::GAMESMAX) {
+                $this->fail('not a game of ' . $node);
+            }
+            if ((int) ($play['v'] ?? 0) !== pecksim::V || ($play['level'] ?? '') !== $level) {
+                $this->fail('a game of another kind in ' . $node);
+            }
+            $seed = (int) ($play['seed'] ?? 0);
+            if (!($this->pecking['sealed'])($seed, (string) ($play['seal'] ?? ''))) {
+                $this->fail('a seed not given in ' . $node);
+            }
+            $steps = empty($play['steps']) ? 0 : 1;
+            $ease = peck::ease($lost);
+            $state = pecksim::replay($level, peck::seed($seed, count($games)), $log, ['ease' => $ease, 'steps' => $steps,
+                'first' => $first && !$games ? 1 : 0]);
+            $games[] = pecksim::result($state) + ['star' => pecksim::star($state), 'ease' => $ease, 'steps' => $steps];
+            if (isset($play['notes']) && is_array($play['notes'])) {
+                $notes = $play['notes'];
+            }
+            if ($state['won'] === 1) {
+                $won = $won ?: count($games);
+                $lost = 0;
+            } else if (!$won) {
+                $lost++;
+            }
+        }
+        $this->points += 2;
+        $this->tally($n['objective'] ?? null, true, $won === 1 ? 'first' : 'after');
+        $this->pecks[$node] = ['level' => $level, 'games' => $games, 'notes' => $notes];
         return (string) $n['next'];
     }
 

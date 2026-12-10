@@ -1,8 +1,9 @@
 /* This file is part of Moodle - https://moodle.org/ (GNU GPL v3 or later, Oksigenia SL, 2026).
  * The pieces of the Library's first session (biblioteca.md, 9 December 2026), over claro.css: the bat's page of
- * the notebook and the druid's (and the other pages with a drawing in the middle, of the Bosque, the Jardín and the
- * Lago), the creature's magnifier (the duel's two lenses and the lantern's three) and the pencil that counts the legs.
- * In light and dark, and still with less movement. */
+ * the notebook and the druid's (and the other pages with a drawing in the middle, of the Bosque, the Jardín, the Lago
+ * and the Torre), the stones of the creature's verbs on the Tower's roof, the postcard of the valley on paper, the
+ * creature's magnifier (the duel's two lenses and the lantern's three) and the pencil that counts the legs. In light and
+ * dark, and still with less movement. */
 
 /* --- The pages with a drawing in the middle (cuaderno.js, cl-centrada: the bat of the Library, 'murcielago', and of
    the Bosque, 'sentidos'; the chrysalis of the Jardín, 'crisalida'; the water flea of the Lago, 'pulga'): the
@@ -31,6 +32,53 @@
 [data-movimiento="menos"] .cl-centrada.cl-suya .cl-hoja { transition: none; }
 @media (prefers-reduced-motion: reduce) {
   .cl-centrada.cl-suya .cl-hoja { transition: none; }
+}
+
+/* --- The five stones of the creature's verbs on the Tower's roof (verbos.js): round flat stones as the path's, their
+   sign cut in, or the painted stone with the sign on its face; the button, their target, never under 96 px. A ring of the
+   lantern's light round the good one in the rematch, and round the one that was right. */
+.cl-verbos { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+.cl-verbo { position: absolute; width: var(--lado); height: var(--lado); transform: translate(-50%, -50%); padding: 0;
+  border: 0; border-radius: 50%; background: none; display: grid; place-items: center; cursor: pointer; pointer-events: auto;
+  -webkit-tap-highlight-color: transparent; }
+.cl-verbo-piedra { width: var(--piedra); height: var(--piedra); border-radius: 50%; display: grid; place-items: center;
+  color: #c9d7e2; background: radial-gradient(circle at 38% 30%, #8a9aa6 0%, #5d6d7a 45%, #3a4854 100%) center / contain no-repeat;
+  box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .35), inset 0 3px 0 rgba(255, 255, 255, .18), 0 6px 14px rgba(0, 0, 0, .55);
+  transition: transform .15s ease, filter .3s ease; }
+.cl-verbo-piedra svg { width: 50%; height: 50%; }
+.cl-verbo.con-dibujo .cl-verbo-piedra { background-color: transparent; box-shadow: none; }
+.cl-verbo.con-dibujo .cl-verbo-piedra svg { visibility: hidden; }
+.cl-verbo::after { content: ''; position: absolute; width: var(--piedra); height: var(--piedra); border-radius: 50%;
+  pointer-events: none; opacity: 0; box-shadow: 0 0 0 4px #ffc857, 0 0 30px rgba(255, 200, 87, .95); transition: opacity .3s ease; }
+.cl-verbo:hover .cl-verbo-piedra { transform: scale(1.06); }
+.cl-verbo:active .cl-verbo-piedra { transform: scale(.96); }
+.cl-verbo:focus-visible { outline: 3px solid #fff1bd; outline-offset: 2px; }
+.cl-verbo.brilla::after { opacity: .75; animation: cl-verbo-brilla 1.8s ease-in-out infinite; }
+@keyframes cl-verbo-brilla { 50% { opacity: .35; } }
+.cl-verbo.bien::after { opacity: 1; }
+.cl-verbo.bien .cl-verbo-piedra { color: #fff1bd; }
+.cl-verbo.mal .cl-verbo-piedra { animation: cl-verbo-no .5s ease; }
+@keyframes cl-verbo-no { 20% { transform: translateX(-6px) rotate(-5deg); } 50% { transform: translateX(5px) rotate(4deg); }
+  80% { transform: translateX(-2px); } }
+.cl-verbos.quietas .cl-verbo { cursor: default; }
+.cl-verbos.quietas .cl-verbo-piedra { filter: saturate(.7) brightness(.82); transform: none; }
+[data-movimiento="menos"] .cl-verbo-piedra, [data-movimiento="menos"] .cl-verbo::after { animation: none !important;
+  transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-verbo-piedra, .cl-verbo::after { animation: none !important; transition: none; }
+}
+
+/* --- The postcard of the valley on a screen (postal.js, valle): bigger than the others, as wide as reads well (up to
+   1240 px), from the top, and the page scrolls; squeezed into the screen's height its letters fell to 11 px. */
+.pl-postal.pl-valle { place-items: start center; }
+.pl-valle .pl-hecha canvas { width: min(100%, 1240px); max-height: none; }
+/* The postcard of the valley on paper (postal.js, imprime): alone on an A4 page standing, nothing else printed. */
+.cl-postal-papel { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 10mm; }
+  body.cl-imprimiendo > :not(.cl-postal-papel) { display: none !important; }
+  body.cl-imprimiendo .cl-postal-papel { display: block; }
+  .cl-postal-papel img { display: block; width: 100%; height: auto; max-height: 277mm; object-fit: contain; margin: 0 auto; }
 }
 
 /* --- The creature's magnifier (lupa.js), in the scene's pixels. --d is the lens's width: 150 px of the painting, more

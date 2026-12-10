@@ -14,15 +14,20 @@
 // along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
 
 /**
- * The postcard for home, of the Claro and of the Library: the facts the child can choose (by where they are won), each
- * with its title, its sentence and its pencil drawing, and the cards to choose one. Each place has its words, its
- * experiment and its photo: the Claro's, the creature sniffing the acorn by the first lantern; the Library's
- * (biblioteca.md 2.9, 9 December 2026), the creature looking closer at a beetle by the second one. A drawing still on
- * its way leaves its gap empty, never a broken picture.
+ * The postcard for home, of the Claro and of the Library, and of every place after them: the facts the child can
+ * choose (by where they are won), each with its title, its sentence and its pencil drawing, and the cards to choose
+ * one. And the postcard of the valley, the end of the adventure (torre-sesion.md, 2.9): bigger, with the six facts and
+ * the experiment's table, on a screen, on a phone and on paper. Each place has its words, its experiment and its
+ * photo: the Claro's, the creature sniffing the acorn by the first lantern; the Library's (biblioteca.md 2.9,
+ * 9 December 2026), the creature looking closer at a beetle by the second one. A drawing still on its way leaves its
+ * gap empty, never a broken picture.
  *
  *   CL.postal.datos                                    the facts
  *   CL.postal.elegir(place, won, ruta, onChoose)       the choice: big cards with their drawing
  *   CL.postal.pinta(canvas, op) -> Promise             the postcard drawn on a canvas (op.lugar: 'claro'|'biblioteca'|'prado'|'bosque'|'jardin'|'lago')
+ *   CL.postal.valle(canvas, op) -> Promise             the postcard of the valley, the end (op.forma: 'ancho'|'alto'|'papel';
+ *                                                      op.datos: {claro, biblioteca, bosque, jardin, lago, torre}: a fact each)
+ *   CL.postal.imprime(op) -> Promise                   the postcard of the valley on paper, printed alone
  *
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -110,7 +115,28 @@
     zapatero: {titulo: 'Ondas en el agua', dibujos: [], dato: 'el zapatero encuentra su comida por las ondas del agua'},
     espinoso: {titulo: 'El padre que cuida', dibujos: [], dato: 'en el pez espinoso, el padre hace el nido y cuida los huevos'},
     arana: {titulo: 'Una casa de aire', dibujos: [], dato: 'hay una araña que vive bajo el agua, en una burbuja de aire'},
-    rana: {titulo: 'Helada y viva', dibujos: [], dato: 'hay ranas que pasan el invierno heladas y en primavera se despiertan'}
+    rana: {titulo: 'Helada y viva', dibujos: [], dato: 'hay ranas que pasan el invierno heladas y en primavera se despiertan'},
+    // The Torre's (torre-sesion.md, 2.9): the birch, the soot, the two trunks, the second bet, the duel, the sleeper,
+    // the surprise and the four secrets. The frog's and the butterfly's are `piel` and `ojos`: `rana` and `mariposa`
+    // were the Lago's and the Bosque's.
+    abedul: {titulo: 'Ninguna cambió de color', dibujos: ['polilla-cambia'],
+      dato: 'ninguna polilla cambió de color: quedaron las que no se veían'},
+    hollin: {titulo: 'Las polillas negras', dibujos: ['polillas-oscuras'],
+      dato: 'en Manchester, hacia 1895, de cada 100 polillas moteadas, 98 eran negras'},
+    troncos: {titulo: 'Los pájaros y las polillas', dibujos: ['polilla-vuela'],
+      dato: 'un científico soltó 4.864 polillas en un bosque limpio, y los pájaros se comieron más de las oscuras'},
+    cambio: {titulo: 'Nadie cambia de cuerpo', dibujos: ['abedul'], dato: 'ningún animal cambia de cuerpo porque le haga falta'},
+    piel: {titulo: 'La rana respira por la piel', dibujos: [],
+      dato: 'la rana respira también por la piel, y por eso necesita agua'},
+    tardigrado: {titulo: 'Secos durante años', dibujos: [],
+      dato: 'hay animales diminutos que aguantan secos años, y con agua se despiertan'},
+    piedras: {titulo: 'Plantas que parecen piedras', dibujos: [],
+      dato: 'hay plantas que parecen piedras para que nadie se las coma'},
+    tarros: {titulo: 'Los dos tarros', dibujos: [],
+      dato: 'en 1668, un científico tapó un tarro con una gasa y no salieron gusanos'},
+    cactus: {titulo: 'Agua para cuando no llueve', dibujos: [], dato: 'hay plantas que guardan agua dentro para cuando no llueve'},
+    picos: {titulo: 'Un pico para cada comida', dibujos: [], dato: 'cada pájaro tiene el pico para su comida'},
+    ojos: {titulo: 'Ojos pintados', dibujos: [], dato: 'hay mariposas que asustan a los pájaros con ojos pintados en las alas'}
   };
   // Each place: its words, its experiment's two drawings, and its photo (where the valley is cut, its lantern's light,
   // and what the creature does: sniff the acorn or look closer at a beetle).
@@ -163,6 +189,486 @@
         ok(null);
       };
       i.src = src;
+    });
+  }
+
+  /*
+   * The postcard of the valley (torre-sesion.md, 2.9): the end of the adventure, bigger than the others. The photo is
+   * the whole valley at dawn with its six lanterns lit, the hero and the grown-up creature with its name, and the stone
+   * where the druid wrote the child's name in chalk; then what the child says, the six facts chosen on the way (each with
+   * the sign of its place), and the experiment of the two beans, with its bet, a table to measure and what happened.
+   * Three shapes: `ancho` for a screen on its side (two columns, the whole card in sight), `alto` for a phone held upright
+   * (one column, big letters, to scroll) and `papel` for printing (an A4 page standing).
+   */
+  var VALLE = {
+    lugares: [['claro', 'claro', 'El Claro'], ['biblioteca', 'biblioteca', 'La Biblioteca'], ['bosque', 'pinar', 'El Bosque'],
+      ['jardin', 'jardin', 'El Jardín'], ['lago', 'lago', 'El Lago'], ['torre', 'torre', 'La Torre']],
+    textos: {
+      titulo: '¡He encendido el valle entero!',
+      texto: 'El Embrollo decía que los animales cambian cuando quieren. Ninguno cambió: cada uno nace con su cuerpo.',
+      visto: 'Por el camino he visto que…',
+      investigar: 'Para investigar juntos:',
+      experimento: 'planten dos judías iguales en dos vasos iguales, con la misma tierra y la misma agua. Uno, a la luz; ' +
+        'el otro, dentro de un armario.',
+      apuesta: 'Antes, apuesten: ¿cuál crecerá más?',
+      opciones: ['La de la luz', 'La del armario'],
+      medir: 'Midan cada dos días, en centímetros, y apúntenlo en la tabla.',
+      tabla: ['Día', 'A la luz', 'En el armario'],
+      final: 'Al final, digan qué ha pasado:',
+      cambio: 'Solo hemos cambiado una cosa: la luz.',
+      piedra: 'Aquí encendió el valle',
+      pie: 'Tesapé, de Oksigenia'
+    },
+    // The layouts, in the card's pixels: its width, its margin, the letters (title, words, small), the columns (x and
+    // width) and what goes in each, one after the other; `foto` across the top when the layout says so. On a screen it
+    // is shown up to 1240 px wide and scrolls (biblioteca.css, .pl-valle): squeezed into the screen's height its letters
+    // fell to 11 px.
+    formas: {
+      ancho: {W: 1800, m: 50, t1: 54, t2: 28, t3: 25, paso: 38, icono: 58, fila: 46,
+        cols: [[50, 830, ['foto', 'visto', 'firma']], [930, 820, ['titulo', 'texto', 'experimento']]]},
+      alto: {W: 1000, m: 40, t1: 64, t2: 42, t3: 40, paso: 56, icono: 80, fila: 70, foto: true,
+        cols: [[40, 920, ['titulo', 'texto', 'visto', 'experimento', 'firma']]]},
+      papel: {W: 1240, m: 50, t1: 50, t2: 26, t3: 23, paso: 35, icono: 52, fila: 44, foto: true,
+        cols: [[50, 545, ['titulo', 'texto', 'visto', 'firma']], [640, 550, ['experimento']]]}
+    }
+  };
+
+  // A sign of the path (CL.camino.SIGNOS) as a picture, in the colour of a stone done.
+  function signo(nombre) {
+    var s = window.CL.camino && window.CL.camino.SIGNOS[nombre];
+    if (!s) {
+      return Promise.resolve(null);
+    }
+    s = s.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" ').replace(/currentColor/g, '#2b1d05');
+    return cargar('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s));
+  }
+
+  function pintaValle(lienzo, op) {
+    var X = Object.assign({}, VALLE.textos, op.textos || {});
+    var F = VALLE.formas[op.forma] || VALLE.formas[op.apaisada === false ? 'alto' : 'ancho'];
+    var R = op.rutas || {};
+    var src = function (name, path) {
+      return op.src ? op.src(name) : path;
+    };
+    var W = F.W;
+    var hoja = document.createElement('canvas');
+    hoja.width = W;
+    hoja.height = 5000;
+    var ctx = hoja.getContext('2d');
+    var datos = VALLE.lugares.map(function (l) {
+      var id = (op.datos || {})[l[0]];
+      return {lugar: l, dato: DATOS[id] ? DATOS[id].dato : ''};
+    }).filter(function (d) {
+      return d.dato;
+    });
+
+    function lineas(texto, ancho) {
+      var out = [], l = '';
+      texto.split(' ').forEach(function (p) {
+        var t = l ? l + ' ' + p : p;
+        if (ctx.measureText(t).width > ancho && l) {
+          out.push(l);
+          l = p;
+        } else {
+          l = t;
+        }
+      });
+      if (l) {
+        out.push(l);
+      }
+      return out;
+    }
+    function redondo(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+    // A paragraph from its first baseline; returns the y under its last line.
+    function parrafo(texto, x, y, ancho, paso) {
+      lineas(texto, ancho).forEach(function (l) {
+        ctx.fillText(l, x, y);
+        y += paso;
+      });
+      return y - paso;
+    }
+    function letra(peso, tam, titulo) {
+      ctx.font = peso + ' ' + tam + 'px ' + (titulo ? '"Cherry Swash", Georgia, serif' : '"Lexend", Verdana, sans-serif');
+    }
+
+    var luces = ['luz-1', 'luz-2', 'luz-3', 'luz-4', 'luz-5', 'luz-6'];
+    return Promise.all([
+      cargar(src('valle-despierto', R.valle + 'despierto.webp')),
+      cargar(src('valle', R.valle + 'fondo.webp')),
+      Promise.all(luces.map(function (n) {
+        return cargar(src(n, R.valle + n + '.webp'));
+      })),
+      op.capas ? Promise.resolve(op.capas) : fetch(R.valle + 'capas.json').then(function (r) {
+        return r.json();
+      }).catch(function () {
+        return null;
+      }),
+      cargar(src('heroe', R.figuras + 'postal/heroe-' + (op.heroe || 'chica') + '.webp')),
+      cargar(src('criatura', R.figuras + 'postal/criatura-mayor.webp')),
+      Promise.all(VALLE.lugares.map(function (l) {
+        return signo(l[1]);
+      })),
+      Promise.all((op.probar || ['judia-ventana', 'judia-armario']).map(function (f) {
+        return cargar(src('dibujo.' + f, R.dibujos + f + '.webp'));
+      })),
+      document.fonts.load('700 40px "Cherry Swash"'), document.fonts.load('500 30px "Lexend"'),
+      document.fonts.load('700 30px "Lexend"')
+    ]).then(function (r) {
+      var despierto = r[0], fondo = r[1], luz = r[2], capas = r[3], heroe = r[4], criatura = r[5], signos = r[6];
+      var probar = r[7].filter(Boolean);
+
+      // The photo: the whole valley (16:9), at dawn: the painted valley awake or, while it is on its way, the valley with its
+      // six lights and the warmth of the first sun; the hero and the creature at the front on the right, the creature's
+      // name over it, and the stone with the chalk on the left.
+      function foto(x, y, w) {
+        var h = Math.round(w * 1080 / 1920);
+        ctx.save();
+        redondo(x, y, w, h, 22);
+        ctx.clip();
+        if (despierto) {
+          ctx.drawImage(despierto, x, y, w, h);
+        } else if (fondo) {
+          ctx.drawImage(fondo, x, y, w, h);
+          luz.forEach(function (img, i) {
+            var c = capas && capas[luces[i]] && capas[luces[i]].caja;
+            if (img && c) {
+              ctx.drawImage(img, x + c[0] * w / 1920, y + c[1] * h / 1080, (c[2] - c[0]) * w / 1920, (c[3] - c[1]) * h / 1080);
+            }
+          });
+          var g = ctx.createLinearGradient(x + w, y, x + w * .35, y + h * .7);
+          g.addColorStop(0, 'rgba(255, 196, 140, .42)');
+          g.addColorStop(1, 'rgba(255, 196, 140, 0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(x, y, w, h);
+        } else {
+          ctx.fillStyle = '#16304a';
+          ctx.fillRect(x, y, w, h);
+        }
+        var hh = h * .5;
+        if (heroe) {
+          ctx.drawImage(heroe, x + w - hh * heroe.width / heroe.height - w * .02, y + h - hh, hh * heroe.width / heroe.height, hh);
+        }
+        var ks = h * .42, kx = x + w * .62, ky = y + h - ks * .98;
+        if (criatura) {
+          ctx.filter = op.color || PAINTS[op.pintura] || 'none';
+          ctx.drawImage(criatura, kx, ky, ks, ks);
+          ctx.filter = 'none';
+          if (op.criatura) {
+            letra(700, Math.round(ks * .14), true);
+            var tw = ctx.measureText(op.criatura).width, tx = kx + ks * .5, ty = ky + ks * .02;
+            ctx.fillStyle = 'rgba(243, 234, 212, .94)';
+            redondo(tx - tw / 2 - 16, ty - ks * .12, tw + 32, ks * .17, ks * .085);
+            ctx.fill();
+            ctx.fillStyle = '#16304a';
+            ctx.textAlign = 'center';
+            ctx.fillText(op.criatura, tx, ty);
+            ctx.textAlign = 'left';
+          }
+        }
+        if (op.nombre) {
+          // the stone of the lantern, the chalk of the druid
+          var sw = w * .36, sh = h * .23, sx = x + w * .03, sy = y + h - sh - h * .04;
+          var pg = ctx.createLinearGradient(sx, sy, sx, sy + sh);
+          pg.addColorStop(0, '#8d979e');
+          pg.addColorStop(1, '#4b555d');
+          ctx.fillStyle = pg;
+          redondo(sx, sy, sw, sh, sh * .28);
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(0, 0, 0, .35)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+          ctx.fillStyle = 'rgba(247, 244, 236, .95)';
+          ctx.textAlign = 'center';
+          letra(700, Math.round(sh * .2), true);
+          ctx.fillText(X.piedra, sx + sw / 2, sy + sh * .4);
+          var tn = Math.round(sh * .34);
+          letra(700, tn, true);
+          while (ctx.measureText(op.nombre).width > sw * .88 && tn > 12) {
+            letra(700, --tn, true);
+          }
+          ctx.fillText(op.nombre, sx + sw / 2, sy + sh * .8);
+          ctx.textAlign = 'left';
+        }
+        ctx.restore();
+        return y + h;
+      }
+
+      // The stamp with the lantern, as on the other postcards (170 × 200).
+      function sello(s0, s1) {
+        ctx.fillStyle = '#16304a';
+        ctx.fillRect(s0, s1, 170, 200);
+        ctx.strokeStyle = '#f3ead4';
+        ctx.lineWidth = 10;
+        ctx.setLineDash([8, 8]);
+        ctx.strokeRect(s0 - 5, s1 - 5, 180, 210);
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#ffc857';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(s0 + 14, s1 + 14, 142, 172);
+        var lx = s0 + 85, ly = s1 + 100;
+        var gl = ctx.createRadialGradient(lx, ly, 4, lx, ly, 70);
+        gl.addColorStop(0, 'rgba(255, 200, 87, .9)');
+        gl.addColorStop(1, 'rgba(255, 200, 87, 0)');
+        ctx.fillStyle = gl;
+        ctx.fillRect(s0 + 14, s1 + 14, 142, 172);
+        ctx.fillStyle = '#ffc857';
+        ctx.fillRect(lx - 4, ly - 62, 8, 14);
+        ctx.fillRect(lx - 26, ly - 48, 52, 8);
+        ctx.beginPath();
+        ctx.moveTo(lx - 22, ly - 40);
+        ctx.lineTo(lx + 22, ly - 40);
+        ctx.lineTo(lx + 18, ly + 34);
+        ctx.lineTo(lx - 18, ly + 34);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = '#fff1bd';
+        ctx.beginPath();
+        ctx.ellipse(lx, ly - 4, 9, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Each block draws itself at (x, y) in a column of width w and returns where the next one starts.
+      var bloques = {
+        foto: function (x, y, w) {
+          return foto(x, y, w) + F.fila * .6;
+        },
+        titulo: function (x, y, w) {
+          // the stamp on the right, the title beside it
+          sello(x + w - 175, y + 5);
+          ctx.fillStyle = '#16304a';
+          letra(700, F.t1, true);
+          var fin = parrafo(X.titulo, x, y + F.t1 + 8, w - 210, F.t1 + 10);
+          return Math.max(fin + F.paso * .8, y + 215);
+        },
+        texto: function (x, y, w) {
+          ctx.fillStyle = '#2a2219';
+          letra(500, F.t2, false);
+          return parrafo(X.texto, x, y + F.t2, w, F.paso) + F.paso * 1.1;
+        },
+        // the six facts, each with the sign of its place in a stone of gold
+        visto: function (x, y, w) {
+          ctx.fillStyle = '#16304a';
+          letra(700, F.t2, false);
+          y = parrafo(X.visto, x, y + F.t2, w, F.paso) + F.paso * .5;
+          datos.forEach(function (d) {
+            var i = VALLE.lugares.indexOf(d.lugar), s = F.icono;
+            var tx = x + s + 18, tw = w - s - 18;
+            letra(500, F.t3, false);
+            var ls = lineas(d.dato, tw);
+            var alto = Math.max(s, ls.length * (F.t3 + 10));
+            var cy = y + alto / 2;
+            var g = ctx.createRadialGradient(x + s * .38, cy - s * .2, 1, x + s / 2, cy, s / 2);
+            g.addColorStop(0, '#fff1bd');
+            g.addColorStop(.45, '#ffc857');
+            g.addColorStop(1, '#c98d1c');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(x + s / 2, cy, s / 2, 0, Math.PI * 2);
+            ctx.fill();
+            if (signos[i]) {
+              ctx.drawImage(signos[i], x + s * .22, cy - s * .28, s * .56, s * .56);
+            }
+            ctx.fillStyle = '#2a2219';
+            var ty = cy - (ls.length * (F.t3 + 10)) / 2 + F.t3 * .82;
+            ls.forEach(function (l) {
+              ctx.fillText(l, tx, ty);
+              ty += F.t3 + 10;
+            });
+            y += alto + F.fila * .32;
+          });
+          return y + F.paso * .4;
+        },
+        // the experiment: in its box, the words, the two glasses, the bet with its two squares to mark, the table to
+        // measure, the lines for what happened and the one thing changed
+        experimento: function (x, y, w) {
+          var y0 = y, pad = Math.round(F.m * .5), ix = x + pad, iw = w - 2 * pad;
+          y += pad;
+          ctx.fillStyle = '#2a2219';
+          letra(700, F.t2, false);
+          y = parrafo(X.investigar, ix, y + F.t2, iw, F.paso);
+          letra(500, F.t2, false);
+          y = parrafo(X.experimento, ix, y + F.paso, iw, F.paso) + F.paso * .4;
+          if (probar.length) {
+            var ah = Math.round(F.fila * 3.4), dx = ix;
+            var natural = probar.reduce(function (t, img) {
+              return t + img.width * ah / img.height + 24;
+            }, 0);
+            if (natural > iw) {
+              ah = ah * iw / natural;
+            }
+            probar.forEach(function (img) {
+              ctx.drawImage(img, dx, y, img.width * ah / img.height, ah);
+              dx += img.width * ah / img.height + 24;
+            });
+            y += ah + F.paso * .3;
+          }
+          letra(700, F.t2, false);
+          y = parrafo(X.apuesta, ix, y + F.t2, iw, F.paso) + F.paso * .35;
+          // the two squares of the bet
+          letra(500, F.t2, false);
+          var cx = ix, q = Math.round(F.t2 * 1.05);
+          X.opciones.forEach(function (o) {
+            ctx.strokeStyle = '#2a2219';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(cx, y, q, q);
+            ctx.fillText(o, cx + q + 12, y + q * .82);
+            cx += q + 12 + ctx.measureText(o).width + q * 1.4;
+          });
+          y += q + F.paso * .35;
+          y = parrafo(X.medir, ix, y + F.t2, iw, F.paso) + F.paso * .45;
+          // the table, lying down: the days across (every two days, two weeks), a row for each bean; the names of the
+          // rows on two lines where they do not fit, so the days keep room to write in
+          letra(700, F.t3, false);
+          var dias = [2, 4, 6, 8, 10, 12, 14];
+          var anchoNombre = Math.max.apply(null, X.tabla.map(function (t) {
+            return Math.max.apply(null, t.split(' ').map(function (p) {
+              return ctx.measureText(p).width;
+            }));
+          })) + 20;
+          var nombres = X.tabla.map(function (t) {
+            return lineas(t, anchoNombre - 20);
+          });
+          var cd = (iw - anchoNombre) / dias.length, rh = F.fila;
+          var altos = nombres.map(function (n) {
+            return Math.max(rh, n.length * (F.t3 + 6) + 16);
+          });
+          var total = altos.reduce(function (a, b) {
+            return a + b;
+          }, 0);
+          ctx.fillStyle = 'rgba(255, 200, 87, .28)';
+          ctx.fillRect(ix, y, iw, altos[0]);
+          ctx.fillRect(ix, y, anchoNombre, total);
+          ctx.strokeStyle = 'rgba(42, 34, 25, .55)';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(ix, y, iw, total);
+          var fy = y;
+          altos.forEach(function (a, i) {
+            if (i) {
+              ctx.beginPath();
+              ctx.moveTo(ix, fy);
+              ctx.lineTo(ix + iw, fy);
+              ctx.stroke();
+            }
+            fy += a;
+          });
+          for (var c = 0; c <= dias.length; c++) {
+            ctx.beginPath();
+            ctx.moveTo(ix + anchoNombre + c * cd, y);
+            ctx.lineTo(ix + anchoNombre + c * cd, y + total);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#2a2219';
+          fy = y;
+          nombres.forEach(function (n, i) {
+            var ty = fy + (altos[i] - n.length * (F.t3 + 6)) / 2 + F.t3 * .85;
+            n.forEach(function (l) {
+              ctx.fillText(l, ix + 10, ty);
+              ty += F.t3 + 6;
+            });
+            fy += altos[i];
+          });
+          ctx.textAlign = 'center';
+          dias.forEach(function (d, i) {
+            ctx.fillText(String(d), ix + anchoNombre + (i + .5) * cd, y + altos[0] / 2 + F.t3 * .35);
+          });
+          ctx.textAlign = 'left';
+          y += total + F.paso * .5;
+          letra(500, F.t2, false);
+          y = parrafo(X.final, ix, y + F.t2, iw, F.paso) + F.paso * .4;
+          ctx.strokeStyle = 'rgba(42, 34, 25, .45)';
+          for (var l = 1; l <= 2; l++) {
+            ctx.beginPath();
+            ctx.moveTo(ix, y + l * F.paso * 1.1);
+            ctx.lineTo(ix + iw, y + l * F.paso * 1.1);
+            ctx.stroke();
+          }
+          y += 2 * F.paso * 1.1 + F.paso * .4;
+          letra(700, F.t2, false);
+          y = parrafo(X.cambio, ix, y + F.t2, iw, F.paso) + pad;
+          // the box, under what it holds
+          ctx.save();
+          ctx.globalCompositeOperation = 'destination-over';
+          ctx.fillStyle = '#fbf5e6';
+          redondo(x, y0, w, y - y0, 20);
+          ctx.fill();
+          ctx.restore();
+          ctx.strokeStyle = 'rgba(156, 101, 12, .45)';
+          ctx.lineWidth = 3;
+          redondo(x, y0, w, y - y0, 20);
+          ctx.stroke();
+          return y + F.paso * .6;
+        },
+        firma: function (x, y, w) {
+          if (!op.nombre) {
+            return y;
+          }
+          ctx.fillStyle = '#16304a';
+          letra(700, F.t1 - 4, true);
+          ctx.textAlign = 'right';
+          ctx.fillText(op.nombre, x + w - 10, y + F.t1);
+          ctx.textAlign = 'left';
+          return y + F.t1 + 20;
+        }
+      };
+
+      var arriba = F.m;
+      if (F.foto) {
+        arriba = foto(F.m, F.m, W - 2 * F.m) + F.fila * .8;
+      }
+      var fin = arriba;
+      F.cols.forEach(function (c) {
+        var y = arriba;
+        c[2].forEach(function (b) {
+          y = bloques[b](c[0], y, c[1]);
+        });
+        fin = Math.max(fin, y);
+      });
+
+      // the card, parchment with a stitched edge, as tall as what it holds; on paper, an A4 page at least
+      var alto2 = Math.round(fin + 70);
+      if (op.forma === 'papel') {
+        alto2 = Math.max(alto2, Math.round(W * 297 / 210));
+      }
+      lienzo.width = W;
+      lienzo.height = alto2;
+      var c2 = lienzo.getContext('2d');
+      c2.fillStyle = '#f3ead4';
+      c2.beginPath();
+      c2.moveTo(36, 0);
+      c2.arcTo(W, 0, W, alto2, 36);
+      c2.arcTo(W, alto2, 0, alto2, 36);
+      c2.arcTo(0, alto2, 0, 0, 36);
+      c2.arcTo(0, 0, W, 0, 36);
+      c2.closePath();
+      c2.fill();
+      c2.setLineDash([14, 10]);
+      c2.strokeStyle = '#c99a3c';
+      c2.lineWidth = 4;
+      c2.beginPath();
+      c2.moveTo(44, 18);
+      c2.arcTo(W - 18, 18, W - 18, alto2 - 18, 26);
+      c2.arcTo(W - 18, alto2 - 18, 18, alto2 - 18, 26);
+      c2.arcTo(18, alto2 - 18, 18, 18, 26);
+      c2.arcTo(18, 18, W - 18, 18, 26);
+      c2.closePath();
+      c2.stroke();
+      c2.setLineDash([]);
+      c2.drawImage(hoja, 0, 0);
+      c2.fillStyle = '#9c650c';
+      c2.font = '600 ' + F.t3 + 'px "Lexend", Verdana, sans-serif';
+      c2.fillText(X.pie, F.m + 10, alto2 - 34);
+      lienzo.setAttribute('aria-label', X.titulo + ' ' + X.visto + ' ' + datos.map(function (d) {
+        return d.dato;
+      }).join('; ') + '.');
+      return lienzo;
     });
   }
 
@@ -220,6 +726,9 @@
     },
 
     pinta: function (lienzo, op) {
+      if (op.lugar === 'valle') {
+        return pintaValle(lienzo, op);
+      }
       var lugar = LUGARES[op.lugar] || LUGARES.claro;
       var d = DATOS[op.dato] || DATOS[lugar.dato];
       var R = op.rutas || {};
@@ -594,6 +1103,43 @@
         c2.fillText('Tesapé, de Oksigenia', apaisada ? 60 : 50, alto2 - 40);
         lienzo.setAttribute('aria-label', 'La postal: ¿Sabían que ' + d.dato + '?');
         return lienzo;
+      });
+    },
+
+    valle: pintaValle,
+
+    /**
+     * The postcard of the valley printed: drawn on paper (an A4 page standing), alone on the page (biblioteca.css,
+     * .cl-postal-papel), and the browser's print. Resolved once printed or given up.
+     *
+     * @param {Object} op as for CL.postal.valle
+     * @return {Promise}
+     */
+    imprime: function (op) {
+      var c = document.createElement('canvas');
+      return pintaValle(c, Object.assign({}, op, {forma: 'papel'})).then(function () {
+        return new Promise(function (ok) {
+          var caja = document.createElement('div');
+          caja.className = 'cl-postal-papel';
+          var img = new Image();
+          img.alt = c.getAttribute('aria-label') || '';
+          caja.appendChild(img);
+          img.onload = function () {
+            document.body.appendChild(caja);
+            document.body.classList.add('cl-imprimiendo');
+            var hecho = function () {
+              window.removeEventListener('afterprint', hecho);
+              document.body.classList.remove('cl-imprimiendo');
+              if (caja.parentNode) {
+                caja.parentNode.removeChild(caja);
+              }
+              ok();
+            };
+            window.addEventListener('afterprint', hecho);
+            window.print();
+          };
+          img.src = c.toDataURL('image/png');
+        });
       });
     }
   };

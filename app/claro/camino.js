@@ -20,7 +20,8 @@
  * any side of the stone, and the place done folded into one stone, that unfolds when touched; the signs of the cave
  * and the tangle of the Bosque; and the signs of the Jardín: the milkweed with its caterpillar, the wasp, the swapped
  * leaves and the greenhouse of the Jardín folded; and the signs of the Lago: the pond with a fish leaping out of it, the
- * reeds and the bottom of the lake.
+ * reeds and the bottom of the lake; and of the Torre: the birch with its moth, the soot, the two trunks and the Torre
+ * folded, and the creature's five verbs for the stones of the duel on its roof (CL.verbos, verbos.js).
  *
  *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada',
  *     lado: ''|'abajo'|'izq'|'der'|'arriba'});   // '' and 'abajo', the name under the stone
@@ -147,7 +148,74 @@
     fondo: ABRE + '<path d="M2.5 4.6c1.6-1.2 3.2-1.2 4.8 0s3.2 1.2 4.8 0 3.2-1.2 4.8 0 3.2 1.2 4.8 0" stroke-width="1.6"/>' +
       '<path d="M12 7.6v6" stroke-width="1.6" stroke-dasharray="1.2 2"/><path d="M9.6 12.2 12 14.6l2.4-2.4" stroke-width="1.6"/>' +
       '<path d="M2.5 21.5c2.2-3.4 5.4-4.8 9.5-4.8s7.3 1.4 9.5 4.8z" fill="currentColor" fill-opacity=".3"/>' +
-      '<path d="M7.6 19.6c1-.9 2-.9 3 0s2 .9 3 0 1.6-.7 2.4-.2" stroke-width="1.8"/></svg>'
+      '<path d="M7.6 19.6c1-.9 2-.9 3 0s2 .9 3 0 1.6-.7 2.4-.2" stroke-width="1.8"/></svg>',
+    // the birch of «Ojo de pájaro»: a piece of its pale bark with its black dashes (with an outline it read as a
+    // ladder) and a big dark moth at rest on it, its wings spread and its feelers up
+    abedul: ABRE + '<path d="M6.5 2h11v20h-11z" fill="currentColor" fill-opacity=".22" stroke="none"/>' +
+      '<path d="M6.5 4.4h3v1.3h-3zM14 6.6h3.5v1.3H14zM6.5 18.4h2.6v1.3H6.5zM13.6 19.6h3.9v1.3h-3.9z" ' +
+      'fill="currentColor" stroke="none"/>' +
+      '<path d="M11.40 10.20C8.40 9.20 4.20 9.60 2.40 11.80C4.60 13.40 8.20 13.80 11.40 13.00ZM12.60 10.20C15.60 ' +
+      '9.20 19.80 9.60 21.60 11.80C19.40 13.40 15.80 13.80 12.60 13.00ZM11.40 13.20C9.00 13.80 6.40 15.40 5.80 ' +
+      '17.20C8.00 17.60 10.40 16.40 11.60 14.80ZM12.60 13.20C15.00 13.80 17.60 15.40 18.20 17.20C16.00 17.60 13.60 ' +
+      '16.40 12.40 14.80Z" fill="currentColor" stroke-width="1.10"/><path d="M12 9.60v6.40" stroke-width="1.80"/>' +
+      '<path d="M11.60 9.60l-1.80 -2.40M12.40 9.60l1.80 -2.40" stroke-width="1.10"/></svg>',
+    // the soot: a tall chimney, its smoke going off to the side in puffs that grow, and its specks coming down
+    hollin: ABRE + '<path d="M3 21.5h18"/><path d="M5.4 21.5V11.6h3.6v9.9" fill="currentColor" fill-opacity=".3"/>' +
+      '<circle cx="7.6" cy="8.8" r="1.7" fill="currentColor" stroke="none"/>' +
+      '<circle cx="10.6" cy="6.6" r="2.3" fill="currentColor" stroke="none"/>' +
+      '<circle cx="15" cy="4.8" r="2.9" fill="currentColor" stroke="none"/>' +
+      '<circle cx="13.4" cy="11" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="17.2" cy="10.6" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="15.6" cy="14.6" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="19.4" cy="14.2" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="17.6" cy="18" r="1" fill="currentColor" stroke="none"/></svg>',
+    // the two trunks: a pale one with a dark moth, and a black one with a pale moth cut out of the black
+    troncos: ABRE + '<path d="M2.5 2h8v20h-8z" fill="currentColor" fill-opacity=".22" stroke="none"/>' +
+      '<path d="M2.5 4.4h2.4v1.2H2.5zM8 18.6h2.5v1.2H8z" fill="currentColor" stroke="none"/>' +
+      '<path d="M6.26 11.04C5.06 10.64 3.38 10.80 2.66 11.68C3.54 12.32 4.98 12.48 6.26 12.16ZM6.74 11.04C7.94 ' +
+      '10.64 9.62 10.80 10.34 11.68C9.46 12.32 8.02 12.48 6.74 12.16ZM6.26 12.24C5.30 12.48 4.26 13.12 4.02 ' +
+      '13.84C4.90 14.00 5.86 13.52 6.34 12.88ZM6.74 12.24C7.70 12.48 8.74 13.12 8.98 13.84C8.10 14.00 7.14 13.52 ' +
+      '6.66 12.88Z" fill="currentColor" stroke-width="0.77"/><path d="M6.5 10.80v2.56" stroke-width="0.72"/>' +
+      '<path d="M6.34 10.80l-0.72 -0.96M6.66 10.80l0.72 -0.96" stroke-width="0.77"/>' +
+      '<path d="M13.5 2h8v20h-8zM17.26 11.04C16.06 10.64 14.38 10.80 13.66 11.68C14.54 12.32 15.98 12.48 17.26 ' +
+      '12.16ZM17.74 11.04C18.94 10.64 20.62 10.80 21.34 11.68C20.46 12.32 19.02 12.48 17.74 12.16ZM17.26 ' +
+      '12.24C16.30 12.48 15.26 13.12 15.02 13.84C15.90 14.00 16.86 13.52 17.34 12.88ZM17.74 12.24C18.70 12.48 ' +
+      '19.74 13.12 19.98 13.84C19.10 14.00 18.14 13.52 17.66 12.88Z" fill="currentColor" fill-rule="evenodd" ' +
+      'stroke="none"/></svg>',
+    // the Torre as a whole place, folded: the tower with its battlements, its door and a slit window
+    torre: ABRE + '<path d="M3.5 21.5h17"/><path d="M7 21.5V8.5h10v13" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M6 8.5V4h2.5v2h2V4h3v2h2V4H18v4.5z" fill="currentColor" fill-opacity=".3"/>' +
+      '<path d="M10.2 21.5v-3.4a1.8 1.8 0 0 1 3.6 0v3.4" fill="currentColor"/>' +
+      '<path d="M12 11.2v2.6" stroke-width="1.8"/></svg>',
+    // the verbs of the creature, for the five stones of the duel on the Tower's roof: sniff, its nose as the game
+    // draws it by the sniff button (app/climb.js), with a wisp of smell
+    nariz: ABRE + '<path d="M9.4 3c0 4.5-1.5 7.5-3.4 9.8-1.5 2-.4 4.5 2.1 4.2M14.6 3c0 4.5 1.5 7.5 3.4 9.8 1.5 2 .4 4.5-2.1 ' +
+      '4.2"/><path d="M10.1 16.5c1 1.1 2.8 1.1 3.8 0"/>' +
+      '<circle cx="9.2" cy="15.2" r="1" fill="currentColor" stroke="none"/>' +
+      '<circle cx="14.8" cy="15.2" r="1" fill="currentColor" stroke="none"/>' +
+      '<path d="M8 21.6c1-.8 2-.8 3 0s2 .8 3 0 2-.8 3 0" stroke-width="1.5"/></svg>',
+    // look closer: a magnifier, its glass lit
+    lupa: ABRE + '<circle cx="10" cy="10" r="6.5" fill="currentColor" fill-opacity=".22"/>' +
+      '<path d="M7 8.4a3.4 3.4 0 0 1 3-2.2" stroke-width="1.5"/><path d="M14.8 14.8l6.2 6.2" stroke-width="3.4"/>' +
+      '</svg>',
+    // track: a paw print, its pad and four toes
+    huella: ABRE + '<path d="M12 21c-3.6 0-5.6-2-5.2-4.4.4-2.6 2.8-4.6 5.2-4.6s4.8 2 5.2 4.6c.4 2.4-1.6 4.4-5.2 4.4z" ' +
+      'fill="currentColor"/>' +
+      '<ellipse cx="5" cy="10.6" rx="1.9" ry="2.5" fill="currentColor" stroke="none" transform="rotate(-20 5 ' +
+      '10.6)"/>' +
+      '<ellipse cx="9.2" cy="6.2" rx="2" ry="2.7" fill="currentColor" stroke="none" transform="rotate(-8 9.2 ' +
+      '6.2)"/>' +
+      '<ellipse cx="14.8" cy="6.2" rx="2" ry="2.7" fill="currentColor" stroke="none" transform="rotate(8 14.8 ' +
+      '6.2)"/>' +
+      '<ellipse cx="19" cy="10.6" rx="1.9" ry="2.5" fill="currentColor" stroke="none" transform="rotate(20 19 ' +
+      '10.6)"/></svg>',
+    // light: a glow with its rays
+    luz: ABRE + '<circle cx="12" cy="12" r="4.4" fill="currentColor" fill-opacity=".45"/>' +
+      '<path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 ' +
+      '16.6l-2.1 2.1"/></svg>',
+    // call: a mouth that calls and its waves going out
+    onda: ABRE + '<circle cx="5" cy="12" r="2" fill="currentColor"/><path d="M9 8.6a5 5 0 0 1 0 6.8"/>' +
+      '<path d="M12.6 5.6a9.2 9.2 0 0 1 0 12.8"/><path d="M16.4 2.8a13.4 13.4 0 0 1 0 18.4"/></svg>'
   };
   var CANDADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" ' +
     'stroke-width="2.4" stroke-linecap="round"/><rect x="5.5" y="10.5" width="13" height="10" rx="2.5" fill="currentColor"/></svg>';

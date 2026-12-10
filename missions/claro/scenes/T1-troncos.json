@@ -1,0 +1,104 @@
+{
+ "id": "T1-troncos",
+ "mission": "claro",
+ "chapter": "torre",
+ "step": 0,
+ "quest": true,
+ "title": "Dos troncos",
+ "objectives": [
+  "SV-07"
+ ],
+ "minutes": 5,
+ "start": "torre",
+ "nodes": {
+  "torre": {
+   "type": "peck",
+   "level": "troncos",
+   "objective": "SV-07",
+   "goal": "Cuatro mañanas, cuatro nidos llenos",
+   "sight": "Un tronco limpio y otro tiznado, con las mismas polillas al empezar",
+   "won": {
+    "first": [
+     "druida-mayor",
+     "Cambiaste una sola cosa. Eso es un experimento."
+    ]
+   },
+   "next": "fin"
+  },
+  "fin": {
+   "type": "ending",
+   "outcome": "success",
+   "effects": [
+    {
+     "flag": "torre.troncos"
+    }
+   ],
+   "sight": "En el tronco limpio quedan las claras; en el tiznado, las oscuras"
+  }
+ },
+ "code": "T1-troncos",
+ "adventure": {
+  "place": "ojo.troncos",
+  "title": "Dos troncos",
+  "ambient": "claro",
+  "walk": [
+   [
+    0,
+    690
+   ],
+   [
+    1440,
+    690
+   ],
+   [
+    1440,
+    790
+   ],
+   [
+    0,
+    790
+   ]
+  ],
+  "start": [
+   200,
+   760
+  ],
+  "speaker": {
+   "who": "druida-mayor",
+   "at": [
+    380,
+    760
+   ],
+   "tall": 170,
+   "face": -1
+  },
+  "heroVoice": "role",
+  "creature": {
+   "stage": 2,
+   "coat": "fur"
+  },
+  "heroModels": {
+   "sage": "storyheroes.sage.{form}.1",
+   "healer": "storyheroes.healer.{form}.1",
+   "scout": "storyheroes.scout.{form}.1",
+   "protector": "storyheroes.protector.{form}.1"
+  },
+  "cast": {},
+  "layers": [],
+  "nodes": {
+   "torre": {
+    "play": "tower",
+    "goal": "Cuatro mañanas, cuatro nidos llenos",
+    "won": {
+     "first": [
+      "druida-mayor",
+      "Cambiaste una sola cosa. Eso es un experimento."
+     ]
+    }
+   },
+   "fin": {
+    "told": true
+   }
+  }
+ }
+}

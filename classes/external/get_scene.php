@@ -30,6 +30,7 @@ use local_oksigeniatesape\local\grow;
 use local_oksigeniatesape\local\minigames;
 use local_oksigeniatesape\local\missions;
 use local_oksigeniatesape\local\molt;
+use local_oksigeniatesape\local\peck;
 use local_oksigeniatesape\local\pond;
 use local_oksigeniatesape\local\results;
 use local_oksigeniatesape\local\scenes;
@@ -144,6 +145,9 @@ final class get_scene extends external_api {
             // The game «Eslabón»: the same, for its days.
             'pond' => pond::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
                 json_encode(pond::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
+            // The game «Ojo de pájaro»: the same, for its games.
+            'peck' => peck::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
+                json_encode(peck::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
             // The game «Estantes revueltos»: the same, for the sack of beings.
             'shelf' => shelf::in($scene->data) && $char && has_capability('local/oksigeniatesape:play', $context) ?
                 json_encode(shelf::deal((int) $USER->id, (int) $scene->id, $char, (int) $scene->missionid)) : '',
@@ -219,6 +223,8 @@ final class get_scene extends external_api {
             'molt' => new external_value(PARAM_RAW, 'The seed and the memory of the game of the caterpillar that moults (JSON), ' .
                 'if the scene has it', VALUE_DEFAULT, ''),
             'pond' => new external_value(PARAM_RAW, 'The seed and the memory of the game of the lake\'s food web (JSON), if the ' .
+                'scene has it', VALUE_DEFAULT, ''),
+            'peck' => new external_value(PARAM_RAW, 'The seed and the memory of the game of the bird and the moths (JSON), if the ' .
                 'scene has it', VALUE_DEFAULT, ''),
         ]);
     }

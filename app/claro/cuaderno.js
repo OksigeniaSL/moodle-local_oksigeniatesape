@@ -24,11 +24,15 @@
  * caterpillar, a little folded butterfly and a jar of thick soup around it, and the druid's page with her thick line to
  * the butterfly. And of the Lago (lago-sesion.md, 2.2 and 2.8): the question written at the top, a water flea in the
  * middle and, around it, who would notice if the fleas were missing (the little fish alone, the fish and the heron, all
- * of them down to the algae), and the druid's page with her thick line to the little fish alone. It fits its frame,
- * landscape or upright, and keeps still with less movement.
+ * of them down to the algae), and the druid's page with her thick line to the little fish alone. And of the Torre
+ * (torre-sesion.md, 2.2 and 2.8): the question at the top, a birch trunk blackened from the middle down and, around it,
+ * what happens to the moths (they turn dark, they go to another trunk, the dark ones and their young stay), and the
+ * druid's page with her thick line to the ones that turn dark. It fits its frame, landscape or upright, and keeps still
+ * with less movement.
  *
  *   var c = CL.cuaderno(frame, {tipo: 'roble'|'estaca'|'druida'|'murcielago'|'murcielago-druida'|'sentidos'|
- *     'sentidos-druida'|'crisalida'|'crisalida-druida'|'pulga'|'pulga-druida',
+ *     'sentidos-druida'|'crisalida'|'crisalida-druida'|'pulga'|'pulga-druida'|'polilla'|
+ *     'polilla-druida',
  *     dibujos: folder or function(name), elegidos: [],
  *     embrollo: null, textos: {}, alCambiar: fn});
  *   c.abre().then(function(chosen) { … });   // resolved on «Apostado» (on the druid's page, once it is all drawn)
@@ -64,18 +68,21 @@
     murcielago: ['buho', 'raton', 'mariposa'], 'murcielago-druida': ['buho', 'raton', 'mariposa'],
     sentidos: ['ojo', 'nariz', 'oreja'], 'sentidos-druida': ['ojo', 'nariz', 'oreja'],
     crisalida: ['oruga', 'doblada', 'sopa'], 'crisalida-druida': ['oruga', 'doblada', 'sopa'],
-    pulga: ['pececillo', 'garza', 'algas'], 'pulga-druida': ['pececillo', 'garza', 'algas']};
+    pulga: ['pececillo', 'garza', 'algas'], 'pulga-druida': ['pececillo', 'garza', 'algas'],
+    polilla: ['cambia', 'vuela', 'crias'], 'polilla-druida': ['cambia', 'vuela', 'crias']};
   // The kinds where one drawing only is chosen, and the druid's pages, where nothing is.
-  var UNO = {estaca: 1, murcielago: 1, sentidos: 1, crisalida: 1, pulga: 1};
-  var SUYA = {druida: 1, 'murcielago-druida': 1, 'sentidos-druida': 1, 'crisalida-druida': 1, 'pulga-druida': 1};
+  var UNO = {estaca: 1, murcielago: 1, sentidos: 1, crisalida: 1, pulga: 1, polilla: 1};
+  var SUYA = {druida: 1, 'murcielago-druida': 1, 'sentidos-druida': 1, 'crisalida-druida': 1, 'pulga-druida': 1,
+    'polilla-druida': 1};
   // The pages with a drawing in the middle, by their layout; the drawing in the middle of each layout; the drawing the
   // druid's thick line goes to on hers; and the question written at the top of the page, where there is one.
   var CENTRO = {murcielago: 'murcielago', 'murcielago-druida': 'murcielago', sentidos: 'sentidos', 'sentidos-druida': 'sentidos',
-    crisalida: 'crisalida', 'crisalida-druida': 'crisalida', pulga: 'pulga', 'pulga-druida': 'pulga'};
-  var MEDIO = {murcielago: 'murcielago', sentidos: 'murcielago', crisalida: 'crisalida', pulga: 'pulga'};
+    crisalida: 'crisalida', 'crisalida-druida': 'crisalida', pulga: 'pulga', 'pulga-druida': 'pulga', polilla: 'polilla',
+    'polilla-druida': 'polilla'};
+  var MEDIO = {murcielago: 'murcielago', sentidos: 'murcielago', crisalida: 'crisalida', pulga: 'pulga', polilla: 'abedul'};
   var LINEA_SUYA = {'murcielago-druida': 'buho', 'sentidos-druida': 'ojo', 'crisalida-druida': 'doblada',
-    'pulga-druida': 'pececillo'};
-  var PREGUNTA = {pulga: 'pulga-pregunta'};
+    'pulga-druida': 'pececillo', 'polilla-druida': 'cambia'};
+  var PREGUNTA = {pulga: 'pulga-pregunta', polilla: 'polilla-pregunta'};
   var TEXTOS = {
     apostado: 'Apostado', sol: 'Sol', gota: 'Agua', aire: 'Aire', terron: 'Tierra',
     mucho: 'Baja mucho', poco: 'Baja un poco', igual: 'Sigue igual', roble: 'El roble', embrollo: 'La apuesta del Embrollo',
@@ -89,12 +96,16 @@
     'crisalida-druida': 'La apuesta de la druida: la crisálida, con una línea gruesa a la mariposa doblada',
     pulga: 'Una pulga de agua', 'pulga-pregunta': 'Si faltan las pulgas, ¿quién lo nota?',
     pececillo: 'Solo el pececillo', garza: 'El pececillo y la garza', algas: 'Todos, hasta las algas',
-    'pulga-druida': 'La apuesta de la druida: la pulga de agua, con una línea gruesa al pececillo solo'
+    'pulga-druida': 'La apuesta de la druida: la pulga de agua, con una línea gruesa al pececillo solo',
+    abedul: 'Un tronco de abedul, tiznado de la mitad para abajo',
+    'polilla-pregunta': 'Si el tronco se tizna, ¿qué pasa con las polillas?',
+    cambia: 'Se vuelven oscuras', vuela: 'Se van a otro tronco', crias: 'Quedan las oscuras y sus crías',
+    'polilla-druida': 'La apuesta de la druida: el tronco, con una línea gruesa a las polillas que se vuelven oscuras'
   };
   var FICHEROS = {sol: 'sol', gota: 'gota', aire: 'aire', terron: 'terron', mucho: 'estaca-mucho', poco: 'estaca-poco',
     igual: 'estaca-igual', buho: 'buho', raton: 'raton', mariposa: 'mariposa', ojo: 'ojo', nariz: 'nariz', oreja: 'oreja',
     oruga: 'oruga-dormida', doblada: 'mariposa-doblada', sopa: 'sopa', pececillo: 'pececillo', garza: 'pececillo-garza',
-    algas: 'pececillo-garza-algas'};
+    algas: 'pececillo-garza-algas', cambia: 'polilla-cambia', vuela: 'polilla-vuela', crias: 'polillas-oscuras'};
 
   /*
    * The layouts, in page pixels. Each drawing: its home [x, y] (its centre), its bet place and, for the oak, the point of
@@ -165,6 +176,17 @@
       alto: {w: 640, h: 960, pregunta: {y: 40}, centro: {x: 320, y: 440, alto: 320, cuerpo: [.336, .538, .28, .25]},
         casa: 170, desde: .44, pie: 50, partir: true,
         sitios: {pececillo: {casa: [112, 452]}, garza: {casa: [528, 452]}, algas: {casa: [385, 770]}}}
+    },
+    // The Torre's page: the question across the top, smaller (tam: it is longer), the birch trunk upright in the
+    // middle, and around it what happens to the moths: they turn dark on the left, they go to another trunk on the
+    // right, and the dark ones and their young stay, under the trunk. Upright, as the Lago's: the two on either side,
+    // their words on two lines.
+    polilla: {
+      ancho: {w: 960, h: 640, pregunta: {y: 34, tam: 30}, centro: {x: 480, y: 268, alto: 300}, casa: 200, desde: .44,
+        hasta: .42, pie: 50, sitios: {cambia: {casa: [170, 300]}, vuela: {casa: [790, 300]}, crias: {casa: [480, 528]}}},
+      alto: {w: 640, h: 960, pregunta: {y: 40, tam: 30}, centro: {x: 320, y: 430, alto: 320}, casa: 170, desde: .44,
+        hasta: .42, pie: 50, partir: true,
+        sitios: {cambia: {casa: [112, 440]}, vuela: {casa: [528, 440]}, crias: {casa: [320, 770]}}}
     },
     estaca: {
       ancho: {w: 960, h: 640, casa: 290,
@@ -335,8 +357,8 @@
       });
     }
     if (centrada) {
-      // the drawing in the middle of the page (it takes the oak's place): the bat, the chrysalis or the water flea;
-      // once loaded, its shape gives the lines their end where the layout does not say it
+      // the drawing in the middle of the page (it takes the oak's place): the bat, the chrysalis, the water flea or the
+      // birch; once loaded, its shape gives the lines their end where the layout does not say it
       roble = el('img', 'cl-hoja-roble cl-hoja-centro', hoja);
       roble.onload = function () {
         aspecto = roble.naturalWidth / roble.naturalHeight || null;
@@ -361,7 +383,8 @@
     }
     if (LINEA_SUYA[tipo]) {
       // her page: nothing to touch, her thick line from the middle to the owl (the Library), to the eye (the Bosque), to
-      // the folded butterfly (the Jardín) or to the little fish alone (the Lago)
+      // the folded butterfly (the Jardín), to the little fish alone (the Lago) or to the moths that turn dark (the
+      // Torre)
       hoja.setAttribute('role', 'img');
       hoja.setAttribute('aria-label', textos[tipo]);
       suya = svg('path', {'class': 'cl-trazo cl-linea cl-flecha-druida'}, capa);
@@ -495,6 +518,7 @@
         var centro = centrada ? p.centro : p.roble;
         if (pregunta) {
           pregunta.style.top = p.pregunta.y + 'px';
+          pregunta.style.fontSize = p.pregunta.tam ? p.pregunta.tam + 'px' : '';
         }
         if (PAGINAS[centrada || tipo].alto.partir) {
           claves.forEach(function (x) {

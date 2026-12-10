@@ -35,7 +35,7 @@
   /** @var {Object} How each node type is played here. */
   var PLAYS = {classify: ['board'], choice: ['rescue', 'route'], nest: ['nest'], hunt: ['hunt'], duel: ['duel'],
     rescue: ['freeing'], grow: ['oak'], fly: ['hummingbird'],
-    dark: ['bat'], molt: ['caterpillar'], pond: ['lake'], shelf: ['shelves']};
+    dark: ['bat'], molt: ['caterpillar'], pond: ['lake'], peck: ['tower'], shelf: ['shelves']};
   /** @var {Object} The sheets of frames each play may show over the place. */
   var FX = {
     nest: ['nudo', 'burbuja.revienta', 'semilla.latido', 'semilla.anillo', 'semilla.frio', 'semilla.destello',
@@ -465,6 +465,8 @@
               caterpillar(id, n, how, run, go);
             } else if (how.play === 'lake') {
               lake(id, n, how, run, go);
+            } else if (how.play === 'tower') {
+              birch(id, n, how, run, go);
             } else if (how.play === 'shelves') {
               shelves(id, n, how, run, go);
             } else {
@@ -2987,6 +2989,54 @@
       };
 
       /**
+       * «Ojo de pájaro» (a node `peck`): the game over the place (app/peck.js), with the engine of the place lent and the place
+       * asleep under it, after what the place says first (`say`). Each game that ends goes as an event of the node;
+       * «Seguir» gives the place back and goes to the next node. If the game cannot open, the scene goes on as a list.
+       *
+       * @param {string} id
+       * @param {Object} n
+       * @param {Object} how
+       * @param {Object} run
+       * @param {Function} go
+       */
+      var birch = function(id, n, how, run, go) {
+        state.phase = 'busy';
+        if (how.say && !how.said) {
+          how.said = true;
+          tell(how.say, function() {
+            birch(id, n, how, run, go);
+          });
+          return;
+        }
+        T.peck.open({
+          moment: moment,
+          scene: S,
+          level: n.level,
+          peck: data.peck,
+          presented: !!n.presented,
+          names: {druida: (data.speakers || {})['druida-mayor'] || t('app_peck_ui_druida'),
+            embrollo: (data.speakers || {}).embrollo || t('app_peck_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, peck: ev.peck});
+          },
+          onwon: function() {
+            go(n.next);
+          },
+          onleave: function() {
+            var x = moment.layer.querySelector('[data-stage-close]');
+            if (x) {
+              x.click();
+            }
+          }
+        }).catch(function(e) {
+          window.console.error(e);
+          if (moment.toList) {
+            moment.toList();
+          }
+        });
+      };
+
+      /**
        * «Estantes revueltos» (a node `shelf`): the game over the place (app/shelf.js), as «Hoja a hoja», with the engine
        * of the place lent and the place asleep under it. Each play that ends goes as an event of the node; «Seguir»,
        * with the room in order, gives the place back and goes to the next node. If the game cannot open, the scene goes
@@ -4504,6 +4554,65 @@
               R.toy.setPosition(a0.x, a0.y);
             }
           }
+          // The roof of the Tower (the final duel): the beings out of their place (a sheet of frames, or a piece of the
+          // packs standing on its feet), the arches of the roof that light when their being goes back through them, and
+          // the stones of the creature's verbs in front of it (the stone of the packs, or a round stone drawn, with the
+          // sign of the verb and its name under it).
+          if (P.beings) {
+            R.beings = {};
+            Object.keys(P.beings).forEach(function(k) {
+              var bs = P.beings[k];
+              var sp = bs.sheet ? being(bs, bs.at, bs.idle || 'posada', 5) : null;
+              if (!sp && bs.key && S.textures.exists(bs.key)) {
+                var bp = point(bs.at);
+                sp = S.add.image(bp.x, bp.y, bs.key).setOrigin(0.5, 1).setDepth(5);
+                sp.setScale((bs.size || 120) * (W / 1440) / Math.max(sp.width, sp.height));
+              }
+              if (sp) {
+                sp.setFlipX(!!bs.flip);
+                R.beings[k] = sp;
+              }
+            });
+          }
+          if (P.arches) {
+            R.arches = {};
+            Object.keys(P.arches).forEach(function(k) {
+              var ar = P.arches[k];
+              var lit = ar.layer ? layer(ar.layer, 3) : null;
+              if (!lit) {
+                var cp = point(ar.at);
+                lit = S.add.circle(cp.x, cp.y, 52 * (W / 1440), 0xffd36b, 0.16).setDepth(3)
+                  .setStrokeStyle(4 * (W / 1440), 0xffe08a, 0.9);
+              }
+              lit.setAlpha(0);
+              R.arches[k] = lit;
+            });
+          }
+          // Where the notebook's stones of the verbs are on the page (app/claro/verbos.js), they are buttons over the
+          // canvas, placed in the proof; these drawn ones are what stands in for them.
+          if (P.stones && !(window.CL && window.CL.verbos)) {
+            R.stones = {};
+            Object.keys(P.stones).forEach(function(k) {
+              var st = P.stones[k];
+              var sp3 = point(st.at);
+              var r = (st.r || 46) * (W / 1440);
+              var g = S.add.container(sp3.x, sp3.y).setDepth(6);
+              if (st.key && S.textures.exists(st.key)) {
+                g.add(S.add.image(0, 0, st.key).setDisplaySize(2.2 * r, 2.2 * r));
+              } else {
+                g.add(S.add.circle(0, 0, r, 0x7d746a).setStrokeStyle(3 * (W / 1440), 0xf2e3b3));
+              }
+              if (st.sign && S.textures.exists(st.sign)) {
+                g.add(S.add.image(0, 0, st.sign).setDisplaySize(1.15 * r, 1.15 * r));
+              }
+              if (st.name) {
+                g.add(S.add.text(0, r + 4 * (W / 1440), st.name, {fontFamily: 'Lexend, sans-serif',
+                  fontSize: Math.round(17 * (W / 1440)) + 'px', fontStyle: 'bold', color: '#fff4d8', stroke: '#2a1d10',
+                  strokeThickness: Math.max(2, Math.round(4 * (W / 1440)))}).setOrigin(0.5, 0));
+              }
+              R.stones[k] = g;
+            });
+          }
         }
         var R2 = S.proofProps || {};
         var cutCount = function() {
@@ -4675,7 +4784,120 @@
           return best;
         };
         // What the world shows of each proof, the first time it is the right one.
+        // The final duel of the Tower: the creature does the verb of a stone (its gesture, if its body has it), and a
+        // being goes home through its arch, which lights.
+        var VERB_CLIPS = {sniff: ['sniff', 'smell'], look: ['lupa', 'look'], track: ['rastrea', 'sniff'],
+          light: ['alumbra', 'happy'], call: ['llama', 'happy']};
+        var doVerb = function(v) {
+          if (S.pet && T.cast && T.cast.act) {
+            (VERB_CLIPS[v] || [v]).some(function(clip) {
+              return T.cast.act(S.pet, clip);
+            });
+          }
+        };
+        var beingOf = function(c) {
+          return c && R2.beings ? R2.beings[c.being || c.id] || null : null;
+        };
+        var goHome = function(c) {
+          var sp = beingOf(c);
+          var to = ((P.arches || {})[c.home] || {}).at;
+          var lit = (R2.arches || {})[c.home];
+          later(function() {
+            if (lit) {
+              S.tweens.add({targets: lit, alpha: 1, duration: moment.still ? 0 : 600});
+            }
+            sound('torre.arco', 'chime');
+            if (sp && to) {
+              var tp = point(to);
+              S.tweens.add({targets: sp, x: tp.x, y: tp.y, scale: sp.scale * 0.45, alpha: 0,
+                duration: moment.still ? 0 : 1400, ease: 'Sine.easeInOut'});
+            }
+          }, 1300);
+        };
+        var rings = function(x, y, n, color) {
+          for (var q = 0; q < n; q++) {
+            (function(q2) {
+              later(function() {
+                var ring = S.add.circle(x, y, 14 * (W / 1440)).setStrokeStyle(3 * (W / 1440), color || 0xffffff, 0.9)
+                  .setDepth(7);
+                S.tweens.add({targets: ring, scale: 4, alpha: 0, duration: moment.still ? 0 : 900, onComplete: function() {
+                  ring.destroy();
+                }});
+              }, q2 * 260);
+            })(q);
+          }
+        };
         var shows = {
+          // The frog's skin: wet and thin, it breathes through it; in the sun it dries (drops shine on it).
+          skin: function(c) {
+            doVerb('look');
+            var sp = beingOf(c);
+            if (sp) {
+              S.sparks.explode(moment.still ? 3 : 10, sp.x, sp.y - sp.displayHeight * 0.5);
+              S.tweens.add({targets: sp, scaleY: sp.scaleY * 0.92, duration: 220, yoyo: true, repeat: 1});
+            }
+            sound('torre.rana', 'chime');
+            goHome(c);
+          },
+          // The bat's ears: rings of its calls, and their echo; by day it has nothing to hunt.
+          ears: function(c) {
+            doVerb('track');
+            var sp = beingOf(c);
+            if (sp) {
+              rings(sp.x, sp.y - sp.displayHeight * 0.6, 3, 0xbfe4ff);
+            }
+            sound('torre.eco', 'chime');
+            goHome(c);
+          },
+          // The bean bends to the light of the creature: pale in the box, it grows looking for light.
+          bend: function(c) {
+            doVerb('light');
+            var sp = beingOf(c);
+            if (sp) {
+              var glow = S.add.circle(sp.x - 60 * (W / 1440), sp.y - sp.displayHeight * 0.6, 40 * (W / 1440), 0xfff1a8, 0.5)
+                .setDepth(4.9);
+              S.tweens.add({targets: glow, alpha: 0, scale: 2, duration: moment.still ? 0 : 1400, onComplete: function() {
+                glow.destroy();
+              }});
+              S.tweens.add({targets: sp, angle: -16, duration: moment.still ? 0 : 900, ease: 'Sine.easeOut'});
+            }
+            sound('torre.caja', 'chime');
+            goHome(c);
+          },
+          // The heron's long legs and beak: it wades; on a battlement there is no water and no fish.
+          wade: function(c) {
+            doVerb('call');
+            var sp = beingOf(c);
+            if (sp) {
+              rings(sp.x, sp.y, 2, 0x9fd3ff);
+              S.tweens.add({targets: sp, y: sp.y - 10 * (W / 1440), duration: 260, yoyo: true, repeat: 2});
+            }
+            sound('torre.garza', 'chime');
+            goHome(c);
+          },
+          // The bee's nose: the scent of the flowers of the meadow reaches it, and it follows it.
+          scent: function(c) {
+            doVerb('sniff');
+            var sp = beingOf(c);
+            var to = ((P.arches || {})[c.home] || {}).at;
+            if (sp && to) {
+              var tp = point(to);
+              for (var q = 1; q <= 6; q++) {
+                (function(q2) {
+                  later(function() {
+                    var u = q2 / 7;
+                    var dot = S.add.circle(sp.x + (tp.x - sp.x) * u, sp.y - 30 + (tp.y - sp.y) * u, 6 * (W / 1440),
+                      0xd9b3ff, 0.9).setDepth(7);
+                    S.tweens.add({targets: dot, alpha: 0, duration: moment.still ? 0 : 1500, onComplete: function() {
+                      dot.destroy();
+                    }});
+                  }, q2 * 120);
+                })(q);
+              }
+            }
+            sound('torre.abeja', 'chime');
+            goHome(c);
+          },
           moss: function() {
             if (L.moss) {
               S.tweens.add({targets: L.moss, alpha: 1, duration: moment.still ? 0 : 400, yoyo: true, hold: 1200});
@@ -5084,6 +5306,17 @@
             S.sparks.explode(4, z[0], z[1]);
           }
           sound('wrong', 'tap');
+          // On the roof of the Tower the creature does the verb all the same, and the being shakes its head.
+          if ((P.stones || {})[k] && claim) {
+            doVerb(k);
+            var sp = beingOf(claim);
+            if (sp) {
+              S.tweens.add({targets: sp, angle: {from: -9, to: 9}, duration: 140, yoyo: true, repeat: 2,
+                onComplete: function() {
+                  sp.setAngle(0);
+                }});
+            }
+          }
         };
         var nextClaim = function() {
           if (cutCount() >= claims.length) {
@@ -5302,7 +5535,7 @@
                 return !!page.cut[c.id];
               }));
               if (shows[what]) {
-                shows[what]();
+                shows[what](claim);
               }
               S.cheer(false);
               speak(first ? lines.hit : lines.hit_again, function() {
@@ -5319,8 +5552,56 @@
           run.events.push({n: id, claim: claim.id, touch: k});
           trembled(k);
         };
+        // The stones of the verbs as buttons of the page (CL.verbos), over their places on the roof wherever the camera
+        // is: a touch is the touch of its zone; the right one glows, another trembles; quiet while the Embrollo speaks;
+        // in the rematch the right one shines.
+        var verbs = null;
+        var verbTick = 0;
+        if (P.stones && window.CL && window.CL.verbos && !intruder) {
+          var list = Object.keys(P.stones).map(function(k) {
+            var st = P.stones[k];
+            return {id: k, signo: String(st.sign || '').replace(/^ui\.verbo\./, ''), nombre: st.name || k, at: st.at};
+          });
+          verbs = window.CL.verbos(moment.layer, {piedras: list, titulo: how.goal || '', dibujo: function(k) {
+            return (P.stones[k] || {}).key ? T.artUrl([P.stones[k].key]) || '' : '';
+          }, alTocar: function(k) {
+            var z = zones[k];
+            if (!z || !S.onTouchAt) {
+              return;
+            }
+            var before = cutCount();
+            S.onTouchAt(z[0], z[1]);
+            if (verbs) {
+              verbs.marca(k, cutCount() > before ? 'bien' : 'mal');
+            }
+          }});
+          var placeVerbs = function() {
+            if (!verbs || !S.game || !S.game.canvas) {
+              return;
+            }
+            var cam = S.cameras.main;
+            var r = S.game.canvas.getBoundingClientRect();
+            var lr = moment.layer.getBoundingClientRect();
+            var kk = r.width / S.game.canvas.width;
+            verbs.coloca(function(x, y) {
+              return [r.left - lr.left + (x - cam.worldView.x) * cam.zoom * kk,
+                r.top - lr.top + (y - cam.worldView.y) * cam.zoom * kk, cam.zoom * kk];
+            });
+            verbs.activa(state.phase === 'explore');
+            if (rematch && claim) {
+              verbs.brilla(claim.proof);
+            }
+          };
+          placeVerbs();
+          verbTick = setInterval(placeVerbs, 400);
+        }
         var finish = function(won) {
           stopCrawl();
+          clearInterval(verbTick);
+          if (verbs) {
+            verbs.quita();
+            verbs = null;
+          }
           drop();
           clearTimeout(nudging);
           if (look) {

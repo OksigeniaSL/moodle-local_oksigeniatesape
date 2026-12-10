@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.268.0 (2026-12-10)
+
+- Mission `claro` (version 11): the Torre, the sixth and last lantern (each one in its place), opens once the Lago's
+  lantern is lit; with it the path is whole.
+  - The arrival at the foot of the Tower at dawn, with the blue tit of «Hoja a hoja» on the birch; the first bet in the
+    notebook over a dark moth that stands out (if the trunk turns black, what happens to the moths: they turn dark,
+    they go to another trunk, or the dark ones and their young stay); the Embrollo sits on the tied door.
+  - The birch of «Ojo de pájaro», the node `peck`: the student is a bird that feeds its young with the moths it sees;
+    the ones that look like the bark live and have young like them, and the moths of the trunk change from one
+    morning to the next. Each game played again on the server, with recorded games that the browser and the server
+    play the same. The soot and the two trunks stay for whoever wants more.
+  - The blue tit that pulls the end of the door's wool, and six seconds up the stairs, with a place of the path through
+    each window.
+  - The final duel on the roof: five beings out of their place, each sent back with one of the creature's five verbs
+    (the stones of the verbs, buttons over their places); the right verb shows the trait of the body that says where
+    it lives, and the being goes home through its arch.
+  - The end: the Embrollo shrinks into a ball that goes into the druid's basket, the sixth lantern, the whole valley
+    lighting lantern after lantern, the creature's five verbs and its growing, and the child's name in chalk.
+  - By day on the roof: eight things that answer, the sleeper, the surprise, the basket and four secrets, each with
+    the hint of a role; the second bet, and the postcard of the valley with the fact each place chose and the
+    experiment of the two beans.
+- The climb gives the fact each place's postcard chose (`chosen`).
+
 ## 0.267.0 (2026-12-10)
 
 - Mission `claro` (version 10): the Lago, the fifth lantern (the web), opens once the Jardín's lantern is lit.

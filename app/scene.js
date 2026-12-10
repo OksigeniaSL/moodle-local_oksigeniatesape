@@ -1149,6 +1149,8 @@
         moltList(n);
       } else if (n.type === 'pond') {
         pondList(n);
+      } else if (n.type === 'peck') {
+        peckList(n);
       } else if (n.type === 'shelf') {
         shelfList(n);
       } else if (n.type === 'ending') {
@@ -1706,6 +1708,63 @@
             t('app_pond_ui_embrollo')},
           onplay: function(ev) {
             run.events.push({n: id, pond: ev.pond});
+          },
+          onwon: function() {
+            won = true;
+            moment.close();
+            go(n.next);
+          },
+          onleave: function() {
+            moment.close();
+          }
+        });
+      }).catch(function(e) {
+        window.console.error(e);
+        if (moment) {
+          moment.close();
+        }
+        box.innerHTML = '<p class="scene-text">' + esc(t('app_error')) + '</p>';
+      });
+    }
+    /**
+     * «Ojo de pájaro» out of its place (the scene as a list): the game is played all the same, in a moment of its own
+     * (app/peck.js); each game that ends goes as an event of the node, and the first won goes on.
+     *
+     * @param {Object} n
+     */
+    function peckList(n) {
+      var id = run.node;
+      var box = show('<p class="scene-text">' + esc(t('app_peck_ui_abriendo')) + '</p>');
+      var moment = null;
+      var won = false;
+      T.stage.open({
+        title: sc.title || '',
+        onleave: function(close) {
+          close();
+        },
+        onclose: function() {
+          if (!won) {
+            T.peck.close();
+            show('<p class="scene-text">' + esc(t('app_peck_ui_otravez')) + '</p><p><button type="button" class="btn btn-main" ' +
+              'data-peck-again>' + esc(t('app_peck_ui_jugar')) + '</button></p>').querySelector('[data-peck-again]').onclick = function() {
+              peckList(n);
+            };
+          }
+        },
+        scene: {create: function() {
+          return null;
+        }}
+      }).then(function(m) {
+        moment = m;
+        return T.peck.open({
+          moment: m,
+          level: n.level,
+          peck: data.peck,
+          presented: !!n.presented,
+          names: {druida: data.speakers['druida-mayor'] || t('app_peck_ui_druida'), embrollo: data.speakers.embrollo ||
+            t('app_peck_ui_embrollo')},
+          onplay: function(ev) {
+            run.events.push({n: id, peck: ev.peck});
           },
           onwon: function() {
             won = true;
@@ -4869,6 +4928,8 @@
         data.molt = d.molt ? JSON.parse(d.molt) : null;
         // «Eslabón»: the same, for the days of the lake's food web.
         data.pond = d.pond ? JSON.parse(d.pond) : null;
+        // «Ojo de pájaro»: the same, for the games of the bird and the moths.
+        data.peck = d.peck ? JSON.parse(d.peck) : null;
         // «Estantes revueltos»: the same, for the sack of beings.
         data.shelf = d.shelf ? JSON.parse(d.shelf) : null;
         sc = JSON.parse(d.definition);

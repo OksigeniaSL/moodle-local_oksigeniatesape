@@ -379,7 +379,7 @@
   /**
    * The places that open after the first one, in the order of the path, where the mission has them in its climb and
    * their module is on the page: the Library (`library`, app/library.js), the Bosque (`forest`, app/forest.js) and the
-   * Jardín (`garden`, app/garden.js) and the Lago (`lake`, app/lake.js). Each
+   * Jardín (`garden`, app/garden.js), the Lago (`lake`, app/lake.js) and the Torre (`tower`, app/tower.js), the last. Each
    * with the mark of its first bet (the child has been in), the words of its close, its mark of the next place and
    * where its door is when the place before it is lit.
    *
@@ -389,7 +389,8 @@
     {key: 'biblioteca', block: 'library', mod: 'library', first: 'bibbetstart', stay: 'app_biblio_stay', next: 'bibnext'},
     {key: 'bosque', block: 'forest', mod: 'forest', first: 'bosbetstart', stay: 'app_bosque_stay', next: 'bosnext'},
     {key: 'jardin', block: 'garden', mod: 'garden', first: 'jarbetstart', stay: 'app_jardin_stay', next: 'jarnext'},
-    {key: 'lago', block: 'lake', mod: 'lake', first: 'lagbetstart', stay: 'app_lago_stay', next: 'lagnext'}
+    {key: 'lago', block: 'lake', mod: 'lake', first: 'lagbetstart', stay: 'app_lago_stay', next: 'lagnext'},
+    {key: 'torre', block: 'tower', mod: 'tower', first: 'torbetstart', stay: 'app_torre_stay', next: ''}
   ];
 
   /**
@@ -2662,7 +2663,9 @@
       var after = lastLit ? places()[places().indexOf(lastLit) + 1] || null : null;
       var further = lastLit && !after ? blockOf(lastLit).next : null;
       var door = after && placeOpen(after) && !placeIn(after);
-      if (!(after && placeIn(after))) {
+      // The last place lit (the Torre, with no place after it and no next block): the path is whole, nothing more ahead.
+      var whole = lastLit && !after && !further && blockOf(lastLit).chapter === 'torre';
+      if (!(after && placeIn(after)) && !whole) {
         var next = mark(v.map, 'pl-siguiente' + ((opened && !lastLit) || door ? ' abierta' : ''), further ? further.at :
           after ? blockOf(after).door || blockOf(lastLit).next.at : c.next || [1075, 735], t('app_climb_next'));
         next.onclick = function() {
