@@ -477,10 +477,10 @@
 
   /**
    * The creature in 3D at the lantern (2.7), where the device can draw it and its model is in the packs: the GLB of the
-   * creature with its fur (the one with the clip «alumbra» and the skin of light «luz», hidden), on a small canvas of its
-   * own over its picture (which hides while the model is drawn). The light skin is drawn without the light of the place
-   * and added: it reads as a lamp inside. A creature of feathers or scales, less movement, no WebGL or a model that
-   * fails: the picture stays, and glows.
+   * creature of its branch (fur, feathers or scales: each with the clip «alumbra» and the skin of light «luz», hidden),
+   * on a small canvas of its own over its picture (which hides while the model is drawn). The light skin is drawn
+   * without the light of the place and added: it reads as a lamp inside. Less movement, no WebGL or a model that fails:
+   * the picture stays, and glows.
    *
    * @param {Object} K
    * @param {HTMLElement} box
@@ -489,11 +489,12 @@
    */
   function glow3d(K, box, pet) {
     var coat = (K.state.creature || {}).coat;
-    var found = T.model && T.model.find ? T.model.find('creature.2.fur') : null;
+    var found = T.model && T.model.find ? T.model.find('creature.2.' + (coat && coat !== 'none' ? coat : 'fur')) :
+      null;
     var api = {light: function() {
       pet.classList.add('ja-brilla');
     }};
-    if (K.still || (coat && coat !== 'none' && coat !== 'fur') || !found) {
+    if (K.still || !found) {
       return api;
     }
     var CW = 260;

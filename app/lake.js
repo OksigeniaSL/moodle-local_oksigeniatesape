@@ -523,9 +523,9 @@
 
   /**
    * The creature in 3D at the lantern (2.7), where the device can draw it and its model is in the packs: the GLB of the
-   * creature with its fur (the one with the clip «llama»), on a small canvas of its own over its picture (which hides
-   * while the model is drawn). A creature of feathers or scales, less movement, no WebGL or a model that fails: the
-   * picture stays, and calls with its rings.
+   * creature of its branch (fur, feathers or scales: each with the clip «llama»), on a small canvas of its own over its
+   * picture (which hides while the model is drawn). Less movement, no WebGL or a model that fails: the picture stays,
+   * and calls with its rings.
    *
    * @param {Object} K
    * @param {HTMLElement} box
@@ -534,13 +534,14 @@
    */
   function call3d(K, box, pet) {
     var coat = (K.state.creature || {}).coat;
-    var found = T.model && T.model.find ? T.model.find('creature.2.fur') : null;
+    var found = T.model && T.model.find ? T.model.find('creature.2.' + (coat && coat !== 'none' ? coat : 'fur')) :
+      null;
     var api = {call: function() {
       pet.classList.remove('la-llama');
       void pet.offsetWidth;
       pet.classList.add('la-llama');
     }};
-    if (K.still || (coat && coat !== 'none' && coat !== 'fur') || !found) {
+    if (K.still || !found) {
       return api;
     }
     var CW = 260;

@@ -4558,11 +4558,17 @@
           // packs standing on its feet), the arches of the roof that light when their being goes back through them, and
           // the stones of the creature's verbs in front of it (the stone of the packs, or a round stone drawn, with the
           // sign of the verb and its name under it).
+          // Whole layers of the painting that stay on during the duel (the knot on top of the Tower, the box of the
+          // bean open and its front), each at its depth.
+          R.layers = {};
+          (P.layers || []).forEach(function(ly) {
+            R.layers[ly.key] = layer(ly.key, ly.depth || 4);
+          });
           if (P.beings) {
             R.beings = {};
             Object.keys(P.beings).forEach(function(k) {
               var bs = P.beings[k];
-              var sp = bs.sheet ? being(bs, bs.at, bs.idle || 'posada', 5) : null;
+              var sp = bs.sheet ? being(bs, bs.at, bs.idle || 'posada', bs.depth || 5) : null;
               if (!sp && bs.key && S.textures.exists(bs.key)) {
                 var bp = point(bs.at);
                 sp = S.add.image(bp.x, bp.y, bs.key).setOrigin(0.5, 1).setDepth(5);
@@ -4798,6 +4804,33 @@
         var beingOf = function(c) {
           return c && R2.beings ? R2.beings[c.being || c.id] || null : null;
         };
+        // A clip of the being's own sheet, where its sheet has it (the beings of the roof): true if it played.
+        var beingClip = function(c, name) {
+          var spec = (P.beings || {})[c.being || c.id] || {};
+          var sp = beingOf(c);
+          var m = spec.sheet ? sheetOf(spec.sheet) : null;
+          if (!sp || !m || !(m.clips || {})[name]) {
+            return false;
+          }
+          clipOf(sp, spec.sheet, name);
+          return true;
+        };
+        // A sheet of frames of the packs played once where it is said (the echo of the bat, the petals of the meadow),
+        // then gone.
+        var fxOnce = function(key, clip, at, flip, depth) {
+          var m = sheetOf(key);
+          if (!m) {
+            return null;
+          }
+          var p0 = point(at);
+          var sp = S.add.sprite(p0.x, p0.y, key, 0).setScale((m.escala || 0.5) * (W / 1440)).setDepth(depth || 7)
+            .setFlipX(!!flip);
+          clipOf(sp, key, clip);
+          sp.on('animationcomplete', function() {
+            sp.destroy();
+          });
+          return sp;
+        };
         var goHome = function(c) {
           var sp = beingOf(c);
           var to = ((P.arches || {})[c.home] || {}).at;
@@ -4832,7 +4865,28 @@
           skin: function(c) {
             doVerb('look');
             var sp = beingOf(c);
-            if (sp) {
+            var sk = (P.beings || {})[c.being || c.id] || {};
+            if (sk.close && S.textures.exists(sk.close[0])) {
+              // Close, with the lens: the skin shining wet, which dries in the sun; the webbed foot.
+              var cp = point(sk.closeAt || [720, 300]);
+              var wet = S.add.image(cp.x, cp.y, sk.close[0]).setDepth(8).setScale(0.5 * (W / 1440)).setAlpha(0);
+              var dry = S.textures.exists(sk.close[1]) ? S.add.image(cp.x, cp.y, sk.close[1]).setDepth(8.1)
+                .setScale(0.5 * (W / 1440)).setAlpha(0) : null;
+              S.tweens.add({targets: wet, alpha: 1, duration: moment.still ? 0 : 300});
+              if (dry) {
+                S.tweens.add({targets: dry, alpha: 1, delay: moment.still ? 0 : 900, duration: moment.still ? 0 : 900});
+              }
+              later(function() {
+                S.tweens.add({targets: [wet, dry].filter(Boolean), alpha: 0, duration: moment.still ? 0 : 300,
+                  onComplete: function() {
+                    wet.destroy();
+                    if (dry) {
+                      dry.destroy();
+                    }
+                  }});
+              }, 2400);
+            }
+            if (sp && !beingClip(c, 'salta')) {
               S.sparks.explode(moment.still ? 3 : 10, sp.x, sp.y - sp.displayHeight * 0.5);
               S.tweens.add({targets: sp, scaleY: sp.scaleY * 0.92, duration: 220, yoyo: true, repeat: 1});
             }
@@ -4843,7 +4897,10 @@
           ears: function(c) {
             doVerb('track');
             var sp = beingOf(c);
-            if (sp) {
+            var bs2 = (P.beings || {})[c.being || c.id] || {};
+            if (sp && beingClip(c, 'orejas') && bs2.echo && fxOnce(bs2.echo.key, 'eco', bs2.echo.at, true)) {
+              sp.setAlpha(1);
+            } else if (sp) {
               rings(sp.x, sp.y - sp.displayHeight * 0.6, 3, 0xbfe4ff);
             }
             sound('torre.eco', 'chime');
@@ -4853,6 +4910,9 @@
           bend: function(c) {
             doVerb('light');
             var sp = beingOf(c);
+            if (sp && beingClip(c, 'se_tuerce')) {
+              sp = null;
+            }
             if (sp) {
               var glow = S.add.circle(sp.x - 60 * (W / 1440), sp.y - sp.displayHeight * 0.6, 40 * (W / 1440), 0xfff1a8, 0.5)
                 .setDepth(4.9);
@@ -4868,7 +4928,11 @@
           wade: function(c) {
             doVerb('call');
             var sp = beingOf(c);
-            if (sp) {
+            if (sp && beingClip(c, 'estira')) {
+              later(function() {
+                beingClip(c, 'arpon');
+              }, 600);
+            } else if (sp) {
               rings(sp.x, sp.y, 2, 0x9fd3ff);
               S.tweens.add({targets: sp, y: sp.y - 10 * (W / 1440), duration: 260, yoyo: true, repeat: 2});
             }
@@ -4880,6 +4944,30 @@
             doVerb('sniff');
             var sp = beingOf(c);
             var to = ((P.arches || {})[c.home] || {}).at;
+            var bs3 = (P.beings || {})[c.being || c.id] || {};
+            if (sp && bs3.petals && sheetOf(bs3.petals)) {
+              // Petals of the meadow come through its arch to the bee; it puts out its tongue and smells.
+              var fp = point(to || [1053, 430]);
+              for (var q3 = 0; q3 < 8; q3++) {
+                (function(q4) {
+                  later(function() {
+                    var pt = S.add.sprite(fp.x, fp.y, bs3.petals, q4 % 8).setDepth(7)
+                      .setScale(0.5 * (W / 1440));
+                    S.tweens.add({targets: pt, x: sp.x + (q4 % 3 - 1) * 12, y: sp.y - 20, angle: 160, alpha: 0.2,
+                      duration: moment.still ? 0 : 1100, ease: 'Sine.easeIn', onComplete: function() {
+                        pt.destroy();
+                      }});
+                  }, q4 * 110);
+                })(q3);
+              }
+              later(function() {
+                beingClip(c, 'lengua');
+              }, 700);
+              later(function() {
+                beingClip(c, 'huele');
+              }, 1200);
+              to = null;
+            }
             if (sp && to) {
               var tp = point(to);
               for (var q = 1; q <= 6; q++) {

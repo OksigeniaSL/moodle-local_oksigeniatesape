@@ -142,18 +142,107 @@
    * @param {number[]} at
    * @param {string} clip
    * @param {string} [tag] 'button' for one that is touched.
+   * @param {number} [k] Pixels of the painting per pixel of the sheet (0.5: painted at twice).
    * @return {Object|null} The sheet.
    */
-  function sheetAt(K, box, key, at, clip, tag) {
+  function sheetAt(K, box, key, at, clip, tag, k) {
     if (!key || !T.artUrl([key]) || !T.library || !T.library.sheet) {
       return null;
     }
-    var sh = T.library.sheet(box, key, 0.5, K.still, tag);
+    var sh = T.library.sheet(box, key, k || 0.5, K.still, tag);
     sh.at(at[0], at[1]);
     if (clip) {
       sh.play(clip);
     }
     return sh;
+  }
+
+  /**
+   * A whole layer of a painting of the packs over it, at (0, 0), where it is in the packs.
+   *
+   * @param {Object} K
+   * @param {HTMLElement} box
+   * @param {string} key
+   * @param {string} [cls]
+   * @return {HTMLImageElement|null}
+   */
+  function layerOn(K, box, key, cls) {
+    return key && T.artUrl([key]) ? K.inBox(box, key, [0, 0, 1440, 810], 'to-capa ' + (cls || '')) : null;
+  }
+
+  /**
+   * A picture of the packs by its anchor: x, y where its anchor goes, its size and anchor in pixels of the picture,
+   * at a scale.
+   *
+   * @param {Object} K
+   * @param {HTMLElement} box
+   * @param {string} key
+   * @param {number[]} at
+   * @param {number[]} size
+   * @param {number[]} [anchor] The centre if not said.
+   * @param {string} [cls]
+   * @param {number} [k] 0.5 if not said.
+   * @return {HTMLImageElement|null}
+   */
+  function pieceAt(K, box, key, at, size, anchor, cls, k) {
+    if (!key || !T.artUrl([key])) {
+      return null;
+    }
+    k = k || 0.5;
+    var a = anchor || [size[0] / 2, size[1] / 2];
+    return K.inBox(box, key, [at[0] - a[0] * k, at[1] - a[1] * k, size[0] * k, size[1] * k], cls);
+  }
+
+  /**
+   * A sheet goes from one point to another of the painting (or along a list of them), in a time.
+   *
+   * @param {Object} sh The sheet.
+   * @param {number[][]} pts
+   * @param {number} ms
+   * @param {boolean} quiet
+   * @return {Promise}
+   */
+  function glide(sh, pts, ms, quiet) {
+    if (!sh || pts.length < 2 || quiet) {
+      if (sh && pts.length) {
+        sh.at(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+      }
+      return Promise.resolve();
+    }
+    return new Promise(function(done) {
+      var t0 = 0;
+      window.requestAnimationFrame(function step(now) {
+        t0 = t0 || now;
+        var u = Math.min(1, (now - t0) / ms) * (pts.length - 1);
+        var i = Math.min(pts.length - 2, Math.floor(u));
+        var f = u - i;
+        sh.at(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f);
+        if (now - t0 < ms) {
+          window.requestAnimationFrame(step);
+        } else {
+          done();
+        }
+      });
+    });
+  }
+
+  /**
+   * A picture that comes in (or goes) by its opacity.
+   *
+   * @param {HTMLElement} el
+   * @param {boolean} on
+   * @param {number} ms
+   */
+  function fade(el, on, ms) {
+    if (!el) {
+      return;
+    }
+    el.style.transition = 'opacity ' + (ms || 600) + 'ms ease';
+    if (on) {
+      el.style.opacity = '0';
+      void el.offsetWidth;
+    }
+    el.style.opacity = on ? '1' : '0';
   }
 
   /**
@@ -282,10 +371,13 @@
     var stage = made.stage;
     var box = made.box;
     T.fx.ambient('day', 'torre-pie');
+    // The last knot on top of the Tower, and the wool that ties its door.
+    layerOn(K, box, (G.passage || {}).top);
+    layerOn(K, box, (G.passage || {}).layer);
     var b = G.bird || {};
     var from = b.from || [260, 300];
     var trunk = b.trunk || [330, 470];
-    var bird = sheetAt(K, box, b.sheet || 'spr.herrerillo', from, null, 'button');
+    var bird = sheetAt(K, box, b.sheet || 'spr.herrerillo', from, null, 'button', b.scale);
     var started = Date.now();
     var landed = new Promise(function(done) {
       if (!bird) {
@@ -416,12 +508,32 @@
     var P = G.passage || {};
     var made = scene(K, 'to-paso', painting(K, 'foot'));
     var box = made.box;
-    var knot = P.layer && T.artUrl([P.layer]) ? K.inBox(box, P.layer, [0, 0, 1440, 810], 'to-capa') : null;
+    var open = layerOn(K, box, P.open);
+    if (open) {
+      open.style.opacity = '0';
+    }
+    layerOn(K, box, P.top);
+    var knot = layerOn(K, box, P.layer);
     var pull = P.pull || [800, 520];
-    var tug = sheetAt(K, box, P.sheet && T.artUrl([P.sheet]) ? P.sheet : 'spr.herrerillo', (G.bird || {}).trunk ||
-      [330, 470], null);
+    var bird = G.bird || {};
+    var own = P.sheet && T.artUrl([P.sheet]);
+    // The blue tit that pulls (spr.herrerillo.tira) flies there as the blue tit of «Hoja a hoja», at its size.
+    var fly = own ? sheetAt(K, box, bird.sheet || 'spr.herrerillo', bird.trunk || [330, 470], null, null, bird.scale) : null;
+    var tug = own ? null : sheetAt(K, box, 'spr.herrerillo', bird.trunk || [330, 470], null, null, bird.scale);
     var flown = K.wait(0);
-    if (tug) {
+    if (fly) {
+      fly.el.classList.add('to-vuela');
+      flown = glide(fly, [bird.trunk || [330, 470]].concat(P.path || [pull]), 1300, K.still).then(function() {
+        fly.el.remove();
+        tug = sheetAt(K, box, P.sheet, pull, 'agarra', null, P.scale);
+        if (tug && P.left) {
+          tug.face(true);
+        }
+        return K.wait(K.still ? 0 : 400);
+      }).then(function() {
+        return tug ? tug.play('tira') : null;
+      });
+    } else if (tug) {
       tug.el.classList.add('to-vuela');
       flown = K.wait(K.still ? 0 : 200).then(function() {
         tug.at(pull[0], pull[1]);
@@ -429,9 +541,6 @@
       }).then(function() {
         tug.el.classList.remove('to-vuela');
         tug.el.classList.add('to-tira');
-        if (P.sheet && T.artUrl([P.sheet])) {
-          return tug.play('tira');
-        }
         return K.wait(K.still ? 0 : 700);
       });
     }
@@ -439,6 +548,7 @@
       if (knot) {
         knot.classList.add('to-suelta');
       }
+      fade(open, true, 400);
       noise('torre.puerta', 'chime');
       return K.wait(K.still ? 0 : 900);
     }).then(function() {
@@ -483,6 +593,9 @@
   function stairs(K, made) {
     var S = (data(K).passage || {}).stairs || {};
     var places = S.windows || ['claro', 'biblioteca', 'bosque', 'jardin', 'lago'];
+    if (S.painting && T.artUrl([S.painting])) {
+      return spiral(K, made, S);
+    }
     var each = ((S.seconds || 6) * 1000) / places.length;
     var up = document.createElement('div');
     up.className = 'to-escalera';
@@ -513,6 +626,302 @@
   }
 
   /**
+   * The spiral stairs inside the Tower (its painting, as tall as three screens): the camera goes up it in six
+   * seconds by its keys, and through each window, below, a place of the path with its lantern lit and its note.
+   *
+   * @param {Object} K
+   * @param {Object} made The stage of the door.
+   * @param {Object} S The stairs of the climb: painting, size, windows (place: view, at, size, sound at), camera.
+   * @return {Promise}
+   */
+  function spiral(K, made, S) {
+    var up = document.createElement('div');
+    up.className = 'to-escalera to-caracol';
+    up.setAttribute('aria-label', t('app_torre_stairs'));
+    made.stage.appendChild(up);
+    var size = S.size || [1440, 2160];
+    var frame = document.createElement('div');
+    frame.className = 'to-caracol-marco';
+    up.appendChild(frame);
+    var tall = document.createElement('div');
+    tall.className = 'to-caracol-torre';
+    frame.appendChild(tall);
+    var pic = document.createElement('img');
+    pic.alt = '';
+    pic.src = T.artUrl([S.painting]);
+    tall.appendChild(pic);
+    var views = S.views || {};
+    Object.keys(views).forEach(function(p) {
+      var v = views[p];
+      var src = T.artUrl([v.view]);
+      if (!src) {
+        return;
+      }
+      var im = document.createElement('img');
+      im.alt = '';
+      im.src = src;
+      im.className = 'to-caracol-vista';
+      im.style.left = (100 * v.at[0] / size[0]) + '%';
+      im.style.top = (100 * v.at[1] / size[1]) + '%';
+      im.style.width = (100 * v.size[0] / size[0]) + '%';
+      im.style.height = (100 * v.size[1] / size[1]) + '%';
+      tall.appendChild(im);
+    });
+    var keys = S.camera || [[0, size[1] - 810], [6, 0]];
+    var secs = keys[keys.length - 1][0];
+    var place = function(y) {
+      tall.style.transform = 'translateY(' + (-100 * y / size[1]) + '%)';
+    };
+    noise('torre.subida', 'steps');
+    if (K.still) {
+      place(keys[keys.length - 1][1]);
+      return K.wait(0).then(function() {
+        up.remove();
+      });
+    }
+    var heard = {};
+    return new Promise(function(done) {
+      var t0 = 0;
+      window.requestAnimationFrame(function step(now) {
+        t0 = t0 || now;
+        var s2 = Math.min(secs, (now - t0) / 1000);
+        var i = 0;
+        while (i < keys.length - 2 && keys[i + 1][0] < s2) {
+          i++;
+        }
+        var a = keys[i];
+        var b = keys[i + 1] || a;
+        var f = b[0] > a[0] ? (s2 - a[0]) / (b[0] - a[0]) : 1;
+        f = f * f * (3 - 2 * f);
+        place(a[1] + (b[1] - a[1]) * Math.max(0, Math.min(1, f)));
+        Object.keys(views).forEach(function(p) {
+          if (!heard[p] && s2 >= (views[p].sound || 0)) {
+            heard[p] = true;
+            noise('torre.subida.' + p);
+          }
+        });
+        if (s2 < secs) {
+          window.requestAnimationFrame(step);
+        } else {
+          up.classList.add('to-arriba');
+          K.wait(500).then(done);
+        }
+      });
+    }).then(function() {
+      up.remove();
+    });
+  }
+
+  /**
+   * The creature in 3D at the end (2.7), where the device can draw it and its model is in the packs: the GLB of its
+   * branch (fur, feathers or scales), on a canvas of its own over its picture (which hides while the model is drawn).
+   * dance(): its clip «baile», its five verbs in a row; grow(): its clip «grow», and then the model of its grown-up
+   * form (creature.3.<branch>), as big as where «grow» ends. Less movement, no WebGL or a model that fails: nothing,
+   * and the picture does it.
+   *
+   * @param {Object} K
+   * @param {HTMLElement} box
+   * @param {HTMLElement} pet The picture of the creature.
+   * @return {Object} dance() and grow(), each a Promise, where it is in 3D.
+   */
+  function grown3d(K, box, pet) {
+    var c = K.state.creature || {};
+    var coat = c.coat && c.coat !== 'none' ? c.coat : 'fur';
+    var find = function(stage) {
+      return T.model && T.model.find ? T.model.find('creature.' + stage + '.' + coat) : null;
+    };
+    var found = find(2);
+    var grownUp = find(3);
+    var api = {};
+    if (K.still || !found) {
+      return api;
+    }
+    var CW = 320;
+    var CH = 260;
+    var TALL = 120;
+    var FEET = 0.82;
+    var canvas = document.createElement('canvas');
+    canvas.className = 'cl-pieza to-kapo3d';
+    canvas.setAttribute('aria-hidden', 'true');
+    canvas.style.width = CW + 'px';
+    canvas.style.height = CH + 'px';
+    canvas.style.filter = K.pet().filter;
+    box.appendChild(canvas);
+    var THREE;
+    var renderer;
+    var three;
+    var camera;
+    var mixer;
+    var model;
+    var acts = {};
+    var then = 0;
+    var ready = null;
+    var gone = function() {
+      if (renderer) {
+        renderer.dispose();
+        renderer = null;
+      }
+      canvas.remove();
+      pet.style.opacity = '';
+    };
+    var load = function(glb) {
+      return new Promise(function(resolve, reject) {
+        var loader = new THREE.GLTFLoader();
+        if (THREE.MeshoptDecoder) {
+          loader.setMeshoptDecoder(THREE.MeshoptDecoder);
+        }
+        loader.load(glb, resolve, undefined, reject);
+      });
+    };
+    var hideLight = function(m) {
+      m.traverse(function(o) {
+        if (o.name === 'luz' || (o.material && o.material.name === 'luz')) {
+          o.visible = false;
+        }
+      });
+    };
+    var put = function(gltf) {
+      if (model) {
+        three.remove(model);
+      }
+      model = gltf.scene;
+      hideLight(model);
+      model.rotation.y = 0.45;
+      three.add(model);
+      mixer = new THREE.AnimationMixer(model);
+      acts = {};
+      gltf.animations.forEach(function(clip) {
+        acts[clip.name] = mixer.clipAction(clip);
+      });
+      if (acts.idle) {
+        acts.idle.play();
+      }
+    };
+    var once = function(name) {
+      var a = acts[name];
+      if (!a || !mixer) {
+        return Promise.resolve(false);
+      }
+      return new Promise(function(done) {
+        a.reset();
+        a.setLoop(THREE.LoopOnce, 1);
+        a.clampWhenFinished = true;
+        a.play();
+        if (acts.idle) {
+          acts.idle.crossFadeTo(a, 0.25, false);
+        }
+        var back = function(e) {
+          if (e.action === a) {
+            mixer.removeEventListener('finished', back);
+            done(true);
+          }
+        };
+        mixer.addEventListener('finished', back);
+        setTimeout(function() {
+          mixer.removeEventListener('finished', back);
+          done(true);
+        }, (a.getClip().duration + 1) * 1000);
+      });
+    };
+    var toIdle = function(name) {
+      var a = acts[name];
+      if (a && acts.idle) {
+        acts.idle.reset().play();
+        a.crossFadeTo(acts.idle, 0.3, false);
+      }
+    };
+    var frame = function(ms) {
+      if (!renderer) {
+        return;
+      }
+      if (!document.body.contains(canvas)) {
+        gone();
+        return;
+      }
+      var cs = getComputedStyle(pet);
+      var x = parseFloat(cs.left) + (parseFloat(cs.width) || 110) / 2;
+      var y = parseFloat(cs.top) + (parseFloat(cs.height) || 110);
+      var dt = then ? Math.min(0.1, (ms - then) / 1000) : 0;
+      then = ms;
+      canvas.style.left = (x - CW / 2) + 'px';
+      canvas.style.top = (y - CH * FEET) + 'px';
+      mixer.update(dt);
+      renderer.render(three, camera);
+      requestAnimationFrame(frame);
+    };
+    ready = T.model.load().then(function(lib) {
+      THREE = lib;
+      return load(found.glb);
+    }).then(function(gltf) {
+      if (!document.body.contains(canvas)) {
+        gone();
+        return false;
+      }
+      renderer = new THREE.WebGLRenderer({canvas: canvas, alpha: true, antialias: true});
+      renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+      renderer.setSize(CW, CH, false);
+      three = new THREE.Scene();
+      // The light of dawn on the roof, warm from the east, and the sky's.
+      three.add(new THREE.HemisphereLight(0xfff0dc, 0x4a4250, 1.45));
+      var sun = new THREE.DirectionalLight(0xffd7a8, 1.5);
+      sun.position.set(-2, 2.5, 2);
+      three.add(sun);
+      put(gltf);
+      // The camera by the creature as it is now: the grown-up one, 1.15 times as tall, fits too.
+      var bounds = new THREE.Box3().setFromObject(model);
+      var h = bounds.max.y - bounds.min.y;
+      var tall = h * CH / TALL;
+      var wide = tall * CW / CH;
+      camera = new THREE.OrthographicCamera(-wide / 2, wide / 2, tall * FEET, -tall * (1 - FEET), -50, 50);
+      camera.position.set(0, bounds.min.y, 10);
+      camera.lookAt(0, bounds.min.y, 0);
+      requestAnimationFrame(function(ms) {
+        frame(ms);
+        pet.style.opacity = '0';
+      });
+      return true;
+    }).catch(function() {
+      gone();
+      return false;
+    });
+    api.dance = function() {
+      return ready.then(function(ok) {
+        if (!ok || !acts.baile) {
+          return false;
+        }
+        return once('baile').then(function() {
+          toIdle('baile');
+          return true;
+        });
+      });
+    };
+    api.grow = function() {
+      return ready.then(function(ok) {
+        if (!ok) {
+          return false;
+        }
+        return once('grow').then(function() {
+          if (!grownUp) {
+            toIdle('grow');
+            return true;
+          }
+          return load(grownUp.glb).then(function(g3) {
+            put(g3);
+            return once('happy');
+          }).then(function() {
+            toIdle('happy');
+            return true;
+          }).catch(function() {
+            toIdle('grow');
+            return true;
+          });
+        });
+      });
+    };
+    return api;
+  }
+
+  /**
    * The end (2.7): the Embrollo shrinks and goes into the basket, the sixth lantern lights, the whole valley at dawn
    * lights lantern after lantern, the creature's five verbs and its growing, the chalk with the name; by beats in
    * seconds from the last thread broken. Not skipped the first time; «Seguir» skips it after that. Then, by day, what
@@ -530,14 +939,22 @@
     var stage = made.stage;
     var box = made.box;
     var quiet = K.still;
+    var top = layerOn(K, box, L.top);
     var pet = group(K, box);
     pet.classList.add('to-mascota');
-    var ball = K.figure(box, 'cl-pieza bi-rueda to-ovillo', 'figure.embrollo');
-    var seat = (G.quiet || {}).seat || [760, 470];
-    ball.style.left = (seat[0] - 45) + 'px';
-    ball.style.top = (seat[1] - 80) + 'px';
-    var lamp = T.artUrl(['layer.torre-cima.luz']) ? K.inBox(box, 'layer.torre-cima.luz', [0, 0, 1440, 810], 'cl-luz') :
-      null;
+    var body = grown3d(K, box, pet);
+    // The Embrollo on the lantern: the one of its sheets, that shrinks to a ball, or the figure of always.
+    var seat = L.seat || (G.quiet || {}).seat || [760, 470];
+    var E = L.embrollo || {};
+    var shrinker = sheetAt(K, box, E.shrink, seat, null);
+    var ball = shrinker ? null : K.figure(box, 'cl-pieza bi-rueda to-ovillo', 'figure.embrollo');
+    if (ball) {
+      ball.style.left = (seat[0] - 45) + 'px';
+      ball.style.top = (seat[1] - 80) + 'px';
+    }
+    var wool = null;
+    var lamp = T.artUrl([L.light || 'layer.torre-cima.luz']) ? K.inBox(box, L.light || 'layer.torre-cima.luz',
+      [0, 0, 1440, 810], 'cl-luz') : null;
     var valley = null;
     var skip = false;
     var skipper = null;
@@ -559,33 +976,86 @@
     };
     var BEATS = {
       shrink: function(bt) {
-        ball.classList.add('to-encoge');
         noise('torre.hebras', 'whoosh');
+        if (top) {
+          top.classList.add('to-suelta');
+        }
+        if (shrinker) {
+          shrinker.play('encoge');
+          return say(bt.say);
+        }
+        ball.classList.add('to-encoge');
         return say(bt.say);
       },
       sneeze: function() {
+        var feet = [(G.druid || [420, 790])[0] + 40, (G.druid || [420, 790])[1] - 10];
+        noise('ojo.estornudo', 'sneeze');
+        if (shrinker) {
+          shrinker.el.remove();
+          wool = sheetAt(K, box, E.ball, seat, 'estornuda');
+          if (wool) {
+            return wool.play('estornuda').then(function() {
+              wool.play('rueda');
+              return glide(wool, [seat, [seat[0], (G.druid || [420, 790])[1] - 10], feet], 1200, quiet || skip);
+            }).then(function() {
+              wool.play('quieto');
+            });
+          }
+        }
+        if (!ball) {
+          return wait(600);
+        }
         ball.classList.add('to-rueda');
         ball.style.left = ((G.druid || [420, 790])[0] - 10) + 'px';
         ball.style.top = ((G.druid || [420, 790])[1] - 70) + 'px';
-        noise('ojo.estornudo', 'sneeze');
         return wait(600);
       },
       pick: function(bt) {
         return say(bt.say);
       },
       basket: function(bt) {
+        var bsk = (G.basket || {}).at || [820, 640];
+        var C = G.basket || {};
+        noise('torre.cesto', 'tap');
+        if (wool && C.back && T.artUrl([C.back])) {
+          // The basket in two layers, the ball between them: it jumps in, turns twice and curls up.
+          var size = C.size || [152, 221];
+          var anc = C.anchor || [76, 206];
+          pieceAt(K, box, C.back, bsk, size, anc, 'to-cesto-pieza');
+          var jump = C.jump || [-13.9, 231.3];
+          wool.el.remove();
+          wool = sheetAt(K, box, E.ball, [bsk[0] - anc[0] * 0.5 + jump[0] * 0.5, bsk[1] - anc[1] * 0.5 + jump[1] * 0.5],
+            null);
+          pieceAt(K, box, C.front, bsk, size, anc, 'to-cesto-pieza');
+          var played = wool ? wool.play('al_cesto') : Promise.resolve();
+          return played.then(function() {
+            if (wool) {
+              var ins = C.inside || anc;
+              wool.at(bsk[0] + (ins[0] - anc[0]) * 0.5, bsk[1] + (ins[1] - anc[1]) * 0.5);
+              wool.play('vueltas');
+            }
+            return say(bt.say);
+          }).then(function() {
+            if (wool) {
+              wool.play('duerme');
+            }
+            noise('torre.ronroneo');
+          });
+        }
         var basket = document.createElement('div');
         basket.className = 'cl-pieza to-cesto';
-        var bsk = (G.basket || {}).at || [820, 640];
         basket.style.left = (bsk[0] - 50) + 'px';
         basket.style.top = (bsk[1] - 40) + 'px';
         var src = T.artUrl(['thing.torre.cesto']);
         basket.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '<span></span>';
         box.appendChild(basket);
-        ball.style.left = (bsk[0] - 30) + 'px';
-        ball.style.top = (bsk[1] - 55) + 'px';
-        ball.classList.add('to-dentro');
-        noise('torre.cesto', 'tap');
+        if (wool) {
+          wool.at(bsk[0], bsk[1] - 10);
+        } else if (ball) {
+          ball.style.left = (bsk[0] - 30) + 'px';
+          ball.style.top = (bsk[1] - 55) + 'px';
+          ball.classList.add('to-dentro');
+        }
         return say(bt.say).then(function() {
           noise('torre.ronroneo');
         });
@@ -622,11 +1092,17 @@
         var lights = bt.lanterns || PLACES.map(function(p) {
           return [p, 'sound.torre.lugar.' + p];
         });
+        var awake = T.artUrl([(bt.painting || 'scene.valle.despierto') + '.luz-1']);
         return lights.reduce(function(p, pair, i) {
           return p.then(function() {
             var bx = lit[i];
             var key = 'scene.valle.luz-' + (i + 1);
-            if (bx && T.artUrl([key])) {
+            if (awake) {
+              var whole = K.inBox(vbox, (bt.painting || 'scene.valle.despierto') + '.luz-' + (i + 1), [0, 0, 1440, 810],
+                'to-luz-lugar');
+              void whole.offsetWidth;
+              whole.classList.add('to-enciende');
+            } else if (bx && T.artUrl([key])) {
               var k = 1440 / size[0];
               var img = K.inBox(vbox, key, [bx[0] * k, bx[1] * k, (bx[2] - bx[0]) * k, (bx[3] - bx[1]) * k],
                 'to-luz-lugar');
@@ -688,7 +1164,8 @@
             go(false);
           }, quiet ? 0 : Math.max(0, ((bt.by || 42) - (bt.at || 35)) * 1000));
         }).then(function() {
-          return (bt.verbs || VERBS).reduce(function(p, v) {
+          var flat = function() {
+            return (bt.verbs || VERBS).reduce(function(p, v) {
             return p.then(function() {
               var look = K.pet(POSES[v] || v);
               if (look.url) {
@@ -704,15 +1181,38 @@
             pet.src = K.pet().url || pet.src;
             K.note('tordance', 'yes');
           });
+          };
+          if (!body.dance) {
+            return flat();
+          }
+          VERBS.forEach(function(v, i) {
+            setTimeout(function() {
+              noise('torre.verbo.' + v);
+            }, quiet ? 0 : i * 1400);
+          });
+          return body.dance().then(function(did) {
+            if (!did) {
+              return flat();
+            }
+            K.note('tordance', 'yes');
+            return null;
+          });
         });
       },
       grow: function(bt) {
-        // The light of the six lanterns comes down to the creature, which grows into its grown-up form.
+        // The light of the six lanterns comes down to the creature, which grows into its grown-up form: in 3D where
+        // it is, else its picture.
+        noise('torre.crece', 'fanfare.lantern');
+        var grown = body.grow ? body.grow() : Promise.resolve(false);
+        return grown.then(function(did) {
+          return did ? say(bt.say) : BEATS.flatGrow(bt);
+        });
+      },
+      flatGrow: function(bt) {
         var c = K.state.creature || {};
         var coat = c.coat && c.coat !== 'none' ? c.coat : 'fur';
         var big = T.artUrl(['creature.3.' + coat, 'creature.3.fur']);
         pet.classList.add('to-crece');
-        noise('torre.crece', 'fanfare.lantern');
         return wait(1200).then(function() {
           if (big) {
             pet.src = big;
@@ -726,15 +1226,52 @@
         var chalk = document.createElement('div');
         chalk.className = 'cl-pieza to-tiza';
         chalk.textContent = String(bt.text || '').replace('{nombre}', who).replace(/\s+\./, '.');
-        var at = (G.lantern || {}).chalk || [760, 600];
-        chalk.style.left = (at[0] - 220) + 'px';
-        chalk.style.top = (at[1] - 30) + 'px';
-        box.appendChild(chalk);
+        var Ch = L.chalk || {};
+        var at = Array.isArray(Ch) ? Ch : Ch.at || [760, 600];
+        var plate = Ch.key && T.artUrl([Ch.key]) ? document.createElement('div') : null;
+        if (plate) {
+          // Close: the face of stone of the lantern's foot, and the chalk inside its box.
+          var sz = Ch.size || [720, 360];
+          var tb = Ch.text || [191, 93, 528, 284];
+          plate.className = 'cl-pieza to-piedra';
+          plate.style.left = (720 - sz[0] / 2) + 'px';
+          plate.style.top = (405 - sz[1] / 2) + 'px';
+          plate.style.width = sz[0] + 'px';
+          plate.style.height = sz[1] + 'px';
+          plate.innerHTML = '<img src="' + esc(T.artUrl([Ch.key])) + '" alt="">';
+          chalk.style.left = tb[0] + 'px';
+          chalk.style.top = tb[1] + 'px';
+          chalk.style.width = (tb[2] - tb[0]) + 'px';
+          chalk.style.height = (tb[3] - tb[1]) + 'px';
+          plate.appendChild(chalk);
+          box.appendChild(plate);
+          void plate.offsetWidth;
+          plate.classList.add('to-se-ve');
+        } else {
+          chalk.style.left = (at[0] - 220) + 'px';
+          chalk.style.top = (at[1] - 30) + 'px';
+          box.appendChild(chalk);
+        }
         void chalk.offsetWidth;
         chalk.classList.add('to-escrita');
         K.note('torname', who ? 'yes' : 'none');
         noise('torre.tiza', 'tap');
-        return wait(3000);
+        return wait(3000).then(function() {
+          if (plate) {
+            plate.classList.remove('to-se-ve');
+            return wait(600).then(function() {
+              plate.remove();
+              // On the painting, a mark of chalk on the stone stays.
+              if (Ch.mark) {
+                var dab = document.createElement('div');
+                dab.className = 'cl-pieza to-tiza-mancha';
+                dab.style.left = (Ch.mark[0] - 30) + 'px';
+                dab.style.top = (Ch.mark[1] - 14) + 'px';
+                box.appendChild(dab);
+              }
+            });
+          }
+        });
       },
       look: function(bt) {
         return say(bt.say);
@@ -782,6 +1319,357 @@
   }
 
   /**
+   * The things of the roof for whoever comes, with their art (art: of each one in the climb): what is always there
+   * (its layers, its piece quiet) is put now; touch(n) plays what it does the n-th time it is touched. Each kind is one
+   * way of answering; without its art in the packs, nothing is put and touch() does nothing (the sound and the words
+   * stay).
+   *
+   * @param {Object} K
+   * @param {HTMLElement} box
+   * @param {Object} A The art of the thing: kind, layers, sheet, at, and what its kind uses.
+   * @return {Object} touch(n).
+   */
+  function toy(K, box, A) {
+    var quiet = K.still;
+    var none = {touch: function() {
+      return null;
+    }};
+    if (!A || !A.kind) {
+      return none;
+    }
+    (A.layers || []).forEach(function(k) {
+      layerOn(K, box, k);
+    });
+    var sh = A.sheet && !A.hidden ? sheetAt(K, box, A.sheet, A.at, A.idle) : null;
+    var later = function(ms) {
+      return K.wait(quiet ? 0 : ms);
+    };
+    var after = function(ms, fn) {
+      setTimeout(fn, quiet ? 0 : ms);
+    };
+    var plays = function(sheet, clips) {
+      return clips.reduce(function(p, c) {
+        return p.then(function() {
+          return sheet ? sheet.play(c) : null;
+        });
+      }, Promise.resolve());
+    };
+    // A close look in a round lens over the painting: a picture, and what plays in it.
+    var lens = function(key, size, ms) {
+      var w = Math.round((size || [600, 600])[0] * 0.5);
+      var h = Math.round((size || [600, 600])[1] * 0.5);
+      var c = document.createElement('div');
+      c.className = 'cl-pieza to-lente';
+      c.style.left = (720 - w / 2) + 'px';
+      c.style.top = (380 - h / 2) + 'px';
+      c.style.width = w + 'px';
+      c.style.height = h + 'px';
+      var src = key ? T.artUrl([key]) : '';
+      c.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : '';
+      box.appendChild(c);
+      void c.offsetWidth;
+      c.classList.add('to-se-ve');
+      if (ms) {
+        after(ms, function() {
+          c.classList.remove('to-se-ve');
+          after(500, function() {
+            c.remove();
+          });
+        });
+      }
+      return c;
+    };
+    var KINDS = {
+      // It plays one clip, and the next time another (the weathervane, the bell, the living stones).
+      play: function(n) {
+        var list = (n % 2 === 0 && A.again) ? A.again : A.clips || [];
+        return plays(sh, list);
+      },
+      // A drop falls on it and its green comes up; it goes grey again slowly (the lichen).
+      drop: function() {
+        var green = pieceAt(K, box, A.green, A.at, A.size, null, 'to-capa');
+        var drop = sheetAt(K, box, A.drop, [A.at[0], A.at[1] - 60], null);
+        var go = drop ? glide(drop, [[A.at[0], A.at[1] - 60], A.at], 350, quiet).then(function() {
+          return drop.play('salpica');
+        }) : Promise.resolve();
+        if (drop) {
+          drop.play('cae');
+        }
+        return go.then(function() {
+          if (drop) {
+            drop.el.remove();
+          }
+          fade(green, true, 800);
+          after(10000, function() {
+            fade(green, false, 3000);
+            after(3100, function() {
+              if (green) {
+                green.remove();
+              }
+            });
+          });
+        });
+      },
+      // It runs into the crack and comes back to the sun after a while (the lizard).
+      hide: function() {
+        if (!sh) {
+          return null;
+        }
+        return sh.play('alerta').then(function() {
+          sh.play('corre');
+          return glide(sh, [A.at, A.hole], 500, quiet);
+        }).then(function() {
+          return sh.play('se_mete');
+        }).then(function() {
+          sh.el.style.visibility = 'hidden';
+          after(9000, function() {
+            sh.at(A.at[0], A.at[1]);
+            sh.play(A.idle || 'al_sol');
+            sh.el.style.visibility = '';
+            fade(sh.el, true, 600);
+          });
+        });
+      },
+      // The chicks peep out and cheep; a parent comes with food and goes (the swifts).
+      nest: function() {
+        var chicks = sheetAt(K, box, A.chicks, A.at, 'asoman');
+        var parent = sheetAt(K, box, A.parent, A.from, 'vuela');
+        if (chicks) {
+          chicks.play('asoman').then(function() {
+            chicks.play('chillan');
+          });
+        }
+        if (!parent) {
+          return later(1200);
+        }
+        return glide(parent, [A.from, A.grab], 600, quiet).then(function() {
+          parent.play('agarrado');
+          if (chicks) {
+            chicks.play('piden');
+          }
+          return later(1300);
+        }).then(function() {
+          parent.play('vuela');
+          return glide(parent, [A.grab, A.from], 600, quiet);
+        }).then(function() {
+          parent.el.remove();
+          return chicks ? chicks.play('se_meten') : null;
+        }).then(function() {
+          if (chicks) {
+            chicks.el.remove();
+          }
+        });
+      },
+      // Something comes out once in front of the painting and goes (the gargoyle's water).
+      spit: function() {
+        var fx = sheetAt(K, box, A.fx, A.at, null);
+        return fx ? fx.play(A.clip || 'escupe').then(function() {
+          fx.el.remove();
+        }) : null;
+      },
+      // It is not there until it is touched: it sprouts and holds on (the ivy).
+      grow: function(n) {
+        if (n > 1) {
+          return null;
+        }
+        var ivy = sheetAt(K, box, A.sheet, A.at, null);
+        return plays(ivy, ['brota', 'se_agarra', 'agarrada']);
+      },
+      // It turns to the valley and one of its places comes out round, each time another (the spyglass).
+      look: function(n) {
+        var views = A.views || [];
+        var key = views[(n - 1) % Math.max(1, views.length)];
+        var turned = sh ? sh.play('gira') : Promise.resolve();
+        return turned.then(function() {
+          var v = pieceAt(K, box, key, A.view, [520, 520], null, 'to-vista');
+          fade(v, true, 400);
+          return later(3000).then(function() {
+            fade(v, false, 400);
+            return later(400);
+          }).then(function() {
+            if (v) {
+              v.remove();
+            }
+            return sh ? sh.play('vuelve') : null;
+          });
+        });
+      },
+      // The sleeper: under the lens, dry; a drop, and it wakes and walks over the moss, which turns green.
+      sleeper: function() {
+        var moss = pieceAt(K, box, A.green, A.at, A.size, null, 'to-capa');
+        var c = lens(A.close, [600, 601], 0);
+        var green = A.closeGreen && T.artUrl([A.closeGreen]) ? document.createElement('img') : null;
+        if (green) {
+          green.alt = '';
+          green.src = T.artUrl([A.closeGreen]);
+          green.className = 'to-lente-encima';
+          c.appendChild(green);
+        }
+        var bug = T.library && T.artUrl([A.bear]) ? T.library.sheet(c, A.bear, 0.5, quiet) : null;
+        if (bug) {
+          bug.at(150, 240);
+          bug.play('seco');
+        }
+        var dropc = T.library && T.artUrl([A.dropClose]) ? T.library.sheet(c, A.dropClose, 0.5, quiet) : null;
+        return later(900).then(function() {
+          if (dropc) {
+            dropc.at(150, 230);
+            return dropc.play('cae').then(function() {
+              return dropc.play('salpica');
+            });
+          }
+          return null;
+        }).then(function() {
+          if (dropc) {
+            dropc.el.remove();
+          }
+          fade(green, true, 700);
+          fade(moss, true, 700);
+          return bug ? bug.play('despierta') : null;
+        }).then(function() {
+          if (bug) {
+            bug.play('anda');
+          }
+          return later(3500);
+        }).then(function() {
+          c.classList.remove('to-se-ve');
+          return later(500);
+        }).then(function() {
+          c.remove();
+        });
+      },
+      // Two jars: flies come to the open one; another day, little worms in it and none in the covered one (Redi).
+      jars: function(n) {
+        if (n === 1) {
+          var flies = [0, 1, 2].map(function(i) {
+            var f = sheetAt(K, box, A.fly, A.from, 'vuela');
+            if (f) {
+              after(i * 250, function() {
+                glide(f, [A.from, i === 0 ? A.gauze : A.mouth, i === 0 ? A.from : A.meat], 1400, quiet).then(function() {
+                  if (i === 0) {
+                    f.el.remove();
+                  } else {
+                    f.play('posada');
+                  }
+                });
+              });
+            }
+            return f;
+          });
+          lens(A.close, [640, 427], 3200);
+          return later(4000).then(function() {
+            flies.forEach(function(f) {
+              if (f) {
+                f.el.remove();
+              }
+            });
+          });
+        }
+        var worms = layerOn(K, box, A.worms);
+        fade(worms, true, 500);
+        lens(A.closeWorms, [640, 427], 3600);
+        return later(3600);
+      },
+      // It is seen inside, full of water like a bottle; the sun beats on it; then all goes (the cactus).
+      inside: function() {
+        var inside = layerOn(K, box, A.inside);
+        fade(inside, true, 600);
+        var sun = sheetAt(K, box, A.sun, A.sunAt, null);
+        var shine = sun ? sun.play('pega') : Promise.resolve();
+        return shine.then(function() {
+          return later(4000);
+        }).then(function() {
+          fade(inside, false, 600);
+          if (sun) {
+            sun.el.remove();
+          }
+          return later(600);
+        }).then(function() {
+          if (inside) {
+            inside.remove();
+          }
+        });
+      },
+      // Three birds come to the feeder one after another, each takes its food with its beak, and goes (the beaks).
+      beaks: function() {
+        return (A.birds || []).reduce(function(p, b) {
+          return p.then(function() {
+            var bird = sheetAt(K, box, b.sheet, b.from, b.fly ? 'vuela' : 'posado');
+            if (!bird) {
+              return null;
+            }
+            if (b.flip) {
+              bird.face(true);
+            }
+            noise(String(b.sound || '').replace(/^sound\./, ''));
+            return glide(bird, [b.from, b.at], 600, quiet).then(function() {
+              return bird.play('posado');
+            }).then(function() {
+              if (b.close) {
+                lens(b.close, b.closeSize, 1500);
+              }
+              return bird.play('come');
+            }).then(function() {
+              return later(900);
+            }).then(function() {
+              if (b.fly) {
+                bird.play('vuela');
+              }
+              return glide(bird, [b.at, b.from], 600, quiet);
+            }).then(function() {
+              bird.el.remove();
+            });
+          });
+        }, Promise.resolve());
+      },
+      // What looks like a dry leaf opens two painted eyes; the blue tit that came near turns and goes (the butterfly).
+      eyes: function() {
+        var tit = A.bird ? sheetAt(K, box, A.bird.sheet, A.bird.from, null, null, A.bird.scale) : null;
+        var came = tit ? glide(tit, [A.bird.from, A.bird.near], 800, quiet) : Promise.resolve();
+        if (tit) {
+          tit.face(true);
+        }
+        return came.then(function() {
+          return sh ? sh.play('abre') : null;
+        }).then(function() {
+          if (sh) {
+            sh.play('abierta');
+          }
+          if (tit) {
+            tit.face(false);
+            return glide(tit, [A.bird.near, A.bird.away], 700, quiet);
+          }
+          return null;
+        }).then(function() {
+          if (tit) {
+            tit.el.remove();
+          }
+          return later(3000);
+        }).then(function() {
+          return sh ? sh.play('cierra') : null;
+        }).then(function() {
+          if (sh) {
+            sh.play(A.idle || 'cerrada');
+          }
+        });
+      }
+    };
+    var busy = false;
+    return {touch: function(n) {
+      var f = KINDS[A.kind];
+      if (!f || busy) {
+        return null;
+      }
+      busy = true;
+      return Promise.resolve(f(n)).then(function() {
+        busy = false;
+      }, function() {
+        busy = false;
+      });
+    }};
+  }
+
+  /**
    * What answers for whoever comes (2.10), by day on the roof: the eight things that answer, the sleeper, the surprise,
    * the basket and the four secrets, each once, for what the child does; and the hint of the hero's role. No gems, no
    * counter.
@@ -792,6 +1680,15 @@
    */
   function answers(K, box, pet) {
     var G = data(K);
+    // By day: the painting of the roof by day (with the lantern lit and the box open of its own), where it is.
+    var day = G.day && T.artUrl([G.day]);
+    var pic = box.querySelector('img');
+    if (day && pic) {
+      pic.src = day;
+      Array.prototype.forEach.call(box.querySelectorAll('.cl-luz'), function(el) {
+        el.remove();
+      });
+    }
     var once = function(mark, line) {
       if (mark && (K.state.marks || []).indexOf(mark) < 0) {
         K.note(mark, 'yes');
@@ -805,6 +1702,8 @@
       if (!it || !it.at) {
         return null;
       }
+      var play = toy(K, box, it.art);
+      var n = 0;
       var r = it.r || 50;
       var b = document.createElement('button');
       b.type = 'button';
@@ -817,6 +1716,8 @@
         b.classList.remove('fo-contesta');
         void b.offsetWidth;
         b.classList.add('fo-contesta');
+        n++;
+        play.touch(n);
         onTouch(b);
       };
       box.appendChild(b);

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.268.1 (2026-12-10)
+
+- Mission `claro` (version 12): the Torre with its own art.
+  - The foot of the Tower with its tied door and the last knot on top; the blue tit flies to the stone by the door,
+    grabs the end of the wool and pulls, and the door opens.
+  - The spiral stairs inside the Tower, three screens tall: the camera goes up them in six seconds, and through each
+    window a place of the path from above.
+  - The final duel on the roof at dawn: the five beings out of their place play their own clips (the frog jumps and
+    its skin is seen close, wet and drying; the bat spreads its ears and calls; the bean bends to the light; the heron
+    stretches its neck; petals of the meadow come to the bee, which puts out its tongue), the arches light, the knot on
+    top stays until the end.
+  - The end: the Embrollo shrinks into a ball that sneezes, rolls and jumps into the druid's basket, where it curls up;
+    the whole valley awake, lantern after lantern; the creature dances its five verbs and grows into its grown-up
+    form in 3D, of its own branch; the face of stone of the lantern close, with the child's name in chalk.
+  - By day on the roof: the weathervane, the bell, the lichen, the lizard, the swifts, the gargoyle, the ivy and the
+    spyglass answer each in its way; the tardigrade wakes under the lens; the living stones flower; the jars, the
+    cactus, the feeder with three beaks and the butterfly with eyes.
+- The creature in 3D at the lanterns of the Bosque, the Jardín and the Lago, also with feathers or scales.
+
 ## 0.268.0 (2026-12-10)
 
 - Mission `claro` (version 11): the Torre, the sixth and last lantern (each one in its place), opens once the Lago's

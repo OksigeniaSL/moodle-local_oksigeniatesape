@@ -509,10 +509,10 @@
 
   /**
    * The creature in 3D at the lantern (2.7), where the device can draw it and its model is in the packs: the GLB of the
-   * creature with its fur (the one with the clip «rastrea»), on a small canvas of its own in the painting that keeps
-   * over its picture (which hides while the model is drawn) and goes where the picture goes along a trail.
-   * Moving, it tracks, turned to where it goes, at the pace it moves (the clip says its speed in metres a second);
-   * still, it waits. A creature of feathers or scales, less movement, no WebGL or a model that fails: the picture stays.
+   * creature of its branch (fur, feathers or scales: each with the clip «rastrea»), on a small canvas of its own in the
+   * painting that keeps over its picture (which hides while the model is drawn) and goes where the picture goes along a
+   * trail. Moving, it tracks, turned to where it goes, at the pace it moves (the clip says its speed in metres a second);
+   * still, it waits. Less movement, no WebGL or a model that fails: the picture stays.
    *
    * @param {Object} K
    * @param {HTMLElement} box
@@ -520,8 +520,9 @@
    */
   function nose3d(K, box, pet) {
     var coat = (K.state.creature || {}).coat;
-    var found = T.model && T.model.find ? T.model.find('creature.2.fur') : null;
-    if (K.still || (coat && coat !== 'none' && coat !== 'fur') || !found) {
+    var found = T.model && T.model.find ? T.model.find('creature.2.' + (coat && coat !== 'none' ? coat : 'fur')) :
+      null;
+    if (K.still || !found) {
       return;
     }
     // The canvas, in pixels of the painting; the creature about as tall as its picture, its feet at 78 % of the height.

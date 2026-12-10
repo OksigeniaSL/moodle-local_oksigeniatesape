@@ -455,6 +455,10 @@
     scene.load.start();
   }
   function fondo(lv) {
+    // Before the scene is made (a game started at once) there is nothing to draw on: its create() draws it.
+    if (!scene || !imgFondo) {
+      return;
+    }
     asegura(lv);
     if (fondoDe === lv) {
       return;

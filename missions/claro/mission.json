@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 11,
+ "version": 12,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -4305,13 +4305,14 @@
    "bird": {
     "sheet": "spr.herrerillo",
     "from": [
-     260,
-     300
+     239,
+     325
     ],
     "trunk": [
-     330,
-     470
+     217.5,
+     367.5
     ],
+    "scale": 0.25,
     "by": 5
    },
    "druid": [
@@ -4328,8 +4329,8 @@
    ],
    "hook": {
     "moth": [
-     345,
-     430
+     215,
+     575
     ],
     "say": [
      [
@@ -4354,39 +4355,61 @@
    "quiet": {
     "climb": [
      [
-      760,
-      40
+      886.8,
+      186
      ],
      [
-      760,
-      200
+      922.2,
+      330
      ],
      [
-      760,
-      360
+      908.2,
+      440
      ],
      [
-      760,
-      470
+      902.2,
+      500
      ]
     ],
     "seat": [
-     760,
-     470
+     902.2,
+     500
     ]
    },
    "passage": {
     "after": "T1-abedul",
     "scene": "T1-duelo",
     "knot": [
-     760,
-     520
+     910,
+     548
     ],
     "layer": "layer.torre-pie.nudo",
+    "top": "layer.torre-pie.nudo-alto",
+    "open": "layer.torre-pie.puerta-abierta",
     "sheet": "spr.herrerillo.tira",
+    "scale": 0.25,
+    "left": true,
+    "path": [
+     [
+      309.4,
+      330
+     ],
+     [
+      581.2,
+      283.1
+     ],
+     [
+      843.8,
+      367.5
+     ],
+     [
+      1032,
+      479.9
+     ]
+    ],
     "pull": [
-     800,
-     520
+     1032,
+     479.9
     ],
     "say": [
      [
@@ -4410,7 +4433,96 @@
       "bosque",
       "jardin",
       "lago"
-     ]
+     ],
+     "painting": "scene.torre-subida",
+     "size": [
+      1440,
+      2160
+     ],
+     "camera": [
+      [
+       0.0,
+       1350.0
+      ],
+      [
+       1.4,
+       996.0
+      ],
+      [
+       2.8,
+       630.2
+      ],
+      [
+       4.2,
+       150.2
+      ],
+      [
+       6.0,
+       0.0
+      ]
+     ],
+     "views": {
+      "claro": {
+       "view": "view.torre-subida.claro",
+       "at": [
+        367.5,
+        1776.0
+       ],
+       "size": [
+        265.5,
+        230.0
+       ],
+       "sound": 0.3
+      },
+      "biblioteca": {
+       "view": "view.torre-subida.biblioteca",
+       "at": [
+        766.0,
+        1285.0
+       ],
+       "size": [
+        267.5,
+        232.0
+       ],
+       "sound": 1.4
+      },
+      "bosque": {
+       "view": "view.torre-subida.bosque",
+       "at": [
+        369.5,
+        918.0
+       ],
+       "size": [
+        263.5,
+        234.5
+       ],
+       "sound": 2.8
+      },
+      "jardin": {
+       "view": "view.torre-subida.jardin",
+       "at": [
+        767.0,
+        439.0
+       ],
+       "size": [
+        266.5,
+        232.5
+       ],
+       "sound": 4.2
+      },
+      "lago": {
+       "view": "view.torre-subida.lago",
+       "at": [
+        370.5,
+        75.5
+       ],
+       "size": [
+        264.0,
+        232.5
+       ],
+       "sound": 5.4
+      }
+     }
     }
    },
    "verbs": {
@@ -4453,36 +4565,36 @@
    "arches": {
     "arroyo": {
      "at": [
-      180,
-      300
+      165,
+      430
      ],
      "layer": "layer.torre-cima.arco.arroyo"
     },
     "bosque": {
      "at": [
-      430,
-      220
+      388,
+      415
      ],
      "layer": "layer.torre-cima.arco.bosque"
     },
     "jardin": {
      "at": [
-      720,
-      190
+      593,
+      410
      ],
      "layer": "layer.torre-cima.arco.jardin"
     },
     "lago": {
      "at": [
-      1010,
-      220
+      835,
+      410
      ],
      "layer": "layer.torre-cima.arco.lago"
     },
     "prado": {
      "at": [
-      1260,
-      300
+      1053,
+      420
      ],
      "layer": "layer.torre-cima.arco.prado"
     }
@@ -4490,6 +4602,33 @@
    "lantern": {
     "verb": "all",
     "counter": "Tu camino: 6 de 6",
+    "seat": [
+     715,
+     392
+    ],
+    "top": "layer.torre-cima.nudo-alto",
+    "light": "layer.torre-cima.luz",
+    "embrollo": {
+     "shrink": "spr.torre.embrollo.encoge",
+     "ball": "spr.torre.ovillo"
+    },
+    "chalk": {
+     "key": "thing.torre.tiza.piedra",
+     "size": [
+      720,
+      360
+     ],
+     "text": [
+      191,
+      93,
+      528,
+      284
+     ],
+     "mark": [
+      715,
+      605
+     ]
+    },
     "finale": [
      {
       "at": 0,
@@ -4533,27 +4672,27 @@
       "lanterns": [
        [
         "claro",
-        "sound.torre.claro"
+        "sound.torre.lugar.claro"
        ],
        [
         "biblioteca",
-        "sound.torre.biblioteca"
+        "sound.torre.lugar.biblioteca"
        ],
        [
         "bosque",
-        "sound.torre.bosque"
+        "sound.torre.lugar.bosque"
        ],
        [
         "jardin",
-        "sound.torre.jardin"
+        "sound.torre.lugar.jardin"
        ],
        [
         "lago",
-        "sound.torre.lago"
+        "sound.torre.lugar.lago"
        ],
        [
         "torre",
-        "sound.torre.torre"
+        "sound.torre.lugar.torre"
        ]
       ],
       "music": "sound.music.torre.final"
@@ -4654,79 +4793,204 @@
     {
      "id": "veleta",
      "at": [
-      1180,
-      140
+      1307,
+      112
      ],
-     "r": 50,
+     "r": 46,
      "say": [
       "druida-mayor",
       "Se mueve, pero no vive."
-     ]
+     ],
+     "art": {
+      "kind": "play",
+      "layers": [
+       "layer.torre-cima.veleta"
+      ],
+      "sheet": "spr.torre.veleta",
+      "at": [
+       1307.5,
+       137
+      ],
+      "idle": "quieta",
+      "clips": [
+       "gira_y_para"
+      ],
+      "again": [
+       "gira_y_para_vuelta"
+      ]
+     }
     },
     {
      "id": "campana",
      "at": [
-      720,
-      120
+      1168,
+      372
      ],
-     "r": 55,
-     "sound": "campana"
+     "r": 42,
+     "sound": "campana",
+     "art": {
+      "kind": "play",
+      "layers": [
+       "layer.torre-cima.campana"
+      ],
+      "sheet": "spr.torre.campana",
+      "at": [
+       1168.6,
+       338.8
+      ],
+      "idle": "quieta",
+      "clips": [
+       "suena",
+       "vibra"
+      ]
+     }
     },
     {
      "id": "liquen",
      "at": [
-      300,
-      560
+      846,
+      233
      ],
-     "r": 40
+     "r": 34,
+     "sound": "gota",
+     "art": {
+      "kind": "drop",
+      "green": "thing.torre.liquen.verde",
+      "size": [
+       40,
+       35
+      ],
+      "drop": "fx.torre.gota",
+      "at": [
+       846,
+       233
+      ]
+     }
     },
     {
      "id": "lagartija",
      "at": [
-      1040,
-      600
+      400,
+      586
      ],
-     "r": 45
+     "r": 40,
+     "art": {
+      "kind": "hide",
+      "layers": [
+       "layer.torre-cima.grieta"
+      ],
+      "sheet": "spr.torre.lagartija",
+      "at": [
+       393,
+       588.5
+      ],
+      "hole": [
+       436,
+       588.5
+      ],
+      "idle": "al_sol"
+     }
     },
     {
      "id": "vencejos",
      "at": [
-      600,
-      90
+      1259,
+      286
      ],
-     "r": 50
+     "r": 30,
+     "art": {
+      "kind": "nest",
+      "layers": [
+       "layer.torre-cima.alero"
+      ],
+      "chicks": "spr.torre.vencejos.pollos",
+      "at": [
+       1258.8,
+       286
+      ],
+      "parent": "spr.torre.vencejo",
+      "from": [
+       1470,
+       200
+      ],
+      "grab": [
+       1269.3,
+       287
+      ]
+     }
     },
     {
      "id": "gargola",
      "at": [
-      1340,
-      520
+      88,
+      306
      ],
-     "r": 50
+     "r": 40,
+     "art": {
+      "kind": "spit",
+      "fx": "fx.torre.gargola",
+      "at": [
+       88,
+       306
+      ],
+      "clip": "escupe"
+     }
     },
     {
      "id": "hiedra",
      "at": [
-      90,
-      520
+      112,
+      575
      ],
-     "r": 55
+     "r": 44,
+     "art": {
+      "kind": "grow",
+      "sheet": "spr.torre.hiedra",
+      "at": [
+       107,
+       604
+      ],
+      "hidden": true
+     }
     },
     {
      "id": "catalejo",
      "at": [
-      1220,
-      620
+      297,
+      510
      ],
-     "r": 50
+     "r": 46,
+     "art": {
+      "kind": "look",
+      "layers": [
+       "layer.torre-cima.catalejo"
+      ],
+      "sheet": "spr.torre.catalejo",
+      "at": [
+       297.5,
+       543.5
+      ],
+      "idle": "quieto",
+      "view": [
+       300,
+       330
+      ],
+      "views": [
+       "thing.torre.catalejo.vista.claro",
+       "thing.torre.catalejo.vista.biblioteca",
+       "thing.torre.catalejo.vista.bosque",
+       "thing.torre.catalejo.vista.jardin",
+       "thing.torre.catalejo.vista.lago"
+      ]
+     }
     }
    ],
    "sleeper": {
     "at": [
-     470,
-     560
+     398,
+     231
     ],
-    "r": 50,
+    "r": 34,
     "say": [
      [
       "embrollo",
@@ -4739,40 +5003,87 @@
     ],
     "muffled": [
      "embrollo"
-    ]
+    ],
+    "art": {
+     "kind": "sleeper",
+     "at": [
+      398,
+      231
+     ],
+     "size": [
+      30,
+      24
+     ],
+     "green": "thing.torre.musgo.verde",
+     "close": "thing.torre.musgo.cerca",
+     "closeGreen": "thing.torre.musgo.cerca.verde",
+     "bear": "spr.torre.tardigrado",
+     "dropClose": "fx.torre.gota.cerca"
+    }
    },
    "surprise": {
     "at": [
-     1100,
-     560
+     472,
+     225
     ],
-    "r": 45,
+    "r": 34,
     "say": [
      "planta",
      "¡No somos piedras! Así no nos comen."
-    ]
+    ],
+    "art": {
+     "kind": "play",
+     "sheet": "spr.torre.lithops",
+     "at": [
+      472.5,
+      231
+     ],
+     "idle": "cerrada",
+     "clips": [
+      "florece",
+      "abierta"
+     ]
+    }
    },
    "basket": {
     "at": [
-     820,
-     640
+     540,
+     742
     ],
-    "r": 50,
+    "r": 44,
     "say": [
      "embrollo",
      "¡Déjame dormir!"
     ],
     "muffled": [
      "embrollo"
+    ],
+    "back": "thing.torre.cesto.fondo",
+    "front": "thing.torre.cesto.frente",
+    "size": [
+     152,
+     221
+    ],
+    "anchor": [
+     76,
+     206
+    ],
+    "inside": [
+     76,
+     206
+    ],
+    "jump": [
+     -13.9,
+     231.3
     ]
    },
    "secrets": {
     "jars": {
      "at": [
-      980,
-      650
+      918,
+      576
      ],
-     "r": 55,
+     "r": 44,
      "say": [
       "druida-mayor",
       "Tapó uno solo. Por eso lo sabe."
@@ -4781,14 +5092,40 @@
      "hint": [
       "heroe",
       "Dos tarros iguales… casi."
-     ]
+     ],
+     "art": {
+      "kind": "jars",
+      "layers": [
+       "layer.torre-cima.tarros"
+      ],
+      "worms": "layer.torre-cima.tarros.gusanos",
+      "close": "thing.torre.tarros.cerca",
+      "closeWorms": "thing.torre.tarros.cerca.gusanos",
+      "fly": "spr.torre.mosca",
+      "from": [
+       1010,
+       500
+      ],
+      "gauze": [
+       940,
+       552
+      ],
+      "mouth": [
+       894.5,
+       553
+      ],
+      "meat": [
+       894.5,
+       590
+      ]
+     }
     },
     "cactus": {
      "at": [
-      640,
-      600
+      1150,
+      590
      ],
-     "r": 45,
+     "r": 40,
      "say": [
       "druida-mayor",
       "Guarda agua para cuando no llueve."
@@ -4797,14 +5134,23 @@
      "hint": [
       "heroe",
       "Esa planta está muy gorda."
-     ]
+     ],
+     "art": {
+      "kind": "inside",
+      "inside": "layer.torre-cima.cactus.dentro",
+      "sun": "fx.torre.cactus.sol",
+      "sunAt": [
+       1133,
+       578
+      ]
+     }
     },
     "beaks": {
      "at": [
-      1300,
-      420
+      935,
+      236
      ],
-     "r": 60,
+     "r": 46,
      "say": [
       "druida-mayor",
       "Cada pico, para su comida."
@@ -4813,14 +5159,76 @@
      "hint": [
       "heroe",
       "Mira esos picos."
-     ]
+     ],
+     "art": {
+      "kind": "beaks",
+      "layers": [
+       "layer.torre-cima.comedero"
+      ],
+      "birds": [
+       {
+        "sheet": "spr.torre.herrerillo.comedero",
+        "from": [
+         1080,
+         150
+        ],
+        "at": [
+         912,
+         256
+        ],
+        "sound": "sound.torre.comedero.herrerillo",
+        "close": "thing.torre.herrerillo.cerca",
+        "closeSize": [
+         560,
+         556
+        ]
+       },
+       {
+        "sheet": "spr.torre.pinzon",
+        "fly": true,
+        "flip": true,
+        "from": [
+         760,
+         150
+        ],
+        "at": [
+         929,
+         256
+        ],
+        "sound": "sound.torre.comedero.pinzon",
+        "close": "thing.torre.pinzon.cerca",
+        "closeSize": [
+         560,
+         468
+        ]
+       },
+       {
+        "sheet": "spr.torre.piquituerto",
+        "fly": true,
+        "from": [
+         760,
+         130
+        ],
+        "at": [
+         917,
+         256
+        ],
+        "sound": "sound.torre.comedero.piquituerto",
+        "close": "thing.torre.piquituerto.cerca",
+        "closeSize": [
+         560,
+         379
+        ]
+       }
+      ]
+     }
     },
     "eyes": {
      "at": [
-      120,
-      440
+      52,
+      484
      ],
-     "r": 45,
+     "r": 40,
      "say": [
       "druida-mayor",
       "Asusta con ojos pintados."
@@ -4829,7 +5237,32 @@
      "hint": [
       "heroe",
       "Esa hoja seca tiene ojos."
-     ]
+     ],
+     "art": {
+      "kind": "eyes",
+      "sheet": "spr.torre.mariposa",
+      "at": [
+       46,
+       484
+      ],
+      "idle": "cerrada",
+      "bird": {
+       "sheet": "spr.herrerillo",
+       "scale": 0.136,
+       "from": [
+        300,
+        400
+       ],
+       "near": [
+        112,
+        452
+       ],
+       "away": [
+        330,
+        300
+       ]
+      }
+     }
     }
    },
    "after": {

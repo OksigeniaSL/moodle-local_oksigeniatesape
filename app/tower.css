@@ -95,3 +95,29 @@
   .bi-hoja.to-vuela, .to-capa, .bi-rueda.to-ovillo, .to-valle, .to-luz-lugar, .to-tiza,
   .to-linterna .bi-criatura { transition: none !important; }
 }
+
+/* The art of the Torre: the spiral stairs, the close lens, the views of the spyglass, the stone with the chalk,
+   the creature in 3D and the basket. */
+.to-caracol { overflow: hidden; background: #120d09; }
+.to-caracol-marco { position: absolute; left: 50%; top: 50%; width: min(100vw, 177.78vh); height: min(56.25vw, 100vh);
+  translate: -50% -50%; overflow: hidden; }
+.to-caracol-torre { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 2 / 3; will-change: transform; }
+.to-caracol-torre img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.to-caracol-torre .to-caracol-vista { height: auto; }
+.to-lente { border-radius: 50%; overflow: hidden; z-index: 8; pointer-events: none; opacity: 0; scale: .6;
+  border: 6px solid #6b5338; box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 0 24px rgba(0, 0, 0, .35);
+  transition: opacity .4s ease, scale .4s ease; background: #e9e1cf; }
+.to-lente.to-se-ve { opacity: 1; scale: 1; }
+.to-lente > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.to-lente-encima { opacity: 0; }
+.to-vista { z-index: 8; border-radius: 50%; pointer-events: none; }
+.to-piedra { z-index: 9; pointer-events: none; opacity: 0; scale: .85; transition: opacity .5s ease, scale .5s ease;
+  filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .5)); }
+.to-piedra.to-se-ve { opacity: 1; scale: 1; }
+.to-piedra > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.to-piedra .to-tiza { display: flex; align-items: center; justify-content: center; text-align: center; }
+.to-tiza-mancha { width: 60px; height: 28px; border-radius: 40%; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(246, 241, 228, .55), rgba(246, 241, 228, 0) 70%); }
+.to-kapo3d { pointer-events: none; z-index: 3; }
+.to-cesto-pieza { pointer-events: none; z-index: 2; }
+[data-movimiento="menos"] .to-lente, [data-movimiento="menos"] .to-piedra { transition: none; scale: 1; }
