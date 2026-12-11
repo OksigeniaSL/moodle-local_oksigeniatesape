@@ -24,7 +24,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does (the recorded plays are of one version). */
-  var V = 3;
+  var V = 4;
 
   /** Whole division, as intdiv() in PHP. */
   function idiv(a, b) {
@@ -65,8 +65,8 @@
     sendero: {
       days: 5, day: 360, dusk: 80, night: 100,
       leaves: 1, root: 1, sugar: 2, stage: 1, spent: 0,
-      water: [2, 2, 2, 2, 2], make: 45, fast: 20, acorn: [22, 28, 32], bite: 30, helper: 15, helperwait: 5, cap: 2,
-      bird: 1, lastleaf: 1, waits: 1, freeroot: 1, cloudhp: [0, 2, 3, 5], nightcats: [0, 1, 1, 1, 1],
+      water: [2, 2, 2, 2, 2], make: 45, fast: 20, acorn: [20, 24, 28], bite: 30, helper: 15, helperwait: 5, cap: 2,
+      bird: 1, lastleaf: 1, waits: 1, freeroot: 1, autoleaf: 1, cloudhp: [0, 2, 3, 5], nightcats: [0, 1, 1, 1, 1],
       plan: [
         [[], [], []],
         [[[CLOUD, 1]], [[CLOUD, 2]], [[CLOUD, 3]]],
@@ -639,6 +639,16 @@
       if (w !== s.water) {
         s.water = w;
         s.ev.push(['water', w]);
+      }
+      // In the first place the tree spends what was left in the jar on a new leaf at dawn, as a real oak does in
+      // spring: the child who keeps filling the jar sees that sugar is for growing, and the tree reaches its acorns.
+      var sproutcost = leafcost(s);
+      if (cfg.autoleaf && freebud(s) >= 0 && s.sugar >= sproutcost) {
+        var sprout = freebud(s);
+        s.leaves[sprout] = {born: s.born++, prog: 0, stored: 0, bites: 0, wrap: 0, full: 0, wet: 0, lit: 0};
+        spend(s, sproutcost);
+        flags(s, cfg);
+        s.ev.push(['autoleaf', sprout, s.leaves[sprout].wet]);
       }
     }
     var dark = s.tod >= cfg.day;

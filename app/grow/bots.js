@@ -17,8 +17,13 @@
 })(this, function(G) {
   'use strict';
 
-  /** Ticks between two touches of each player. */
-  var PACE = {torpe: 15, medio: 10, fino: 5};
+  /**
+   * Ticks between two touches of each player. The «niño» is a child who has not understood the plan yet (as the blind
+   * player of the whole path, who lost the first place twice with the jar full and two leaves): slow, he fills the
+   * jar and waits for the acorn, buys a leaf or a root only now and then, never keeps for the night. The first place
+   * has to be won by him at the first try.
+   */
+  var PACE = {nino: 25, torpe: 15, medio: 10, fino: 5};
 
   function best(s, least) {
     var pick = -1;
@@ -146,7 +151,29 @@
       var night = G.nightcost(s);
       var late = s.tod >= cfg.day - cfg.dusk - 60 && s.tod < cfg.day && s.day < cfg.days;
 
-      if (kind === 'torpe') {
+      if (kind === 'nino') {
+        var can2 = function(code) {
+          for (var k = 0; k < buy.length; k++) {
+            if (buy[k][0] === code && buy[k][1] <= s.sugar) {
+              return true;
+            }
+          }
+          return false;
+        };
+        // He fills the jar and waits for the acorn: a leaf or a root only now and then, as by chance.
+        if (can2('b')) {
+          touch = ['b'];
+        } else if (dry(s) && can2('r') && chance(12)) {
+          touch = ['r'];
+        } else if (can2('h') && chance(12)) {
+          touch = ['h'];
+        } else if (chance(3) && defend(s, false)) {
+          touch = defend(s, false);
+        } else if (chance(2)) {
+          pick = best(s, 1);
+          touch = pick >= 0 ? ['c', pick] : null;
+        }
+      } else if (kind === 'torpe') {
         // Buys the first thing that lights up (the cheapest), now and then pokes at what bothers, and picks.
         var cheap = null;
         for (i = 0; i < buy.length; i++) {

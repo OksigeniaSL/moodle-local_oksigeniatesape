@@ -26,7 +26,7 @@
     mitad: 'La mitad de lo que pesa', bebe_mitad: 'Cada día bebe la mitad de lo que pesa.',
     bebe_casi: 'Cada día bebe casi la mitad de lo que pesa.', seguir: 'Seguir', mejorar: 'Mejorar marca',
     pierde_noche: 'Se le acabó lo guardado de noche', pierde_dia: 'Se quedó sin fuerzas volando', de3dias: 'de 3 días',
-    otra: 'Otra', volver: 'Volver'
+    otra: 'Otra', volver: 'Volver', detalle: 'Ver las cuentas'
   };
   var X = function (k, a) { return String(SP.textos[k] || k).replace('{$a}', a === undefined ? '' : a); };
   var NIVELES = { prado: 'prado', bosque: 'bosque', viento: 'viento' };
@@ -183,11 +183,13 @@
         + '<h1 id="sp-fin-titulo">' + X('ha_llegado') + '</h1>'
         // The sum shows where what is left comes from: started + drunk (+ what the creature brought) − spent = left.
         // The signs are said too, for readers.
+        + '<details class="mg-detalle"><summary>' + X('detalle') + '</summary>'
         + '<ul class="sp-cuenta sp-suma"><li class="sp-empezo"><b>' + img + r.empezo + '</b><span>' + X('empezo') + '</span></li>'
         + op('+', X('mas')) + '<li><b>' + img + r.bebido + '</b><span>' + X('bebido') + '</span></li>'
         + (r.regalo ? op('+', X('mas')) + '<li class="sp-regalo"><b>' + img + r.regalo + '</b><span>' + X('regalo') + '</span></li>' : '')
         + op('−', X('menos')) + '<li class="sp-gastado"><b>' + img + r.gastado + '</b><span>' + X('gastado') + '</span></li>'
         + op('=', X('igual')) + '<li class="sp-sobra"><b>' + img + r.sobra + '</b><span>' + X('sobro') + '</span></li></ul>'
+        + '</details>'
         + '<div class="sp-peso" role="img" aria-label="' + X('azucar_dia_label', llenas) + '">'
         + '<div class="sp-peso-ave"><img class="sp-atras" src="' + SP.img('colibri-entero') + '" alt=""><img class="sp-delante" src="' + SP.img('colibri-entero') + '" alt=""></div>'
         + '<span class="sp-peso-raya"></span>'

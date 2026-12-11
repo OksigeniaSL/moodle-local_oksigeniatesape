@@ -18,6 +18,19 @@
   'use strict';
 
   var T = window.Tesape;
+
+  /**
+   * The child's creature for the game: its branch and its colour as a filter of the page, from the path (fur and its
+   * own colour when there is no path).
+   *
+   * @return {Object} {coat, filter, name}
+   */
+  function pet() {
+    var st = T.climb && T.climb.state ? T.climb.state() || {} : {};
+    var c = st.creature || {};
+    var look = T.climb && T.climb.look && st.creature ? T.climb.look() : null;
+    return {coat: c.coat && c.coat !== 'none' ? c.coat : 'fur', filter: look ? look.filter : '', name: c.name || ''};
+  }
   var cfg = window.TESAPE_CONFIG;
 
   /** @var {Object} Who says each line of the game: d, the druid; e, the Embrollo (the text is app_pond_say_<key>). */
@@ -172,6 +185,7 @@
           memory: (o.pond || {}).memory || {},
           presented: !!o.presented,
           names: o.names || {druida: '', embrollo: ''},
+          pet: pet(),
           text: function(key, a) {
             return T.t('app_pond_ui_' + key, a);
           },

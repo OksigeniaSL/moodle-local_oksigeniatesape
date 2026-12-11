@@ -229,7 +229,7 @@
       return K.wait(900);
     }).then(function() {
       pet.classList.add('bi-ladea');
-      return K.chain((F.hook || {}).say);
+      return K.chain([K.bridge('forest')].concat((F.hook || {}).say || []));
     }).then(function() {
       // The first bet: the bat in the middle, the eye, the nose and the ear around it; one is chosen.
       if (!window.CL || !window.CL.cuaderno) {
@@ -1226,7 +1226,7 @@
       marco.innerHTML = '';
       var page = window.CL.cuaderno(marco, {tipo: 'sentidos-druida', dibujos: K.pencil, textos: words().book});
       return page.abre().then(function() {
-        return K.chain([bets.druid]);
+        return K.chain([K.betMine(), bets.druid]);
       }).then(function() {
         return K.wait(800);
       }).then(function() {

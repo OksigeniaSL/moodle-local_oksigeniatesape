@@ -283,6 +283,20 @@
         marcas[l] = mem.ganado[l].sobra;
       }
     });
+    // A place after the first says at the door what it brings new, in a line that stands out.
+    var ul = $('piedras');
+    var nuevo = $('nuevo');
+    if (!nuevo && ul && ul.parentNode) {
+      nuevo = document.createElement('p');
+      nuevo.id = 'nuevo';
+      nuevo.className = 'mg-nuevo';
+      ul.parentNode.insertBefore(nuevo, ul);
+    }
+    if (nuevo) {
+      var nt = WD('nuevo_' + nivel);
+      nuevo.hidden = !nt || nt.charAt(0) === '[';
+      nuevo.textContent = nuevo.hidden ? '' : nt;
+    }
     UI.piedras($('piedras'), {nivel: nivel, abiertos: abiertos, marcas: marcas}, function(l) {
       if (!abierto(l)) {
         return;
@@ -391,7 +405,10 @@
       poolRachas.push(this.add.sprite(0, 0, 'fly.racha', 0).setOrigin(0, 0).setDepth(2.4).setVisible(false));
     }
     gF = this.add.graphics().setDepth(4);
-    Kapo.arranca($('kapo'), U('mdl.creature.2.fur'), GO.three);
+    // The child's own creature: its branch (fur, feathers or scales) and its colour, as the places draw it.
+    var mio = GO.pet || {};
+    Kapo.arranca($('kapo'), U('mdl.creature.2.' + (mio.coat || 'fur')) || U('mdl.creature.2.fur'), GO.three);
+    $('kapo').style.filter = mio.filter && mio.filter !== 'none' ? mio.filter : '';
     ave = this.add.sprite(BIRDX, 420, 'fly.colibri', 0).setScale(0.5).setFlipX(true).setDepth(5);
     gV = this.add.graphics().setDepth(6);
     for (var i = 0; i < 8; i++) {

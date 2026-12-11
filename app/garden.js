@@ -316,7 +316,7 @@
         });
       }
       pet.classList.add('bi-ladea');
-      return K.chain((G.hook || {}).say);
+      return K.chain([K.bridge('garden')].concat((G.hook || {}).say || []));
     }).then(function() {
       // The first bet: the chrysalis cut in half in the middle; a caterpillar asleep, a folded butterfly and a soup.
       if (!window.CL || !window.CL.cuaderno) {
@@ -1445,7 +1445,7 @@
       marco.innerHTML = '';
       var page = window.CL.cuaderno(marco, {tipo: 'crisalida-druida', dibujos: K.pencil, textos: words().book});
       return page.abre().then(function() {
-        return K.chain([bets.druid]);
+        return K.chain([K.betMine(), bets.druid]);
       }).then(function() {
         return K.wait(800);
       }).then(function() {

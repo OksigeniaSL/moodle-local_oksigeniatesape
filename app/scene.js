@@ -1327,6 +1327,14 @@
      */
     function duelList(n) {
       var base = n.of ? sc.nodes[n.of] || n : n;
+      if (base.proof && base.intruder) {
+        intruderList(n, base);
+        return;
+      }
+      if (base.proof) {
+        proofList(n, base);
+        return;
+      }
       var lines = base.lines || [];
       var rematch = !!n.of;
       var lose = rematch ? Infinity : base.lose || 2;
@@ -1370,6 +1378,204 @@
           };
         });
       };
+      draw();
+    }
+
+    /**
+     * The name of a proof of a duel, for the list: a verb of the creature in the Torre, the thing of the place in the
+     * others (app_duel_proof_<id>); the id itself if there is no name.
+     *
+     * @param {string} id
+     * @return {string}
+     */
+    function proofName(id) {
+      var strings = (window.TESAPE_CONFIG || {}).strings || {};
+      return strings['app_escape_stone_' + id] || strings['app_duel_proof_' + id] || id;
+    }
+
+    /**
+     * The duel of proofs as a list (who plays without the place, or got stuck in it and asked for the list): each lie of
+     * the Embrollo, in order, with every proof of the place to answer it; the one that gives it the lie cuts a thread, the
+     * proof of another lie only trembles, the Embrollo's own thing ties a knot. What is still to be answered is in sight,
+     * and in the rematch the right proof shines. The same events as in the place ({n, claim, touch}).
+     *
+     * @param {Object} n
+     * @param {Object} base The node with the claims (the duel itself, or the one the rematch is of).
+     */
+    function proofList(n, base) {
+      var claims = base.claims || [];
+      var rematch = !!n.of;
+      var lose = rematch ? Infinity : base.lose || 2;
+      run.duel = run.duel || {touched: {}};
+      var cut = run.duel.cut || (run.duel.cut = {});
+      var knots = 0;
+      var warned = false;
+      var lines = n.say || base.say || {};
+      var options = [];
+      claims.forEach(function(c) {
+        if (options.indexOf(c.proof) < 0) {
+          options.push(c.proof);
+        }
+      });
+      if (base.decoy && options.indexOf(base.decoy) < 0) {
+        options.push(base.decoy);
+      }
+      // Always the same order for the same duel, and never the order of the lies.
+      options.sort(function(a, b) {
+        return T.lineKey(a) < T.lineKey(b) ? -1 : 1;
+      });
+      var body = show('<p class="scene-prompt">' + esc(tx(n.goal || base.goal || '')) + '</p><div class="list-play" ' +
+        'data-claims></div><div data-out></div>');
+      var box = body.querySelector('[data-claims]');
+      var out = body.querySelector('[data-out]');
+      var current = function() {
+        return claims.filter(function(c) {
+          return !cut[c.id];
+        })[0] || null;
+      };
+      var draw = function() {
+        var now = current();
+        box.innerHTML = claims.map(function(c) {
+          var done = !!cut[c.id];
+          var here = now && c.id === now.id;
+          return '<div class="list-row' + (done ? ' done' : '') + '"><span class="list-name">' + esc(tx((c.say ||
+            [])[1] || c.id)) + '</span>' + (done ? '<span class="list-mark">' + esc(proofName(c.proof)) + '</span>' : here ?
+            '<span class="list-mark">' + esc(t('app_duel_list_now')) + '</span>' : '') + '</div>';
+        }).join('') + (now ? '<p class="scene-prompt">' + esc(t('app_duel_list_which')) + '</p><div class="list-names">' +
+          options.map(function(o) {
+            return '<button type="button" class="btn btn-soft' + (rematch && o === now.proof ? ' firm' : '') + '" ' +
+              'data-proof="' + esc(o) + '">' + esc(proofName(o)) + '</button>';
+          }).join('') + '</div>' : '');
+        box.querySelectorAll('[data-proof]').forEach(function(b) {
+          b.onclick = function() {
+            touch(b.dataset.proof);
+          };
+        });
+      };
+      var touch = function(proof) {
+        var c = current();
+        if (!c) {
+          return;
+        }
+        run.events.push({n: run.node, claim: c.id, touch: proof});
+        var said = null;
+        if (proof === c.proof) {
+          cut[c.id] = true;
+          said = lines.hit;
+        } else if (proof !== base.decoy) {
+          // The proof of another lie: it trembles, and the lie is still there.
+          said = lines.again;
+        } else if (rematch || (data.aided && !warned)) {
+          warned = warned || !rematch;
+          said = lines.again;
+        } else {
+          knots++;
+          said = lines.knot;
+        }
+        out.innerHTML = listLine(said);
+        draw();
+        if (!current()) {
+          go(n.won || n.next);
+        } else if (knots >= lose) {
+          go(n.lost || n.next);
+        }
+      };
+      out.innerHTML = listLine(Array.isArray((lines.start || [])[0]) ? lines.start[0] : lines.start);
+      draw();
+    }
+
+    /**
+     * El impostor as a list (the duel of the library): for each showcase, first who is not of the group, among its
+     * three beings; then which of its two traits says why (how it moves is the Embrollo's lie and ties a knot). The
+     * names come from the place (its plates and lenses). The same events as in the place ({n, claim, pick} and
+     * {n, claim, touch}).
+     *
+     * @param {Object} n
+     * @param {Object} base
+     */
+    function intruderList(n, base) {
+      var claims = base.claims || [];
+      var rematch = !!n.of;
+      var lose = rematch ? Infinity : base.lose || 2;
+      run.duel = run.duel || {touched: {}};
+      var cut = run.duel.cut || (run.duel.cut = {});
+      var cases = (((sc.adventure || {}).nodes || {})[n.of || run.node] || {}).cases || {};
+      var opened = {};
+      var knots = 0;
+      var warned = false;
+      var lines = n.say || base.say || {};
+      var body = show('<p class="scene-prompt">' + esc(tx(n.goal || base.goal || '')) + '</p><div class="list-play" ' +
+        'data-claims></div><div data-out></div>');
+      var box = body.querySelector('[data-claims]');
+      var out = body.querySelector('[data-out]');
+      var current = function() {
+        return claims.filter(function(c) {
+          return !cut[c.id];
+        })[0] || null;
+      };
+      var plateName = function(c, being) {
+        var plate = ((cases[c.id] || {}).plates || []).filter(function(p) {
+          return p.being === being;
+        })[0];
+        return plate && plate.name ? tx(plate.name) : being;
+      };
+      var draw = function() {
+        var now = current();
+        var it = now ? cases[now.id] || {} : {};
+        var picks = !now ? '' : !opened[now.id] ? '<p class="scene-prompt">' + esc(t('app_duel_list_intruder')) + '</p>' +
+          '<div class="list-names">' + (now.beings || []).map(function(b) {
+            return '<button type="button" class="btn btn-soft' + (rematch && b === now.intruder ? ' firm' : '') + '" ' +
+              'data-pick="' + esc(b) + '">' + esc(plateName(now, b)) + '</button>';
+          }).join('') + '</div>' : '<p class="scene-prompt">' + esc(t('app_duel_list_why', plateName(now, now.intruder))) +
+          '</p><div class="list-names">' + [[now.proof, it.proof], [now.lie, it.lie]].map(function(l) {
+            return '<button type="button" class="btn btn-soft' + (rematch && l[0] === now.proof ? ' firm' : '') + '" ' +
+              'data-touch="' + esc(l[0]) + '">' + esc(tx((l[1] || {}).text || l[0])) + '</button>';
+          }).join('') + '</div>';
+        box.innerHTML = claims.map(function(c) {
+          var done = !!cut[c.id];
+          return '<div class="list-row' + (done ? ' done' : '') + '"><span class="list-name">' + esc(tx((c.say ||
+            [])[1] || c.id)) + '</span>' + (done ? '<span class="list-mark">' + esc(plateName(c, c.intruder)) + '</span>' :
+            now && c.id === now.id ? '<span class="list-mark">' + esc(t('app_duel_list_now')) + '</span>' : '') + '</div>';
+        }).join('') + picks;
+        box.querySelectorAll('[data-pick]').forEach(function(b) {
+          b.onclick = function() {
+            var c = current();
+            run.events.push({n: run.node, claim: c.id, pick: b.dataset.pick});
+            if (b.dataset.pick === c.intruder) {
+              opened[c.id] = true;
+              out.innerHTML = '';
+            } else {
+              out.innerHTML = listLine(lines.again);
+            }
+            draw();
+          };
+        });
+        box.querySelectorAll('[data-touch]').forEach(function(b) {
+          b.onclick = function() {
+            var c = current();
+            run.events.push({n: run.node, claim: c.id, touch: b.dataset.touch});
+            var said;
+            if (b.dataset.touch === c.proof) {
+              cut[c.id] = true;
+              said = lines.hit;
+            } else if (rematch || (data.aided && !warned)) {
+              warned = warned || !rematch;
+              said = lines.again;
+            } else {
+              knots++;
+              said = lines.knot;
+            }
+            out.innerHTML = listLine(said);
+            draw();
+            if (!current()) {
+              go(n.won || n.next);
+            } else if (knots >= lose) {
+              go(n.lost || n.next);
+            }
+          };
+        });
+      };
+      out.innerHTML = listLine(Array.isArray((lines.start || [])[0]) ? lines.start[0] : lines.start);
       draw();
     }
 
@@ -1865,6 +2071,10 @@
      */
     function tell(n, done) {
       var pieces = cut(tx(easy(n, 'text')));
+      // A moment of the place with no words (the knots, the ball rolling off) says, as a list, what is seen: its sight.
+      if (!pieces.join('').trim() && typeof n.sight === 'string' && n.sight) {
+        pieces = cut(tx(n.sight));
+      }
       // Each word of the glossary, marked the first time it appears in the moment (each piece, worked out once).
       var glossed = {};
       var marked = [];
@@ -4805,7 +5015,7 @@
           toldInPlace = null;
           won();
         } else {
-          tell({text: told, image: n.image, speaker: quoted, nolabel: true, acts: n.acts}, won);
+          tell({text: told, sight: n.sight, image: n.image, speaker: quoted, nolabel: true, acts: n.acts}, won);
         }
       }).catch(function(e) {
         caught(e, n);

@@ -230,6 +230,32 @@
   }
 
   /**
+   * Where what is said goes: at the foot, up on the path, or beside the «Apostado» of an open notebook.
+   *
+   * @param {Element} place The box of the subtitles.
+   */
+  function placeSubtitles(place) {
+    // Over an open notebook with «Apostado» at its foot, what is said goes beside the button (it covered it); where
+    // there is no room beside it (an upright phone), up, as on the path.
+    var foot = document.querySelector('.cl-cuaderno:not([hidden]) .cl-apostado');
+    var fr = foot && foot.getClientRects().length ? foot.getBoundingClientRect() : null;
+    var beside = !!fr && window.innerWidth - fr.right - 30 >= 220;
+    place.classList.toggle('pl-junto-pie', beside);
+    place.style.left = beside ? Math.round(fr.right + 16) + 'px' : '';
+    place.style.bottom = beside ? Math.max(18, Math.round(window.innerHeight - fr.bottom)) + 'px' : '';
+    place.classList.toggle('pl-arriba', !beside && (!!fr || !!document.querySelector('.pl-mapa') &&
+      !document.querySelector('.op-claro') && !document.body.classList.contains('stage-open') &&
+      !document.body.classList.contains('pl-en-campa')));
+  }
+  // A notebook that opens or closes while a line is said moves it (cuaderno.js).
+  window.addEventListener('cl-cuaderno', function() {
+    var place = document.querySelector('.pl-subtitulos');
+    if (place) {
+      placeSubtitles(place);
+    }
+  });
+
+  /**
    * What is said, written the same under: who says it and the line. Empty clears it.
    *
    * @param {string} who
@@ -248,8 +274,7 @@
     }
     // On the path with nothing over it (a scene, the painting of a place, the camp), what is said goes up (claro.css):
     // at the foot it covered the stone it names on a short window.
-    place.classList.toggle('pl-arriba', !!document.querySelector('.pl-mapa') && !document.querySelector('.op-claro') &&
-      !document.body.classList.contains('stage-open') && !document.body.classList.contains('pl-en-campa'));
+    placeSubtitles(place);
     var p = place.firstChild;
     var hero = who === 'heroe' || who === 'hero';
     var name = hero ? t('app_climb_hero') : (state.speakers || {})[who] || '';
@@ -279,7 +304,7 @@
           done();
         }
       };
-      var key = voiceOf(pair[0], pair[1]);
+      var key = voiceOf(pair[0], pair[2] || pair[1]);
       var read = Math.max(1600, pair[1].length * 55);
       var asked = Date.now();
       var sounded = false;
@@ -1982,6 +2007,29 @@
   }
 
   /**
+   * The line that ties a place to the one before, at its arrival: where the Embrollo has run off to (the blind player
+   * of the whole path went from place to place only because the next stone shone).
+   *
+   * @param {string} place library, forest, garden, lake or tower.
+   * @return {Array|null} [who, text]
+   */
+  function bridge(place) {
+    var key = 'app_climb_bridge_' + place;
+    var text = t(key);
+    return text && text !== '[' + key + ']' ? ['druida-mayor', text] : null;
+  }
+
+  /**
+   * Before the druid shows her own page of the bet: who looks at it has to know it is hers, not theirs (the blind
+   * player took her «I bet on…» for his own bet not counting).
+   *
+   * @return {Array} [who, text]
+   */
+  function betMine() {
+    return ['druida-mayor', t('app_climb_bet_mine')];
+  }
+
+  /**
    * The second bet: the same page, with the drawings where the child left them; then the druid turns her page
    * round and laughs: she had bet on the soil.
    *
@@ -2015,7 +2063,7 @@
       marco.innerHTML = '';
       var page = window.CL.cuaderno(marco, {tipo: 'druida', dibujos: pencil, textos: claroWords().book});
       return page.abre().then(function() {
-        return chain([bets.druid]);
+        return chain([betMine(), bets.druid]);
       }).then(function() {
         return wait(800);
       }).then(function() {
@@ -2423,7 +2471,10 @@
     var stopWho = function() {
       return null;
     };
-    return chain(B.who.say).then(function() {
+    // Who she is, once, before her first question (the blind player of the whole path never knew).
+    var intro = t('app_climb_druid_intro');
+    var said0 = intro && intro !== '[app_climb_druid_intro]' ? [['druida-mayor', intro]] : [];
+    return chain(said0.concat(B.who.say || [])).then(function() {
       stopWho = nudge(B.who.again);
       return new Promise(function(chosen) {
         var last = null;
@@ -3863,6 +3914,13 @@
       void creature.offsetWidth;
       creature.classList.add('pl-sacude');
       T.fx.sound('chime');
+      // Somebody calls it by its name at last: written with the name, said with the voice of the line without it.
+      var name = (state.creature || {}).name || '';
+      if (name) {
+        say(['druida-mayor', t('app_climb_name_hello', name), t('app_climb_name_hello_voice')]).then(function() {
+          subtitle('', '');
+        });
+      }
     };
     main.querySelector('.pl-criatura-boton').onclick = function() {
       var list = naming.querySelector('.pl-nombres');
@@ -4282,6 +4340,7 @@
       },
       still: still, hand: HAND, say: say, chain: chain, nudge: nudge, wait: wait, note: note, call: call,
       subtitle: subtitle, paintingBox: paintingBox, inBox: inBox, figure: figure, pencil: pencil, counter: counter,
+      betMine: betMine, bridge: bridge,
       gems: function() {
         return gems(p ? blockOf(p) : lib());
       },
@@ -4292,6 +4351,8 @@
   // For the tests of the browser.
   T.climb = {kit: kit, state: function() {
     return state;
+  }, look: function(pose) {
+    return petLook(pose);
   }, path: function() {
     path();
   }, camp: function() {

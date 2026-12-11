@@ -15604,3 +15604,25 @@ body.adapt-still .map .asleep.waking {
 .adventure-choices.adventure-rescate { left: max(16px, env(safe-area-inset-left)); transform: none; }
 .adventure-rescate .btn { display: inline-flex; align-items: center; gap: 8px; }
 .adventure-rescate .btn svg { width: 24px; height: 24px; }
+
+/* The end card of a minigame: the fact in big and one line; the sums and the bars, folded, for who wants them. */
+.mg-dato { display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 4px 12px; margin: 4px 0;
+  color: inherit; }
+.mg-dato b { font-family: var(--f-title); font-size: 64px; line-height: 1; color: var(--lantern-text, #ffe2a0); }
+.mg-dato span { font-size: 24px; font-weight: 600; }
+[data-theme="day"] .mg-dato b { color: #8a4b00; }
+.mg-detalle { width: 100%; margin: 4px 0; text-align: center; }
+.mg-detalle > summary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  padding: 0 18px; border-radius: 24px; cursor: pointer; list-style: none; font-weight: 700; font-size: 18px;
+  background: rgba(255, 255, 255, .08); }
+.mg-detalle > summary::-webkit-details-marker { display: none; }
+.mg-detalle > summary::before { content: ''; width: 0; height: 0; border-style: solid; border-width: 6px 0 6px 9px;
+  border-color: transparent transparent transparent currentColor; transition: transform .2s; }
+.mg-detalle[open] > summary::before { transform: rotate(90deg); }
+.mg-detalle > summary:focus-visible { outline: 3px solid var(--lantern, #f5b942); outline-offset: 2px; }
+[data-theme="day"] .mg-detalle > summary { background: rgba(0, 0, 0, .06); }
+@media (prefers-reduced-motion: reduce) { .mg-detalle > summary::before { transition: none; } }
+.mg-nuevo { margin: 0; padding: 8px 16px; border-radius: 16px; font-weight: 700; font-size: 20px;
+  background: rgba(245, 185, 66, .18); box-shadow: inset 0 0 0 2px rgba(245, 185, 66, .55); }
+.mg-nuevo[hidden] { display: none; }
+[data-theme="day"] .mg-nuevo { background: rgba(245, 185, 66, .22); color: #4a2a00; }

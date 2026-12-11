@@ -30,7 +30,7 @@ namespace local_oksigeniatesape\local;
  */
 final class growsim {
     /** @var int The version of the rules. */
-    public const V = 3;
+    public const V = 4;
 
     /** @var int[] How many leaves each stage of the tree has room for. */
     private const BUDS = [0, 2, 4, 6, 9, 9];
@@ -90,8 +90,8 @@ final class growsim {
             'sendero' => [
                 'days' => 5, 'day' => 360, 'dusk' => 80, 'night' => 100,
                 'leaves' => 1, 'root' => 1, 'sugar' => 2, 'stage' => 1, 'spent' => 0,
-                'water' => [2, 2, 2, 2, 2], 'make' => 45, 'fast' => 20, 'acorn' => [22, 28, 32], 'bite' => 30, 'helper' => 15,
-                'helperwait' => 5, 'cap' => 2, 'bird' => 1, 'lastleaf' => 1, 'waits' => 1, 'freeroot' => 1,
+                'water' => [2, 2, 2, 2, 2], 'make' => 45, 'fast' => 20, 'acorn' => [20, 24, 28], 'bite' => 30, 'helper' => 15,
+                'helperwait' => 5, 'cap' => 2, 'bird' => 1, 'lastleaf' => 1, 'waits' => 1, 'freeroot' => 1, 'autoleaf' => 1,
                 'cloudhp' => [0, 2, 3, 5], 'nightcats' => [0, 1, 1, 1, 1],
                 'plan' => [
                     [[], [], []],
@@ -707,6 +707,15 @@ final class growsim {
             if ($w !== $s['water']) {
                 $s['water'] = $w;
                 $s['ev'][] = ['water', $w];
+            }
+            // In the first place the tree spends what was left in the jar on a new leaf at dawn.
+            $sproutcost = self::leafcost($s);
+            if (!empty($cfg['autoleaf']) && self::freebud($s) >= 0 && $s['sugar'] >= $sproutcost) {
+                $sprout = self::freebud($s);
+                $s['leaves'][$sprout] = self::leaf($s);
+                self::spend($s, $sproutcost);
+                self::flags($s, $cfg);
+                $s['ev'][] = ['autoleaf', $sprout, $s['leaves'][$sprout]['wet']];
             }
         }
         $dark = $s['tod'] >= $cfg['day'];

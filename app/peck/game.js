@@ -132,7 +132,8 @@
   };
   GO.root.innerHTML = '<div id="sprite"></div><div id="marco"><div class="ao-escena" id="escena">' +
     '<canvas id="kapo" width="300" height="240" aria-hidden="true"></canvas>' +
-    '<div id="criatura" hidden><i></i>' + esc(WD('tu_criatura')) + '<small>' + esc(WD('tocala_huele')) + '</small></div>' +
+    '<div id="criatura" hidden><i></i>' + esc((GO.pet || {}).name || WD('tu_criatura')) + '<small>' + esc(WD('tocala_huele')) +
+    '</small></div>' +
     '<div class="ao-hud" id="hud" hidden><div class="ao-cena oj-nido" id="nido" aria-label="' + esc(WD('nido_label')) + '">' +
     '<svg viewBox="0 0 132 52" aria-hidden="true" id="nido-dibujo"><use href="#oj-nido"/><g id="pollos"></g></svg>' +
     '<div class="oj-nidoimg" id="nidoimg" hidden aria-hidden="true"><img src="' + esc(U('thing.ojo.nido.fondo')) +
@@ -462,6 +463,17 @@
   function tarjeta() {
     var ul = $('piedras');
     ul.innerHTML = '';
+    // A place after the first says at the door what it brings new, in a line that stands out.
+    var nuevo = $('nuevo');
+    if (!nuevo) {
+      nuevo = document.createElement('p');
+      nuevo.id = 'nuevo';
+      nuevo.className = 'mg-nuevo';
+      ul.parentNode.insertBefore(nuevo, ul);
+    }
+    var nt = WD('nuevo_' + nivel);
+    nuevo.hidden = !nt || nt.charAt(0) === '[';
+    nuevo.textContent = nuevo.hidden ? '' : nt;
     NIVELES.forEach(function(l) {
       var li = document.createElement('li');
       var b = document.createElement('button');
@@ -596,7 +608,10 @@
       textos.push(this.add.text(0, 0, '', {fontFamily: 'Lexend, sans-serif', fontSize: '28px', fontStyle: '700',
         color: '#ffffff', stroke: '#1d1410', strokeThickness: 7}).setOrigin(0.5, 0.5).setVisible(false));
     }
-    Kapo.arranca($('kapo'), U('mdl.creature.2.fur'), GO.three);
+    // The child's own creature: its branch (fur, feathers or scales) and its colour, as the places draw it.
+    var mio = GO.pet || {};
+    Kapo.arranca($('kapo'), U('mdl.creature.2.' + (mio.coat || 'fur')) || U('mdl.creature.2.fur'), GO.three);
+    $('kapo').style.filter = mio.filter && mio.filter !== 'none' ? mio.filter : '';
     OJ.listo = true;
     fondo(nivel);
     if (Q.get('jugar')) {

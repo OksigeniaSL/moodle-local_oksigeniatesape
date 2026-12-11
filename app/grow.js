@@ -24,6 +24,7 @@
   var SAYS = {sinpuente: 'd', estaca: 'd', tarjeta: 'd', sed: 'd', azucar: 'd', hojas: 'd', seca: 'd', tarde: 'd', noche: 'd',
     nube: 'd', hilo: 'd', oruga: 'd', bellota: 'd', agua: 'd', hilos: 'd', nubarron: 'd', otono: 'd', sube: 'd', gris: 'd',
     justo: 'd', una: 'd', dos: 'd', ayudarecoge: 'd', ayudaraiz: 'd', ayudahilo: 'd', ayudagasta: 'd', ganasendero: 'd',
+    brote: 'd', acopio: 'd',
     tierra: 'd', premiosendero: 'd', fotosintesis: 'd', subeladera: 'd', llegaladera: 'd', escalones: 'd', llegacumbre: 'd',
     mirador: 'd', ganaladera: 'd', premioladera: 'd', subecumbre: 'd', ganacumbre: 'd', premiocumbre: 'd', pierdeazucar: 'd',
     pierdeorugas: 'd', otono2: 'd', otono1: 'd', otono0: 'd', otranoche: 'd', otraorugas: 'd', otrahojas: 'd',

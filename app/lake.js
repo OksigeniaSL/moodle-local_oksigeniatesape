@@ -340,7 +340,7 @@
         box.appendChild(fleas);
       }
       pet.classList.add('bi-ladea');
-      return K.chain((G.hook || {}).say);
+      return K.chain([K.bridge('lake')].concat((G.hook || {}).say || []));
     }).then(function() {
       // The first bet: a water flea in the middle; who would notice if the fleas were missing.
       if (!window.CL || !window.CL.cuaderno) {
@@ -1655,7 +1655,7 @@
       marco.innerHTML = '';
       var page = window.CL.cuaderno(marco, {tipo: 'pulga-druida', dibujos: K.pencil, textos: words().book});
       return page.abre().then(function() {
-        return K.chain([bets.druid]);
+        return K.chain([K.betMine(), bets.druid]);
       }).then(function() {
         return K.wait(800);
       }).then(function() {

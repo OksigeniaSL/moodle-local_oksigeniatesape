@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.271.0 (2026-12-11)
+
+What a player who went through the whole path without knowing anything found hard, fixed:
+- The first real game, the oak of the stream («Hoja a hoja», the first place), is gentler: at dawn the oak spends what
+  is left in its jar on a new leaf, and the acorns cost 20, 24 and 28. If a child waits too long without buying, the
+  hand points at «Hoja». The other places of the game keep their challenge (rules v4).
+- «Ver como lista» in the duels lists every proof of the place with what it does, and in the Library who is not of
+  the group and why. The duel of proofs shows the Embrollo's threads and the knots this try can bear, with their signs.
+- Before the druid's own page, she says «Tú ya apostaste. Ahora, mi apuesta.», so the child's bet counts in sight; and
+  before her first question she says who she is.
+- The end cards of «Sin parar», «A oscuras» and «Cinco mudas»: the fact in big and a sentence; the sums, the calls and
+  the bars of days, folded.
+- In the minigames in 3D, each child's own creature (its branch and its colour); in «Ojo de pájaro», its name under
+  it. The druid greets it by its name when it gets one.
+- Each arrival has a line that ties it to the place before. In the scenes of touching, the hand points at the answer
+  only when asked or after two misses (or after 40 s without any touch). Each place after the first says on its card
+  what it brings new.
+- The page of the bet notebook starts under the counter of the path and the way out (on a squarer window the question
+  at its top went under them), and what is said while it is open goes beside «Apostado», not over it.
+- Played as a list, a moment of the place with no words (the duel's knots, the ball rolling off) shows what is seen,
+  instead of an empty box.
+
 ## 0.270.1 (2026-12-11)
 
 - «Ojo de pájaro», the game of the Torre, could not be played inside the place: its scene box had no size, so no touch

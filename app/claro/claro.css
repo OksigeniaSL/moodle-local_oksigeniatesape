@@ -154,6 +154,8 @@
    it covered the stone it names on a short window (a Chromebook in its browser, 1366 × 643). climb.js's subtitle()
    puts pl-arriba on it while the valley shows with nothing over it (no scene, no painting of a place, no camp). */
 .pl-subtitulos.pl-arriba { top: max(14px, env(safe-area-inset-top)); bottom: auto; left: 262px; right: 250px; }
+/* beside «Apostado» of an open notebook (climb.js sets its left and bottom from the button): it covered the button */
+.pl-subtitulos.pl-junto-pie { right: max(14px, env(safe-area-inset-right)); justify-content: flex-start; }
 @media (orientation: portrait) and (max-width: 700px) {
   .pl-subtitulos.pl-arriba { top: calc(max(14px, env(safe-area-inset-top)) + 70px); left: 12px; right: 12px; }
 }

@@ -278,6 +278,17 @@
   function tarjeta() {
     var ul = $('piedras');
     ul.innerHTML = '';
+    // A place after the first says at the door what it brings new, in a line that stands out.
+    var nuevo = $('nuevo');
+    if (!nuevo) {
+      nuevo = document.createElement('p');
+      nuevo.id = 'nuevo';
+      nuevo.className = 'mg-nuevo';
+      ul.parentNode.insertBefore(nuevo, ul);
+    }
+    var nt = WD('nuevo_' + nivel);
+    nuevo.hidden = !nt || nt.charAt(0) === '[';
+    nuevo.textContent = nuevo.hidden ? '' : nt;
     NIVELES.forEach(function(l) {
       var li = document.createElement('li');
       var b = document.createElement('button');
@@ -408,7 +419,10 @@
       rotulos.push(this.add.text(0, 0, '', {fontFamily: 'Lexend, sans-serif', fontSize: '34px', fontStyle: '700',
         color: '#ffffff', stroke: '#1d1410', strokeThickness: 7}).setOrigin(0.5, 0.5).setVisible(false));
     }
-    Kapo.arranca($('kapo'), U('mdl.creature.2.fur'), GO.three);
+    // The child's own creature: its branch (fur, feathers or scales) and its colour, as the places draw it.
+    var mio = GO.pet || {};
+    Kapo.arranca($('kapo'), U('mdl.creature.2.' + (mio.coat || 'fur')) || U('mdl.creature.2.fur'), GO.three);
+    $('kapo').style.filter = mio.filter && mio.filter !== 'none' ? mio.filter : '';
     CM.listo = true;
     fondo(nivel);
     if (Q.get('jugar')) {
@@ -1077,17 +1091,19 @@
       return a2 + q[1];
     }, 0);
     partes.push(['parada', Math.max(0, r.t - usado)]);
-    html += '<div class="cm-tiempo"><b>' + esc(WD('en_que')) + '</b><div class="cm-barras">';
+    // The days, folded: at nine years old the title, the fact and the button are read; the parts, for who opens them.
+    var tiempo = '<details class="mg-detalle"><summary>' + esc(WD('detalle')) + '</summary>';
+    tiempo += '<div class="cm-tiempo"><b>' + esc(WD('en_que')) + '</b><div class="cm-barras">';
     partes.forEach(function(q) {
       if (q[1] * paso >= 0.15) {
         // A narrow part keeps only its days; its name goes in its tooltip.
         var ancho = 100 * q[1] / r.t, dias = (q[1] * paso).toLocaleString(LANG, {maximumFractionDigits: 1});
         var nombre = WD('parte_' + q[0]);
-        html += '<span class="cm-trozo cm-t-' + q[0] + '" style="--w:' + ancho + '%" title="' +
+        tiempo += '<span class="cm-trozo cm-t-' + q[0] + '" style="--w:' + ancho + '%" title="' +
           esc(nombre + ': ' + WD('dias_n', dias)) + '">' + (ancho >= 17 ? esc(nombre) + ' ' : '') + dias + '</span>';
       }
     });
-    html += '</div></div>';
+    tiempo += '</div></div></details>';
     if (!r.won) {
       var peor = partes.filter(function(q) {
         return q[0] !== 'comiendo' && q[0] !== 'mudando';
@@ -1103,7 +1119,7 @@
       'px"></i><span>' + esc(WD('su_peso', w.toLocaleString(LANG))) + '</span></dd>' +
       '<dt>' + esc(WD('monarca_real')) + '</dt><dd><i class="cm-disco real" style="--d:' +
       Math.round(Math.sqrt(2000) * 1.9) + 'px"></i><span>×' + (2000).toLocaleString(LANG) + '</span></dd></dl>';
-    html += '<div class="ao-botones">';
+    html += tiempo + '<div class="ao-botones">';
     // Won, the node goes on (the place takes it from there); lost, another game or back to the card.
     if (r.won) {
       html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button>' +

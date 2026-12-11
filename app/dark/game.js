@@ -251,6 +251,17 @@
   function tarjeta() {
     var ul = $('piedras');
     ul.innerHTML = '';
+    // A place after the first says at the door what it brings new, in a line that stands out.
+    var nuevo = $('nuevo');
+    if (!nuevo) {
+      nuevo = document.createElement('p');
+      nuevo.id = 'nuevo';
+      nuevo.className = 'mg-nuevo';
+      ul.parentNode.insertBefore(nuevo, ul);
+    }
+    var nt = WD('nuevo_' + nivel);
+    nuevo.hidden = !nt || nt.charAt(0) === '[';
+    nuevo.textContent = nuevo.hidden ? '' : nt;
     NIVELES.forEach(function(l) {
       var li = document.createElement('li');
       var b = document.createElement('button');
@@ -450,7 +461,10 @@
     presa = this.add.image(0, 0, 'dark.polilla', 1).setVisible(false).setScale(0.5);
     gF = this.add.graphics();
     murcielago = this.add.image(0, 0, 'dark.murci', 1).setScale(0.5).setOrigin(136 / 272, 160 / 320).setVisible(false);
-    Kapo.arranca($('kapo'), U('mdl.creature.2.fur'), GO.three);
+    // The child's own creature: its branch (fur, feathers or scales) and its colour, as the places draw it.
+    var mio = GO.pet || {};
+    Kapo.arranca($('kapo'), U('mdl.creature.2.' + (mio.coat || 'fur')) || U('mdl.creature.2.fur'), GO.three);
+    $('kapo').style.filter = mio.filter && mio.filter !== 'none' ? mio.filter : '';
     AO.listo = true;
     if (Q.get('jugar')) {
       empieza();
@@ -861,8 +875,10 @@
     var falta = r.quota - r.got;
     html += '</div><p class="ao-dice">' + esc(r.won ? WD(r.got === 1 ? 'cazo_una' : 'cazo', r.got) :
       WD(falta === 1 ? 'falto_una' : 'faltaron', falta)) + '</p>';
-    // Your fastest second beside the bat's: one tick a shout.
+    // The fact in big, in one line; your fastest second beside the bat's (one tick a shout), folded, for who wants it.
     var tu = mejorSegundo();
+    html += '<p class="mg-dato"><b>200</b><span>' + esc(WD('dato200')) + '</span></p>';
+    html += '<details class="mg-detalle"><summary>' + esc(WD('detalle')) + '</summary>';
     html += '<dl class="ao-segundo"><dt>' + esc(WD(tu === 1 ? 'tu_grito' : 'tu_gritos', tu)) + '</dt><dd class="tu">';
     for (i = 0; i < tu; i++) {
       html += '<i style="--i:' + i + '"></i>';
@@ -871,7 +887,7 @@
     for (i = 0; i < 200; i++) {
       html += '<i style="--i:' + i + '"></i>';
     }
-    html += '</dd></dl><div class="ao-botones">';
+    html += '</dd></dl></details><div class="ao-botones">';
     // Won, the node goes on (the place takes it from there); lost, another night or back to the card.
     if (r.won) {
       html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button>' +

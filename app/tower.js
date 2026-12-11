@@ -451,7 +451,7 @@
         }
       }
       pet.classList.add('bi-ladea');
-      return K.chain((G.hook || {}).say);
+      return K.chain([K.bridge('tower')].concat((G.hook || {}).say || []));
     }).then(function() {
       K.chain((G.bet || {}).say);
       return bet(K, stage, [], (G.bet || {}).again);
@@ -1907,14 +1907,14 @@
       K.note('torbetend', list[0] || 'none');
       var CL = window.CL || {};
       if (!CL.cuaderno) {
-        return K.chain([bets.druid]);
+        return K.chain([K.betMine(), bets.druid]);
       }
       var marco = document.createElement('div');
       marco.className = 'cl-marco';
       made.stage.appendChild(marco);
       var page = CL.cuaderno(marco, {tipo: 'polilla-druida', dibujos: K.pencil, textos: words().book});
       return page.abre().then(function() {
-        return K.chain([bets.druid]);
+        return K.chain([K.betMine(), bets.druid]);
       }).then(function() {
         return K.wait(K.still ? 0 : 800);
       }).then(function() {

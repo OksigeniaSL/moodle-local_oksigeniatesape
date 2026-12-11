@@ -507,10 +507,21 @@
       var nueva = w >= h ? 'ancho' : 'alto';
       var p = PAGINAS[centrada || tipo][nueva];
       var pieAlto = SUYA[tipo] ? 24 : 128;
-      var k = Math.min(w * .94 / p.w, (h * .96) / (p.h + pieAlto));
+      // The counter of the path and the way out stay over the notebook, at the top corners: the page starts under
+      // them, so the question written at its top is never under them (on a squarer window it reached the top).
+      var arriba = 0;
+      var top0 = marco.getBoundingClientRect().top;
+      document.querySelectorAll('.pl-contador, .pl-salida').forEach(function(el) {
+        var r = el.getBoundingClientRect();
+        if (r.height && r.bottom > top0) {
+          arriba = Math.max(arriba, r.bottom - top0 + 6);
+        }
+      });
+      var k = Math.min(w * .94 / p.w, ((h - arriba) * .96) / (p.h + pieAlto));
       caja.style.width = p.w + 'px';
       caja.style.height = (p.h + pieAlto) + 'px';
-      caja.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(4) + ')';
+      caja.style.transform = 'translate(-50%, -50%) translateY(' + (arriba / 2).toFixed(1) + 'px) scale(' +
+        k.toFixed(4) + ')';
       if (nueva !== forma) {
         forma = nueva;
         raiz.setAttribute('data-forma', forma);
@@ -605,6 +616,8 @@
         apostado.disabled = !elegidos.length;
         void raiz.offsetWidth;
         raiz.classList.add('abierto');
+        // What is being said moves beside «Apostado» (climb.js): it may have started before the notebook opened.
+        window.dispatchEvent(new CustomEvent('cl-cuaderno'));
         if (SUYA[tipo]) {
           var quieta = menos();
           return new Promise(function (ok) {
@@ -627,6 +640,7 @@
         }
         setTimeout(function () {
           raiz.hidden = true;
+          window.dispatchEvent(new CustomEvent('cl-cuaderno'));
         }, menos() ? 0 : 320);
       },
       boton: function (k) {

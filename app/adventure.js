@@ -1234,7 +1234,8 @@
         }).length;
         var probes = n.probes || 4;
         var lines = n.say || {};
-        var st = {probed: 0, placed: {}, tied: {}, knots: 0, warned: false, looked: {}, said: {}, ring: 0, aside: 0};
+        var st = {probed: 0, placed: {}, tied: {}, knots: 0, warned: false, looked: {}, said: {}, ring: 0, aside: 0,
+          misses: 0};
         var EDGE = [[110, 770], [1330, 770], [1190, 792], [250, 792], [960, 796]];
         var menu = null;
         // The Nest with things in the hands and three destinations (see above), and its plays by the hand.
@@ -1446,6 +1447,7 @@
         };
         var tie = function(b, done) {
           st.tied[b.id] = true;
+          st.misses++;
           st.knots++;
           var at = EDGE[(st.knots - 1) % EDGE.length];
           b.state = 'jump';
@@ -1937,6 +1939,7 @@
 
         /** A destination that cannot be touched now says so with a little shake. */
         function shake(k) {
+          st.misses++;
           var el = dests && dests[k];
           if (el) {
             el.classList.remove('tiembla');
@@ -1959,9 +1962,14 @@
               S.handAt(p.x, p.y, ms);
             }
           };
-          nudges.push(setTimeout(function() {
-            hand(4500);
-          }, now ? 300 : 8000));
+          // The hand on the answer only when asked, or after two touches that missed: waiting is not playing (the blind
+          // player of the whole path found that waiting for the hand was enough). Before, only the order in other words.
+          var shows = now || st.misses >= 2;
+          if (shows) {
+            nudges.push(setTimeout(function() {
+              hand(4500);
+            }, now ? 300 : 8000));
+          }
           if (again) {
             nudges.push(setTimeout(function() {
               if (!ended && state.phase === 'explore') {
@@ -1969,9 +1977,10 @@
               }
             }, 16000));
           }
+          // Who does not touch at all is not left alone: the hand all the same, much later.
           nudges.push(setTimeout(function() {
             hand(6000);
-          }, 24000));
+          }, shows ? 24000 : 40000));
         }
 
         /** The guide is quiet: something was done. */
@@ -4624,6 +4633,12 @@
         var cutCount = function() {
           return Object.keys(page.cut).length;
         };
+        // What counts, in sight: the threads of the Embrollo still on the lantern, and the knots this try can bear (the
+        // dots alone looked like lights that went on and off).
+        var proofGoal = function() {
+          goal(how.goal, null, ribbonMarks('duel', {threads: claims.length, left: claims.length - cutCount(),
+            knots: rematch ? 0 : tied, of: rematch ? 0 : lose}));
+        };
         // The threads still on the lantern: they go in the order 1, 2, 3, whatever the proof.
         var showThreads = function() {
           L.threads.forEach(function(im, i) {
@@ -5478,6 +5493,7 @@
           tied++;
           page.knots++;
           knotOn();
+          proofGoal();
           speak(lines.knot, function() {
             if (tied >= lose) {
               finish(false);
@@ -5563,9 +5579,7 @@
               var shown = look.answer();
               whip(function() {
                 showThreads();
-                goal(how.goal, claims.map(function(x) {
-                  return !!page.cut[x.id];
-                }));
+                proofGoal();
                 S.cheer(false);
                 speak(first ? lines.hit : lines.hit_again, function() {
                   shown.then(function() {
@@ -5619,9 +5633,7 @@
             })[0] || {}).shows;
             whip(function() {
               showThreads();
-              goal(how.goal, claims.map(function(c) {
-                return !!page.cut[c.id];
-              }));
+              proofGoal();
               if (shows[what]) {
                 shows[what](claim);
               }
@@ -5742,9 +5754,7 @@
         S.camFocus = frame();
         moment.layer.classList.add('decir-arriba');
         state.phase = 'busy';
-        goal(how.goal, claims.map(function(c) {
-          return !!page.cut[c.id];
-        }));
+        proofGoal();
         var begin = function() {
           speak(lines.start, function() {
             speak(!rematch && lines.clue ? lines.clue[role] : null, function() {

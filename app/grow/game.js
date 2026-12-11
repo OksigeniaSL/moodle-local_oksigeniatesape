@@ -186,6 +186,9 @@
   var ultimaRecogida = 0;
   var ultimoToque = 0;
   var ultimaAyuda = 0;
+  var ultimaCompra = 0;
+  var ultimoAcopio = 0;
+  var acopios = 0;
   var ultimaReaccion = -99999;
   var ultimaPalabra = '';
   var dicho = {};
@@ -570,6 +573,19 @@
     } else {
       caja.removeAttribute('role');
       caja.removeAttribute('aria-label');
+    }
+    // A place after the first says at the door what it brings new, in a line that stands out.
+    var h1 = $('.hh-tarjeta h1');
+    var nuevo = $('.hh-tarjeta .mg-nuevo');
+    if (!nuevo && h1) {
+      nuevo = document.createElement('p');
+      nuevo.className = 'mg-nuevo';
+      h1.parentNode.insertBefore(nuevo, h1.nextSibling);
+    }
+    if (nuevo) {
+      var nt = WD('nuevo_' + GO.level);
+      nuevo.hidden = !nt || nt.charAt(0) === '[';
+      nuevo.textContent = nuevo.hidden ? '' : nt;
     }
     $('.hh-tarjeta h1').innerHTML = (todoGanado() ? WD('tarjeta_otra') : WD('tarjeta')).split('|').map(function(t) {
       return t.replace(/[&<>"]/g, function(c) {
@@ -2119,7 +2135,13 @@
         mano(null);
       }
     },
+    autoleaf: function(slot, wet) {
+      // At dawn, in the first place, the oak spends what was left in the jar on a leaf by itself.
+      SUCESOS.leaf(slot, wet);
+      aviso('brote');
+    },
     leaf: function(slot, wet) {
+      ultimaCompra = sc.time.now;
       creaHoja(slot, true);
       S.toca('sound.leaf.pop');
       mano(null);
@@ -2139,6 +2161,7 @@
       }
     },
     root: function(n, enAgua) {
+      ultimaCompra = sc.time.now;
       var prev = punta(n - 1);
       var tip = punta(n);
       var key = raizKey(n);
@@ -2446,6 +2469,7 @@
       }
     },
     acorn: function(n) {
+      ultimaCompra = sc.time.now;
       var q = (A.BELLOTAS[vstage] || [])[n - 1] || [0, -120];
       var f = {img: pieza(A.PIE.x + q[0], A.PIE.y + q[1], 'spr.bellota.rama', 0).setDepth(52), n: n};
       f.anillo = pieza(f.img.x, f.img.y + 24, 'fx.bellota.anillo', 0).setDepth(53);
@@ -2915,6 +2939,32 @@
     }
   };
 
+  /**
+   * In the first place, who keeps filling the jar and buys nothing has not seen that sugar is for growing (the blind
+   * player of the whole path lost it twice so): after twelve seconds without buying, with sugar for two leaves and the
+   * acorn still locked, the hand goes to the leaf and the druid says it. Three times a play at most.
+   */
+  var acopio = function(now) {
+    if (nivel !== 'sendero' || acopios >= 3 || hablando || espera || G.night(sim) || sim.stage >= 3 || bot) {
+      return;
+    }
+    if (!ultimaCompra) {
+      ultimaCompra = now;
+    }
+    if (now - ultimaCompra < 12000 || now - ultimoAcopio < 20000) {
+      return;
+    }
+    if (G.freebud(sim) < 0 || sim.sugar < 2 * G.leafcost(sim)) {
+      return;
+    }
+    ultimoAcopio = now;
+    acopios++;
+    mano(function() {
+      return centro(ui.b.hoja.el);
+    });
+    decir('acopio');
+  };
+
   /** Eight seconds without a touch: the hand shows something to do and the druid says it in three words. */
   var ayuda = function(now) {
     if (now - ultimoToque < 8000 || now - ultimaAyuda < 16000 || hablando || espera || G.night(sim)) {
@@ -2982,6 +3032,7 @@
       }
       if (fase === 'jugando') {
         ayuda(time);
+        acopio(time);
         if (time - (vista.musica || 0) > 800) {
           vista.musica = time;
           S.musica(sim.urgent || 0, G.night(sim) ? 'noche' : G.dusk(sim) ? 'tarde' : 'dia', {corta: sim.sugar < G.nightcost(sim), larga: cfg.night >= 120});
