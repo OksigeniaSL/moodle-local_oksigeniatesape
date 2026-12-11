@@ -177,7 +177,15 @@
     nivel = 'algodoncillo';
   }
   var juego = null;
-  var CM = window.CM = {listo: false, juego: null, resultado: null, rapido: 0, envio: null};
+  var CM = window.CM = {listo: false, juego: null, resultado: null, rapido: 0, envio: null,
+    // For the tests: the size the painted scene is drawn at, and the box the touches are measured against.
+    fondo: function() {
+      return imgFondo && imgFondo.visible ? [imgFondo.displayWidth, imgFondo.displayHeight] : null;
+    },
+    caja: function() {
+      var r = $('escena').getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height];
+    }};
 
   // ---------- The game scales the scene whole; the bands of a screen taller than 16:9 carry on the garden ----------
   function escala() {
@@ -427,7 +435,7 @@
         return;
       }
       fondoArteDe = lv;
-      imgFondo.setTexture('molt.' + claves[0]).setVisible(true);
+      imgFondo.setTexture('molt.' + claves[0]).setDisplaySize(W, H).setVisible(true);
       imgDelante.setTexture('molt.' + claves[1]).setVisible(true);
       NIVELES.forEach(function(otro) {
         if (otro !== lv) {

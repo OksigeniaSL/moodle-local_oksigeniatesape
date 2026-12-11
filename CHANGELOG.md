@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.270.1 (2026-12-11)
+
+- «Ojo de pájaro», the game of the Torre, could not be played inside the place: its scene box had no size, so no touch
+  reached a moth, and its painted forest filled only a quarter of the screen. The box now has the size of the scene
+  (1440 × 810, scaled whole), and the painting of each game fills the scene whatever size its art pack keeps it at
+  (also in «A oscuras», «Cinco mudas» and «Eslabón»).
+
 ## 0.270.0 (2026-12-11)
 
 - After the end of the path, the Embrollo escapes from the druid's basket once a day to one of the six places. The

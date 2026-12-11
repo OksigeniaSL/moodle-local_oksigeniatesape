@@ -43,6 +43,8 @@
   var W = 1440, H = 810, STEPMS = 1000 / M.TPS;
   var RAPIDO = parseFloat(Q.get('rapido') || '1') || 1;
   var BOT = Q.get('bot') || '';
+  // Tests: with mano=n the automatic player waits for n moths caught by real touches before it plays.
+  var MANO = parseInt(Q.get('mano') || '0', 10) || 0;
   var NIVELES = ['abedul', 'hollin', 'troncos'];
   var NOMBRES = {abedul: WD('abedul'), hollin: WD('hollin'), troncos: WD('troncos')};
   var DE = {abedul: WD('de_abedul'), hollin: WD('de_hollin'), troncos: WD('de_troncos')};
@@ -176,7 +178,15 @@
     nivel = 'abedul';
   }
   var juego = null;
-  var OJ = window.OJ = {listo: false, juego: null, resultado: null, rapido: 0, envio: null};
+  var OJ = window.OJ = {listo: false, juego: null, resultado: null, rapido: 0, envio: null,
+    // For the tests: the size the painted forest is drawn at, and the box the touches are measured against.
+    fondo: function() {
+      return imgEscena && imgEscena.visible ? [imgEscena.displayWidth, imgEscena.displayHeight] : null;
+    },
+    caja: function() {
+      var r = $('escena').getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height];
+    }};
 
   // ---------- The game scales the scene whole; the bands of a screen taller than 16:9 carry on the wood ----------
   function escala() {
@@ -605,7 +615,7 @@
         return;
       }
       escenaDe = lv;
-      imgEscena.setTexture(k).setVisible(true);
+      imgEscena.setTexture(k).setDisplaySize(W, H).setVisible(true);
       gFondo.setVisible(false);
       imgTroncos.forEach(function(im) {
         im.setVisible(false);
@@ -702,7 +712,7 @@
     fondo(nivel);
     juego = OJ.juego = {
       s: s, c: c, seed: seed, opts: opts, log: [], cola: [], acc: 0, ultimo: performance.now(), pausa: false,
-      bot: BOT ? window.PeckBots.make(BOT, seed * 7919 + 13) : null, fx: [], lineas: [], lineaHasta: 0, pajaro: null,
+      bot: BOT && !MANO ? window.PeckBots.make(BOT, seed * 7919 + 13) : null, fx: [], lineas: [], lineaHasta: 0, pajaro: null,
       olfato: null, emb: REPOSO[nivel].slice(), embEstado: 'reposo', embMs: 0, humo: null, padres: null,
       gens: [coloresDe(s)], quietoDesde: performance.now(), pistaCriatura: 0, ultimoFallo: 0, mediodiaMs: 0,
       prev: null, alimentados: 0
@@ -822,6 +832,9 @@
 
   function paso() {
     var s = juego.s;
+    if (!juego.bot && BOT && MANO && s.eaten >= MANO) {
+      juego.bot = window.PeckBots.make(BOT, juego.seed * 7919 + 13);
+    }
     if (juego.bot) {
       // At noon the card stays a moment in sight before the automatic player goes on.
       var espera = s.phase === 'w' && s.morn > 0 && performance.now() - juego.mediodiaMs < 2600 / (OJ.rapido || RAPIDO);

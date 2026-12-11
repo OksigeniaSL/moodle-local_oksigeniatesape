@@ -150,7 +150,15 @@
     nivel = 'bosque';
   }
   var juego = null;
-  var AO = window.AO = {listo: false, juego: null, resultado: null, rapido: 0, envio: null};
+  var AO = window.AO = {listo: false, juego: null, resultado: null, rapido: 0, envio: null,
+    // For the tests: the size the painted scene is drawn at, and the box the touches are measured against.
+    fondo: function() {
+      return fondo && fondo.visible ? [fondo.displayWidth, fondo.displayHeight] : null;
+    },
+    caja: function() {
+      var r = $('escena').getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height];
+    }};
 
   // ---------- The game scales the scene whole; the bands of a screen taller than 16:9 carry on the night ----------
   function escala() {
@@ -288,8 +296,8 @@
       'layer.oscuras.' + lv + '.delante.alba'];
     var listo = function() {
       fondosDe = lv;
-      fondo.setTexture('dark.' + claves[0]).setVisible(true);
-      fondoAlba.setTexture('dark.' + claves[1]).setVisible(true).setAlpha(0);
+      fondo.setTexture('dark.' + claves[0]).setDisplaySize(W, H).setVisible(true);
+      fondoAlba.setTexture('dark.' + claves[1]).setDisplaySize(W, H).setVisible(true).setAlpha(0);
       delante.setTexture('dark.' + claves[2]).setVisible(true);
       delanteAlba.setTexture('dark.' + claves[3]).setVisible(true).setAlpha(0);
       NIVELES.forEach(function(otro) {

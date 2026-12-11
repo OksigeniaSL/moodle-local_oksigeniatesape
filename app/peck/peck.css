@@ -16,6 +16,8 @@
 .tesape-peck .ao-escena, .tesape-peck .ao-escena button { color: #f3ead4; }
 .tesape-peck .ao-escena .btn-main { color: #2b1a00; }
 .tesape-peck #marco { position: absolute; inset: 0; display: grid; place-items: center; }
+.tesape-peck .ao-escena { position: absolute; width: 1440px; height: 810px; left: 50%; top: 50%;
+  transform: translate(-50%, -50%) scale(var(--k, 1)); transform-origin: 50% 50%; }
 .tesape-peck .ao-escena { pointer-events: none; }
 .tesape-peck .ao-escena button, .tesape-peck .ao-tarjeta, .tesape-peck #panel-ajustes, .tesape-peck #final { pointer-events: auto; }
 .tesape-peck .ao-escena kbd { display: none; }

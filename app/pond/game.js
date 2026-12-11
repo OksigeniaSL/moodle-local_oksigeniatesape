@@ -165,7 +165,15 @@
     nivel = 'charca';
   }
   var juego = null;
-  var LN = window.LN = {listo: false, juego: null, resultado: null, rapido: 0, envio: null};
+  var LN = window.LN = {listo: false, juego: null, resultado: null, rapido: 0, envio: null,
+    // For the tests: the size the painted scene is drawn at, and the box the touches are measured against.
+    fondo: function() {
+      return imgFondo && imgFondo.visible ? [imgFondo.displayWidth, imgFondo.displayHeight] : null;
+    },
+    caja: function() {
+      var r = $('escena').getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height];
+    }};
 
   // ---------- The game scales the scene whole; the bands of a screen taller than 16:9 carry on the lake ----------
   function escala() {
@@ -443,7 +451,7 @@
         return;
       }
       fondoArteDe = lv;
-      imgFondo.setTexture('pond.' + claves[0]).setVisible(true);
+      imgFondo.setTexture('pond.' + claves[0]).setDisplaySize(W, H).setVisible(true);
       imgVerde.setTexture('pond.' + claves[1]).setVisible(true);
       NIVELES.forEach(function(otro) {
         if (otro !== lv) {
