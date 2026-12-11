@@ -72,6 +72,12 @@
   /** @var {Object} The pose of the creature's picture for each verb. */
   var POSES = {sniff: 'sniff', look: 'lupa', track: 'rastrea', light: 'alumbra', call: 'llama'};
 
+  /** @var {number} How tall the hero's picture is drawn, in pixels of the painting: as tall as in the scenes in 3D. */
+  var HERO_TALL = 216;
+
+  /** @var {number} Milliseconds for each letter of the chalk on the stone. */
+  var CHALK_LETTER = 75;
+
   /**
    * The block of the Torre in the climb of the mission.
    *
@@ -267,9 +273,12 @@
       hero.alt = '';
       hero.src = heroPic;
       var h = G.hero || [120, 790];
-      hero.style.left = (h[0] - 55) + 'px';
-      hero.style.top = (h[1] - 150) + 'px';
-      hero.style.height = '150px';
+      // As tall as the hero stands in the scenes in 3D of the place (the duel just before): the still of its model
+      // fills nine tenths of its picture.
+      // Never so near the left edge that a squarer screen cuts it.
+      hero.style.left = (Math.max(h[0], 165) - HERO_TALL * 0.43) + 'px';
+      hero.style.top = (h[1] - HERO_TALL) + 'px';
+      hero.style.height = HERO_TALL + 'px';
       box.appendChild(hero);
     }
     var c = G.creature || [270, 790];
@@ -763,7 +772,7 @@
         renderer = null;
       }
       canvas.remove();
-      pet.style.opacity = '';
+      pet.classList.remove('to-oculta');
     };
     var load = function(glb) {
       return new Promise(function(resolve, reject) {
@@ -878,7 +887,7 @@
       camera.lookAt(0, bounds.min.y, 0);
       requestAnimationFrame(function(ms) {
         frame(ms);
-        pet.style.opacity = '0';
+        pet.classList.add('to-oculta');
       });
       return true;
     }).catch(function() {
@@ -957,6 +966,7 @@
     var lamp = T.artUrl([L.light || 'layer.torre-cima.luz']) ? K.inBox(box, L.light || 'layer.torre-cima.luz',
       [0, 0, 1440, 810], 'cl-luz') : null;
     var valley = null;
+    var chalkUp = null;
     var skip = false;
     var skipper = null;
     if (seen) {
@@ -1022,12 +1032,15 @@
           // The basket in two layers, the ball between them: it jumps in, turns twice and curls up.
           var size = C.size || [152, 221];
           var anc = C.anchor || [76, 206];
-          pieceAt(K, box, C.back, bsk, size, anc, 'to-cesto-pieza');
+          pieceAt(K, box, C.back, bsk, size, anc, 'to-cesto-pieza to-cesto-fondo');
           var jump = C.jump || [-13.9, 231.3];
           wool.el.remove();
           wool = sheetAt(K, box, E.ball, [bsk[0] - anc[0] * 0.5 + jump[0] * 0.5, bsk[1] - anc[1] * 0.5 + jump[1] * 0.5],
             null);
-          pieceAt(K, box, C.front, bsk, size, anc, 'to-cesto-pieza');
+          pieceAt(K, box, C.front, bsk, size, anc, 'to-cesto-pieza to-cesto-frente');
+          if (wool) {
+            wool.el.classList.add('to-en-cesto');
+          }
           var played = wool ? wool.play('al_cesto') : Promise.resolve();
           return played.then(function() {
             if (wool) {
@@ -1224,55 +1237,22 @@
       name: function(bt) {
         // The druid writes in chalk on the stone of the lantern; the name is the one that signs the postcards.
         var who = (T.cfg && T.cfg.firstname) || '';
-        var chalk = document.createElement('div');
-        chalk.className = 'cl-pieza to-tiza';
-        chalk.textContent = String(bt.text || '').replace('{nombre}', who).replace(/\s+\./, '.');
+        var text = String(bt.text || '').replace('{nombre}', who).replace(/\s+\./, '.');
         var Ch = L.chalk || {};
-        var at = Array.isArray(Ch) ? Ch : Ch.at || [760, 600];
-        var plate = Ch.key && T.artUrl([Ch.key]) ? document.createElement('div') : null;
-        if (plate) {
-          // Close: the face of stone of the lantern's foot, and the chalk inside its box.
-          var sz = Ch.size || [720, 360];
-          var tb = Ch.text || [191, 93, 528, 284];
-          plate.className = 'cl-pieza to-piedra';
-          plate.style.left = (720 - sz[0] / 2) + 'px';
-          plate.style.top = (405 - sz[1] / 2) + 'px';
-          plate.style.width = sz[0] + 'px';
-          plate.style.height = sz[1] + 'px';
-          plate.innerHTML = '<img src="' + esc(T.artUrl([Ch.key])) + '" alt="">';
-          chalk.style.left = tb[0] + 'px';
-          chalk.style.top = tb[1] + 'px';
-          chalk.style.width = (tb[2] - tb[0]) + 'px';
-          chalk.style.height = (tb[3] - tb[1]) + 'px';
-          plate.appendChild(chalk);
-          box.appendChild(plate);
-          void plate.offsetWidth;
-          plate.classList.add('to-se-ve');
-        } else {
-          chalk.style.left = (at[0] - 220) + 'px';
-          chalk.style.top = (at[1] - 30) + 'px';
-          box.appendChild(chalk);
-        }
-        void chalk.offsetWidth;
-        chalk.classList.add('to-escrita');
         K.note('torname', who ? 'yes' : 'none');
-        noise('torre.tiza', 'tap');
-        return wait(3000).then(function() {
-          if (plate) {
-            plate.classList.remove('to-se-ve');
-            return wait(600).then(function() {
-              plate.remove();
-              // On the painting, a mark of chalk on the stone stays.
-              if (Ch.mark) {
-                var dab = document.createElement('div');
-                dab.className = 'cl-pieza to-tiza-mancha';
-                dab.style.left = (Ch.mark[0] - 30) + 'px';
-                dab.style.top = (Ch.mark[1] - 14) + 'px';
-                box.appendChild(dab);
-              }
-            });
-          }
-        });
+        if (Ch.key && T.artUrl([Ch.key])) {
+          chalkUp = chalkClose(K, box, Ch, text, quiet || skip);
+          return chalkUp.written;
+        }
+        var at = Array.isArray(Ch) ? Ch : Ch.at || [760, 600];
+        var chalk = document.createElement('p');
+        chalk.className = 'cl-pieza to-tiza to-tiza-suelta';
+        chalk.style.left = (at[0] - 220) + 'px';
+        chalk.style.top = (at[1] - 30) + 'px';
+        chalk.textContent = text;
+        box.appendChild(chalk);
+        noise('torre.tiza.1', 'tap');
+        return wait(3000);
       },
       look: function(bt) {
         return say(bt.say);
@@ -1303,8 +1283,10 @@
       if (valley) {
         valley.remove();
       }
+      return chalkUp ? chalkUp.shut(stage, quiet || skip) : null;
+    }).then(function() {
       T.fx.ambient('day', 'torre-azotea');
-      answers(K, box, pet);
+      answers(K, box, pet, wool);
       var go = document.createElement('div');
       go.className = 'adventure-choices adventure-seguir cl-seguir';
       go.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
@@ -1317,6 +1299,111 @@
     }).then(function() {
       stage.remove();
     });
+  }
+
+  /**
+   * The chalk, close (2.7): the camera goes from the foot of the lantern to its face of stone, which fills the screen,
+   * and the words are written on it letter by letter, in chalk. It stays until the child touches «Seguir» (shut), so that
+   * it can be read aloud and photographed; then a mark of chalk stays on the foot of the lantern.
+   *
+   * @param {Object} K
+   * @param {HTMLElement} box
+   * @param {Object} Ch The chalk of the climb: key, size and text (the box of the words) of the piece, mark.
+   * @param {string} text
+   * @param {boolean} quick Without waiting: the words are there at once.
+   * @return {Object} written (a promise), shut(stage, quick) (a promise).
+   */
+  function chalkClose(K, box, Ch, text, quick) {
+    var sz = Ch.size || [720, 360];
+    var tb = Ch.text || [191, 93, 528, 284];
+    var from = Ch.mark || [715, 605];
+    // The face of stone covers the painting, as a painting covers the screen.
+    var s = Math.max(1440 / sz[0], 810 / sz[1]);
+    var ox = (1440 - sz[0] * s) / 2;
+    var oy = (810 - sz[1] * s) / 2;
+    var plate = document.createElement('div');
+    plate.className = 'cl-pieza to-piedra';
+    plate.setAttribute('role', 'img');
+    plate.setAttribute('aria-label', text);
+    plate.style.transformOrigin = from[0] + 'px ' + from[1] + 'px';
+    var img = document.createElement('img');
+    img.alt = '';
+    img.src = T.artUrl([Ch.key]);
+    img.style.left = ox + 'px';
+    img.style.top = oy + 'px';
+    img.style.width = (sz[0] * s) + 'px';
+    img.style.height = (sz[1] * s) + 'px';
+    plate.appendChild(img);
+    var words = document.createElement('p');
+    words.className = 'to-tiza';
+    words.setAttribute('aria-hidden', 'true');
+    words.style.left = (ox + tb[0] * s) + 'px';
+    words.style.top = (oy + tb[1] * s) + 'px';
+    words.style.width = ((tb[2] - tb[0]) * s) + 'px';
+    words.style.height = ((tb[3] - tb[1]) * s) + 'px';
+    // Big enough to read from the back of a room; smaller only for a long name.
+    words.style.fontSize = (text.length > 34 ? 72 : 88) + 'px';
+    var n = 0;
+    text.split(/\s+/).forEach(function(word) {
+      var w = document.createElement('span');
+      w.className = 'to-palabra';
+      Array.from(word).forEach(function(ch) {
+        var l = document.createElement('span');
+        l.className = 'to-letra';
+        l.textContent = ch;
+        l.style.animationDelay = (n++ * CHALK_LETTER) + 'ms';
+        w.appendChild(l);
+      });
+      words.appendChild(w);
+    });
+    plate.appendChild(words);
+    box.appendChild(plate);
+    void plate.offsetWidth;
+    plate.classList.add('to-se-ve');
+    var write = function() {
+      words.classList.add('to-escribe');
+      if (quick) {
+        return Promise.resolve();
+      }
+      // The scratch of the chalk while it writes, a stroke every few letters.
+      var strokes = Math.max(1, Math.round(n / 6));
+      for (var i = 0; i < strokes; i++) {
+        setTimeout(function(v) {
+          noise('torre.tiza.' + v, 'tap');
+        }, i * CHALK_LETTER * 6, (i % 3) + 1);
+      }
+      return K.wait(n * CHALK_LETTER + 500);
+    };
+    var written = quick ? write() : K.wait(1150).then(write);
+    var shut = function(stage, fast) {
+      var close = function() {
+        plate.classList.remove('to-se-ve');
+        if (from) {
+          var dab = document.createElement('div');
+          dab.className = 'cl-pieza to-tiza-mancha';
+          dab.style.left = (from[0] - 30) + 'px';
+          dab.style.top = (from[1] - 14) + 'px';
+          box.appendChild(dab);
+        }
+        return K.wait(fast ? 0 : 700).then(function() {
+          plate.remove();
+        });
+      };
+      if (fast) {
+        return close();
+      }
+      var go = document.createElement('div');
+      go.className = 'adventure-choices adventure-seguir cl-seguir to-salta';
+      go.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_adventure_go_on')) + '</button>';
+      stage.appendChild(go);
+      return new Promise(function(done) {
+        go.querySelector('button').onclick = function() {
+          go.remove();
+          done();
+        };
+      }).then(close);
+    };
+    return {written: written, shut: shut};
   }
 
   /**
@@ -1678,8 +1765,9 @@
    * @param {Object} K
    * @param {HTMLElement} box
    * @param {HTMLElement} pet
+   * @param {Object} [wool] The ball asleep in the basket, its sheet.
    */
-  function answers(K, box, pet) {
+  function answers(K, box, pet, wool) {
     var G = data(K);
     // By day: the painting of the roof by day (with the lantern lit and the box open of its own), where it is.
     var day = G.day && T.artUrl([G.day]);
@@ -1746,6 +1834,13 @@
     spot(bk, t('app_torre_basket'), function() {
       noise('torre.cesto', 'tap');
       once('torbasket', bk.say);
+      if (wool && !wool.peeping) {
+        wool.peeping = true;
+        wool.play('asoma').then(function() {
+          wool.peeping = false;
+          wool.play('duerme');
+        });
+      }
     });
     var S = G.secrets || {};
     var MARKS = {jars: 'secretjars', cactus: 'secretcactus', beaks: 'secretbeaks', eyes: 'secreteyes'};

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.269.1 (2026-12-10)
+
+- The end of the adventure: the chalk with the child's name, close up. The camera goes from the foot of the lantern to
+  its face of stone, which fills the screen, and the words are written on it letter by letter in a hand of chalk (the
+  font Caveat), with the scratch of the chalk; it stays until «Seguir» is touched, and a mark of chalk stays on the
+  stone. The ball of the Embrollo can be seen asleep in the druid's basket, and peeps out when the basket is touched.
+  The creature's picture no longer shows behind it in 3D.
+- The hero's picture as tall as the hero in the scenes in 3D, at the arrival and the lantern of every place.
+- On a squarer screen in landscape (4:3), the scenes of the places keep their sides (what is touched there is always in
+  sight), with the painting blurred above and below.
+- The Lake: each call brings up only beings still to come back. The Forest: the creature in 3D at the lantern as tall
+  as at the others, lit by the moon from behind. «Seguir» alone in a scene in 3D, in the corner.
+- Art pack `mission-torre` version 3: the chalk's sounds.
+
 ## 0.269.0 (2026-12-10)
 
 - The whole path in English: mission `claroen` (version 12), the same mission as `claro` place by place (the Clearing

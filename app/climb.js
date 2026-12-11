@@ -1374,7 +1374,9 @@
 
   /**
    * A box of the size of a painting (1440 × 810, or taller), laid over the screen as the painting covers it: what goes
-   * in it is placed in pixels of the painting.
+   * in it is placed in pixels of the painting. On a squarer screen in landscape (a tablet of 4:3), no more of the sides
+   * is cut than the band where the places put what is touched (x 100 to 1340): a strip shows above and below instead,
+   * with the same painting, blurred.
    *
    * @param {HTMLElement} host
    * @param {number} [tall] Its height in pixels of the painting (810; taller for the crown of the oak over the clearing).
@@ -1382,7 +1384,19 @@
    */
   function paintingBox(host, tall) {
     tall = tall || 810;
-    var k = Math.max(window.innerWidth / 1440, window.innerHeight / 810);
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var cover = Math.max(w / 1440, h / 810);
+    var k = w / h >= 1.25 ? Math.min(cover, w / 1240) : cover;
+    if (k < cover) {
+      host.classList.add('cl-bandas');
+      window.requestAnimationFrame(function() {
+        var first = box.querySelector('img');
+        if (first && first.src) {
+          host.style.setProperty('--cl-fondo', 'url("' + first.src + '")');
+        }
+      });
+    }
     var box = document.createElement('div');
     box.className = 'cl-lienzo';
     box.style.width = '1440px';

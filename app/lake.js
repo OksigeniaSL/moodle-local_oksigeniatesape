@@ -301,9 +301,12 @@
         hero.alt = '';
         hero.src = heroPic;
         var h = G.hero || [170, 790];
-        hero.style.left = (h[0] - 55) + 'px';
-        hero.style.top = (h[1] - 150) + 'px';
-        hero.style.height = '150px';
+        // As tall as the hero stands in the scenes in 3D of the place: the still of its model fills nine tenths of
+        // its picture.
+        // Never so near the left edge that a squarer screen cuts it.
+        hero.style.left = (Math.max(h[0], 165) - 93) + 'px';
+        hero.style.top = (h[1] - 216) + 'px';
+        hero.style.height = '216px';
         box.appendChild(hero);
       }
       var c = G.creature || [310, 790];
@@ -822,12 +825,9 @@
         voice.call();
         noise('lago.llamada', 'chime');
         K.wait(quiet ? 0 : 1100).then(function() {
-          // Whose turn it is, and two of the others (those still to come first; the others after), in places that
-          // change.
-          var others = rest.slice(1).concat(order.filter(function(id) {
-            return rest.indexOf(id) < 0;
-          }));
-          var three = [rest[0]].concat(others.slice(0, Math.min(2, shapes.length - 1)));
+          // Whose turn it is, and up to two of those still to come, in places that change: a being that is back
+          // already does not come up again.
+          var three = [rest[0]].concat(rest.slice(1, Math.min(3, shapes.length)));
           three.sort(function() {
             return Math.random() - 0.5;
           });

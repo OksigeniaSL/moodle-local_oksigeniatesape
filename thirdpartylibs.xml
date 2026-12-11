@@ -33,6 +33,22 @@
         <licenseversion>1.1</licenseversion>
     </library>
     <library>
+        <location>fonts/caveat-latin-wght-normal.woff2</location>
+        <name>Caveat</name>
+        <description>Caveat variable font (Latin subset) by The Caveat Project Authors, from Fontsource 5.3.0, for the chalk at the end of the adventure. License text in fonts/OFL-Caveat.txt.</description>
+        <version>5.3.0</version>
+        <license>OFL</license>
+        <licenseversion>1.1</licenseversion>
+    </library>
+    <library>
+        <location>fonts/caveat-latin-ext-wght-normal.woff2</location>
+        <name>Caveat (Latin Extended)</name>
+        <description>Caveat variable font (Latin Extended subset) by The Caveat Project Authors, from Fontsource 5.3.0. License text in fonts/OFL-Caveat.txt.</description>
+        <version>5.3.0</version>
+        <license>OFL</license>
+        <licenseversion>1.1</licenseversion>
+    </library>
+    <library>
         <location>app/engine/phaser.min.js</location>
         <name>Phaser</name>
         <description>HTML5 game framework by Phaser Studio Inc., for the moments of the game that are played with movement. Loaded only when one of them opens. License text in app/engine/phaser-LICENSE.md.</description>

@@ -206,6 +206,9 @@
 
 /* A box of the size of a painting, laid over the screen as the painting covers it; what is in it goes in its pixels. */
 .cl-lienzo { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: visible; }
+/* On a squarer screen, the strips above and below the painting show the painting itself, blurred and dimmed. */
+.cl-bandas::before { content: ''; position: absolute; inset: -40px; background: var(--cl-fondo, none) center / cover
+  no-repeat; filter: blur(22px) brightness(.62); pointer-events: none; }
 .cl-pieza { position: absolute; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
 .op-claro.cl-gancho, .op-claro.cl-orilla, .op-claro.cl-apuesta { overflow: hidden; }
 .cl-marco { position: absolute; inset: 0; z-index: 20; }

@@ -1168,6 +1168,16 @@ body.stage-open {
   z-index: 5;
 }
 
+/* «Seguir» alone, in the corner, as at the lanterns: not floating between who stands in the place. */
+@media (min-width: 700px) {
+  .adventure-choices.adventure-seguir:not(.cl-seguir) {
+    left: auto;
+    right: max(20px, 2vw);
+    bottom: max(20px, 3vh);
+    transform: none;
+  }
+}
+
 .adventure-choices .btn {
   min-height: 56px;
   padding: 10px 22px;

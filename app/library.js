@@ -358,9 +358,12 @@
         hero.alt = '';
         hero.src = heroPic;
         var h = L.hero || [760, 790];
-        hero.style.left = (h[0] - 55) + 'px';
-        hero.style.top = (h[1] - 150) + 'px';
-        hero.style.height = '150px';
+        // As tall as the hero stands in the scenes in 3D of the place: the still of its model fills nine tenths of
+        // its picture.
+        // Never so near the left edge that a squarer screen cuts it.
+        hero.style.left = (Math.max(h[0], 165) - 93) + 'px';
+        hero.style.top = (h[1] - 216) + 'px';
+        hero.style.height = '216px';
         box.appendChild(hero);
       }
       var c = L.creature || [880, 790];

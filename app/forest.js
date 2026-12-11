@@ -214,9 +214,12 @@
         hero.alt = '';
         hero.src = heroPic;
         var h = F.hero || [150, 790];
-        hero.style.left = (h[0] - 55) + 'px';
-        hero.style.top = (h[1] - 150) + 'px';
-        hero.style.height = '150px';
+        // As tall as the hero stands in the scenes in 3D of the place: the still of its model fills nine tenths of
+        // its picture.
+        // Never so near the left edge that a squarer screen cuts it.
+        hero.style.left = (Math.max(h[0], 165) - 93) + 'px';
+        hero.style.top = (h[1] - 216) + 'px';
+        hero.style.height = '216px';
         box.appendChild(hero);
       }
       var c = F.creature || [280, 790];
@@ -526,10 +529,11 @@
     if (K.still || !found) {
       return;
     }
-    // The canvas, in pixels of the painting; the creature about as tall as its picture, its feet at 78 % of the height.
+    // The canvas, in pixels of the painting; the creature as tall as at the other lanterns (it was small at dusk), its
+    // feet at 78 % of the height.
     var CW = 260;
-    var CH = 180;
-    var TALL = 104;
+    var CH = 200;
+    var TALL = 120;
     var FEET = 0.78;
     var canvas = document.createElement('canvas');
     canvas.className = 'cl-pieza fo-kapo3d';
@@ -631,10 +635,14 @@
       renderer.setSize(CW, CH, false);
       three = new THREE.Scene();
       // The light of the lantern at dusk: warm from the front, the evening from above.
-      three.add(new THREE.HemisphereLight(0xffe7c4, 0x4a4060, 1.5));
-      var sun = new THREE.DirectionalLight(0xffd9a0, 1.5);
+      // The last of the sunset from the front, and the moon behind it, so that it reads against the dark trees.
+      three.add(new THREE.HemisphereLight(0xffe7c4, 0x4a4060, 1.85));
+      var sun = new THREE.DirectionalLight(0xffd9a0, 1.6);
       sun.position.set(1, 2, 2);
       three.add(sun);
+      var moon = new THREE.DirectionalLight(0xc8d8ff, 0.9);
+      moon.position.set(-1.5, 2, -2);
+      three.add(moon);
       model = gltf.scene;
       var bounds = new THREE.Box3().setFromObject(model);
       var h = bounds.max.y - bounds.min.y;
