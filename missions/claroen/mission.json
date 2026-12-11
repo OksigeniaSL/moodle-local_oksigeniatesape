@@ -1,6 +1,6 @@
 {
  "code": "claroen",
- "version": 12,
+ "version": 13,
  "format": 1,
  "title": "The Clearing: where does an oak get all its weight?",
  "licence": "free",
@@ -997,6 +997,141 @@
     "Shall we go up the Slope? The water runs down there."
    ]
   },
+  "escapes": {
+   "cold": [
+    "embrollo",
+    "Colder, colder!"
+   ],
+   "catch": [
+    "embrollo",
+    "You caught me! Fine, into the basket."
+   ]
+  },
+  "escape": {
+   "verb": "sniff",
+   "painting": [
+    "scene.claro-orilla",
+    "oak",
+    "layer.claro-orilla.estaca",
+    "layer.claro-orilla.luz",
+    "layer.escapa.claro.piedra-seta"
+   ],
+   "druid": [
+    1370,
+    792
+   ],
+   "hero": [
+    1270,
+    795
+   ],
+   "creature": [
+    1130,
+    795
+   ],
+   "mess": [
+    {
+     "art": "thing.escapa.claro.cartel.apoyado",
+     "at": [
+      958,
+      752
+     ],
+     "size": [
+      162,
+      167
+     ],
+     "anchor": [
+      81,
+      160
+     ],
+     "label": [
+      932,
+      711,
+      980,
+      738
+     ],
+     "word": "alive",
+     "fixed": "notalive",
+     "over": true
+    },
+    {
+     "art": "thing.escapa.claro.cartel.colgado",
+     "at": [
+      1041,
+      704
+     ],
+     "size": [
+      158,
+      178
+     ],
+     "anchor": [
+      79,
+      7
+     ],
+     "label": [
+      1018,
+      750,
+      1064,
+      773
+     ],
+     "word": "notalive",
+     "fixed": "alive",
+     "over": true
+    }
+   ],
+   "points": [
+    [
+     957,
+     740
+    ],
+    [
+     1042,
+     692
+    ]
+   ],
+   "ball": [
+    1005,
+    706
+   ],
+   "tail": [
+    1012,
+    660
+   ],
+   "front": "layer.escapa.claro.tronco.frente",
+   "roll": [
+    [
+     1005,
+     706
+    ],
+    [
+     1064,
+     718
+    ],
+    [
+     1092,
+     768
+    ],
+    [
+     1250,
+     795
+    ],
+    [
+     1480,
+     805
+    ]
+   ],
+   "say": [
+    "embrollo",
+    "The stone's alive! It says so."
+   ],
+   "fix": [
+    "druida-mayor",
+    "The mushroom smells, and it lets out spores. The stone, nothing."
+   ],
+   "basket": [
+    "druida-mayor",
+    "It's gone to the Clearing. I can feel it in the wool."
+   ]
+  },
   "clearing": {
    "size": [
     1440,
@@ -1633,6 +1768,89 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "look",
+    "painting": [
+     "scene.biblioteca-estantes",
+     "layer.biblioteca-estantes.laminas"
+    ],
+    "mess": [
+     {
+      "art": "thing.escapa.murcielago.lazo",
+      "at": [
+       500,
+       192
+      ],
+      "size": [
+       320,
+       300
+      ],
+      "anchor": [
+       160,
+       14
+      ]
+     }
+    ],
+    "fixed": [
+     {
+      "sheet": "spr.murcielago",
+      "at": [
+       866,
+       326
+      ],
+      "clip": "colgado"
+     }
+    ],
+    "points": [
+     [
+      500,
+      230
+     ]
+    ],
+    "ball": [
+     410,
+     741
+    ],
+    "tail": [
+     432,
+     684
+    ],
+    "front": "layer.escapa.biblioteca.libros.frente",
+    "roll": [
+     [
+      410,
+      741
+     ],
+     [
+      480,
+      746
+     ],
+     [
+      548,
+      750
+     ],
+     [
+      574,
+      790
+     ],
+     [
+      588,
+      840
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "It flies, doesn't it? So it's a bird."
+    ],
+    "fix": [
+     "druida-mayor",
+     "Fur and milk: a mammal, even if it flies."
+    ],
+    "basket": [
+     "druida-mayor",
+     "It's gone to the Library. I can feel it in the wool."
+    ]
    }
   },
   "forest": {
@@ -2712,6 +2930,135 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "track",
+    "painting": [
+     "scene.bosque-claro",
+     "layer.bosque-claro.luz"
+    ],
+    "mess": [
+     {
+      "layer": "thing.escapa.bosque.hilo",
+      "over": true
+     },
+     {
+      "art": "thing.escapa.bosque.polilla.posada",
+      "at": [
+       338,
+       428
+      ],
+      "size": [
+       79,
+       104
+      ],
+      "anchor": [
+       39,
+       52
+      ],
+      "over": true
+     },
+     {
+      "sheet": "spr.escapa.bosque.polilla.corteza",
+      "at": [
+       306,
+       472
+      ],
+      "clip": "posada",
+      "away": true
+     },
+     {
+      "sheet": "spr.escapa.bosque.polilla.corteza",
+      "at": [
+       374,
+       404
+      ],
+      "clip": "posada",
+      "away": true
+     }
+    ],
+    "points": [
+     [
+      470,
+      690
+     ],
+     [
+      520,
+      700
+     ],
+     [
+      580,
+      708
+     ],
+     [
+      640,
+      712
+     ],
+     [
+      700,
+      714
+     ],
+     [
+      760,
+      712
+     ],
+     [
+      820,
+      706
+     ],
+     [
+      880,
+      696
+     ],
+     [
+      915,
+      690
+     ]
+    ],
+    "walk": true,
+    "ball": [
+     948,
+     668
+    ],
+    "front": "layer.escapa.bosque.tronco.frente",
+    "roll": [
+     [
+      948,
+      668
+     ],
+     [
+      930,
+      700
+     ],
+     [
+      1000,
+      740
+     ],
+     [
+      1120,
+      770
+     ],
+     [
+      1300,
+      800
+     ],
+     [
+      1480,
+      810
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "Bet you can't tell which one's mine!"
+    ],
+    "fix": [
+     "druida-mayor",
+     "The woolly one never moved at all."
+    ],
+    "basket": [
+     "druida-mayor",
+     "It's gone to the Forest. I can feel it in the wool."
+    ]
    }
   },
   "garden": {
@@ -3401,6 +3748,98 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "light",
+    "painting": [
+     "scene.jardin-invernadero",
+     "layer.jardin-invernadero.luz"
+    ],
+    "mess": [
+     {
+      "layer": "layer.escapa.jardin.lana"
+     },
+     {
+      "art": "thing.escapa.jardin.judia.torcida",
+      "at": [
+       1023,
+       364
+      ],
+      "size": [
+       150,
+       166
+      ],
+      "anchor": [
+       39.3,
+       160.7
+      ],
+      "over": true
+     }
+    ],
+    "fixed": [
+     {
+      "sheet": "spr.judia.bote",
+      "at": [
+       1023,
+       364
+      ],
+      "clip": "estirada",
+      "over": true
+     }
+    ],
+    "points": [
+     [
+      1023,
+      330
+     ]
+    ],
+    "ball": [
+     295,
+     628
+    ],
+    "tail": [
+     322,
+     531
+    ],
+    "front": "layer.escapa.jardin.maceta.frente",
+    "roll": [
+     [
+      295,
+      628
+     ],
+     [
+      352,
+      660
+     ],
+     [
+      330,
+      712
+     ],
+     [
+      200,
+      745
+     ],
+     [
+      60,
+      770
+     ],
+     [
+      -40,
+      780
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "A plant doesn't notice a thing."
+    ],
+    "fix": [
+     "druida-mayor",
+     "It notices. Slowly, but it notices."
+    ],
+    "basket": [
+     "druida-mayor",
+     "It's gone to the Garden. I can feel it in the wool."
+    ]
    }
   },
   "lake": {
@@ -4226,6 +4665,74 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "call",
+    "painting": [
+     "scene.lago-embarcadero.noche"
+    ],
+    "mess": [
+     {
+      "layer": "layer.escapa.lago.algas.lio"
+     }
+    ],
+    "points": [
+     [
+      465,
+      472
+     ]
+    ],
+    "ball": [
+     452,
+     488
+    ],
+    "tail": [
+     444,
+     443
+    ],
+    "front": "layer.escapa.lago.algas.frente",
+    "roll": [
+     [
+      452,
+      488
+     ],
+     [
+      530,
+      520
+     ],
+     [
+      430,
+      572
+     ],
+     [
+      310,
+      610
+     ],
+     [
+      200,
+      636
+     ],
+     [
+      60,
+      680
+     ],
+     [
+      -40,
+      700
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "What's the fuss? It's only some waterweed…"
+    ],
+    "fix": [
+     "druida-mayor",
+     "No waterweed, no water fleas. So what will the fish eat?"
+    ],
+    "basket": [
+     "druida-mayor",
+     "It's gone to the Lake. I can feel it in the wool."
+    ]
    }
   },
   "tower": {
@@ -5267,6 +5774,109 @@
     "catch": [
      "embrollo",
      "You caught me! Fine, into the basket."
+    ]
+   },
+   "escape": {
+    "verb": "stones",
+    "proof": "look",
+    "painting": [
+     "scene.torre-cima.dia"
+    ],
+    "druid": [
+     1290,
+     790
+    ],
+    "hero": [
+     1170,
+     795
+    ],
+    "creature": [
+     330,
+     790
+    ],
+    "mess": [
+     {
+      "art": "thing.escapa.torre.rana.seca",
+      "at": [
+       190,
+       638
+      ],
+      "size": [
+       181,
+       118
+      ],
+      "anchor": [
+       90,
+       110
+      ],
+      "over": true
+     }
+    ],
+    "fixed": [
+     {
+      "art": "thing.escapa.torre.rana.arroyo",
+      "at": [
+       152,
+       532
+      ],
+      "size": [
+       60,
+       30
+      ],
+      "anchor": [
+       30,
+       17
+      ]
+     }
+    ],
+    "points": [
+     [
+      190,
+      612
+     ]
+    ],
+    "ball": [
+     157,
+     675
+    ],
+    "tail": [
+     139,
+     627
+    ],
+    "front": "layer.escapa.torre.tejas.frente",
+    "roll": [
+     [
+      157,
+      675
+     ],
+     [
+      104,
+      694
+     ],
+     [
+      160,
+      722
+     ],
+     [
+      330,
+      735
+     ],
+     [
+      480,
+      742
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "It'll get used to it."
+    ],
+    "fix": [
+     "druida-mayor",
+     "Its skin is drying out. It won't get used to it."
+    ],
+    "basket": [
+     "druida-mayor",
+     "It's right here, in the Tower. I can feel it in the wool."
     ]
    }
   }

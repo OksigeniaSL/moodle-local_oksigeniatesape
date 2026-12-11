@@ -1,6 +1,6 @@
 {
  "code": "claro",
- "version": 12,
+ "version": 13,
  "format": 1,
  "title": "El Claro: de dónde saca un roble todo lo que pesa",
  "licence": "free",
@@ -1000,6 +1000,141 @@
     "¿Subimos a la Ladera? Allí baja el agua."
    ]
   },
+  "escapes": {
+   "cold": [
+    "embrollo",
+    "¡Frío, frío!"
+   ],
+   "catch": [
+    "embrollo",
+    "¡Me pillaste! Vale, al cesto."
+   ]
+  },
+  "escape": {
+   "verb": "sniff",
+   "painting": [
+    "scene.claro-orilla",
+    "oak",
+    "layer.claro-orilla.estaca",
+    "layer.claro-orilla.luz",
+    "layer.escapa.claro.piedra-seta"
+   ],
+   "druid": [
+    1370,
+    792
+   ],
+   "hero": [
+    1270,
+    795
+   ],
+   "creature": [
+    1130,
+    795
+   ],
+   "mess": [
+    {
+     "art": "thing.escapa.claro.cartel.apoyado",
+     "at": [
+      958,
+      752
+     ],
+     "size": [
+      162,
+      167
+     ],
+     "anchor": [
+      81,
+      160
+     ],
+     "label": [
+      932,
+      711,
+      980,
+      738
+     ],
+     "word": "alive",
+     "fixed": "notalive",
+     "over": true
+    },
+    {
+     "art": "thing.escapa.claro.cartel.colgado",
+     "at": [
+      1041,
+      704
+     ],
+     "size": [
+      158,
+      178
+     ],
+     "anchor": [
+      79,
+      7
+     ],
+     "label": [
+      1018,
+      750,
+      1064,
+      773
+     ],
+     "word": "notalive",
+     "fixed": "alive",
+     "over": true
+    }
+   ],
+   "points": [
+    [
+     957,
+     740
+    ],
+    [
+     1042,
+     692
+    ]
+   ],
+   "ball": [
+    1005,
+    706
+   ],
+   "tail": [
+    1012,
+    660
+   ],
+   "front": "layer.escapa.claro.tronco.frente",
+   "roll": [
+    [
+     1005,
+     706
+    ],
+    [
+     1064,
+     718
+    ],
+    [
+     1092,
+     768
+    ],
+    [
+     1250,
+     795
+    ],
+    [
+     1480,
+     805
+    ]
+   ],
+   "say": [
+    "embrollo",
+    "¡La piedra vive! Lo pone."
+   ],
+   "fix": [
+    "druida-mayor",
+    "La seta huele y suelta esporas. La piedra, nada."
+   ],
+   "basket": [
+    "druida-mayor",
+    "Se ha ido al Claro. Lo noto en la lana."
+   ]
+  },
   "clearing": {
    "size": [
     1440,
@@ -1636,6 +1771,89 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "look",
+    "painting": [
+     "scene.biblioteca-estantes",
+     "layer.biblioteca-estantes.laminas"
+    ],
+    "mess": [
+     {
+      "art": "thing.escapa.murcielago.lazo",
+      "at": [
+       500,
+       192
+      ],
+      "size": [
+       320,
+       300
+      ],
+      "anchor": [
+       160,
+       14
+      ]
+     }
+    ],
+    "fixed": [
+     {
+      "sheet": "spr.murcielago",
+      "at": [
+       866,
+       326
+      ],
+      "clip": "colgado"
+     }
+    ],
+    "points": [
+     [
+      500,
+      230
+     ]
+    ],
+    "ball": [
+     410,
+     741
+    ],
+    "tail": [
+     432,
+     684
+    ],
+    "front": "layer.escapa.biblioteca.libros.frente",
+    "roll": [
+     [
+      410,
+      741
+     ],
+     [
+      480,
+      746
+     ],
+     [
+      548,
+      750
+     ],
+     [
+      574,
+      790
+     ],
+     [
+      588,
+      840
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "Vuela, ¿no? Pues pájaro."
+    ],
+    "fix": [
+     "druida-mayor",
+     "Pelo y leche: mamífero, aunque vuele."
+    ],
+    "basket": [
+     "druida-mayor",
+     "Se ha ido a la Biblioteca. Lo noto en la lana."
+    ]
    }
   },
   "forest": {
@@ -2715,6 +2933,135 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "track",
+    "painting": [
+     "scene.bosque-claro",
+     "layer.bosque-claro.luz"
+    ],
+    "mess": [
+     {
+      "layer": "thing.escapa.bosque.hilo",
+      "over": true
+     },
+     {
+      "art": "thing.escapa.bosque.polilla.posada",
+      "at": [
+       338,
+       428
+      ],
+      "size": [
+       79,
+       104
+      ],
+      "anchor": [
+       39,
+       52
+      ],
+      "over": true
+     },
+     {
+      "sheet": "spr.escapa.bosque.polilla.corteza",
+      "at": [
+       306,
+       472
+      ],
+      "clip": "posada",
+      "away": true
+     },
+     {
+      "sheet": "spr.escapa.bosque.polilla.corteza",
+      "at": [
+       374,
+       404
+      ],
+      "clip": "posada",
+      "away": true
+     }
+    ],
+    "points": [
+     [
+      470,
+      690
+     ],
+     [
+      520,
+      700
+     ],
+     [
+      580,
+      708
+     ],
+     [
+      640,
+      712
+     ],
+     [
+      700,
+      714
+     ],
+     [
+      760,
+      712
+     ],
+     [
+      820,
+      706
+     ],
+     [
+      880,
+      696
+     ],
+     [
+      915,
+      690
+     ]
+    ],
+    "walk": true,
+    "ball": [
+     948,
+     668
+    ],
+    "front": "layer.escapa.bosque.tronco.frente",
+    "roll": [
+     [
+      948,
+      668
+     ],
+     [
+      930,
+      700
+     ],
+     [
+      1000,
+      740
+     ],
+     [
+      1120,
+      770
+     ],
+     [
+      1300,
+      800
+     ],
+     [
+      1480,
+      810
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "¿A que no sabes cuál es la mía?"
+    ],
+    "fix": [
+     "druida-mayor",
+     "La de lana no se movió nunca."
+    ],
+    "basket": [
+     "druida-mayor",
+     "Se ha ido al Bosque. Lo noto en la lana."
+    ]
    }
   },
   "garden": {
@@ -3404,6 +3751,98 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "light",
+    "painting": [
+     "scene.jardin-invernadero",
+     "layer.jardin-invernadero.luz"
+    ],
+    "mess": [
+     {
+      "layer": "layer.escapa.jardin.lana"
+     },
+     {
+      "art": "thing.escapa.jardin.judia.torcida",
+      "at": [
+       1023,
+       364
+      ],
+      "size": [
+       150,
+       166
+      ],
+      "anchor": [
+       39.3,
+       160.7
+      ],
+      "over": true
+     }
+    ],
+    "fixed": [
+     {
+      "sheet": "spr.judia.bote",
+      "at": [
+       1023,
+       364
+      ],
+      "clip": "estirada",
+      "over": true
+     }
+    ],
+    "points": [
+     [
+      1023,
+      330
+     ]
+    ],
+    "ball": [
+     295,
+     628
+    ],
+    "tail": [
+     322,
+     531
+    ],
+    "front": "layer.escapa.jardin.maceta.frente",
+    "roll": [
+     [
+      295,
+      628
+     ],
+     [
+      352,
+      660
+     ],
+     [
+      330,
+      712
+     ],
+     [
+      200,
+      745
+     ],
+     [
+      60,
+      770
+     ],
+     [
+      -40,
+      780
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "Una planta no se entera de nada."
+    ],
+    "fix": [
+     "druida-mayor",
+     "Se entera. Despacio, pero se entera."
+    ],
+    "basket": [
+     "druida-mayor",
+     "Se ha ido al Jardín. Lo noto en la lana."
+    ]
    }
   },
   "lake": {
@@ -4229,6 +4668,74 @@
       ]
      ]
     }
+   },
+   "escape": {
+    "verb": "call",
+    "painting": [
+     "scene.lago-embarcadero.noche"
+    ],
+    "mess": [
+     {
+      "layer": "layer.escapa.lago.algas.lio"
+     }
+    ],
+    "points": [
+     [
+      465,
+      472
+     ]
+    ],
+    "ball": [
+     452,
+     488
+    ],
+    "tail": [
+     444,
+     443
+    ],
+    "front": "layer.escapa.lago.algas.frente",
+    "roll": [
+     [
+      452,
+      488
+     ],
+     [
+      530,
+      520
+     ],
+     [
+      430,
+      572
+     ],
+     [
+      310,
+      610
+     ],
+     [
+      200,
+      636
+     ],
+     [
+      60,
+      680
+     ],
+     [
+      -40,
+      700
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "Total, por unas algas…"
+    ],
+    "fix": [
+     "druida-mayor",
+     "Sin algas no hay pulgas. ¿Y qué comerán los peces?"
+    ],
+    "basket": [
+     "druida-mayor",
+     "Se ha ido al Lago. Lo noto en la lana."
+    ]
    }
   },
   "tower": {
@@ -5270,6 +5777,109 @@
     "catch": [
      "embrollo",
      "¡Me pillaste! Vale, al cesto."
+    ]
+   },
+   "escape": {
+    "verb": "stones",
+    "proof": "look",
+    "painting": [
+     "scene.torre-cima.dia"
+    ],
+    "druid": [
+     1290,
+     790
+    ],
+    "hero": [
+     1170,
+     795
+    ],
+    "creature": [
+     330,
+     790
+    ],
+    "mess": [
+     {
+      "art": "thing.escapa.torre.rana.seca",
+      "at": [
+       190,
+       638
+      ],
+      "size": [
+       181,
+       118
+      ],
+      "anchor": [
+       90,
+       110
+      ],
+      "over": true
+     }
+    ],
+    "fixed": [
+     {
+      "art": "thing.escapa.torre.rana.arroyo",
+      "at": [
+       152,
+       532
+      ],
+      "size": [
+       60,
+       30
+      ],
+      "anchor": [
+       30,
+       17
+      ]
+     }
+    ],
+    "points": [
+     [
+      190,
+      612
+     ]
+    ],
+    "ball": [
+     157,
+     675
+    ],
+    "tail": [
+     139,
+     627
+    ],
+    "front": "layer.escapa.torre.tejas.frente",
+    "roll": [
+     [
+      157,
+      675
+     ],
+     [
+      104,
+      694
+     ],
+     [
+      160,
+      722
+     ],
+     [
+      330,
+      735
+     ],
+     [
+      480,
+      742
+     ]
+    ],
+    "say": [
+     "embrollo",
+     "Ya se acostumbrará."
+    ],
+    "fix": [
+     "druida-mayor",
+     "Su piel se seca. No se acostumbra."
+    ],
+    "basket": [
+     "druida-mayor",
+     "Está aquí mismo, en la Torre. Lo noto en la lana."
     ]
    }
   }

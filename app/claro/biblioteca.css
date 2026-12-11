@@ -153,3 +153,43 @@
    without bones) shrinks to its card instead of spilling into the next one */
 .cl-dato-dibujo { align-self: stretch; min-width: 0; }
 .cl-dato-dibujo img { min-width: 0; flex: 0 1 auto; }
+
+/* --- The page of a place where the Embrollo's escapes are written down (cuaderno.js, diario): the place's sign in a
+   stone of gold and its name at the top; each line in pencil on a line of the paper (--paso, its step; --letra, its
+   letter); the newest written from left to right; the dog-ears of the corners turn to the pages before and after. */
+.cl-diario .cl-hoja { overflow: hidden; }
+.cl-diario-cabeza { position: absolute; display: flex; align-items: center; gap: 16px; }
+.cl-diario-signo { width: 60px; height: 60px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #2b1d05;
+  background: radial-gradient(circle at 38% 30%, #fff1bd 0%, #ffc857 45%, #c98d1c 100%);
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22), 0 3px 8px rgba(57, 52, 46, .3); }
+.cl-diario-signo svg { width: 58%; height: 58%; }
+.cl-diario-lugar { margin: 0; font: 700 var(--titulo)/1 var(--f-title); color: #39342e; }
+.cl-diario-lineas { position: absolute; }
+.cl-diario-linea { margin: 0; padding-left: 1.4em; text-indent: -1.4em; font: 500 var(--letra)/var(--paso) var(--f-text);
+  color: #4a4036; }
+.cl-diario-dia { font-weight: 700; color: #39342e; }
+.cl-diario-linea.cl-escribe { animation: cl-escribe 1.8s steps(28, end) .5s backwards; }
+@keyframes cl-escribe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.cl-diario-esquina { position: absolute; bottom: 0; width: 120px; height: 120px; padding: 0; border: 0; cursor: pointer;
+  background: none; -webkit-tap-highlight-color: transparent; }
+.cl-diario-esquina[hidden] { display: none; }
+/* the dog-ear: the corner folded over, its back a little darker, and its shadow on the page */
+.cl-diario-esquina::before { content: ''; position: absolute; bottom: 0; width: 76px; height: 76px;
+  background: linear-gradient(135deg, #e6d9bb 0%, #d8c8a3 50%, transparent 50%);
+  filter: drop-shadow(2px -2px 3px rgba(57, 52, 46, .35)); transition: transform .2s ease; }
+.cl-diario-antes { left: 0; }
+.cl-diario-antes::before { left: 0; transform: scaleY(-1); }
+.cl-diario-despues { right: 0; }
+.cl-diario-despues::before { right: 0; transform: scale(-1, -1); }
+.cl-diario-antes:hover::before { transform: scaleY(-1) scale(1.12); transform-origin: 0 100%; }
+.cl-diario-despues:hover::before { transform: scale(-1, -1) scale(1.12); transform-origin: 100% 100%; }
+.cl-diario-esquina:focus-visible { outline: 3px dashed #4a4036; outline-offset: -8px; }
+.cl-diario .cl-hoja.cl-pasa { animation: cl-pasa .35s ease; }
+@keyframes cl-pasa { 40% { opacity: .55; transform: rotate(-1.2deg) translateX(-8px); } }
+[data-movimiento="menos"] .cl-diario-linea.cl-escribe, [data-movimiento="menos"] .cl-diario .cl-hoja.cl-pasa { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-diario-linea.cl-escribe, .cl-diario .cl-hoja.cl-pasa { animation: none; }
+}
+/* a line that does not fit on one line of the paper: each sentence on its own, the second a little in */
+.cl-diario-linea.partida .cl-diario-frase { display: block; }
+.cl-diario-linea.partida .cl-diario-frase + .cl-diario-frase { text-indent: 0; }

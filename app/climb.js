@@ -643,6 +643,9 @@
           b.classList.remove('tiembla');
           void b.offsetWidth;
           b.classList.add('tiembla');
+        } else if (i === (v.lanterns || []).length - 1 && loose() && !playing) {
+          // The lantern of the Torre, while the Embrollo is loose: his basket is empty, and the druid says where he is.
+          chain([loose().data.basket]);
         }
       };
     });
@@ -1753,6 +1756,10 @@
       var level = flags.indexOf('cumbre.mirador') >= 0 ? 3 : flags.indexOf('ladera.escalones') >= 0 ? 2 : 1;
       var oak = inBox(box, 'layer.claro-orilla.roble.' + level, [0, 0, 1440, 810], 'cl-roble');
       inBox(box, 'layer.claro-orilla.estaca', [0, 0, 1440, 810]);
+      // The flat stone, the little log and the mushroom of the escapes, always there so as not to give one away.
+      if (T.artUrl(['layer.escapa.claro.piedra-seta'])) {
+        inBox(box, 'layer.escapa.claro.piedra-seta', [0, 0, 1440, 810]);
+      }
       var light = inBox(box, 'layer.claro-orilla.luz', [0, 0, 1440, 810], 'cl-luz');
       if (flags.indexOf('duelo.nudos') >= 0) {
         inBox(box, 'layer.claro-orilla.nudo.1', [0, 0, 1440, 810]);
@@ -2706,6 +2713,7 @@
         };
       }
     }
+    escapeThread(v, drawn, placeOf);
     awake(v);
     // On a phone held upright, the place shown in the middle.
     centre(v.scene, shownP ? L.centre || (shown === 'biblioteca' ? 1130 : 640) : lit() ? 540 : 490);
@@ -2748,6 +2756,520 @@
         }
       });
     }
+  }
+
+  /**
+   * The escape of the Embrollo today (escapadas.md), while he is loose: where (the code of the place) and what the climb
+   * says he does there; null when he is in the basket, before the end of the path, or with no art of the place.
+   *
+   * @return {Object|null} place, data (its escape block).
+   */
+  function loose() {
+    var e = state.escape;
+    if (!e || e.caught || !e.place) {
+      return null;
+    }
+    var P = PLACES.filter(function(p) {
+      return p.key === e.place;
+    })[0];
+    var data = e.place === 'claro' ? state.climb.escape : (P && (state.climb[P.block] || {}).escape);
+    return data && data.painting ? {place: e.place, data: data} : null;
+  }
+
+  /**
+   * The lilac thread on the valley (escapadas.md, §3): on the stone of the place where the Embrollo is loose today (its
+   * folded stone, or the first one of the place when it is unfolded), with its words for whoever does not see it.
+   * Touched while he is loose, that stone opens the escape instead of what it does.
+   *
+   * @param {Object} v The valley.
+   * @param {Element[]} drawn The stones of the place unfolded.
+   * @param {Function} placeOf The place of a step.
+   */
+  function escapeThread(v, drawn, placeOf) {
+    var L = loose();
+    if (!L || !window.CL || !window.CL.camino || !window.CL.camino.hilo) {
+      return;
+    }
+    var stone = v.map.querySelector('[data-place="' + L.place + '"]');
+    if (!stone) {
+      stone = drawn.filter(function(b) {
+        return b && b.dataset && b.dataset.code && state.scenes.some(function(x) {
+          return x.code === b.dataset.code && placeOf(x) === L.place;
+        });
+      })[0] || null;
+    }
+    if (!stone) {
+      return;
+    }
+    var put = function() {
+      if (stone.isConnected && loose()) {
+        window.CL.camino.hilo(stone, true, {texto: t('app_escape_here')});
+      }
+    };
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(put);
+    } else {
+      put();
+    }
+    var usual = stone.onclick;
+    stone.onclick = function(ev) {
+      if (playing || libraryBusy) {
+        return;
+      }
+      if (!loose()) {
+        return usual ? usual.call(stone, ev) : null;
+      }
+      stopPath();
+      clearTimeout(pointing);
+      escapade(L.place, L.data);
+    };
+  }
+
+  /**
+   * A piece of an escape on its painting box: a whole layer, a picture by its anchor (painted at twice) or a sheet of
+   * frames playing a clip; with its little label written by the game, where it has one.
+   *
+   * @param {HTMLElement} box
+   * @param {Object} it layer, or art/sheet with at, size, anchor, clip, label and word.
+   * @return {Object|null} el, sheet, word (writes its label).
+   */
+  function escapePiece(box, it) {
+    if (it.layer) {
+      return T.artUrl([it.layer]) ? {el: inBox(box, it.layer, [0, 0, 1440, 810], 'cl-escapa-capa')} : null;
+    }
+    if (it.sheet) {
+      if (!T.artUrl([it.sheet]) || !T.library || !T.library.sheet) {
+        return null;
+      }
+      var sh = T.library.sheet(box, it.sheet, 0.5, still);
+      sh.at(it.at[0], it.at[1]);
+      sh.play(it.clip || '');
+      return {el: sh.el, sheet: sh};
+    }
+    if (!it.art || !T.artUrl([it.art])) {
+      return null;
+    }
+    var k = 0.5;
+    var size = it.size || [100, 100];
+    var a = it.anchor || [size[0] / 2, size[1] / 2];
+    var img = inBox(box, it.art, [it.at[0] - a[0] * k, it.at[1] - a[1] * k, size[0] * k, size[1] * k], 'cl-escapa-cosa');
+    var out = {el: img};
+    if (it.label) {
+      var label = document.createElement('span');
+      label.className = 'cl-pieza cl-escapa-letrero';
+      label.style.left = it.label[0] + 'px';
+      label.style.top = it.label[1] + 'px';
+      label.style.width = (it.label[2] - it.label[0]) + 'px';
+      label.style.height = (it.label[3] - it.label[1]) + 'px';
+      box.appendChild(label);
+      out.label = label;
+      out.word = function(code) {
+        label.textContent = code ? t('app_escape_' + code) : '';
+        label.classList.toggle('cl-escapa-letrero-largo', label.textContent.length > 5);
+      };
+      out.word(it.word);
+    }
+    return out;
+  }
+
+  /**
+   * The effect of a verb of the creature on the painting, towards the points the climb gives (the last, where the ball
+   * hides): a trail of its smell, the round of the lens, the nose along the thread, a warm light, or rings that call.
+   *
+   * @param {HTMLElement} box
+   * @param {HTMLElement} pet The creature.
+   * @param {string} verb sniff, look, track, light or call.
+   * @param {number[][]} points
+   * @param {boolean} walk The creature walks along the points (the thread of the Bosque).
+   * @return {Promise}
+   */
+  function escapeVerb(box, pet, verb, points, walk) {
+    var from = [parseFloat(pet.style.left) + 55, parseFloat(pet.style.top) + 70];
+    var pts = [from].concat(points || []);
+    var sounds = {sniff: 'sniff', look: 'look', track: 'sniff', light: 'chime', call: 'lago.llamada'};
+    if (!T.fx.sound(sounds[verb] || 'tap')) {
+      T.fx.sound('tap');
+    }
+    var fx = document.createElement('div');
+    fx.className = 'cl-pieza cl-escapa-verbo cl-escapa-' + verb;
+    box.appendChild(fx);
+    if (verb === 'light' || verb === 'call') {
+      // From the creature: a warm light that grows, or rings that go out.
+      fx.style.left = (from[0] - 160) + 'px';
+      fx.style.top = (from[1] - 160) + 'px';
+      return wait(still ? 300 : 2200).then(function() {
+        fx.remove();
+      });
+    }
+    // A dotted way of smell (or the nose on the thread) to the points, the lens at the end of it.
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 1440 810');
+    svg.setAttribute('class', 'cl-escapa-rastro');
+    var line = document.createElementNS(NS, 'polyline');
+    line.setAttribute('points', pts.map(function(q) {
+      return q[0] + ',' + q[1];
+    }).join(' '));
+    svg.appendChild(line);
+    fx.appendChild(svg);
+    var end = pts[pts.length - 1];
+    if (verb === 'look') {
+      var lens = document.createElement('span');
+      lens.className = 'cl-escapa-lupa';
+      lens.style.left = (end[0] - 60) + 'px';
+      lens.style.top = (end[1] - 60) + 'px';
+      fx.appendChild(lens);
+    }
+    var walking = Promise.resolve();
+    if (walk && !still && points && points.length > 1) {
+      // It goes along the thread with its nose, then waits at the end.
+      walking = points.reduce(function(p, q) {
+        return p.then(function() {
+          pet.style.left = (q[0] - 55) + 'px';
+          pet.style.top = (q[1] - 100) + 'px';
+          return wait(260);
+        });
+      }, Promise.resolve());
+    }
+    return walking.then(function() {
+      return wait(still ? 300 : 1800);
+    }).then(function() {
+      fx.remove();
+    });
+  }
+
+  /**
+   * The escape (escapadas.md, §4 and §5), in the place by day: what he messed up in sight, and only a tail of wool where
+   * the ball hides. The creature (or, in the Torre, a stone of the verbs) uses its verb; the ball peeps out and the mess
+   * is undone; touched, he says caught and rolls away, back to the basket. Anything else touched: «¡Frío, frío!», once.
+   * The server notes it, the notebook writes its line, and the valley comes back without the thread.
+   *
+   * @param {string} place The code of the place.
+   * @param {Object} E Its escape block.
+   */
+  function escapade(place, E) {
+    playing = true;
+    subtitle('', '');
+    var common = state.climb.escapes || {};
+    var stage = document.createElement('div');
+    stage.className = 'op-claro cl-escapa';
+    app.appendChild(stage);
+    var box = paintingBox(stage).box;
+    var flags = state.flags || [];
+    var level = flags.indexOf('cumbre.mirador') >= 0 ? 3 : flags.indexOf('ladera.escalones') >= 0 ? 2 : 1;
+    (E.painting || []).forEach(function(key, i) {
+      var k = key === 'oak' ? 'layer.claro-orilla.roble.' + level : key;
+      if (i === 0 || T.artUrl([k])) {
+        inBox(box, k, [0, 0, 1440, 810], /\.luz$/.test(k) ? 'cl-luz cl-encendida' : '');
+      }
+    });
+    var airs = {claro: ['day', 'claro'], biblioteca: ['night', 'biblioteca'], bosque: ['night', 'bosque'],
+      jardin: ['day', 'jardin'], lago: ['night', 'lago-noche'], torre: ['day', 'torre-azotea']};
+    T.fx.ambient.apply(T.fx, airs[place] || ['day', place]);
+    var mess = [];
+    var under = (E.mess || []).filter(function(it) {
+      return !it.over && !(it.art && !it.layer);
+    });
+    var over = (E.mess || []).filter(function(it) {
+      return under.indexOf(it) < 0;
+    });
+    under.forEach(function(it) {
+      mess.push({it: it, p: escapePiece(box, it)});
+    });
+    // The ball hidden: under the front of its hiding place, only its tail peeping out over the edge.
+    var ballSheet = T.library && T.library.sheet && T.artUrl(['spr.torre.ovillo']) ?
+      T.library.sheet(box, 'spr.torre.ovillo', 0.5, still, 'button') : null;
+    var ball = ballSheet ? ballSheet.el : figure(box, 'cl-pieza', 'figure.embrollo', 'button');
+    ball.classList.add('cl-escapa-ovillo');
+    ball.setAttribute('aria-label', t('app_escape_ball'));
+    ball.disabled = true;
+    if (ballSheet) {
+      ballSheet.at(E.ball[0], E.ball[1]);
+      ballSheet.play('duerme');
+    } else {
+      ball.style.left = (E.ball[0] - 30) + 'px';
+      ball.style.top = (E.ball[1] - 60) + 'px';
+      ball.style.width = '60px';
+    }
+    var tail = E.tail && T.library && T.library.sheet && T.artUrl(['spr.escapa.cabo']) ?
+      T.library.sheet(box, 'spr.escapa.cabo', 0.5, still) : null;
+    if (tail) {
+      tail.at(E.tail[0], E.tail[1]);
+      tail.play('asoma');
+    }
+    var front = E.front && T.artUrl([E.front]) ? inBox(box, E.front, [0, 0, 1440, 810], 'cl-escapa-frente') : null;
+    over.forEach(function(it) {
+      mess.push({it: it, p: escapePiece(box, it)});
+    });
+    // The druid, the hero and the creature, on the free ground of the place.
+    var P = PLACES.filter(function(x) {
+      return x.key === place;
+    })[0];
+    var B = P ? state.climb[P.block] || {} : {};
+    var d = E.druid || B.druid || [420, 790];
+    var druid = figure(box, 'cl-pieza cl-druida bi-entra', 'figure.druida-mayor');
+    druid.style.left = (d[0] - 60) + 'px';
+    druid.style.top = (d[1] - 170) + 'px';
+    druid.style.height = '170px';
+    var heroPic = heroPicture();
+    if (heroPic) {
+      var hero = document.createElement('img');
+      var h = E.hero || B.hero || [120, 790];
+      hero.className = 'cl-pieza bi-heroe bi-entra';
+      hero.alt = '';
+      hero.src = heroPic;
+      // As tall as the hero in the scenes in 3D, as in the places, and never so near the left edge that a squarer
+      // screen cuts it.
+      hero.style.left = (Math.max(h[0], 165) - 216 * 0.43) + 'px';
+      hero.style.top = (h[1] - 216) + 'px';
+      hero.style.height = '216px';
+      box.appendChild(hero);
+    }
+    var c = E.creature || B.creature || [270, 790];
+    var look = petLook();
+    var pet = document.createElement('button');
+    pet.type = 'button';
+    pet.className = 'cl-pieza cl-escapa-criatura bi-entra';
+    pet.setAttribute('aria-label', t('app_escape_creature'));
+    pet.style.left = (c[0] - 55) + 'px';
+    pet.style.top = (c[1] - 110) + 'px';
+    pet.innerHTML = '<img src="' + esc(look.url) + '" alt="">';
+    pet.querySelector('img').style.filter = look.filter;
+    box.appendChild(pet);
+    if (!T.fx.sound('escapa.lio')) {
+      T.fx.sound('giggle');
+    }
+    var found = false;
+    var coldSaid = false;
+    var cold = function() {
+      if (!found && !coldSaid && common.cold) {
+        coldSaid = true;
+        say(common.cold);
+      }
+    };
+    mess.forEach(function(m) {
+      if (m.p && m.p.el && !m.it.layer) {
+        m.p.el.classList.add('cl-escapa-toca');
+        m.p.el.addEventListener('click', cold);
+      }
+    });
+    [druid].forEach(function(el) {
+      el.addEventListener('click', cold);
+    });
+    var stopNudge = function() {
+      return null;
+    };
+    var hand = null;
+    var pointAt = function(el, at) {
+      hand = document.createElement('span');
+      hand.className = 'cl-pieza op-mano cl-escapa-mano';
+      hand.innerHTML = HAND;
+      hand.style.left = (at ? at[0] - 6 : parseFloat(el.style.left) + 60) + 'px';
+      hand.style.top = (at ? at[1] - 10 : parseFloat(el.style.top) + 70) + 'px';
+      box.appendChild(hand);
+    };
+    var reveal = function() {
+      found = true;
+      stopNudge();
+      if (hand) {
+        hand.remove();
+      }
+      if (!T.fx.sound('escapa.pillado')) {
+        T.fx.sound('giggle');
+      }
+      // The mess undone: the labels change, what was out of its place goes, what is in its place comes.
+      mess.forEach(function(m) {
+        if (!m.p) {
+          return;
+        }
+        if (m.p.word && m.it.fixed) {
+          m.p.word(m.it.fixed);
+        } else if (m.it.away && m.p.sheet) {
+          m.p.sheet.play('vuela');
+          m.p.el.classList.add('cl-escapa-vuela');
+        } else {
+          m.p.el.classList.add('cl-escapa-se-va');
+        }
+      });
+      (E.fixed || []).forEach(function(it) {
+        var p = escapePiece(box, it);
+        if (p && p.el) {
+          p.el.classList.add('cl-escapa-llega');
+        }
+      });
+      if (tail) {
+        tail.el.remove();
+      }
+      if (front) {
+        front.classList.add('cl-escapa-abierto');
+      }
+      ball.classList.add('cl-escapa-fuera');
+      if (ballSheet) {
+        ballSheet.play('asoma');
+      }
+      ball.disabled = false;
+      return chain([E.fix]).then(function() {
+        if (!still && document.body.contains(ball)) {
+          pointAt(ball, E.ball);
+        }
+      });
+    };
+    var verbDone = false;
+    var useVerb = function(verb) {
+      if (verbDone) {
+        return;
+      }
+      verbDone = true;
+      pet.disabled = true;
+      stopNudge();
+      if (hand) {
+        hand.remove();
+        hand = null;
+      }
+      escapeVerb(box, pet, verb, E.points, !!E.walk).then(reveal);
+    };
+    var verbs = null;
+    if (E.verb === 'stones' && window.CL && window.CL.verbos) {
+      // In the Torre, the child chooses the verb on the stones: the right one finds him; another, the creature does it
+      // too and the frog shakes its head.
+      var frog = mess[0] && mess[0].p ? mess[0].p.el : null;
+      var stones = Object.keys((state.climb.tower || {}).verbs || {}).map(function(id) {
+        var st = state.climb.tower.verbs[id];
+        return {id: id, signo: st.sign, nombre: t('app_escape_stone_' + id), at: st.at};
+      });
+      verbs = window.CL.verbos(box, {piedras: stones.length ? stones : undefined, dibujo: function(id) {
+        var st = ((state.climb.tower || {}).verbs || {})[id] || {};
+        return st.sign ? T.artUrl(['thing.torre.piedra.' + st.sign]) || '' : '';
+      }, alTocar: function(id) {
+        if (verbDone) {
+          return;
+        }
+        if (id === (E.proof || 'look')) {
+          verbs.marca(id, 'bien');
+          verbs.activa(false);
+          useVerb(id);
+        } else {
+          verbs.marca(id, 'mal');
+          if (frog) {
+            frog.classList.remove('cl-escapa-niega');
+            void frog.offsetWidth;
+            frog.classList.add('cl-escapa-niega');
+          }
+        }
+      }});
+      verbs.coloca(function(x, y) {
+        return [x, y, 1];
+      });
+      pet.disabled = true;
+    } else {
+      pet.onclick = function() {
+        useVerb(E.verb);
+      };
+    }
+    var caught = new Promise(function(done) {
+      ball.onclick = function() {
+        if (!found || ball.disabled) {
+          return;
+        }
+        ball.disabled = true;
+        if (hand) {
+          hand.remove();
+        }
+        done();
+      };
+    });
+    say(E.say).then(function() {
+      subtitle('', '');
+      if (!found && !verbDone) {
+        // If nothing is touched, the hand points at the creature (or at the stones).
+        var target = verbs && verbs.boton ? verbs.boton(E.proof || 'look') : pet;
+        if (!still && target && target.style && target.style.left) {
+          pointAt(target);
+        } else if (!still) {
+          pointAt(pet);
+        }
+      }
+    });
+    caught.then(function() {
+      if (verbs) {
+        verbs.quita();
+      }
+      return chain([common.catch]);
+    }).then(function() {
+      // He rolls away along his way out, back to the basket of the Torre.
+      if (ballSheet) {
+        ballSheet.play('rueda');
+      }
+      var roll = E.roll || [];
+      return roll.reduce(function(p, q) {
+        return p.then(function() {
+          if (ballSheet) {
+            ballSheet.at(q[0], q[1]);
+          } else {
+            ball.style.left = (q[0] - 30) + 'px';
+            ball.style.top = (q[1] - 60) + 'px';
+          }
+          return wait(still ? 0 : 280);
+        });
+      }, Promise.resolve());
+    }).then(function() {
+      ball.remove();
+      return call('climb_act', {action: 'escape', chapter: place});
+    }).then(function() {
+      return escapeNotebook(stage, place);
+    }).then(function() {
+      stage.remove();
+      playing = false;
+      path();
+    }).catch(function(e) {
+      stage.remove();
+      playing = false;
+      failed(e);
+      path();
+    });
+  }
+
+  /**
+   * The page of the notebook of the place with the escapes caught there (escapadas.md, §6): the new line written in
+   * pencil; «Seguir» closes it.
+   *
+   * @param {HTMLElement} stage
+   * @param {string} place
+   * @return {Promise}
+   */
+  function escapeNotebook(stage, place) {
+    var CL = window.CL || {};
+    var e = state.escape || {};
+    if (!CL.cuaderno || !CL.cuaderno.diario || !(e.log || []).length) {
+      return Promise.resolve();
+    }
+    var marco = document.createElement('div');
+    marco.className = 'cl-marco';
+    stage.appendChild(marco);
+    var list = function(prefix, codes) {
+      var out = {};
+      codes.forEach(function(k) {
+        out[k] = t(prefix + k);
+      });
+      return out;
+    };
+    var places = ['claro', 'biblioteca', 'bosque', 'jardin', 'lago', 'torre'];
+    var page = CL.cuaderno.diario(marco, {lugar: place, lineas: e.log, nueva: true, dibujos: pencil, textos: {
+      frase: t('app_escape_line'),
+      dias: t('app_escape_days').split(','),
+      lios: list('app_escape_mess_', places),
+      verbos: list('app_escape_verb_', ['sniff', 'look', 'track', 'light', 'call']),
+      lugares: list('app_escape_place_', places),
+      pagina: t('app_escape_page'),
+      antes: t('app_escape_before'),
+      despues: t('app_escape_after'),
+      seguir: t('app_adventure_go_on')
+    }});
+    return Promise.resolve(page.abre()).then(function() {
+      return page.cierra && page.cierra();
+    }).then(function() {
+      marco.remove();
+    });
   }
 
   /** @var {string|null} A place done the child unfolded by touching its stone (claro); null: the place of now. */

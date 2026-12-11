@@ -35,6 +35,13 @@ final class climb {
     /** @var int The most gems a lantern of a mission can give: the first paint of the camp. */
     private const LANTERN_GEMS_MAX = 10;
 
+    /** @var int The escapes of the Embrollo the notebook keeps (the last ones), for its pages of each place. */
+    private const ESCAPE_LOG = 60;
+
+    /** @var string[] The verb of each escape, as the notebook writes it (its pages take these codes). */
+    private const ESCAPE_VERBS = ['sniff' => 'sniff', 'look' => 'look', 'track' => 'track', 'light' => 'light',
+        'call' => 'call', 'stones' => 'look'];
+
 
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
     private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute', 'betstart', 'betend', 'secretbird',
@@ -163,7 +170,200 @@ final class climb {
             // The flags of the mission it carries (the oak of the stream as big as the highest level won, the knots of
             // the duel lost): what the path shows of what was done.
             'flags' => array_values(array_map('strval', array_keys($found['flag'] ?? []))),
-        ];
+        ] + ($char && self::finished($found) ? array_filter(['escape' => self::escape_state($char, $mission, $found)]) : []);
+    }
+
+    /**
+     * Whether the student has seen the end of the path (the Embrollo in the druid's basket): from then on, he escapes.
+     *
+     * @param array $found What was found, by kind and code.
+     * @return bool
+     */
+    private static function finished(array $found): bool {
+        foreach (array_keys($found['mark'] ?? []) as $code) {
+            if (strpos((string) $code, 'torfinale=') === 0) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The places of the path where the Embrollo can escape: those whose block of the climb says what he does there
+     * (`escape`), in the order of the path. Of each, its code and verb.
+     *
+     * @param \stdClass $mission
+     * @return array code => verb
+     */
+    private static function escape_places(\stdClass $mission): array {
+        global $DB;
+        $out = [];
+        $chapters = $DB->get_records_menu(self::T . 'chapter', ['missionid' => $mission->id], 'sortorder, id', 'id, code');
+        foreach ($chapters as $code) {
+            $escape = self::block($mission, (object) ['code' => $code])['escape'] ?? null;
+            if (is_array($escape) && isset(self::ESCAPE_VERBS[$escape['verb'] ?? ''])) {
+                $out[(string) $code] = self::ESCAPE_VERBS[$escape['verb']];
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Today, as the site counts it: the date of the server in the timezone of the site (never the device's), AAAAMMDD.
+     *
+     * @param int|null $now
+     * @return string
+     */
+    public static function today(?int $now = null): string {
+        $date = new \DateTime('@' . ($now ?? time()));
+        $date->setTimezone(\core_date::get_server_timezone_object());
+        return $date->format('Ymd');
+    }
+
+    /**
+     * Where the Embrollo escapes a day, sealed by the server: a turn of the places of the path for each six days (one
+     * order per student and stretch of days, from the student, the stretch and a key of the site), so that he goes to
+     * each place once in each stretch and never to the same place two days running. The browser cannot choose it.
+     *
+     * @param \stdClass $char
+     * @param string $day AAAAMMDD
+     * @param string[] $places The codes of the places, in the order of the path.
+     * @return string The code of the place, or empty with no places.
+     */
+    public static function escape_place(\stdClass $char, string $day, array $places): string {
+        $places = array_values($places);
+        $n = count($places);
+        if (!$n) {
+            return '';
+        }
+        // Only for a test of the browser in a site of tests: the place of a character, forced (set from the command line).
+        $forced = (string) get_config('local_oksigeniatesape', 'escapetest');
+        if (
+            $forced !== '' && preg_match('/^(\d+)=([a-z0-9-]+)$/', $forced, $m) && (int) $m[1] === (int) $char->id &&
+                in_array($m[2], $places, true)
+        ) {
+            return $m[2];
+        }
+        $date = \DateTime::createFromFormat('!Ymd', $day, new \DateTimeZone('UTC'));
+        $number = $date ? intdiv($date->getTimestamp(), DAYSECS) : 0;
+        $stretch = intdiv($number, $n);
+        $order = self::escape_order((int) $char->id, $stretch, $n);
+        if ($n > 2 && $stretch > 0) {
+            // The first day of a stretch is never where the last one of the stretch before was.
+            $before = self::escape_order((int) $char->id, $stretch - 1, $n);
+            if ($order[0] === $before[$n - 1]) {
+                [$order[0], $order[1]] = [$order[1], $order[0]];
+            }
+        } else if ($n === 2) {
+            $order = [$number % 2, 1 - $number % 2];
+        }
+        return $places[$order[$number % $n]];
+    }
+
+    /**
+     * The order of the places in a stretch of days for a student: a shuffle sealed with the key of the site.
+     *
+     * @param int $charid
+     * @param int $stretch
+     * @param int $n
+     * @return int[]
+     */
+    private static function escape_order(int $charid, int $stretch, int $n): array {
+        $secret = (string) get_config('local_oksigeniatesape', 'escapesecret');
+        if (strlen($secret) < 32) {
+            $secret = random_string(48);
+            set_config('escapesecret', $secret, 'local_oksigeniatesape');
+        }
+        $bytes = hash_hmac('sha256', $charid . '|' . $stretch, $secret, true);
+        $order = range(0, $n - 1);
+        for ($i = $n - 1; $i > 0; $i--) {
+            $j = ord($bytes[$i % strlen($bytes)]) % ($i + 1);
+            [$order[$i], $order[$j]] = [$order[$j], $order[$i]];
+        }
+        return $order;
+    }
+
+    /**
+     * The escape of today for a student who has seen the end: where, whether he is back in the basket, and the escapes
+     * caught (the last ones, oldest first, for the notebook). No total.
+     *
+     * @param \stdClass $char
+     * @param \stdClass $mission
+     * @param array $found
+     * @param int|null $now
+     * @return array|null day, place, caught, log ([day, place, verb]); null where the path has no places for it.
+     */
+    private static function escape_state(\stdClass $char, \stdClass $mission, array $found, ?int $now = null): ?array {
+        global $DB;
+        $places = self::escape_places($mission);
+        if (!$places) {
+            return null;
+        }
+        $day = self::today($now);
+        $place = self::escape_place($char, $day, array_keys($places));
+        $caught = false;
+        foreach (array_keys($found['escape'] ?? []) as $code) {
+            $caught = $caught || strpos((string) $code, $day . '=') === 0;
+        }
+        $rows = $DB->get_records(
+            self::T . 'found',
+            ['charid' => $char->id, 'missionid' => $mission->id, 'kind' => 'escape'],
+            'code DESC',
+            'id, code',
+            0,
+            self::ESCAPE_LOG
+        );
+        $log = [];
+        foreach (array_reverse($rows) as $row) {
+            $parts = explode('=', (string) $row->code, 2);
+            if (count($parts) === 2 && preg_match('/^\d{8}$/', $parts[0])) {
+                $log[] = ['day' => substr($parts[0], 0, 4) . '-' . substr($parts[0], 4, 2) . '-' . substr($parts[0], 6, 2),
+                    'place' => $parts[1], 'verb' => $places[$parts[1]] ?? ''];
+            }
+        }
+        return ['day' => $day, 'place' => $place, 'caught' => $caught, 'log' => $log];
+    }
+
+    /**
+     * The student finds the Embrollo where he escaped today and puts him back in the basket: noted once a day, only in
+     * the place sealed for today and only after the end of the path. Anything else does nothing.
+     *
+     * @param int $courseid
+     * @param int $userid
+     * @param string $place The code of the chapter.
+     * @param int|null $now
+     * @return array The state.
+     */
+    public static function escape(int $courseid, int $userid, string $place, ?int $now = null): array {
+        global $DB;
+        $now = $now ?? time();
+        $mission = self::mission($courseid);
+        $char = characters::get($userid);
+        if (!$mission || !$char) {
+            throw new \moodle_exception('nocharacter', 'local_oksigeniatesape');
+        }
+        engine::one_at_a_time((int) $char->id, function () use ($DB, $char, $courseid, $mission, $place, $now) {
+            $found = [];
+            $records = $DB->get_records(
+                self::T . 'found',
+                ['charid' => $char->id, 'missionid' => $mission->id],
+                '',
+                'id, kind, code'
+            );
+            foreach ($records as $f) {
+                $found[$f->kind][$f->code] = true;
+            }
+            if (!self::finished($found)) {
+                return;
+            }
+            $today = self::escape_state($char, $mission, $found, $now);
+            if (!$today || $today['caught'] || $today['place'] !== $place) {
+                return;
+            }
+            $DB->insert_record(self::T . 'found', (object) ['charid' => $char->id, 'courseid' => $courseid,
+                'missionid' => $mission->id, 'kind' => 'escape', 'code' => $today['day'] . '=' . $place, 'timecreated' => $now]);
+        });
+        return self::state($courseid, $userid);
     }
 
     /**

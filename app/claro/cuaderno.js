@@ -39,6 +39,8 @@
  *   c.boton('sol');                          // the drawing, for the hand that points
  *   c.cierra();
  *
+ * And the page of each place where the Embrollo's escapes are written down, after the end (CL.cuaderno.diario, below).
+ *
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
  * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
@@ -632,6 +634,264 @@
       },
       elegidos: function () {
         return elegidos.slice();
+      },
+      elemento: raiz
+    };
+  };
+
+  /*
+   * The page of a place in the notebook where the Embrollo's escapes are written down (escapadas.md, §6): its sign and
+   * its name at the top and, on the lines of the paper, one line for each escape given back to the basket («Martes: el
+   * Embrollo lió las algas. Lo encontré llamando.»). No count and no score. There can be many: the page holds the last
+   * ones, and the older ones are on the pages before, turned with the dog-ear of its corners; no page numbers. The newest
+   * one is written in pencil as the page opens.
+   *
+   *   var d = CL.cuaderno.diario(frame, {lugar: 'lago', lineas: state.climb.escape.log ([{day, place, verb}]),
+   *     nueva: true, dibujos: folder or function(name), textos: {}});
+   *   d.abre().then(function() { … });   // on «Seguir»
+   *   d.cierra();
+   */
+  var DIARIO = {
+    textos: {
+      frase: '{dia}: el Embrollo lió {lio}. Lo encontré {verbo}.',
+      dias: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+      lios: {claro: 'los cartelitos', biblioteca: 'los estantes', bosque: 'las polillas', jardin: 'la luz de la judía',
+        lago: 'las algas', torre: 'a la rana'},
+      verbos: {sniff: 'olfateando', look: 'mirando de cerca', track: 'rastreando', light: 'alumbrando', call: 'llamando'},
+      lugares: {claro: 'El Claro', biblioteca: 'La Biblioteca', bosque: 'El Bosque', jardin: 'El Jardín', lago: 'El Lago',
+        torre: 'La Torre'},
+      pagina: 'Lo que lió el Embrollo en {lugar}',
+      antes: 'Hoja anterior',
+      despues: 'Hoja siguiente',
+      seguir: 'Seguir'
+    },
+    signos: {claro: 'claro', biblioteca: 'biblioteca', bosque: 'pinar', jardin: 'jardin', lago: 'lago', torre: 'torre'},
+    // The layouts, in page pixels, by the lines of the paper (1440 × 960, covering the page): the first line written on
+    // (primera), the step to the next one written on, how many fit, the margins, the letters and where the head goes.
+    // On a short screen on its side (a phone), one line of the paper of every two, with bigger letters. The last line
+    // written on stays clear of the dog-ears of the corners.
+    formas: {
+      ancho: {w: 960, h: 640, primera: 154.7, paso: 30.67, filas: 14, izq: 74, der: 60, letra: 22, titulo: 34, cabeza: 50},
+      bajo: {w: 960, h: 640, primera: 185.3, paso: 61.33, filas: 7, izq: 74, der: 60, letra: 31, titulo: 40, cabeza: 46},
+      alto: {w: 640, h: 960, primera: 186, paso: 46, filas: 16, izq: 52, der: 40, letra: 27, titulo: 40, cabeza: 34}
+    }
+  };
+
+  // The day of an escape in words: a date (YYYY-MM-DD), the number of the day of the week (0, Sunday), or as it comes.
+  function diaDe(d, dias) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d));
+    if (m) {
+      return dias[new Date(+m[1], +m[2] - 1, +m[3]).getDay()];
+    }
+    return typeof d === 'number' && dias[d] ? dias[d] : String(d || '');
+  }
+
+  CL.cuaderno.diario = function (marco, op) {
+    op = op || {};
+    var X = {};
+    Object.keys(DIARIO.textos).forEach(function (k) {
+      var v = DIARIO.textos[k], o = (op.textos || {})[k];
+      X[k] = o && typeof v === 'object' && !Array.isArray(v) ? Object.assign({}, v, o) : o || v;
+    });
+    var lugar = op.lugar;
+    // each line as its sentences, its day in bold; where it does not fit on one line of the paper (partida), each
+    // sentence goes on its own, the second a little in, so each escape reads as one
+    function escribe(p, f) {
+      p.textContent = '';
+      var partes = f.texto.replace(/\.\s+/g, '.\n').split('\n');
+      partes.forEach(function (t, i) {
+        var s = el('span', 'cl-diario-frase', p);
+        if (i === 0 && f.dia && t.indexOf(f.dia) === 0) {
+          el('b', 'cl-diario-dia', s).textContent = f.dia;
+          s.appendChild(document.createTextNode(t.slice(f.dia.length)));
+        } else {
+          s.textContent = t;
+        }
+        if (i < partes.length - 1) {
+          p.appendChild(document.createTextNode(' '));
+        }
+      });
+    }
+    var frases = (op.lineas || []).filter(function (e) {
+      return e && e.place === lugar;
+    }).map(function (e) {
+      var dia = diaDe(e.day, X.dias);
+      return {dia: dia, texto: X.frase.replace('{dia}', dia).replace('{lio}', X.lios[e.place] || '')
+        .replace('{verbo}', X.verbos[e.verb] || e.verb || '')};
+    });
+    var nombre = X.lugares[lugar] || '';
+    var ruta = op.dibujos || 'dibujos/';
+
+    var raiz = el('div', 'cl-cuaderno cl-diario', marco);
+    raiz.hidden = true;
+    el('div', 'cl-cuaderno-velo', raiz);
+    var caja = el('div', 'cl-cuaderno-caja', raiz);
+    var hoja = el('div', 'cl-hoja', caja);
+    hoja.style.backgroundImage = 'url("' + CL.src(ruta, 'pagina') + '")';
+    hoja.setAttribute('role', 'region');
+    hoja.setAttribute('aria-label', X.pagina.replace('{lugar}', nombre));
+    var cabeza = el('div', 'cl-diario-cabeza', hoja);
+    var signo = el('span', 'cl-diario-signo', cabeza);
+    signo.innerHTML = (CL.camino && CL.camino.SIGNOS[DIARIO.signos[lugar]]) || '';
+    signo.setAttribute('aria-hidden', 'true');
+    el('h2', 'cl-diario-lugar', cabeza).textContent = nombre;
+    var lineas = el('div', 'cl-diario-lineas', hoja);
+    var antes = el('button', 'cl-diario-esquina cl-diario-antes', hoja);
+    antes.type = 'button';
+    antes.setAttribute('aria-label', X.antes);
+    var despues = el('button', 'cl-diario-esquina cl-diario-despues', hoja);
+    despues.type = 'button';
+    despues.setAttribute('aria-label', X.despues);
+    var pie = el('div', 'cl-cuaderno-pie listo', caja);
+    var seguir = el('button', 'btn btn-main cl-apostado', pie);
+    seguir.type = 'button';
+    seguir.textContent = X.seguir;
+
+    var forma = null, hojas = [], partidas = {}, hojaAhora = 0, escrita = false, resuelve = null;
+
+    // The pages: each line takes the lines of the paper its words need; a page holds what fits between its first and
+    // last lines, and a line is never split between two pages. They are filled from the newest backwards, so the page
+    // that opens holds the last ones and the one left short is the oldest.
+    function pagina() {
+      var F = DIARIO.formas[forma];
+      var ancho = F.w - F.izq - F.der, caben = F.filas;
+      var mide = el('p', 'cl-diario-linea', lineas);
+      mide.style.visibility = 'hidden';
+      mide.style.width = ancho + 'px';
+      hojas = [[]];
+      partidas = {};
+      var usadas = 0;
+      for (var i = frases.length - 1; i >= 0; i--) {
+        escribe(mide, frases[i]);
+        mide.classList.remove('partida');
+        var n = Math.max(1, Math.round(mide.offsetHeight / F.paso));
+        if (n > 1) {
+          partidas[i] = true;
+          mide.classList.add('partida');
+          n = Math.max(1, Math.round(mide.offsetHeight / F.paso));
+        }
+        if (usadas + n > caben && hojas[0].length) {
+          hojas.unshift([]);
+          usadas = 0;
+        }
+        hojas[0].unshift(i);
+        usadas += n;
+      }
+      lineas.removeChild(mide);
+    }
+
+    function pinta(animar) {
+      lineas.textContent = '';
+      var ultima = frases.length - 1;
+      hojas[hojaAhora].forEach(function (i) {
+        var p = el('p', 'cl-diario-linea' + (partidas[i] ? ' partida' : ''), lineas);
+        escribe(p, frases[i]);
+        if (i === ultima && op.nueva && animar && !escrita) {
+          // the newest, written in pencil, once
+          escrita = true;
+          if (!menos()) {
+            p.classList.add('cl-escribe');
+          }
+        }
+      });
+      antes.hidden = hojaAhora === 0;
+      despues.hidden = hojaAhora >= hojas.length - 1;
+    }
+
+    // The page fits its frame whole, as the other pages of the notebook.
+    function ajusta() {
+      var w = marco.clientWidth, h = marco.clientHeight;
+      if (!w || !h) {
+        return;
+      }
+      var nueva = w < h ? 'alto' : h < 560 ? 'bajo' : 'ancho';
+      var F = DIARIO.formas[nueva];
+      var k = Math.min(w * .94 / F.w, (h * .96) / (F.h + 128));
+      caja.style.width = F.w + 'px';
+      caja.style.height = (F.h + 128) + 'px';
+      caja.style.transform = 'translate(-50%, -50%) scale(' + k.toFixed(4) + ')';
+      if (nueva !== forma) {
+        forma = nueva;
+        raiz.setAttribute('data-forma', forma);
+        hoja.style.width = F.w + 'px';
+        hoja.style.height = F.h + 'px';
+        cabeza.style.left = F.izq + 'px';
+        cabeza.style.top = F.cabeza + 'px';
+        cabeza.style.setProperty('--titulo', F.titulo + 'px');
+        lineas.style.left = F.izq + 'px';
+        lineas.style.width = (F.w - F.izq - F.der) + 'px';
+        // each line of words sits on a line of the paper: its letters' foot some 8 px over it
+        lineas.style.top = (F.primera - F.paso / 2 - F.letra * .32 - 8).toFixed(1) + 'px';
+        lineas.style.setProperty('--paso', F.paso + 'px');
+        lineas.style.setProperty('--letra', F.letra + 'px');
+        var era = hojas.length ? hojas[hojaAhora][0] : -1;
+        pagina();
+        hojaAhora = hojas.length - 1;
+        if (era >= 0) {
+          // after a turn of the phone, the page that holds the line that was first
+          hojas.forEach(function (hj, i) {
+            if (hj.indexOf(era) >= 0) {
+              hojaAhora = i;
+            }
+          });
+        }
+        pinta(false);
+      }
+    }
+
+    function pasa(d) {
+      hojaAhora = Math.max(0, Math.min(hojas.length - 1, hojaAhora + d));
+      if (!menos()) {
+        hoja.classList.remove('cl-pasa');
+        void hoja.offsetWidth;
+        hoja.classList.add('cl-pasa');
+      }
+      pinta(false);
+      (d < 0 ? (antes.hidden ? despues : antes) : (despues.hidden ? antes : despues)).focus();
+    }
+    antes.onclick = function () {
+      pasa(-1);
+    };
+    despues.onclick = function () {
+      pasa(1);
+    };
+    seguir.onclick = function () {
+      var r = resuelve;
+      resuelve = null;
+      if (r) {
+        r();
+      }
+    };
+    var observa = window.ResizeObserver ? new ResizeObserver(ajusta) : null;
+
+    return {
+      abre: function () {
+        raiz.hidden = false;
+        forma = null;
+        ajusta();
+        hojaAhora = hojas.length - 1;
+        pinta(true);
+        if (observa) {
+          observa.observe(marco);
+        } else {
+          window.addEventListener('resize', ajusta);
+        }
+        void raiz.offsetWidth;
+        raiz.classList.add('abierto');
+        return new Promise(function (ok) {
+          resuelve = ok;
+        });
+      },
+      cierra: function () {
+        raiz.classList.remove('abierto');
+        if (observa) {
+          observa.disconnect();
+        } else {
+          window.removeEventListener('resize', ajusta);
+        }
+        setTimeout(function () {
+          raiz.hidden = true;
+        }, menos() ? 0 : 320);
       },
       elemento: raiz
     };

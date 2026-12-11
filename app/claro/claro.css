@@ -299,3 +299,12 @@
 .cl-vivo { opacity: 0; pointer-events: none; }
 .cl-valle-zona { left: 0; top: 330px; width: 1440px; height: 230px; border: 0; padding: 0; background: transparent;
   cursor: pointer; }
+
+/* --- The lilac thread of the Embrollo's escape on a stone of the path (camino.js, hilo): a strand of his wool out of
+   the stone's edge at its angle, its fibres twisted; nothing else marks the stone. Sizes in hundredths of the stone. */
+.pl-piedra .cl-hilo { position: absolute; left: 50%; top: 50%; width: 360%; height: 360%; overflow: visible;
+  pointer-events: none; transform: translate(-50%, -50%) rotate(var(--angulo, -45deg)); }
+.cl-hilo-hebra { fill: none; stroke: #b9a6ff; stroke-width: 7; stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
+.cl-hilo-fibra { fill: none; stroke: #ece4ff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 7; opacity: .75; }
+.cl-hilo-punta { fill: none; stroke: #b9a6ff; stroke-width: 3.2; stroke-linecap: round; }

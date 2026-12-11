@@ -24,7 +24,7 @@ use local_oksigeniatesape\local\climb;
 
 /**
  * The current student does something on the climb outside its scenes: chooses their hero, lights the lantern of the
- * place, names their creature.
+ * place, names their creature, puts the Embrollo back in the basket after one of his escapes.
  *
  * @package    local_oksigeniatesape
  * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
@@ -39,7 +39,7 @@ final class climb_act extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'courseid' => new external_value(PARAM_INT, 'Course'),
-            'action' => new external_value(PARAM_ALPHA, 'hero, light, name, paint, skin or mark'),
+            'action' => new external_value(PARAM_ALPHA, 'hero, light, name, paint, skin, mark or escape'),
             'role' => new external_value(PARAM_ALPHA, 'hero: protector, healer, sage or scout', VALUE_DEFAULT, ''),
             'nameform' => new external_value(PARAM_ALPHA, 'hero: m or f', VALUE_DEFAULT, ''),
             'name' => new external_value(PARAM_TEXT, 'name: their own name for the creature', VALUE_DEFAULT, ''),
@@ -48,7 +48,7 @@ final class climb_act extends external_api {
             'mark' => new external_value(PARAM_ALPHA, 'mark: what is noted', VALUE_DEFAULT, ''),
             'value' => new external_value(PARAM_ALPHANUMEXT, 'mark: its value', VALUE_DEFAULT, ''),
             'option' => new external_value(PARAM_INT, 'name: one of the names offered (-1: their own)', VALUE_DEFAULT, -1),
-            'chapter' => new external_value(PARAM_ALPHANUMEXT, 'light: the place by its chapter', VALUE_DEFAULT, ''),
+            'chapter' => new external_value(PARAM_ALPHANUMEXT, 'light, escape: the place by its chapter', VALUE_DEFAULT, ''),
         ]);
     }
 
@@ -108,6 +108,9 @@ final class climb_act extends external_api {
                 break;
             case 'mark':
                 $state = climb::mark($params['courseid'], $userid, $params['mark'], $params['value']);
+                break;
+            case 'escape':
+                $state = climb::escape($params['courseid'], $userid, $params['chapter']);
                 break;
             default:
                 throw new \invalid_parameter_exception('Unknown action: ' . $params['action']);

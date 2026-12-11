@@ -254,6 +254,73 @@
       Math.round(xy[1] / 1080 * h - parseFloat(el.style.top) / 100 * h)];
   }
 
+  /*
+   * The lilac thread of the Embrollo's escape (escapadas.md, §3): a strand of his wool coming out of the stone of the
+   * place where he is loose today, which now and then is tugged, as if someone pulled from the other end. Out of the
+   * stone on the side where its name is not and where it touches no other name, stone or lantern of the map; still with
+   * less movement. Sizes in hundredths of the stone: it grows and shrinks with the map.
+   */
+  var HILO = {
+    // the strand, from the stone's edge (50) outwards, waving; and pulled almost straight
+    suelto: 'M47 0C70 -16 88 12 110 2S144 -12 160 -3',
+    tirante: 'M47 0C70 -6 90 6 112 1S146 -4 166 -1',
+    // the frayed end, two short fibres
+    punta: 'M160 -3l9 -7M160 -3l10 2',
+    // the directions it tries, in degrees (0 to the right, 90 down), first those away from the name
+    lados: {'': [-45, -135, 0, 180, -90, 45, 135], izq: [0, -45, 45, -90, 90, -135, 135], der: [180, -135, 135, -90, 90, -45, 45],
+      arriba: [45, 135, 0, 180, 90, -45, -135]}
+  };
+
+  // The thread's box on the page at an angle: from the stone's edge to its end, a little wider for its waves.
+  function cajaHilo(piedra, angulo) {
+    var r = piedra.getBoundingClientRect(), cx = (r.left + r.right) / 2, cy = (r.top + r.bottom) / 2, d = r.width / 100;
+    var a = angulo * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a), ancho = 18 * d;
+    var p0 = [cx + ux * 47 * d, cy + uy * 47 * d], p1 = [cx + ux * 172 * d, cy + uy * 172 * d];
+    return {x0: Math.min(p0[0], p1[0]) - ancho, y0: Math.min(p0[1], p1[1]) - ancho, x1: Math.max(p0[0], p1[0]) + ancho,
+      y1: Math.max(p0[1], p1[1]) + ancho};
+  }
+
+  // The first direction, in the order of the name's side, whose thread touches nothing else of the map and stays in the
+  // window; the first one if none is free.
+  function ladoLibre(piedra) {
+    var nombre = piedra.nextSibling && piedra.nextSibling.classList && piedra.nextSibling.classList.contains('cl-rotulo') ?
+      piedra.nextSibling : null;
+    var lado = nombre ? ['izq', 'der', 'arriba'].filter(function (k) {
+      return nombre.classList.contains(k);
+    })[0] || '' : '';
+    var otros = [].slice.call((piedra.parentNode || document).querySelectorAll('.pl-marca')).filter(function (el) {
+      return el !== piedra && el !== nombre && !piedra.contains(el);
+    }).map(function (el) {
+      return el.getBoundingClientRect();
+    }).filter(function (b) {
+      return b.width && b.height;
+    });
+    var probar = HILO.lados[lado];
+    for (var i = 0; i < probar.length; i++) {
+      var c = cajaHilo(piedra, probar[i]);
+      var libre = c.x0 >= 0 && c.y0 >= 0 && c.x1 <= innerWidth && c.y1 <= innerHeight && !otros.some(function (b) {
+        return c.x0 < b.right && b.left < c.x1 && c.y0 < b.bottom && b.top < c.y1;
+      });
+      if (libre) {
+        return probar[i];
+      }
+    }
+    return probar[0];
+  }
+
+  // Where it goes again when the window changes (the names keep their size; the map does not).
+  var conHilo = [];
+  window.addEventListener('resize', function () {
+    conHilo = conHilo.filter(function (p) {
+      return p.isConnected && p.querySelector('.cl-hilo');
+    });
+    conHilo.forEach(function (p) {
+      if (!p.dataset.hiloFijo) {
+        p.querySelector('.cl-hilo').style.setProperty('--angulo', ladoLibre(p) + 'deg');
+      }
+    });
+  });
+
   CL.camino = {
     SIGNOS: SIGNOS,
     piedra: function (mapa, op) {
@@ -285,6 +352,73 @@
         mapa.appendChild(at(n, op.x, op.y + 56));
       }
       return b;
+    },
+    // The lilac thread on a stone, unfolded or folded, the day the Embrollo is loose in its place (on), or taken away
+    // (off): its name for whoever does not see it says it too (op.texto, «Algo se mueve aquí.»). op.angulo fixes its
+    // direction; by default it finds a free one.
+    hilo: function (piedra, on, op) {
+      op = op || {};
+      var viejo = piedra.querySelector('.cl-hilo');
+      if (viejo) {
+        piedra.removeChild(viejo);
+      }
+      if (piedra.dataset.etiqueta !== undefined) {
+        piedra.setAttribute('aria-label', piedra.dataset.etiqueta);
+        delete piedra.dataset.etiqueta;
+      }
+      piedra.classList.toggle('cl-con-hilo', !!on);
+      if (!on) {
+        return null;
+      }
+      if (op.texto) {
+        var base = piedra.getAttribute('aria-label') || '';
+        piedra.dataset.etiqueta = base;
+        piedra.setAttribute('aria-label', base.replace(/[.\s]*$/, '') + '. ' + op.texto);
+      }
+      var NS = 'http://www.w3.org/2000/svg';
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'cl-hilo');
+      svg.setAttribute('viewBox', '-180 -180 360 360');
+      svg.setAttribute('aria-hidden', 'true');
+      var g = document.createElementNS(NS, 'g');
+      var hebra = document.createElementNS(NS, 'path');
+      hebra.setAttribute('class', 'cl-hilo-hebra');
+      hebra.setAttribute('d', HILO.suelto);
+      var fibra = document.createElementNS(NS, 'path');
+      fibra.setAttribute('class', 'cl-hilo-fibra');
+      fibra.setAttribute('d', HILO.suelto);
+      var punta = document.createElementNS(NS, 'path');
+      punta.setAttribute('class', 'cl-hilo-punta');
+      punta.setAttribute('d', HILO.punta);
+      if (!quieto()) {
+        // now and then a tug: pulled almost straight, quickly, and let go slowly
+        [hebra, fibra].forEach(function (p) {
+          var an = document.createElementNS(NS, 'animate');
+          an.setAttribute('attributeName', 'd');
+          an.setAttribute('values', HILO.suelto + ';' + HILO.suelto + ';' + HILO.tirante + ';' + HILO.suelto);
+          an.setAttribute('keyTimes', '0;.62;.7;1');
+          an.setAttribute('calcMode', 'spline');
+          an.setAttribute('keySplines', '0 0 1 1;.3 0 .6 1;.2 .6 .4 1');
+          an.setAttribute('dur', '3.2s');
+          an.setAttribute('repeatCount', 'indefinite');
+          p.appendChild(an);
+        });
+      }
+      g.appendChild(hebra);
+      g.appendChild(fibra);
+      g.appendChild(punta);
+      svg.appendChild(g);
+      piedra.appendChild(svg);
+      if (op.angulo !== undefined) {
+        piedra.dataset.hiloFijo = '1';
+      } else {
+        delete piedra.dataset.hiloFijo;
+      }
+      svg.style.setProperty('--angulo', (op.angulo !== undefined ? op.angulo : ladoLibre(piedra)) + 'deg');
+      if (conHilo.indexOf(piedra) < 0) {
+        conHilo.push(piedra);
+      }
+      return svg;
     },
     // A place already done, folded into one stone: its sign, its name, a double ring that says it holds several stones,
     // and a little light when something of it is still open to play. Touched, the game unfolds it (despliega).

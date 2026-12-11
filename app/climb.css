@@ -627,3 +627,54 @@ html, .pl-postal, .pl-cosas { scrollbar-width: thin; scrollbar-color: rgba(var(-
 /* The clearing of the first minute, until its painting has come. */
 .op-claro.op-espera { opacity: 0; }
 .op-claro { transition: opacity .6s ease; }
+
+/* The escapes of the Embrollo (escapadas.md): the place by day with what he messed up, the ball hidden under the front
+   of its hiding place with only its tail out, the creature's verb, the ball out and rolling away. */
+.op-claro.cl-escapa { overflow: hidden; }
+.cl-escapa .cl-escapa-capa, .cl-escapa .cl-escapa-frente { pointer-events: none; }
+.cl-escapa .cl-escapa-frente { transition: opacity .4s ease; }
+.cl-escapa .cl-escapa-toca { cursor: pointer; }
+.cl-escapa .cl-escapa-letrero { display: flex; align-items: center; justify-content: center; color: #3b1f4f;
+  font: 700 12px/1 var(--tesape-letra, inherit); text-align: center; white-space: nowrap; pointer-events: none; }
+.cl-escapa .cl-escapa-letrero.cl-escapa-letrero-largo { font-size: 10px; }
+.cl-escapa .cl-escapa-se-va { transition: opacity .4s ease; opacity: 0; pointer-events: none; }
+.cl-escapa .cl-escapa-llega { animation: cl-escapa-llega .5s ease both; }
+@keyframes cl-escapa-llega { from { opacity: 0; } to { opacity: 1; } }
+.cl-escapa .cl-escapa-vuela { transition: transform 1.4s ease-in, opacity 1.4s ease-in; transform: translate(-90px, -200px);
+  opacity: 0; pointer-events: none; }
+.cl-escapa .cl-escapa-ovillo { border: 0; padding: 0; background: none; cursor: default; }
+.cl-escapa .cl-escapa-ovillo.cl-escapa-fuera { z-index: 6; cursor: pointer; }
+/* The ball is a sheet of frames standing on its anchor (the ground under it): the target of the touch is round it. */
+.cl-escapa .cl-escapa-ovillo.cl-escapa-fuera::before { content: ''; position: absolute; left: -40px; top: -64px; width: 80px;
+  height: 72px; border-radius: 50%; }
+.cl-escapa .cl-escapa-ovillo.cl-escapa-fuera:focus-visible { outline: 4px solid #ffd36b; outline-offset: 4px; }
+.cl-escapa .cl-escapa-criatura { width: 110px; height: 110px; padding: 0; border: 0; background: none; cursor: pointer;
+  z-index: 5; transition: left .26s linear, top .26s linear; }
+.cl-escapa .cl-escapa-criatura img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.cl-escapa .cl-escapa-criatura:focus-visible { outline: 4px solid #ffd36b; outline-offset: 4px; border-radius: 50%; }
+.cl-escapa .cl-escapa-verbo { left: 0; top: 0; width: 1440px; height: 810px; pointer-events: none; z-index: 4; }
+.cl-escapa .cl-escapa-rastro { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.cl-escapa .cl-escapa-rastro polyline { fill: none; stroke: #c79cf0; stroke-width: 7; stroke-linecap: round;
+  stroke-linejoin: round; stroke-dasharray: 2 18; animation: cl-escapa-rastro 1.6s linear both; opacity: .9; }
+.cl-escapa .cl-escapa-track .cl-escapa-rastro polyline { stroke: #f1d38a; }
+@keyframes cl-escapa-rastro { from { stroke-dashoffset: 400; opacity: 0; } 20% { opacity: .9; } to { stroke-dashoffset: 0; } }
+.cl-escapa .cl-escapa-lupa { position: absolute; width: 120px; height: 120px; border-radius: 50%;
+  border: 7px solid #e8c37a; box-shadow: 0 0 0 3px rgba(0, 0, 0, .25), inset 0 0 30px rgba(255, 255, 255, .35);
+  animation: cl-escapa-lupa 1.8s ease both; }
+@keyframes cl-escapa-lupa { from { transform: scale(.3); opacity: 0; } 40% { transform: scale(1.1); opacity: 1; }
+  to { transform: scale(1); opacity: 1; } }
+.cl-escapa .cl-escapa-light, .cl-escapa .cl-escapa-call { width: 320px; height: 320px; border-radius: 50%; }
+.cl-escapa .cl-escapa-light { background: radial-gradient(closest-side, rgba(255, 228, 150, .85), rgba(255, 200, 90, .35) 60%,
+  rgba(255, 190, 80, 0)); animation: cl-escapa-luz 2.2s ease both; }
+@keyframes cl-escapa-luz { from { transform: scale(.2); opacity: 0; } 35% { opacity: 1; } to { transform: scale(1.4); opacity: .8; } }
+.cl-escapa .cl-escapa-call { border: 6px solid rgba(255, 255, 255, .8); animation: cl-escapa-onda 1.1s ease-out 2 both; }
+@keyframes cl-escapa-onda { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.3); opacity: 0; } }
+.cl-escapa .cl-escapa-niega { animation: cl-escapa-niega .5s ease; }
+@keyframes cl-escapa-niega { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); } }
+.cl-escapa .op-mano.cl-escapa-mano { position: absolute; width: 56px; height: 56px; z-index: 7; pointer-events: none; }
+[data-movimiento="menos"] .cl-escapa .cl-escapa-rastro polyline, [data-movimiento="menos"] .cl-escapa .cl-escapa-lupa,
+[data-movimiento="menos"] .cl-escapa .cl-escapa-light, [data-movimiento="menos"] .cl-escapa .cl-escapa-call,
+[data-movimiento="menos"] .cl-escapa .cl-escapa-niega, [data-movimiento="menos"] .cl-escapa .cl-escapa-llega { animation: none; }
+[data-movimiento="menos"] .cl-escapa .cl-escapa-vuela, [data-movimiento="menos"] .cl-escapa .cl-escapa-criatura,
+[data-movimiento="menos"] .cl-escapa .cl-escapa-se-va { transition: none; }

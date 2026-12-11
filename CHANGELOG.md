@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.270.0 (2026-12-11)
+
+- After the end of the path, the Embrollo escapes from the druid's basket once a day to one of the six places. The
+  server chooses where, from the student, the date of the site and a key of the site: never the same place two days
+  running, and each place once in every six days. On the valley, the stone of that place carries a lilac thread
+  («Algo se mueve aquí», for whoever does not see it); no counter and no streak: a day without coming loses nothing.
+- In the place, by day, the small thing he messed up (the labels of «vivo» and «no vivo», the bat with the birds, a
+  moth of wool, the bean's light, the waterweed tied, the frog on the dry tiles) and only a tail of wool where he hides.
+  The creature's verb of that place (in the Torre, the stones of the verbs) brings the ball out and undoes the mess;
+  touched, he says caught and rolls back to the basket. Anything else touched: «¡Frío, frío!», once.
+- The notebook keeps a line for each escape caught, in a page of each place. On the valley, the lantern of the Torre
+  says where he is while he is loose.
+- The mission claro (and claroen) in version 13, with what he does in each place; its art, sounds and Spanish voices in
+  the pack mission-escapadas, its English voices in voices-claroen v3.
+
 ## 0.269.1 (2026-12-10)
 
 - The end of the adventure: the chalk with the child's name, close up. The camera goes from the foot of the lantern to
