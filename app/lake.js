@@ -807,6 +807,19 @@
       // The creature is touched: it calls, its call goes over the water, and three shapes come up.
       pet.onclick = function() {
         if (!waiting) {
+          // Touched again while the shapes are up: the one whose turn it is shines and the hand points at it (the blind
+          // player of the fourth whole path touched the creature and the shapes for a long while and left the lantern).
+          var turn = showing.filter(function(o) {
+            return o.dataset.being === rest[0];
+          })[0];
+          if (turn) {
+            turn.classList.add('la-pista');
+            hand.style.left = (parseFloat(turn.style.left) + parseFloat(turn.style.width) / 2) + 'px';
+            hand.style.top = (parseFloat(turn.style.top) + parseFloat(turn.style.height) / 2) + 'px';
+            if (!quiet) {
+              box.appendChild(hand);
+            }
+          }
           return;
         }
         waiting = false;

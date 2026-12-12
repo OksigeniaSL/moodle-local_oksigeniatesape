@@ -32,7 +32,7 @@ namespace local_oksigeniatesape\local;
  */
 final class moltsim {
     /** @var int The version of the rules. */
-    public const V = 1;
+    public const V = 2;
 
     /** @var string[] The three places of the game. */
     public const NAMES = ['algodoncillo', 'avispas', 'cambiadas'];
@@ -435,13 +435,14 @@ final class moltsim {
 
     /**
      * In «Sin prisa», whether the world is waiting for a touch: the days only go by while the caterpillar does
-     * something.
+     * something, or while a wasp (or its warning) is about: a caterpillar hidden and still under a big leaf waits for
+     * the wasp to give up, and the wasp does not wait for it.
      *
      * @param array $s
      * @return bool
      */
     public static function waiting(array $s): bool {
-        return $s['steps'] === 1 && !$s['busy'] && !$s['over'];
+        return $s['steps'] === 1 && !$s['busy'] && !$s['over'] && !$s['wasp'] && !$s['warn'];
     }
 
     /**

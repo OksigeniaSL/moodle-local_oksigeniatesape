@@ -125,7 +125,8 @@
 .tesape-molt .ao-jugar svg { width: 40px; height: 40px; }
 .tesape-molt .ao-tarjeta .btn:focus-visible, .tesape-molt .ao-piedra:focus-visible { outline: 5px solid #fff1bd; outline-offset: 6px; }
 
-.tesape-molt .ao-fin { width: 860px; gap: 16px; }
+.tesape-molt .ao-fin { width: 860px; gap: 12px; padding-top: 22px; padding-bottom: 24px; max-height: 786px;
+  overflow-y: auto; box-sizing: border-box; }
 .tesape-molt .ao-polillas { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 0; }
 .tesape-molt .ao-polillas svg { width: 52px; height: 40px; color: #ffd77a; filter: drop-shadow(0 0 6px rgba(255, 200, 87, .6)); }
 .tesape-molt .ao-polillas svg.no { color: rgba(255, 255, 255, .16); filter: none; }

@@ -465,7 +465,17 @@
   // The milkweed thicket by day: sky, far foliage, stems, pink umbels, the ground strip. Each place its touch: the
   // wasps' paper nest far in a corner, the Embrollo's lilac threads.
   // The painted scene and its strip in front, for the place being played; the other places' are let go.
-  function asegura(lv) {
+  function asegura(lv, n) {
+    // «Jugar» touched before the game's scene exists (a slow device): its art is asked for once it does (it stopped the
+    // game for good, with an error, under a busy processor).
+    if (!scene) {
+      if ((n | 0) < 300) {
+        setTimeout(function() {
+          asegura(lv, (n | 0) + 1);
+        }, 100);
+      }
+      return;
+    }
     var claves = ['scene.mudas.' + lv, 'layer.mudas.' + lv + '.delante'];
     var listo = function() {
       if (fondoArteDe === lv) {
@@ -566,7 +576,28 @@
   }
 
   // ---------- A game ----------
+  // A play asked for before the game's scene exists (a slow device, a busy processor) starts once it does: only once,
+  // however many times «Jugar» is touched meanwhile.
+  var esperaEscena = false;
   function empieza() {
+    if (!scene) {
+      if (!esperaEscena) {
+        esperaEscena = true;
+        var intentos = 0;
+        var espera = function() {
+          if (scene) {
+            esperaEscena = false;
+            empieza();
+          } else if (++intentos < 300) {
+            setTimeout(espera, 100);
+          } else {
+            esperaEscena = false;
+          }
+        };
+        setTimeout(espera, 100);
+      }
+      return;
+    }
     Sonido.arranca();
     Sonido.activo(mem.ajustes.sonido);
     var seed = semillaDe(jugadas);
@@ -1125,7 +1156,9 @@
     partes.push(['parada', Math.max(0, r.t - usado)]);
     // The days, folded: at nine years old the title, the fact and the button are read; the parts, for who opens them.
     var tiempo = '<details class="mg-detalle"><summary>' + esc(WD('detalle')) + '</summary>';
-    tiempo += '<div class="cm-tiempo"><b>' + esc(WD('en_que')) + '</b><div class="cm-barras">';
+    // Its title is the summary's: said twice, the card did not fit at 1366 × 768 (the blind player of the fourth whole
+    // path).
+    tiempo += '<div class="cm-tiempo"><div class="cm-barras">';
     partes.forEach(function(q) {
       if (q[1] * paso >= 0.15) {
         // A narrow part keeps only its days; its name goes in its tooltip.
@@ -1145,12 +1178,12 @@
       html += '<p class="cm-consejo">' + esc(WD('consejo_' + peor)) + '</p>';
     }
     // The fact: from 1 to its weight, a dot and a disc of the same area; and a real monarch beside it.
-    var w = r.w, d = Math.max(8, Math.round(Math.sqrt(w) * 1.9));
+    var w = r.w, d = Math.max(6, Math.round(Math.sqrt(w) * 1.4));
     html += '<dl class="cm-peso-fin"><dt>' + esc(WD('al_nacer')) + '</dt><dd><i class="cm-punto"></i><span>1</span></dd>' +
       '<dt>' + esc(r.won ? WD('tu_oruga_dias', r.day) : WD('tu_oruga')) + '</dt><dd><i class="cm-disco" style="--d:' + d +
       'px"></i><span>' + esc(WD('su_peso', w.toLocaleString(LANG))) + '</span></dd>' +
       '<dt>' + esc(WD('monarca_real')) + '</dt><dd><i class="cm-disco real" style="--d:' +
-      Math.round(Math.sqrt(2000) * 1.9) + 'px"></i><span>×' + (2000).toLocaleString(LANG) + '</span></dd></dl>';
+      Math.round(Math.sqrt(2000) * 1.4) + 'px"></i><span>×' + (2000).toLocaleString(LANG) + '</span></dd></dl>';
     html += tiempo + '' + (ganadoAqui && !r.won ? '<p class="mg-ya">' + esc(WD('ya')) + '</p>' : '') + '<div class="ao-botones">';
     // Won, the node goes on (the place takes it from there); lost, another game or back to the card.
     if (r.won) {
@@ -1689,13 +1722,15 @@
       gF.strokeCircle(s.tx, s.ty, 4);
     }
     // Its own caterpillar, always in sight: under a big leaf, a white outline over the leaf; before the first touch,
-    // a ring that throbs round it.
+    // a ring that throbs round it. The outline is clear only when it is hidden for the wasp (and a moult there counts
+    // as hidden): with its head still out, it is faint (the blind player of the fourth whole path moulted «under the
+    // big leaf» with the head out, and the card said «0 moults hidden»).
     if (!s.won && s.chry === 0 && s.drop === 0) {
       var cerca = c.covers.some(function(cv) {
         return M.incover(cv, x, y, -LARGO[s.inst]);
       });
       if (cerca) {
-        gF.lineStyle(2, 0xffffff, 0.85);
+        gF.lineStyle(2, 0xffffff, bajo ? 0.85 : 0.3);
         for (var sg = 0; sg <= 4; sg++) {
           var sp2 = enRastro(juego.rastro, sg * LARGO[s.inst] / 4);
           gF.strokeCircle(sp2[0], sp2[1], RADIO[s.inst] * 0.9);

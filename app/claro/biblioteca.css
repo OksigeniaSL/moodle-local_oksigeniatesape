@@ -72,6 +72,10 @@
    1240 px), from the top, and the page scrolls; squeezed into the screen's height its letters fell to 11 px. */
 .pl-postal.pl-valle { place-items: start center; }
 .pl-valle .pl-hecha canvas { width: min(100%, 1240px); max-height: none; }
+/* Its buttons stay in sight at the foot while it scrolls (the blind player of the fourth whole path found them only
+   at the end of the page, with the top of the card gone); near the edge, under the room kept for what is said. */
+.pl-valle .pl-acciones { position: sticky; bottom: -82px; z-index: 2; padding: 10px 14px; border-radius: 999px;
+  background: rgba(var(--night-rgb), .72); box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
 /* The postcard of the valley on paper (postal.js, imprime): alone on an A4 page standing, nothing else printed. */
 .cl-postal-papel { display: none; }
 @media print {

@@ -4428,6 +4428,29 @@
             '</span><span class="stage-mentira-texto">' + esc(text) + '</span><span class="stage-mentira-pide">' +
             esc(t(intruder ? 'app_adventure_lie_ask_intruder' : 'app_adventure_lie_ask')) + '</span>';
           lieCard.hidden = !text;
+          aside(c);
+        };
+        // The lie (and what is said up there) goes to one side when it would cover the being it is about: the blind
+        // player of the fourth whole path did not see the heron of the first lie of the Torre, under it.
+        var aside = function(c) {
+          moment.layer.classList.remove('mentira-izq', 'mentira-der');
+          var sp = c && typeof beingOf === 'function' ? beingOf(c) : null;
+          if (!lieCard || lieCard.hidden || !sp || !sp.getBounds || !S.game || !S.game.canvas || !S.cameras ||
+              !S.cameras.main || !S.cameras.main.worldView) {
+            return;
+          }
+          var cam = S.cameras.main;
+          var r = S.game.canvas.getBoundingClientRect();
+          var kk = r.width / S.game.canvas.width;
+          var b = sp.getBounds();
+          var left = r.left + (b.x - cam.worldView.x) * cam.zoom * kk;
+          var top = r.top + (b.y - cam.worldView.y) * cam.zoom * kk;
+          var right = left + b.width * cam.zoom * kk;
+          var bottom = top + b.height * cam.zoom * kk;
+          var q = lieCard.getBoundingClientRect();
+          if (right > q.left && left < q.right && bottom > q.top && top < q.bottom) {
+            moment.layer.classList.add((left + right) / 2 > r.left + r.width / 2 ? 'mentira-izq' : 'mentira-der');
+          }
         };
         var hideLie = function() {
           if (lieCard) {
@@ -4435,11 +4458,28 @@
           }
         };
         // Each touch answers (the blind player touched things that said nothing): a proof of another lie says which one.
-        var whyNot = function(k) {
+        // A touch on nothing of the duel, or on something that proves no lie, answers too: a ring where it was touched
+        // and, once a lie, why (the blind player of the fourth whole path touched the wood and the jetty in the duels of
+        // the Bosque and the Lago, and nothing answered).
+        var emptySaid = {};
+        var whyNothing = function(x, y) {
+          rings(x, y, 1, 0xfff2a8);
+          sound('tap', 'tap');
+          if (!claim || emptySaid[claim.id]) {
+            return;
+          }
+          emptySaid[claim.id] = true;
+          var none = t('app_adventure_duel_nothing');
+          if (none.charAt(0) !== '[') {
+            say('druida-mayor', none);
+          }
+        };
+        var whyNot = function(k, x, y) {
           var other = claims.filter(function(c) {
             return c.proof === k;
           })[0];
           if (!other) {
+            whyNothing(x, y);
             return;
           }
           var text = page.cut[other.id] ? t('app_adventure_duel_done') : t('app_adventure_duel_other', lieOf(other));
@@ -5582,6 +5622,10 @@
               page.order[b] = tmp;
             }
           }
+          // «Ver como lista» asks for the same lie next (it went in the order of the mission: the blind player of the
+          // fourth whole path was asked for the larva here and for the flowers there).
+          run.duelOrder = run.duelOrder || {};
+          run.duelOrder[id] = page.order.slice();
           var cid = page.order.filter(function(c) {
             return !page.cut[c];
           })[0];
@@ -5796,6 +5840,7 @@
           }
           var k = zoneAt(x, y);
           if (!k) {
+            whyNothing(x, y);
             return;
           }
           S.last = S.time.now;
@@ -5828,7 +5873,7 @@
           }
           run.events.push({n: id, claim: claim.id, touch: k});
           trembled(k);
-          whyNot(k);
+          whyNot(k, x, y);
           helpAfterMiss();
         };
         // The stones of the verbs as buttons of the page (CL.verbos), over their places on the roof wherever the camera

@@ -302,6 +302,12 @@
 .stage-mentira-texto { display: block; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
 .stage-mentira-pide { display: block; margin-top: 2px; color: #ffc857; font-size: .9rem; }
 .stage-layer.decir-arriba .stage-say:not([hidden]) ~ .stage-mentira { visibility: hidden; }
+/* Over the being the lie is about, to one side (adventure.js, aside): the lie and what is said up there. */
+.stage-layer.mentira-izq .stage-mentira, .stage-layer.mentira-der .stage-mentira { transform: none; width: min(520px, 44%); }
+.stage-layer.mentira-izq .stage-mentira { left: 12px; }
+.stage-layer.mentira-der .stage-mentira { left: auto; right: 12px; }
+.stage-layer.decir-arriba.mentira-izq .stage-say { left: 12px; right: auto; width: min(520px, 44%); transform: none; }
+.stage-layer.decir-arriba.mentira-der .stage-say { left: auto; right: 12px; width: min(520px, 44%); transform: none; }
 
 /* The secret of the oak: the creature at the foot of the post, the cloud of vapour, the drops and the effects. */
 .cl-kapo { object-fit: contain; pointer-events: none; }

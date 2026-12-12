@@ -32,12 +32,20 @@
   if (app && window.MutationObserver) {
     new window.MutationObserver(function() {
       document.body.classList.toggle('pl-con-postal', !!app.querySelector(':scope > .pl-postal'));
+      // What is being said moves out of its way.
+      var said = document.querySelector('.pl-subtitulos');
+      if (said) {
+        placeSubtitles(said);
+      }
     }).observe(app, {childList: true});
   }
   document.body.classList.add('climb');
 
   /** @var {Object|null} Where the student is (get_climb): climb, speakers, chapter, scenes, lantern, hero, gems… */
   var state = null;
+
+  /** @var {number} The camp is presented a moment after the path is drawn, if nothing is over it then. */
+  var campIntroAt = 0;
   /** @var {Object} The world of the student, for the scenes played in their place (their hero and creature). */
   var world = {};
   var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -253,7 +261,10 @@
     place.classList.toggle('pl-junto-pie', beside);
     place.style.left = beside ? Math.round(fr.right + 16) + 'px' : '';
     place.style.bottom = beside ? Math.max(18, Math.round(window.innerHeight - fr.bottom)) + 'px' : '';
-    place.classList.toggle('pl-arriba', !beside && (!!fr || !!document.querySelector('.pl-mapa') &&
+    // Over a postcard, at the foot, under its buttons: up, it covered its title (the blind player of the fourth whole
+    // path).
+    var card = !!(app && app.querySelector(':scope > .pl-postal'));
+    place.classList.toggle('pl-arriba', !beside && !card && (!!fr || !!document.querySelector('.pl-mapa') &&
       !document.querySelector('.op-claro') && !document.body.classList.contains('stage-open') &&
       !document.body.classList.contains('pl-en-campa')));
   }
@@ -421,11 +432,15 @@
    * @var {Object[]}
    */
   var PLACES = [
-    {key: 'biblioteca', block: 'library', mod: 'library', first: 'bibbetstart', stay: 'app_biblio_stay', next: 'bibnext'},
-    {key: 'bosque', block: 'forest', mod: 'forest', first: 'bosbetstart', stay: 'app_bosque_stay', next: 'bosnext'},
-    {key: 'jardin', block: 'garden', mod: 'garden', first: 'jarbetstart', stay: 'app_jardin_stay', next: 'jarnext'},
-    {key: 'lago', block: 'lake', mod: 'lake', first: 'lagbetstart', stay: 'app_lago_stay', next: 'lagnext'},
-    {key: 'torre', block: 'tower', mod: 'tower', first: 'torbetstart', stay: 'app_torre_stay', next: ''}
+    {key: 'biblioteca', block: 'library', mod: 'library', first: 'bibbetstart', stay: 'app_biblio_stay', next: 'bibnext',
+      end: 'bibbetend'},
+    {key: 'bosque', block: 'forest', mod: 'forest', first: 'bosbetstart', stay: 'app_bosque_stay', next: 'bosnext',
+      end: 'bosbetend'},
+    {key: 'jardin', block: 'garden', mod: 'garden', first: 'jarbetstart', stay: 'app_jardin_stay', next: 'jarnext',
+      end: 'jarbetend'},
+    {key: 'lago', block: 'lake', mod: 'lake', first: 'lagbetstart', stay: 'app_lago_stay', next: 'lagnext',
+      end: 'lagbetend'},
+    {key: 'torre', block: 'tower', mod: 'tower', first: 'torbetstart', stay: 'app_torre_stay', next: '', end: 'torfinale'}
   ];
 
   /**
@@ -496,6 +511,18 @@
    */
   function placeLit(p) {
     return (state.lanterns || []).indexOf(blockOf(p).chapter) >= 0;
+  }
+
+  /**
+   * Whether the end of a place was seen: its second bet answered (the Torre, its finale). A lantern lit whose end was
+   * cut (the page reloaded, the browser closed) plays its end again on the way back: the blind player of the fourth
+   * whole path reloaded at the lantern of the Lago and lost its bet and its postcard.
+   *
+   * @param {Object} p
+   * @return {boolean}
+   */
+  function placeEnded(p) {
+    return !p.end || (state.marks || []).indexOf(p.end) >= 0;
   }
 
   /**
@@ -3075,9 +3102,20 @@
           camp.insertAdjacentHTML('beforeend', '<span class="pl-campa-aviso">' + SVG.gem + esc(t('app_climb_camp_new')) +
             '</span>');
         }
+        // Said on the path with nothing over it, a moment after it is drawn: not over the postcard of the day that comes
+        // on it (the blind player of the fourth whole path saw it cover its title); the path is drawn again when the
+        // postcard closes.
         if ((state.marks || []).indexOf('campintro') < 0) {
-          note('campintro', 'yes');
-          say(['druida-mayor', t('app_climb_camp_intro')]);
+          clearTimeout(campIntroAt);
+          campIntroAt = setTimeout(function() {
+            if ((state.marks || []).indexOf('campintro') >= 0 || playing || libraryBusy || speaking > 0 ||
+                !document.querySelector('.pl-campamento') || (app && app.querySelector(':scope > .pl-postal')) ||
+                document.body.classList.contains('stage-open')) {
+              return;
+            }
+            note('campintro', 'yes');
+            say(['druida-mayor', t('app_climb_camp_intro')]);
+          }, 1500);
         }
       }
       // The next place opens once the second session is done, where the place has one (the hummingbird leads there).
@@ -3139,7 +3177,7 @@
     }
     // A place's steps done (the Library's big room and its duel; the Bosque's wood and its duel): its lantern lights.
     places().some(function(p) {
-      if (!libraryBusy && placeIn(p) && !placeLit(p) && !state.scenes.some(function(x) {
+      if (!libraryBusy && placeIn(p) && (!placeLit(p) || !placeEnded(p)) && !state.scenes.some(function(x) {
         return placeOfStep(x) === p && !x.done && !x.quest;
       })) {
         placeLantern(p);
@@ -3670,10 +3708,18 @@
       despues: t('app_escape_after'),
       seguir: t('app_adventure_go_on')
     }});
+    // While it is open, the counter and the way out step aside, as over a postcard: at 1024 they covered its title (the
+    // blind player of the fourth whole path).
+    document.body.classList.add('pl-con-diario');
+    var closed = function() {
+      document.body.classList.remove('pl-con-diario');
+      marco.remove();
+    };
     return Promise.resolve(page.abre()).then(function() {
       return page.cierra && page.cierra();
-    }).then(function() {
-      marco.remove();
+    }).then(closed, function(err) {
+      closed();
+      throw err;
     });
   }
 
@@ -3845,7 +3891,9 @@
       return null;
     }).then(function(w) {
       comfort(w);
-      T.playScene({sceneid: s.id, world: world, bare: true, onclose: function() {
+      // A scene played again once the Embrollo is in his basket: without his lines (not a duel: that one is its lantern).
+      var caught = s.done && !/duelo/.test(s.code) && (state.marks || []).indexOf('torfinale') >= 0;
+      T.playScene({sceneid: s.id, world: world, bare: true, caught: caught, onclose: function() {
         // Until the path comes back as it is now, its stones wait: the stone of the scene just played is still the one
         // of now, and a quick touch would play it again.
         call('get_climb').then(function() {
@@ -4189,6 +4237,27 @@
           subtitle('', '');
         });
       };
+    });
+    // A pot dragged to the creature tries it too, and the drag selects nothing (the blind player of the fourth whole
+    // path dragged one onto it and the page got selected over the creature, in magenta).
+    var dragged = null;
+    main.querySelectorAll('.pl-bote').forEach(function(b) {
+      b.addEventListener('pointerdown', function(e) {
+        dragged = b;
+        e.preventDefault();
+      });
+    });
+    document.addEventListener('pointerup', function dropped(e) {
+      if (!document.body.contains(main)) {
+        document.removeEventListener('pointerup', dropped);
+        return;
+      }
+      var from = dragged;
+      dragged = null;
+      var on = document.elementFromPoint(e.clientX, e.clientY);
+      if (from && on && on.closest && on.closest('.pl-criatura-boton') && from.onclick) {
+        from.onclick();
+      }
     });
     paintIt.onclick = function() {
       var had = state.paints.indexOf(trying) >= 0;
@@ -4731,9 +4800,15 @@
   document.addEventListener('click', function(e) {
     var save = e.target && e.target.closest ? e.target.closest('.pl-guardar') : null;
     if (save) {
+      // The button keeps its width (the blind player of the fourth whole path touched «Seguir» where it had been and
+      // the buttons had moved), and where it went is said apart.
+      save.style.minWidth = save.offsetWidth + 'px';
       setTimeout(function() {
         save.classList.add('pl-guardada');
         save.textContent = t('app_climb_postcard_saved');
+        if (T.toast) {
+          T.toast(esc(t('app_climb_postcard_where')));
+        }
       }, 60);
     }
     // Another fact chosen: another postcard, to be saved again.

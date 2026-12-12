@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.274.1 (2026-12-12)
+
+- A place's lantern whose end was cut (the page reloaded, the browser closed) plays its end again on the way back: its
+  second bet and its postcard are not lost. At the Lago's lantern, touching the creature while the shapes are up points
+  at the one whose turn it is.
+- A card that comes out in the middle of a game (the moths' noon with its bet, the end of any game) takes no touch meant
+  for the game: not the finger already down, not in its first moment, not while the taps go on as fast as in play.
+- The bat's, the lake's and the caterpillar's games started before their scene was ready (a slow device, a busy
+  processor) wait for it instead of stopping with an error.
+- «Cinco mudas», rules 2: with «Sin prisa», a wasp does not wait for a caterpillar hidden and still under a big leaf;
+  the caterpillar's outline is clear only when it is really hidden (a moult there counts as hidden).
+- Every touch in a duel answers, also on nothing of the duel; a scene played again after the end has no lines of the
+  Embrollo, who is in his basket; the Library's card shows the rooms that are open.
+- Smaller things: what is said goes under a postcard, not over its title, and the camp introduces itself on the path;
+  «Guardar la postal» keeps its width and says where the postcard went; dragging a paint pot onto the creature paints
+  it, and the camp selects nothing; a book of a big group says the two classes it joined; the butterfly's card fits at
+  1366 × 768; the final postcard keeps its buttons in sight; «Ver como lista» asks for the lie the place asks for; the
+  lie goes to one side when it would cover the being it is about; the diary of an escape is not covered by the counter.
+
 ## 0.274.0 (2026-12-12)
 
 - Duels that can be understood: the Embrollo's lie stays written while the proof is looked for; the thread starts a

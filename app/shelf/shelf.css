@@ -80,6 +80,11 @@
 .tesape-shelf .es-tejuelo { position: absolute; left: 24.2%; right: 9.1%; top: 16%; bottom: 16%; display: flex; align-items: center;
   font: 700 calc(var(--alto) * .4) / 1 var(--f-title); color: var(--es-tinta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tesape-shelf .es-cuantos + .es-tejuelo { right: calc(9.1% + var(--alto) * .7); }
+/* a book of a big group: its name, and under it the two classes it joined */
+.tesape-shelf .es-tejuelo-de { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px;
+  font-size: calc(var(--alto) * .3); }
+.tesape-shelf .es-tejuelo-de small { font: 600 calc(var(--alto) * .24) / 1 var(--f-text); max-width: 100%; overflow: hidden;
+  text-overflow: ellipsis; }
 .tesape-shelf .es-cuantos { position: absolute; right: 9.1%; top: 50%; transform: translateY(-50%); box-sizing: border-box; min-width: calc(var(--alto) * .6);
   height: calc(var(--alto) * .6); padding: 0 .3em; border-radius: calc(var(--alto) * .3); background: var(--es-tinta);
   font: 800 calc(var(--alto) * .36) / calc(var(--alto) * .6) var(--f-text); color: var(--es-oro); text-align: center; }

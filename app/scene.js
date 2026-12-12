@@ -338,6 +338,30 @@
     return (Date.now().toString(36) + Math.random().toString(36).slice(2, 10)).slice(0, 20);
   };
 
+  /**
+   * A scene without the Embrollo's lines (each [who, text] said by him, wherever the scene keeps them): a scene played
+   * again once he is in his basket (the blind player of the fourth whole path went back to the Library after the end
+   * and the Embrollo spoke there as if he had not been caught).
+   *
+   * @param {*} v The scene, or a part of it.
+   * @return {*}
+   */
+  function withoutEmbrollo(v) {
+    if (Array.isArray(v)) {
+      return v.filter(function(x) {
+        return !(Array.isArray(x) && x.length === 2 && x[0] === 'embrollo' && typeof x[1] === 'string');
+      }).map(withoutEmbrollo);
+    }
+    if (v && typeof v === 'object') {
+      var out = {};
+      Object.keys(v).forEach(function(k) {
+        out[k] = withoutEmbrollo(v[k]);
+      });
+      return out;
+    }
+    return v;
+  }
+
   T.playScene = function(opts) {
     var cm = opts.classmode || null;
     // In the preview of the Workshop: what each answer counts for, beside it.
@@ -1422,6 +1446,25 @@
       return why && why.charAt(0) !== '[' ? ['druida-mayor', why] : fallback;
     }
 
+    /**
+     * The lies of a duel in the order the place asks for them (it draws its own order), so that the list asks for the
+     * same one next; as the mission has them if the place did not draw one.
+     *
+     * @param {Object[]} claims
+     * @return {Object[]}
+     */
+    function inPlaceOrder(claims) {
+      var order = (run.duelOrder || {})[run.node];
+      if (!order || !order.length) {
+        return claims;
+      }
+      return claims.slice().sort(function(a, b) {
+        var ia = order.indexOf(a.id);
+        var ib = order.indexOf(b.id);
+        return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+      });
+    }
+
     function fromPlace(claims, base, rematch, cut, knot, warn, opened) {
       // What was done in the place before the list was asked for, with the same rules as the server: a proof cuts its
       // lie, the proof of another only trembles, the Embrollo's own thing (or the thread arriving) ties a knot, except
@@ -1516,7 +1559,7 @@
         return was;
       }, null);
       var current = function() {
-        return claims.filter(function(c) {
+        return inPlaceOrder(claims).filter(function(c) {
           return !cut[c.id];
         })[0] || null;
       };
@@ -1603,7 +1646,7 @@
         return was;
       }, opened);
       var current = function() {
-        return claims.filter(function(c) {
+        return inPlaceOrder(claims).filter(function(c) {
           return !cut[c.id];
         })[0] || null;
       };
@@ -5246,6 +5289,9 @@
         // «Estantes revueltos»: the same, for the sack of beings.
         data.shelf = d.shelf ? JSON.parse(d.shelf) : null;
         sc = JSON.parse(d.definition);
+        if (opts.caught) {
+          sc = withoutEmbrollo(sc);
+        }
         if (adventurable()) {
           adventuring();
           return;

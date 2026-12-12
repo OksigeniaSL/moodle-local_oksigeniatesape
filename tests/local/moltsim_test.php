@@ -82,6 +82,35 @@ final class moltsim_test extends \advanced_testcase {
         $this->assertSame(1, $s['smells']);
     }
 
+    public function test_in_sin_prisa_a_wasp_does_not_wait_for_a_caterpillar_hidden_and_still(): void {
+        $c = moltsim::course('avispas', 77);
+        $s = moltsim::start('avispas', $c, ['first' => 0, 'ease' => 0, 'steps' => 0]);
+        [$x, $y] = $c['covers'][0];
+        moltsim::step($s, [['g', $x, $y]], $c);
+        // Under the big leaf, still, with a wasp coming; then «Sin prisa» is switched on.
+        for ($i = 0; $i < 5000; $i++) {
+            // Arrived (its position is kept in sixteenths of a pixel).
+            if (($s['warn'] || $s['wasp']) && $s['x'] === $x * 16 && $s['y'] === $y * 16) {
+                break;
+            }
+            moltsim::step($s, [], $c);
+        }
+        moltsim::step($s, [['s']], $c);
+        $this->assertSame(1, $s['steps']);
+        $gone = false;
+        for ($i = 0; $i < 3000 && !$gone; $i++) {
+            moltsim::step($s, [], $c);
+            $gone = in_array('escapa', array_column($s['ev'], 0), true);
+        }
+        // The wasp gave up without stinging; then the world waits for a touch again.
+        $this->assertTrue($gone);
+        $this->assertSame(0, $s['stings']);
+        $t = $s['t'];
+        moltsim::step($s, [], $c);
+        $this->assertTrue(moltsim::waiting($s));
+        $this->assertSame($t, $s['t']);
+    }
+
     public function test_a_winner_weighs_what_a_monarch_gains_in_two_weeks(): void {
         $won = array_filter(array_column(self::games_provider(), 0), fn($p) => $p['result']['won'] === 1);
         $this->assertNotEmpty($won);

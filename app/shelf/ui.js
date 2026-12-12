@@ -68,9 +68,11 @@
   };
 
   // A book: the drawn spine of its group or class, its name on the label and how many came in.
-  var lomo = function (clave, nombre, cuenta) {
+  // de: under the name of a book of a big group, the two classes it joined («mamíferos y aves»).
+  var lomo = function (clave, nombre, cuenta, de) {
     return '<span class="es-lomo"><img class="es-lomo-img" src="' + EST.src('lomo', clave) + '" alt="">'
-      + (cuenta != null ? '<span class="es-cuantos">' + cuenta + '</span>' : '') + '<span class="es-tejuelo">' + esc(nombre) + '</span></span>';
+      + (cuenta != null ? '<span class="es-cuantos">' + cuenta + '</span>' : '') + '<span class="es-tejuelo' + (de ? ' es-tejuelo-de' : '') + '">' + esc(nombre)
+      + (de ? '<small>' + esc(de) + '</small>' : '') + '</span></span>';
   };
 
   // The books of the room: one hollow per book; placed in order, each with its name and how many came in.
@@ -99,8 +101,8 @@
         if (!li) { return; }
         li.className = 'es-libro es-puesto';
         li.setAttribute('data-grupo', b.grupo);
-        li.setAttribute('aria-label', b.nombre + ', ' + b.cuenta + (b.cuenta === 1 ? ' ser' : ' seres'));
-        li.innerHTML = lomo(b.clave || EST.CLAVES[b.nombre] || b.grupo, b.nombre, b.cuenta);
+        li.setAttribute('aria-label', b.nombre + (b.de ? ' (' + b.de + ')' : '') + ', ' + b.cuenta + (b.cuenta === 1 ? ' ser' : ' seres'));
+        li.innerHTML = lomo(b.clave || EST.CLAVES[b.nombre] || b.grupo, b.nombre, b.cuenta, b.de);
         if (!b.quieto) {
           li.setAttribute('data-recien', '');
           setTimeout(function () { li.removeAttribute('data-recien'); }, 1500);
@@ -178,7 +180,8 @@
       var li = document.createElement('li');
       var b = document.createElement('button');
       b.type = 'button';
-      b.disabled = !abierta;
+      // With soloEsta, only the room chosen is played from here: the others open are played from their own stone.
+      b.disabled = !abierta || (!!o.soloEsta && s !== o.sala);
       b.setAttribute('aria-pressed', s === o.sala ? 'true' : 'false');
       b.innerHTML = icono('es-sala-' + (s === 'sala' ? 'grande' : s), 'es-sala') + '<span>' + EST.SALAS[s] + '</span>'
         + (abierta ? '' : icono('es-candado', 'es-candado'))

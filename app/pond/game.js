@@ -492,7 +492,17 @@
   var SUP = 150, LODO = 735;
   // The painted lake for the place being played (the scene and its green water, 2880 × 1620 at 0.5);
   // the other places' are let go. Until they load, the lake drawn here.
-  function asegura(lv) {
+  function asegura(lv, n) {
+    // «Jugar» touched before the game's scene exists (a slow device): its art is asked for once it does (it stopped the
+    // game for good, with an error, under a busy processor).
+    if (!scene) {
+      if ((n | 0) < 300) {
+        setTimeout(function() {
+          asegura(lv, (n | 0) + 1);
+        }, 100);
+      }
+      return;
+    }
     var claves = ['scene.eslabon.' + lv, 'layer.eslabon.' + lv + '.verde'];
     var listo = function() {
       if (fondoArteDe === lv) {
@@ -584,7 +594,28 @@
   }
 
   // ---------- A day ----------
+  // A play asked for before the game's scene exists (a slow device, a busy processor) starts once it does: only once,
+  // however many times «Jugar» is touched meanwhile.
+  var esperaEscena = false;
   function empieza() {
+    if (!scene) {
+      if (!esperaEscena) {
+        esperaEscena = true;
+        var intentos = 0;
+        var espera = function() {
+          if (scene) {
+            esperaEscena = false;
+            empieza();
+          } else if (++intentos < 300) {
+            setTimeout(espera, 100);
+          } else {
+            esperaEscena = false;
+          }
+        };
+        setTimeout(espera, 100);
+      }
+      return;
+    }
     Sonido.arranca();
     Sonido.activo(mem.ajustes.sonido);
     var seed = semillaDe(jugadas);

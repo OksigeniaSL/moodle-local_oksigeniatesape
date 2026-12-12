@@ -436,6 +436,9 @@ body.pl-en-campa .pl-bolsa.gasta b { animation: pl-gasta .6s ease; }
 
 /* (fixes after the first captures) the creature is the star; images fit their column; the words go over the edge row */
 .pl-campa { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) minmax(0, 1fr); }
+/* A pot dragged over the camp selects nothing (the selection, under the paint's filter, covered the creature). */
+.pl-campa { -webkit-user-select: none; user-select: none; }
+.pl-campa img { -webkit-user-drag: none; }
 .pl-heroe, .pl-criatura, .pl-pinturas { min-width: 0; }
 .pl-heroe img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; }
 .pl-criatura-boton { flex: 1 1 0; width: 100%; }
@@ -533,7 +536,8 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
   filter: brightness(.55); }
 /* While a postcard is open, the counter of the path and the way out step aside: a long one scrolled under them (the
    valley's, and at 1024 every postcard), and its own buttons go on (body.pl-con-postal, climb.js). */
-body.pl-con-postal .pl-contador, body.pl-con-postal .pl-salida { visibility: hidden; }
+body.pl-con-postal .pl-contador, body.pl-con-postal .pl-salida, body.pl-con-diario .pl-contador,
+body.pl-con-diario .pl-salida { visibility: hidden; }
 .pl-elegir { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 26px 28px; border-radius: 26px;
   background: #f3ead4; color: #2a2219; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
 .pl-elegir[hidden], .pl-hecha[hidden] { display: none; }
@@ -706,4 +710,6 @@ html, .pl-postal, .pl-cosas { scrollbar-width: thin; scrollbar-color: rgba(var(-
 .pl-ya-alumbra .pl-cesto { height: 120px; width: auto; align-self: center; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
 
 /* The postcard saved: the button says so. */
-.pl-acciones .pl-guardada { background: rgba(var(--night-rgb), .9); color: var(--lantern-text, #ffe2a0); box-shadow: none; }
+/* Saved: light on the night, over the gold of the main button (a link dressed as a button keeps its dark text). */
+.pl-acciones .pl-guardada, .pl-acciones a.btn.pl-guardada { background: rgba(var(--night-rgb), .9); color: #ffe2a0;
+  box-shadow: none; justify-content: center; }

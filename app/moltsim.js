@@ -29,7 +29,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 1;
+  var V = 2;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -280,9 +280,10 @@
   }
 
   /** In «Sin prisa», whether the world is waiting for a touch: the days only go by while the caterpillar does
-   *  something. */
+   *  something, or while a wasp (or its warning) is about: a caterpillar hidden and still under a big leaf waits for
+   *  the wasp to give up, and the wasp does not wait for it. */
   function waiting(s) {
-    return s.steps === 1 && !s.busy && !s.over;
+    return s.steps === 1 && !s.busy && !s.over && s.wasp.length === 0 && s.warn.length === 0;
   }
 
   /** The nearest leaf it can eat within reach of its mouth, or -1. */

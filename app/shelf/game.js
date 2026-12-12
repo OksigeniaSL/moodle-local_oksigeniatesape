@@ -705,9 +705,10 @@
           }
           Sonido.toca('libro');
           var g = ev[1];
+          var de = [ev[6], ev[7]];
           later(function() {
             librosVistos++;
-            poneLibroN(g, ev[4]);
+            poneLibroN(g, ev[4], de);
             coloca(ev[10]);
           }, 520 * lento);
           if (g.indexOf('c:') !== 0) {
@@ -764,11 +765,19 @@
       siguiente();
     }
 
-    function poneLibroN(g, cuenta) {
+    function poneLibroN(g, cuenta, de) {
       var esClase = g.indexOf('c:') === 0;
       var nombre = esClase ? E.CLASSES[g.substring(2)].name : E.GROUPS[g].name;
       var grupo = esClase ? E.CLASSES[g.substring(2)].g : g;
+      // A book of a big group says the two classes it joined: two «Vertebrados» on the shelf read as a mistake to the
+      // blind player of the fourth whole path.
+      var clases = esClase ? [] : (de || []).filter(function(n) {
+        return String(n).indexOf('c:') === 0 && E.CLASSES[String(n).substring(2)];
+      }).map(function(n) {
+        return E.CLASSES[n.substring(2)].name.toLowerCase();
+      });
       ui.libros.coloca({nombre: nombre, clave: esClase ? g.substring(2) : g, grupo: grupo, cuenta: cuenta,
+        de: clases.length === 2 ? EST.t('juntos', '{a} y {b}').replace('{a}', clases[0]).replace('{b}', clases[1]) : '',
         quieto: mem.ajustes.menos}, librosVistos - 1);
     }
 
@@ -1010,13 +1019,14 @@
       EST.premio($('premio'));
       var abiertas = {}, marcas = {};
       E.LEVEL_ORDER.forEach(function(nombre) {
-        // Only the room of this node is played here; the others show how the character has them.
-        abiertas[nombre] = nombre === sala ? true : (abierta(nombre) && false);
+        // Only the room of this node is played here; the others show how the character has them: open (from its own
+        // stone) or locked (the blind player of the fourth whole path saw the cellar open on the map and «Cerrada» here).
+        abiertas[nombre] = nombre === sala || abierta(nombre);
         if (mem.ganado[nombre] !== undefined) {
           marcas[nombre] = mem.ganado[nombre];
         }
       });
-      EST.salas($('salas'), {sala: sala, abiertas: abiertas, marcas: marcas}, function() {
+      EST.salas($('salas'), {sala: sala, abiertas: abiertas, marcas: marcas, soloEsta: true}, function() {
         // The room of the node is the one chosen.
       });
     }

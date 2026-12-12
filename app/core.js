@@ -548,6 +548,84 @@
     }
   };
 
+  /**
+   * A card that comes out in the middle of a game (the noon of the moths with its bet, the end of a game, the bet of the
+   * chrysalis) takes no touch meant for the game: not the finger that was down when it came out, not in its first 0.6 s,
+   * and not while the child goes on tapping as fast as in the game (a touch less than 0.7 s after the one before). The
+   * blind player of the fourth whole path, tapping moths, chose a bet twice without seeing it. A card shown while
+   * nobody was touching takes touches as before.
+   */
+  (function() {
+    var CARDS = '#final, #mediodia, #apuesta';
+    var shown = typeof WeakMap === 'function' ? new WeakMap() : null;
+    var down = false;
+    var lastDown = -1e9;
+    var blocked = null;
+    if (!shown || typeof MutationObserver !== 'function' || !document.addEventListener) {
+      return;
+    }
+    var mark = function(el) {
+      var now = performance.now();
+      if (el.hidden || !el.childNodes.length) {
+        return;
+      }
+      shown.set(el, {at: now, held: down, playing: down || now - lastDown < 1200});
+    };
+    new MutationObserver(function(list) {
+      list.forEach(function(m) {
+        var el = m.target;
+        if (el.nodeType === 1 && el.matches && el.matches(CARDS) && (m.type === 'childList' || !el.hidden)) {
+          mark(el);
+        }
+      });
+    }).observe(document.documentElement, {subtree: true, childList: true, attributes: true, attributeFilter: ['hidden']});
+    var stop = function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.stopImmediatePropagation) {
+        e.stopImmediatePropagation();
+      }
+    };
+    document.addEventListener('pointerdown', function(e) {
+      var now = performance.now();
+      var since = now - lastDown;
+      lastDown = now;
+      down = true;
+      blocked = null;
+      var card = e.target && e.target.closest ? e.target.closest(CARDS) : null;
+      var r = card ? shown.get(card) : null;
+      if (!r || r.armed || !r.playing) {
+        return;
+      }
+      if (r.held || now - r.at < 600 || since < 700) {
+        blocked = card;
+        stop(e);
+        return;
+      }
+      r.armed = true;
+    }, true);
+    var up = function() {
+      down = false;
+    };
+    document.addEventListener('pointerup', function() {
+      up();
+      // The finger that was down when a card came out has lifted.
+      document.querySelectorAll(CARDS).forEach(function(card) {
+        var r = shown.get(card);
+        if (r) {
+          r.held = false;
+        }
+      });
+    }, true);
+    document.addEventListener('pointercancel', up, true);
+    document.addEventListener('click', function(e) {
+      if (blocked && e.target && e.target.closest && e.target.closest(CARDS) === blocked) {
+        blocked = null;
+        stop(e);
+      }
+    }, true);
+  })();
+
   T.moves = function() {
     return !T.adapted.still && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };
