@@ -273,3 +273,7 @@
 .tesape-peck .cm-en-pausa { background: rgba(2, 5, 10, .25); align-items: start; padding-top: 110px; }
 .tesape-peck .oj-foto .oj-cabeza { align-self: flex-end; }
 .tesape-peck .oj-foto .oj-cabeza b { margin-left: 0; }
+
+/* On a screen squarer than the scene (1024 × 768), the veil of a card covers the bands above and below it too (the
+   blind player of the third whole path saw a light band over the card). */
+.tesape-peck .ao-entrada:not([hidden]) { box-shadow: 0 0 0 100vmax rgba(2, 5, 10, .8); }

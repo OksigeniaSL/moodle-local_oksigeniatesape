@@ -178,6 +178,7 @@
           seed: (o.dark || {}).seed || 1,
           seal: (o.dark || {}).seal || '',
           memory: (o.dark || {}).memory || {},
+          calm: T.calm,
           presented: !!o.presented,
           names: o.names || {druida: '', embrollo: ''},
           pet: pet(),

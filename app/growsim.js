@@ -24,7 +24,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does (the recorded plays are of one version). */
-  var V = 4;
+  var V = 5;
 
   /** Whole division, as intdiv() in PHP. */
   function idiv(a, b) {
@@ -65,8 +65,8 @@
     sendero: {
       days: 5, day: 360, dusk: 80, night: 100,
       leaves: 1, root: 1, sugar: 2, stage: 1, spent: 0,
-      water: [2, 2, 2, 2, 2], make: 45, fast: 20, acorn: [20, 24, 28], bite: 30, helper: 15, helperwait: 5, cap: 2,
-      bird: 1, lastleaf: 1, waits: 1, freeroot: 1, autoleaf: 1, cloudhp: [0, 2, 3, 5], nightcats: [0, 1, 1, 1, 1],
+      water: [2, 2, 2, 2, 2], make: 45, fast: 20, acorn: [16, 18, 20], bite: 30, helper: 15, helperwait: 5, cap: 2,
+      bird: 1, lastleaf: 1, waits: 1, freeroot: 1, autoleaf: 1, gather: 1, cloudhp: [0, 2, 3, 5], nightcats: [0, 1, 1, 1, 1],
       plan: [
         [[], [], []],
         [[[CLOUD, 1]], [[CLOUD, 2]], [[CLOUD, 3]]],
@@ -473,6 +473,17 @@
         s.ev.push(['collect', arg, leaf.stored, 0]);
         leaf.stored = 0;
         leaf.full = 0;
+        // In Sendero a touch gathers the sugar of the whole tree (the blind player of the third whole path spent
+        // sixteen minutes picking it leaf by leaf).
+        for (var g = 0; cfg.gather && g < 9; g++) {
+          var other = s.leaves[g];
+          if (other && other.stored > 0) {
+            s.sugar += other.stored;
+            s.ev.push(['collect', g, other.stored, 0]);
+            other.stored = 0;
+            other.full = 0;
+          }
+        }
       }
     } else if (code === 'h') {
       cost = leafcost(s);

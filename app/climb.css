@@ -37,6 +37,10 @@ body.climb { overflow: hidden; }
   stroke-linejoin: round; }
 .pl-contador-pips i.on svg { fill: var(--lantern); stroke: var(--lantern); filter: drop-shadow(0 0 4px rgba(var(--lantern-rgb), .9)); }
 [data-theme="day"] .pl-contador { background: rgba(255, 255, 255, .94); border-color: var(--lantern-deep); }
+/* The counter beats while the druid says what the path is for. */
+.pl-contador.pl-senala { animation: pl-senala 1.2s ease-in-out infinite; }
+@keyframes pl-senala { 50% { transform: scale(1.08); box-shadow: 0 0 0 6px rgba(var(--lantern-rgb), .45), 0 8px 24px rgba(0, 0, 0, .35); } }
+@media (prefers-reduced-motion: reduce) { .pl-contador.pl-senala { animation: none; box-shadow: 0 0 0 6px rgba(var(--lantern-rgb), .45); } }
 [data-theme="day"] .pl-contador-farol { color: var(--lantern-deep); filter: none; }
 [data-theme="day"] .pl-contador-pips svg { stroke: rgba(var(--hi), .45); }
 [data-theme="day"] .pl-contador-pips i.on svg { fill: var(--lantern-deep); stroke: var(--lantern-deep); filter: none; }
@@ -194,6 +198,16 @@ body.climb { overflow: hidden; }
   filter: drop-shadow(0 0 10px rgba(255, 190, 100, .75)); animation: pl-respira 3s ease-in-out infinite; }
 .pl-campamento img { display: block; width: 100%; height: 100%; }
 .pl-campamento:focus-visible { outline: 3px solid var(--lantern); outline-offset: 4px; border-radius: 10px; }
+/* New gems for a paint: a sign over the tent, until the camp is visited. */
+.pl-campamento.pl-con-gemas { animation: pl-campa-brilla 1.6s ease-in-out infinite; }
+@keyframes pl-campa-brilla { 50% { filter: drop-shadow(0 0 22px rgba(255, 214, 120, 1)); } }
+/* From the tent's left edge to the right: the camp sits near the left edge of the map, and a narrow screen cuts it. */
+.pl-campa-aviso { position: absolute; left: 0; bottom: 100%; display: inline-flex;
+  align-items: center; gap: 4px; padding: 3px 10px; border-radius: 14px; background: rgba(var(--night-rgb), .9);
+  border: 2px solid rgba(var(--lantern-rgb), .8); color: var(--text); font-size: .85rem; font-weight: 700;
+  white-space: nowrap; pointer-events: none; }
+.pl-campa-aviso svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .pl-campamento.pl-con-gemas { animation: none; } }
 /* the next place: a little light, that can be touched though nobody asks to (guion §5.5) */
 .pl-siguiente { width: 8%; aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; cursor: pointer; background:
   radial-gradient(circle, rgba(255, 215, 122, .55) 0%, rgba(255, 200, 87, .22) 40%, rgba(255, 200, 87, 0) 70%);
@@ -686,3 +700,10 @@ html, .pl-postal, .pl-cosas { scrollbar-width: thin; scrollbar-color: rgba(var(-
 [data-movimiento="menos"] .cl-escapa .cl-escapa-niega, [data-movimiento="menos"] .cl-escapa .cl-escapa-llega { animation: none; }
 [data-movimiento="menos"] .cl-escapa .cl-escapa-vuela, [data-movimiento="menos"] .cl-escapa .cl-escapa-criatura,
 [data-movimiento="menos"] .cl-escapa .cl-escapa-se-va { transition: none; }
+
+/* After the end, a lantern already lit: the Embrollo's basket over what the druid says. */
+.pl-ya-alumbra { align-items: center; }
+.pl-ya-alumbra .pl-cesto { height: 120px; width: auto; align-self: center; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
+
+/* The postcard saved: the button says so. */
+.pl-acciones .pl-guardada { background: rgba(var(--night-rgb), .9); color: var(--lantern-text, #ffe2a0); box-shadow: none; }

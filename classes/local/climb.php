@@ -45,7 +45,7 @@ final class climb {
 
     /** @var string[] What is noted of the student on the path, once each (the script's measures). */
     private const MARKS = ['first', 'heard', 'surprise', 'saved', 'next', 'mute', 'betstart', 'betend', 'secretbird',
-        'secretoak', 'secretvale', 'gemsshown', 'surprise2', 'bibfirst', 'bibbetstart', 'bibbetend', 'bibsurprise', 'secretbug',
+        'secretoak', 'secretvale', 'gemsshown', 'campintro', 'surprise2', 'bibfirst', 'bibbetstart', 'bibbetend', 'bibsurprise', 'secretbug',
         'secretseahorse', 'secretmold', 'bibnext', 'bosfirst', 'bosbetstart', 'bosbetend', 'bossurprise', 'secretbutterfly',
         'secretflower', 'secretowl', 'secretsnail', 'bossleeper', 'bosnext', 'bospellet', 'jarfirst', 'jarbetstart',
         'jarbetend', 'jarsurprise', 'secretorchid', 'secretmimosa', 'secretburdock', 'secretflytrap', 'jarsleeper', 'jarnext',
@@ -167,6 +167,8 @@ final class climb {
             'marks' => array_values(array_map(fn($code) => strstr($code, '=', true), array_keys($found['mark'] ?? []))),
             // The fact each place's postcard chose (the postcard of the valley gathers them).
             'chosen' => self::chosen(array_keys($found['mark'] ?? [])),
+            // The bets kept, by their mark (betstart, bibbetend…): a page opened again after a reload shows them.
+            'bets' => self::bets(array_keys($found['mark'] ?? [])),
             // The flags of the mission it carries (the oak of the stream as big as the highest level won, the knots of
             // the duel lost): what the path shows of what was done.
             'flags' => array_values(array_map('strval', array_keys($found['flag'] ?? []))),
@@ -589,6 +591,23 @@ final class climb {
         global $DB;
         return $DB->record_exists_select(self::T . 'ledger', "charid = ? AND courseid = ? AND resource = 'gems'
             AND reason = 'lantern' AND refid = ? AND undoneby = 0", [$char->id, $courseid, $chapter->id]);
+    }
+
+    /**
+     * The bets kept, from the marks noted (code=value): the first and the second of each place.
+     *
+     * @param string[] $marks
+     * @return array mark => value
+     */
+    private static function bets(array $marks): array {
+        $out = [];
+        foreach ($marks as $code) {
+            $parts = explode('=', (string) $code, 2);
+            if (count($parts) === 2 && preg_match('/bet(start|end)$/', $parts[0])) {
+                $out[$parts[0]] = $parts[1];
+            }
+        }
+        return $out;
     }
 
     /**

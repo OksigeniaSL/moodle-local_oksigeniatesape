@@ -185,3 +185,7 @@
 /* Its feet on the painted floor: y = 700 in the forests, 775 in the cave. */
 .tesape-dark #kapo.cueva { top: 607px; }
 .tesape-dark #kapo.apagado { display: none; }
+
+/* On a screen squarer than the scene (1024 × 768), the veil of a card covers the bands above and below it too (the
+   blind player of the third whole path saw a light band over the card). */
+.tesape-dark .ao-entrada:not([hidden]) { box-shadow: 0 0 0 100vmax rgba(2, 5, 10, .8); }

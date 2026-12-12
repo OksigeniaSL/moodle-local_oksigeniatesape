@@ -75,7 +75,7 @@ final class growsim_test extends \advanced_testcase {
     public function test_a_log_with_junk_or_impossible_touches_plays_what_it_can(): void {
         $s = growsim::replay('sendero', 5, '0c9;1n77;2o4;3e12;x;-4h;5zz;6b', ['ease' => 0]);
         // What app/growsim.js gives for the same log.
-        $this->assertSame('{"v":4,"level":"sendero","won":0,"cause":"cats","acorns":0,"day":3,"ticks":1104,"eaten":1,' .
+        $this->assertSame('{"v":5,"level":"sendero","won":0,"cause":"cats","acorns":0,"day":3,"ticks":1104,"eaten":1,' .
             '"fallen":0,"water":[0,0],"night":[1,0],"light":80}', json_encode(growsim::result($s)));
         $this->assertSame([], growsim::unpack('1;;99999999h;2Q'));
     }

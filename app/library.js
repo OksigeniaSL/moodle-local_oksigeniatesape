@@ -201,7 +201,9 @@
     });
     return {book: {murcielago: t('app_biblio_book_bat'), buho: t('app_biblio_book_owl'), raton: t('app_biblio_book_mouse'),
       mariposa: t('app_biblio_book_butterfly'), 'murcielago-druida': t('app_biblio_book_druid'),
-      apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida')}, facts: facts,
+      apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida'),
+      'murcielago-pregunta': t('app_biblio_book_question'), acierto: t('app_climb_bet_stamp_right'), fallo: t('app_climb_bet_stamp_wrong'),
+      fallos: t('app_climb_bet_stamp_wrongs')}, facts: facts,
     card: {titulo: t('app_biblio_card_title'), texto: t('app_biblio_card_text'), frase: t('app_claro_card_fact'),
       probar: t('app_claro_card_try'), experimento: t('app_biblio_card_experiment'),
       firma: t('app_claro_card_sign'), etiqueta: t('app_claro_card_label')}};
@@ -804,6 +806,10 @@
     var marco = document.createElement('div');
     marco.className = 'cl-marco';
     stage.appendChild(marco);
+    if (!firstBet.length && K.kept) {
+      // Opened again after a reload: the first bet as the server kept it (the blind player did not see his own line).
+      firstBet = K.kept('bibbetstart');
+    }
     var now = firstBet.slice();
     var book = window.CL.cuaderno(marco, {tipo: 'murcielago', dibujos: K.pencil, elegidos: firstBet.slice(), unToque: true,
       textos: words().book, alCambiar: function(l) {
@@ -814,15 +820,8 @@
     });
     return book.abre().then(function(list) {
       K.note('bibbetend', (list || now)[0] || 'none');
-      book.cierra();
-      marco.innerHTML = '';
-      var page = window.CL.cuaderno(marco, {tipo: 'murcielago-druida', dibujos: K.pencil, textos: words().book});
-      return page.abre().then(function() {
-        return K.chain([K.betMine(), bets.druid]);
-      }).then(function() {
-        return K.wait(800);
-      }).then(function() {
-        page.cierra();
+      // On the child's own page: the right one ringed, the stamp, and the druid's own bet said apart.
+      return K.betSeen(book, bets.druid).then(function() {
         stage.remove();
       });
     });

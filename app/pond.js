@@ -183,6 +183,7 @@
           seed: (o.pond || {}).seed || 1,
           seal: (o.pond || {}).seal || '',
           memory: (o.pond || {}).memory || {},
+          calm: T.calm,
           presented: !!o.presented,
           names: o.names || {druida: '', embrollo: ''},
           pet: pet(),

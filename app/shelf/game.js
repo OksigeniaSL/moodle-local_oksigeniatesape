@@ -78,7 +78,7 @@
       ganado: Object.assign({}, memory.won || {}),
       dicho: {},
       derrotas: {sala: memory.loss | 0},
-      ajustes: {sinprisa: !!(memory.set || {}).calm, menos: !!(memory.set || {}).less || !!GO.still,
+      ajustes: {sinprisa: GO.calm && GO.calm() !== null ? !!GO.calm() : !!(memory.set || {}).calm, menos: !!(memory.set || {}).less || !!GO.still,
         sonido: !(memory.set || {}).mute && !GO.muted}
     };
     (memory.seen || []).concat(GO.said || []).forEach(function(k) {
@@ -1050,6 +1050,10 @@
       bt.setAttribute('aria-pressed', mem.ajustes[k] ? 'true' : 'false');
       on(bt, 'click', function() {
         mem.ajustes[k] = !mem.ajustes[k];
+        if (k === 'sinprisa' && GO.calm) {
+          // «Sin prisa», once chosen, for the whole adventure.
+          GO.calm(!!mem.ajustes.sinprisa);
+        }
         bt.setAttribute('aria-pressed', mem.ajustes[k] ? 'true' : 'false');
         GO.root.classList.toggle('menos', !!mem.ajustes.menos);
         Sonido.activo(!!mem.ajustes.sonido);

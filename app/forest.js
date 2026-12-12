@@ -64,7 +64,9 @@
     });
     return {book: {murcielago: t('app_biblio_book_bat'), ojo: t('app_bosque_book_eye'), nariz: t('app_bosque_book_nose'),
       oreja: t('app_bosque_book_ear'), 'sentidos-druida': t('app_bosque_book_druid'),
-      apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida')}, facts: facts,
+      apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida'),
+      'sentidos-pregunta': t('app_bosque_book_question'), acierto: t('app_climb_bet_stamp_right'), fallo: t('app_climb_bet_stamp_wrong'),
+      fallos: t('app_climb_bet_stamp_wrongs')}, facts: facts,
     card: {titulo: t('app_bosque_card_title'), texto: t('app_bosque_card_text'), frase: t('app_claro_card_fact'),
       probar: t('app_claro_card_try'), experimento: t('app_bosque_card_experiment'),
       firma: t('app_claro_card_sign'), etiqueta: t('app_claro_card_label')}};
@@ -1174,11 +1176,18 @@
         ring.style.top = (at[1] - r) + 'px';
         ring.style.width = ring.style.height = (2 * r) + 'px';
         box.appendChild(ring);
-        K.wait(K.still ? 4000 : 4200).then(function() {
-          ring.remove();
-        });
       }
-      return K.say(mine.hint);
+      // Said with what it is about: the ring and the druid first (the blind player of the third whole path heard the
+      // hero's line alone and took it for a clue of another place); the ring stays until the hero has said it.
+      var about = t('app_climb_hint_intro');
+      return K.chain(about.charAt(0) === '[' ? [mine.hint] : [['druida-mayor', about], mine.hint]).then(function() {
+        return K.wait(K.still ? 4000 : 1800);
+      }).then(function() {
+        var shown = box.querySelector('.fo-pista');
+        if (shown) {
+          shown.remove();
+        }
+      });
     });
   }
 
@@ -1200,6 +1209,10 @@
     var marco = document.createElement('div');
     marco.className = 'cl-marco';
     stage.appendChild(marco);
+    if (!firstBet.length && K.kept) {
+      // Opened again after a reload: the first bet as the server kept it (the blind player did not see his own line).
+      firstBet = K.kept('bosbetstart');
+    }
     var now = firstBet.slice();
     var book = window.CL.cuaderno(marco, {tipo: 'sentidos', dibujos: K.pencil, elegidos: firstBet.slice(), unToque: true,
       textos: words().book, alCambiar: function(l) {
@@ -1210,15 +1223,8 @@
     });
     return book.abre().then(function(list) {
       K.note('bosbetend', (list || now)[0] || 'none');
-      book.cierra();
-      marco.innerHTML = '';
-      var page = window.CL.cuaderno(marco, {tipo: 'sentidos-druida', dibujos: K.pencil, textos: words().book});
-      return page.abre().then(function() {
-        return K.chain([K.betMine(), bets.druid]);
-      }).then(function() {
-        return K.wait(800);
-      }).then(function() {
-        page.cierra();
+      // On the child's own page: the right one ringed, the stamp, and the druid's own bet said apart.
+      return K.betSeen(book, bets.druid).then(function() {
         stage.remove();
       });
     });

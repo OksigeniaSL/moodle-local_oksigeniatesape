@@ -24,7 +24,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 4;
+  var V = 5;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -590,6 +590,11 @@
       s.y = (s.perch - 40) * SUB;
       s.vy = 0;
       spend(s, cfg, s.torpor ? cfg.warm : 0);
+      // The first time, a new day starts with the strength of the first (the blind player of the third whole path lost
+      // the first play to a night that was dragged into the next day, without knowing why).
+      if (s.first && !s.over && s.chest < cfg.start * HEX) {
+        s.chest = cfg.start * HEX;
+      }
       s.phase = 'dawn';
       s.warm = 20;
       s.torpor = 0;

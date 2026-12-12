@@ -228,3 +228,7 @@
 .tesape-pond .ln-cadena figure.fuera i { filter: grayscale(1) brightness(.6); border-color: rgba(255, 255, 255, .3); }
 .tesape-pond .ln-cadena figure.fuera span { color: #ff9c8a; }
 .tesape-pond [data-theme="day"] .ln-grande { color: #8a4b00; }
+
+/* On a screen squarer than the scene (1024 × 768), the veil of a card covers the bands above and below it too (the
+   blind player of the third whole path saw a light band over the card). */
+.tesape-pond .ao-entrada:not([hidden]) { box-shadow: 0 0 0 100vmax rgba(2, 5, 10, .8); }

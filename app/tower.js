@@ -315,6 +315,10 @@
       };
       return book.abre().then(function(list) {
         stop();
+        if (again === null) {
+          // The second time the page stays for the verdict (betAgain).
+          return {list: (list || now).slice(), book: book};
+        }
         book.cierra();
         marco.remove();
         return (list || now).slice();
@@ -363,7 +367,9 @@
     });
     return {book: {abedul: t('app_torre_book_trunk'), 'polilla-pregunta': t('app_torre_book_moth'),
       cambia: t('app_torre_bet_cambian'), vuela: t('app_torre_bet_sevan'), crias: t('app_torre_bet_quedan'),
-      'polilla-druida': t('app_torre_book_druid'), apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida')},
+      'polilla-druida': t('app_torre_book_druid'), apostado: t('app_claro_book_apostado'), druida: t('app_claro_book_druida'),
+      acierto: t('app_climb_bet_stamp_right'), fallo: t('app_climb_bet_stamp_wrong'),
+      fallos: t('app_climb_bet_stamp_wrongs')},
     facts: facts, card: {titulo: t('app_torre_card_title'), texto: t('app_torre_card_text'),
       experimento: t('app_torre_card_experiment'),
       firma: t('app_claro_card_sign'), etiqueta: t('app_claro_card_label')}};
@@ -1876,11 +1882,18 @@
         ring.style.top = (mine.at[1] - r) + 'px';
         ring.style.width = ring.style.height = (2 * r) + 'px';
         box.appendChild(ring);
-        K.wait(4200).then(function() {
-          ring.remove();
-        });
       }
-      return K.say(mine.hint);
+      // Said with what it is about: the ring and the druid first (the blind player of the third whole path heard the
+      // hero's line alone and took it for a clue of another place); the ring stays until the hero has said it.
+      var about = t('app_climb_hint_intro');
+      return K.chain(about.charAt(0) === '[' ? [mine.hint] : [['druida-mayor', about], mine.hint]).then(function() {
+        return K.wait(K.still ? 4000 : 1800);
+      }).then(function() {
+        var shown = box.querySelector('.fo-pista');
+        if (shown) {
+          shown.remove();
+        }
+      });
     });
   }
 
@@ -1900,23 +1913,18 @@
     var again = K.betSecond ? K.betSecond(bets.again) : bets.again;
     var said = t('app_torre_bet_soot');
     K.chain(soot && said && said.charAt(0) !== '[' ? [['druida-mayor', said], again] : [again]);
-    return bet(K, made.stage, firstBet.slice(), null).then(function(list) {
+    if (!firstBet.length && K.kept) {
+      // Opened again after a reload: the first bet as the server kept it.
+      firstBet = K.kept('torbetstart');
+    }
+    return bet(K, made.stage, firstBet.slice(), null).then(function(got) {
+      var list = Array.isArray(got) ? got : got.list;
       K.note('torbetend', list[0] || 'none');
-      var CL = window.CL || {};
-      if (!CL.cuaderno) {
-        return K.chain([K.betMine(), bets.druid]);
-      }
-      var marco = document.createElement('div');
-      marco.className = 'cl-marco';
-      made.stage.appendChild(marco);
-      var page = CL.cuaderno(marco, {tipo: 'polilla-druida', dibujos: K.pencil, textos: words().book});
-      return page.abre().then(function() {
-        return K.chain([K.betMine(), bets.druid]);
-      }).then(function() {
-        return K.wait(K.still ? 0 : 800);
-      }).then(function() {
-        page.cierra();
-      });
+      // On the child's own page: the right one ringed, the stamp, and the druid's own bet said apart.
+      // And what closes it, from the real world (the blind player of the third whole path found it only in the soot,
+      // a place of more, after the end): Manchester.
+      var real = t('app_torre_bet_real');
+      return K.betSeen(Array.isArray(got) ? null : got.book, bets.druid, real.charAt(0) === '[' ? null : ['druida-mayor', real]);
     }).then(function() {
       made.stage.remove();
     });

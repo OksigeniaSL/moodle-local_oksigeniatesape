@@ -134,7 +134,7 @@
 
   var M0 = GO.memory || {};
   var mem = {vistos: {}, ganado: Object.assign({}, M0.won || {}), perdidas: M0.loss || 0, partidas: M0.plays || 0,
-    toques: M0.touch || 0, ajustes: {sinprisa: !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute}};
+    toques: M0.touch || 0, ajustes: {sinprisa: GO.calm && GO.calm() !== null ? !!GO.calm() : !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute}};
   (M0.seen || []).forEach(function(k) {
     mem.vistos[k] = 1;
   });
@@ -410,6 +410,10 @@
       el.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
       el.addEventListener('click', function(e) {
         mem.ajustes[k] = !mem.ajustes[k];
+        if (k === 'sinprisa' && GO.calm) {
+          // «Sin prisa», once chosen, for the whole adventure.
+          GO.calm(!!mem.ajustes.sinprisa);
+        }
         el.setAttribute('aria-pressed', String(mem.ajustes[k]));
         // Touched with the mouse or the finger, the switch does not keep the focus (the bar would toggle it again).
         if (e.detail) {
@@ -1262,6 +1266,7 @@
     O.escalones = null;
     O.charco = null;
     O.criatura = add.sprite(A.PIE.x - 108, 566, 'spr.creature.2.fur.idle.d', 0).setOrigin(0.5, 0.906).setDepth(45).setScale(0.6);
+    pintaCriatura(O.criatura, (GO.pet || {}).filter);
     O.velo = add.image(0, 0, 'fx.velo').setOrigin(0).setDepth(80).setScale(90, 35).setAlpha(0);
     O.veloSuelo = add.image(0, 560, 'fx.velo').setOrigin(0).setDepth(80).setScale(90, 15.7).setAlpha(0);
     O.luci = add.image(0, 0, 'fx.luciernaga').setDepth(96).setVisible(false);
@@ -2635,6 +2640,38 @@
 
   // ---------------------------------------------------------------------------------------------- touching
 
+  /**
+   * The child's own creature's colour on its sprite (the blind player of the third whole path saw it orange here and
+   * green at the camp): the CSS filter of the places (hue-rotate, saturate, brightness, grayscale) as a colour matrix.
+   * Without the GPU renderer it keeps its drawn colour.
+   *
+   * @param {Object} sprite
+   * @param {string} css
+   */
+  function pintaCriatura(sprite, css) {
+    if (!css || css === 'none' || !sprite.enableFilters) {
+      return;
+    }
+    sprite.enableFilters();
+    if (!sprite.filters) {
+      return;
+    }
+    var m = sprite.filters.internal.addColorMatrix().colorMatrix;
+    var re = /([a-z-]+)\(([-\d.]+)(deg)?\)/g, f;
+    while ((f = re.exec(css))) {
+      var v = parseFloat(f[2]);
+      if (f[1] === 'hue-rotate') {
+        m.hue(v, true);
+      } else if (f[1] === 'saturate') {
+        m.saturate(1.5 * (v - 1), true);
+      } else if (f[1] === 'grayscale') {
+        m.saturate(-1.5 * v, true);
+      } else if (f[1] === 'brightness') {
+        m.brightness(v, true);
+      }
+    }
+  }
+
   /** What is under a point of the world: a caterpillar, a cloud or its yarn, wrapped threads or a leaf with sugar. */
   var bajo = function(x, y, soloHojas) {
     var z = sc.cameras.main.zoom * escala;
@@ -2685,7 +2722,7 @@
       if (sim.leaves[i] && L[i]) {
         m = medio(i);
         var d = Math.hypot(m.x - x, m.y - 10 * A.TALLA[vstage] - y);
-        if (d < r(60) && d < far) {
+        if (d < r(95) && d < far) {
           far = d;
           best = i;
         }

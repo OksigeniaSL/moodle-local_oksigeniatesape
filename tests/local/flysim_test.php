@@ -78,7 +78,7 @@ final class flysim_test extends \advanced_testcase {
         $s = flysim::replay('prado', 5, '0d;30u;x;-4h;5zz;40o;60l;90d;200u', ['ease' => 0]);
         // What app/flysim.js gives for the same log.
         $this->assertSame(
-            '{"v":4,"won":0,"why":"night","day":0,"chest":0,"drunk":12,"started":7,"gift":3,"spent":22,' .
+            '{"v":5,"won":0,"why":"night","day":0,"chest":0,"drunk":12,"started":7,"gift":3,"spent":22,' .
             '"grounds":19,"tangles":0,"wool":0,"empty":1,"nose":1,"sniffs":1,"dusk":[0],"torpor":[]}',
             json_encode(flysim::result($s))
         );

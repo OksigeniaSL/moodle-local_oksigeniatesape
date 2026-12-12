@@ -294,6 +294,14 @@
 /* In a play whose things wait at the bottom of the place (the Nest that wakes, the duel of proofs), what is said goes
    up, under the ribbon: nothing that can be touched is covered. */
 .stage-layer.decir-arriba .stage-say { top: max(74px, calc(env(safe-area-inset-top) + 66px)); bottom: auto; }
+/* The Embrollo's lie, written and still while the proof is looked for; the line being said covers it. */
+.stage-mentira { position: absolute; left: 50%; top: max(74px, calc(env(safe-area-inset-top) + 66px)); transform: translateX(-50%);
+  width: min(640px, calc(100% - 24px)); padding: 8px 16px 10px; border: 2px solid #b48cff; border-radius: 14px;
+  background: rgba(34, 20, 52, .92); color: #fff7e2; box-shadow: 0 8px 24px rgba(0, 0, 0, .35); pointer-events: none; }
+.stage-mentira .stage-who { color: #d7c2ff; }
+.stage-mentira-texto { display: block; font-size: 1.2rem; font-weight: 700; line-height: 1.25; }
+.stage-mentira-pide { display: block; margin-top: 2px; color: #ffc857; font-size: .9rem; }
+.stage-layer.decir-arriba .stage-say:not([hidden]) ~ .stage-mentira { visibility: hidden; }
 
 /* The secret of the oak: the creature at the foot of the post, the cloud of vapour, the drops and the effects. */
 .cl-kapo { object-fit: contain; pointer-events: none; }
@@ -348,9 +356,14 @@
 @keyframes cl-sauce-brota { 40% { transform: scale(1.12); color: #2f6b1a; } }
 .cl-sauce .cl-sauce-pie { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; display: flex; align-items: flex-end;
   justify-content: center; gap: 24px; }
-.cl-sauce .cl-sauce-cuenta { margin: 0 0 26px; font: 700 28px var(--f-text); color: #fff3d2; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+/* The button stays where it is from the first year to «Seguir»: one width for all its words, and the count of the
+   years beside it, out of the way (the blind player of the third whole path touched where it had just been). */
+.cl-sauce .cl-sauce-cuenta { position: absolute; right: calc(50% + 250px); bottom: 26px; margin: 0; white-space: nowrap;
+  font: 700 28px var(--f-text); color: #fff3d2; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
 .cl-sauce .cl-sauce-cuenta:empty { display: none; }
-.cl-sauce .cl-sauce-boton { min-height: 92px; padding: 0 56px; font-family: var(--f-title); font-size: 42px; font-weight: 700; }
+.cl-sauce[data-forma="alto"] .cl-sauce-cuenta { right: auto; left: 50%; transform: translateX(-50%); bottom: 116px; }
+.cl-sauce .cl-sauce-boton { width: 470px; min-height: 92px; padding: 0 24px; font-family: var(--f-title); font-size: 42px;
+  font-weight: 700; }
 .cl-sauce .cl-sauce-boton[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .cl-sauce .cl-sauce-fase, .cl-sauce .cl-sauce-uno { transition: none; }
@@ -369,3 +382,27 @@
 @media (prefers-reduced-motion: reduce) { .cl-nudo { transition: opacity .4s ease; } .cl-nudo.cl-cae { transform: none; } }
 [data-movimiento="menos"] .cl-nudo { transition: opacity .4s ease; }
 [data-movimiento="menos"] .cl-nudo.cl-cae { transform: none; }
+
+/* The question of a page whose layout has no room for it, in a band over the page (the oak's, the bat's, the
+   chrysalis'), in the letter of the words. */
+.cl-cabeza-pregunta { height: 76px; margin: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px;
+  text-align: center; font: 700 32px/1.15 var(--f-text); color: #fff7e2; text-shadow: 0 2px 6px rgba(0, 0, 0, .55);
+  pointer-events: none; }
+/* The second bet seen: the right drawing ringed in gold with a tick, and a stamp on the page; nothing can be touched. */
+.cl-cuaderno.visto .cl-dibujo { cursor: default; }
+.cl-cuaderno.visto .cl-dibujo img { animation: none; }
+.cl-dibujo.cl-buena::before { content: ''; position: absolute; inset: -6%; border: 6px solid #e0a526; border-radius: 50%;
+  box-shadow: 0 0 0 4px rgba(255, 224, 140, .55), 0 0 24px rgba(224, 165, 38, .55); animation: cl-buena .5s ease-out; }
+.cl-dibujo.cl-buena::after { content: '✓'; position: absolute; right: -2%; top: -4%; width: 44px; height: 44px;
+  border-radius: 50%; background: #e0a526; color: #fff; font: 700 30px/44px var(--f-text); text-align: center; }
+@keyframes cl-buena { from { transform: scale(.6); opacity: 0; } }
+/* The stamp sits under the page, where «Apostado» was: what is said goes beside it, on the right. */
+.cl-cuaderno.visto .cl-apostado { display: none; }
+.cl-sello { position: relative; margin-bottom: 18px; padding: 6px 20px; border: 5px solid currentColor;
+  border-radius: 12px; font: 700 40px/1.1 var(--f-text); transform: rotate(-7deg); pointer-events: none;
+  animation: cl-sello .45s cubic-bezier(.3, 1.4, .5, 1); }
+/* Warm light for a bet won, bluish frost for one lost: no green and red (climb.css). */
+.cl-sello-bien { color: #a8660c; background: rgba(255, 244, 214, .92); }
+.cl-sello-no { color: #3d5f7a; background: rgba(232, 242, 250, .92); }
+@keyframes cl-sello { from { transform: rotate(-7deg) scale(1.8); opacity: 0; } }
+[data-movimiento="menos"] .cl-sello, [data-movimiento="menos"] .cl-dibujo.cl-buena::before { animation: none; }

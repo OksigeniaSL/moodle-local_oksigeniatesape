@@ -80,7 +80,7 @@
   // nor lost is played the first time (its practice cut), as the server decides.
   var M0 = GO.memory || {};
   var mem = {ganado: {}, estrella: {}, dicho: {}, derrotas: Object.assign({}, M0.loss || {}), jugado: {},
-    ajustes: {sinprisa: !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute && !GO.muted}};
+    ajustes: {sinprisa: GO.calm && GO.calm() !== null ? !!GO.calm() : !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute && !GO.muted}};
   Object.keys(M0.won || {}).forEach(function(l) {
     mem.ganado[l] = 1;
     mem.jugado[l] = 1;
@@ -1969,6 +1969,10 @@
     b.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
     b.onclick = function() {
       mem.ajustes[k] = !mem.ajustes[k];
+      if (k === 'sinprisa' && GO.calm) {
+        // «Sin prisa», once chosen, for the whole adventure.
+        GO.calm(!!mem.ajustes.sinprisa);
+      }
       b.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
       guarda();
       GO.root.classList.toggle('menos', !!mem.ajustes.menos);

@@ -74,7 +74,7 @@
   // device keeps nothing. A level never won nor lost is played the first time, as the server decides.
   var M0 = GO.memory || {};
   var mem = {ganado: {}, dicho: {}, derrotas: Object.assign({}, M0.loss || {}), jugado: {},
-    ajustes: {sinprisa: !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute && !GO.muted}};
+    ajustes: {sinprisa: GO.calm && GO.calm() !== null ? !!GO.calm() : !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute && !GO.muted}};
   Object.keys(M0.won || {}).forEach(function(l) {
     mem.ganado[l] = M0.won[l];
     mem.jugado[l] = 1;
@@ -1136,13 +1136,16 @@
         continue;
       }
       var edad = t - r[4];
+      // The first night the echo of a moth lasts twice as long (the blind player of the third whole path saw it only
+      // for an instant).
+      var fade = s.first ? 2 * FADE : FADE;
       if (r[0] === 1 && ultimo[r[1]] > r[4]) {
-        edad = Math.max(edad, FADE - 6 + (t - ultimo[r[1]]) * 4);
+        edad = Math.max(edad, fade - 6 + (t - ultimo[r[1]]) * 4);
       }
-      if (edad > FADE) {
+      if (edad > fade) {
         continue;
       }
-      var al = luz * (1 - edad / FADE);
+      var al = luz * (1 - edad / fade);
       if (r[0] === 1) {
         var col = r[6] ? 0xffb36b : 0x9fe3ff;
         // Around the one that hears, how far it hears: inside, a shout makes it drop.
@@ -1413,6 +1416,10 @@
     b.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
     b.onclick = function() {
       mem.ajustes[k] = !mem.ajustes[k];
+      if (k === 'sinprisa' && GO.calm) {
+        // «Sin prisa», once chosen, for the whole adventure.
+        GO.calm(!!mem.ajustes.sinprisa);
+      }
       b.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
       guarda();
       GO.root.classList.toggle('menos', !!mem.ajustes.menos);

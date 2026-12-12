@@ -194,6 +194,7 @@
           seed: (o.shelf || {}).seed || 1,
           seal: (o.shelf || {}).seal || '',
           memory: (o.shelf || {}).memory || {},
+          calm: T.calm,
           cheers: !!o.cheers,
           said: o.said || [],
           names: o.names || {druida: '', embrollo: ''},

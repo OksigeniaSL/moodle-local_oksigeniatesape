@@ -243,8 +243,12 @@
   function placeSubtitles(place) {
     // Over an open notebook with «Apostado» at its foot, what is said goes beside the button (it covered it); where
     // there is no room beside it (an upright phone), up, as on the path.
-    var foot = document.querySelector('.cl-cuaderno:not([hidden]) .cl-apostado, .cl-cuaderno:not([hidden]) .cl-sauce-boton');
-    var fr = foot && foot.getClientRects().length ? foot.getBoundingClientRect() : null;
+    // The second bet seen: beside its stamp, which takes the place of «Apostado».
+    var foot = Array.prototype.filter.call(document.querySelectorAll('.cl-cuaderno:not([hidden]) .cl-apostado, ' +
+      '.cl-cuaderno:not([hidden]) .cl-sauce-boton, .cl-cuaderno:not([hidden]) .cl-sello'), function(el) {
+      return el.getClientRects().length > 0;
+    })[0] || null;
+    var fr = foot ? foot.getBoundingClientRect() : null;
     var beside = !!fr && window.innerWidth - fr.right - 30 >= 220;
     place.classList.toggle('pl-junto-pie', beside);
     place.style.left = beside ? Math.round(fr.right + 16) + 'px' : '';
@@ -732,6 +736,49 @@
     close.parentNode.insertBefore(exit, close);
     close.textContent = stay || t('app_climb_stay');
     dayInPostcard = true;
+  }
+
+  /**
+   * The name of a stone of the path: the language strings' own (app_climb_stone_<code>), else the one given.
+   *
+   * @param {string} code
+   * @param {string} name
+   * @return {string}
+   */
+  function stoneName(code, name) {
+    var own = t('app_climb_stone_' + String(code).toLowerCase().replace(/-/g, '_'));
+    return own.charAt(0) === '[' ? name : own;
+  }
+
+  /**
+   * After the end, a lantern already lit: it shines, the Embrollo is in his basket up in the tower, and a rematch only
+   * if it is wanted, with the Embrollo out of the basket for a moment (the blind player of the third whole path went
+   * back to the showcases after the end and had the whole duel again, as if nothing had been won).
+   *
+   * @param {Object} s The scene of the duel.
+   */
+  function litAfterEnd(s) {
+    var card = document.createElement('div');
+    card.className = 'pl-fin-dia pl-ya-alumbra';
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-label', t('app_climb_lit_after_end'));
+    var basket = T.artUrl(['thing.torre.cesto']);
+    card.innerHTML = (basket ? '<img class="pl-cesto" src="' + esc(basket) + '" alt="">' : '') + '<p>' +
+      esc(t('app_climb_lit_after_end')) + '</p><div class="pl-fin-botones"><button type="button" class="btn btn-soft" ' +
+      'data-revancha>' + esc(t('app_climb_rematch')) + '</button><button type="button" class="btn btn-main" data-quedar>' +
+      esc(t('app_torre_stay')) + '</button></div>';
+    document.body.appendChild(card);
+    say(['druida-mayor', t('app_climb_lit_after_end')]);
+    card.querySelector('[data-quedar]').onclick = function() {
+      card.remove();
+    };
+    card.querySelector('[data-revancha]').onclick = function() {
+      card.remove();
+      say(['embrollo', t('app_climb_rematch_out')]).then(function() {
+        play(s);
+      });
+    };
+    card.querySelector('[data-quedar]').focus();
   }
 
   /**
@@ -2163,6 +2210,37 @@
   }
 
   /**
+   * The second bet seen, on the child's own page: the right drawing ringed in gold and a stamp, and the druid says
+   * whether it was right; then the one she bet on the first time, as hers (the blind player of the third whole path took
+   * her page, drawn like his own, for his bet resolved with the old answer, and never knew whether he had got it right).
+   *
+   * @param {Object} book The child's page (CL.cuaderno), still open.
+   * @param {Array} druid Her line.
+   * @param {Array} [after] What closes the bet, said last.
+   * @return {Promise}
+   */
+  function betSeen(book, druid, after) {
+    var right = book && book.resultado ? book.resultado() : null;
+    if (right !== null) {
+      T.fx.sound(right ? 'chime' : 'tap');
+      if (right && !still && T.fx.confetti) {
+        T.fx.confetti();
+      }
+    }
+    var lines = [right === null ? null : ['druida-mayor', t(right ? 'app_climb_bet_right' : 'app_climb_bet_wrong')], betMine(),
+      druid, after].filter(function(x) {
+      return x && x[1];
+    });
+    return chain(lines).then(function() {
+      return wait(still ? 0 : 900);
+    }).then(function() {
+      if (book) {
+        book.cierra();
+      }
+    });
+  }
+
+  /**
    * The second bet says it is the second, with the first on the page (the blind player of the second whole path took
    * the same page with its old marks for a mistake).
    *
@@ -2170,7 +2248,7 @@
    * @return {Array} [who, text]
    */
   function betSecond(again) {
-    var text = t('app_climb_bet_second');
+    var text = t('app_climb_bet_second', t('app_claro_book_apostado'));
     return text && text !== '[app_climb_bet_second]' ? ['druida-mayor', text] : again;
   }
 
@@ -2192,6 +2270,13 @@
     var marco = document.createElement('div');
     marco.className = 'cl-marco';
     stage.appendChild(marco);
+    if (!firstBet.length) {
+      // Opened again after a reload: the first bet as the server kept it, its letters back to the drawings.
+      var letters = {s: 'sol', a: 'gota', i: 'aire', t: 'terron'};
+      firstBet = String((state.bets || {}).betstart || '').split('').map(function(c) {
+        return letters[c];
+      }).filter(Boolean);
+    }
     var now = firstBet.slice();
     var book = window.CL.cuaderno(marco, {tipo: 'roble', dibujos: pencil, elegidos: firstBet.slice(), textos: claroWords().book,
       alCambiar: function(l) {
@@ -2204,15 +2289,8 @@
       note('betend', (list || now).map(function(k) {
         return {sol: 's', gota: 'a', aire: 'i', terron: 't'}[k] || '';
       }).join('') || 'none');
-      book.cierra();
-      marco.innerHTML = '';
-      var page = window.CL.cuaderno(marco, {tipo: 'druida', dibujos: pencil, textos: claroWords().book});
-      return page.abre().then(function() {
-        return chain([betMine(), bets.druid]);
-      }).then(function() {
-        return wait(800);
-      }).then(function() {
-        page.cierra();
+      // On the child's own page: the right ones marked, the stamp, and the druid's own bet said apart.
+      return betSeen(book, bets.druid).then(function() {
         stage.remove();
       });
     });
@@ -2312,6 +2390,10 @@
     ['apostado', 'sol', 'gota', 'aire', 'terron', 'mucho', 'poco', 'igual', 'roble', 'embrollo', 'druida'].forEach(function(k) {
       book[k] = t('app_claro_book_' + k);
     });
+    book['roble-pregunta'] = t('app_claro_book_question');
+    book.acierto = t('app_climb_bet_stamp_right');
+    book.fallo = t('app_climb_bet_stamp_wrong');
+    book.fallos = t('app_climb_bet_stamp_wrongs');
     var card = second ? 'app_claro_card2_' : 'app_claro_card_';
     return {book: book, facts: facts, card: {titulo: t(card + 'title'), texto: t(card + 'text'),
       frase: t(card + 'fact'), probar: t(card + 'try'), experimento: t(card + 'experiment'),
@@ -2670,6 +2752,19 @@
     // Who she is, once, before her first question (the blind player of the whole path never knew).
     var intro = t('app_climb_druid_intro');
     var said0 = intro && intro !== '[app_climb_druid_intro]' ? [['druida-mayor', intro]] : [];
+    // And what the path is for, with the counter beating as it is said (the blind player of the third whole path did
+    // not know what «Tu camino: 0 de 6» or the lanterns were until the second one).
+    var goal = t('app_climb_goal');
+    if (goal && goal.charAt(0) !== '[') {
+      said0.push(['druida-mayor', goal]);
+      var counter = document.querySelector('.pl-contador');
+      if (counter) {
+        counter.classList.add('pl-senala');
+        setTimeout(function() {
+          counter.classList.remove('pl-senala');
+        }, still ? 0 : 9000);
+      }
+    }
     return chain(said0.concat(B.who.say || [])).then(function() {
       stopWho = nudge(B.who.again);
       return new Promise(function(chosen) {
@@ -2878,7 +2973,9 @@
           /viento/.test(s.code) ? 'viento' : /estantes/.test(s.code) ? 'estantes' : /sotano/.test(s.code) ? 'sotano' :
           /atico/.test(s.code) ? 'atico' : 'cumbre');
         b = window.CL.camino.piedra(v.map, {x: where[0], y: where[1], signo: signo,
-          nombre: (c.names || {})[s.code] || (B(s).names || {})[s.code] || s.title,
+          // A name of the language strings, where the package's would repeat another on the same map (three
+          // «bosque» on it for the blind player of the third whole path: the place, its game and the hummingbird's).
+          nombre: stoneName(s.code, (c.names || {})[s.code] || (B(s).names || {})[s.code] || s.title),
           estado: how === 'extra' ? 'ahora' : s.quest && how === 'luego' ? 'cerrada' : how,
           lado: (c.sides || {})[s.code] || (B(s).sides || {})[s.code] || (s.quest && session(s) === 1 ? 'izq' : ''),
           // A place of more says so under its name (the blind player of the second whole path spent an hour in them,
@@ -2895,7 +2992,9 @@
         drawn.push(b, b.nextSibling);
       }
       b.onclick = function() {
-        if (s === now || s.done || how === 'extra') {
+        if (s.done && /duelo/.test(s.code) && (state.marks || []).indexOf('torfinale') >= 0) {
+          litAfterEnd(s);
+        } else if (s === now || s.done || how === 'extra') {
           play(s);
         } else {
           b.classList.remove('tiembla');
@@ -2960,6 +3059,26 @@
         camp.onclick = function() {
           campsite();
         };
+        // A reason to come back: new gems enough for a paint not worn yet (each lantern gives them), with a sign on
+        // the tent until the camp is visited; and the first time it is there, the druid says what it is (the blind
+        // player of the third whole path saw it appear without a word, painted once and never went back).
+        var price = ((state.climb.camp || {}).paint || {}).price || 10;
+        var seenKey = 'tesape-camp-x-' + (cfg.userid || 0);
+        var seenGems = 0;
+        try {
+          seenGems = parseInt(window.localStorage.getItem(seenKey) || '0', 10) || 0;
+        } catch (e) {
+          seenGems = 0;
+        }
+        if (state.gems >= price && state.gems > seenGems && (state.paints || []).length < Object.keys(T.paints || {}).length) {
+          camp.classList.add('pl-con-gemas');
+          camp.insertAdjacentHTML('beforeend', '<span class="pl-campa-aviso">' + SVG.gem + esc(t('app_climb_camp_new')) +
+            '</span>');
+        }
+        if ((state.marks || []).indexOf('campintro') < 0) {
+          note('campintro', 'yes');
+          say(['druida-mayor', t('app_climb_camp_intro')]);
+        }
       }
       // The next place opens once the second session is done, where the place has one (the hummingbird leads there).
       var opened = claro() && secondDone() && state.scenes.some(function(x) {
@@ -3954,6 +4073,12 @@
    */
   function campsite() {
     var says = state.climb.camp || {};
+    try {
+      // The gems seen at the camp: its sign on the map waits for new ones.
+      window.localStorage.setItem('tesape-camp-x-' + (cfg.userid || 0), String(state.gems || 0));
+    } catch (e) {
+      // Nothing kept: the sign stays.
+    }
     // What the path was saying stops: the camp speaks now.
     stopPath();
     clearTimeout(pointing);
@@ -4586,7 +4711,11 @@
       },
       still: still, hand: HAND, say: say, chain: chain, nudge: nudge, wait: wait, note: note, call: call,
       subtitle: subtitle, paintingBox: paintingBox, inBox: inBox, figure: figure, pencil: pencil, counter: counter,
-      betMine: betMine, betSecond: betSecond, bridge: bridge, untie: untie, onward: onward,
+      kept: function(mark) {
+        var v = String((state.bets || {})[mark] || '');
+        return v && v !== 'none' ? [v] : [];
+      },
+      betMine: betMine, betSecond: betSecond, betSeen: betSeen, bridge: bridge, untie: untie, onward: onward,
       ends: function(main) {
         postcardEnds(main, p && p.stay ? t(p.stay) : '');
       },
@@ -4596,6 +4725,25 @@
       failed: failed, heroPicture: heroPicture, lit: lit, entered: enteredAt, pet: petLook
     };
   }
+
+  // «Guardar la postal» says it was saved, on every postcard (the blind player of the third whole path saw nothing happen:
+  // it goes to the downloads of the device).
+  document.addEventListener('click', function(e) {
+    var save = e.target && e.target.closest ? e.target.closest('.pl-guardar') : null;
+    if (save) {
+      setTimeout(function() {
+        save.classList.add('pl-guardada');
+        save.textContent = t('app_climb_postcard_saved');
+      }, 60);
+    }
+    // Another fact chosen: another postcard, to be saved again.
+    var other = e.target && e.target.closest ? e.target.closest('.pl-otra') : null;
+    var saved = other && other.parentNode ? other.parentNode.querySelector('.pl-guardada') : null;
+    if (saved) {
+      saved.classList.remove('pl-guardada');
+      saved.textContent = t('app_climb_postcard_save');
+    }
+  });
 
   // For the tests of the browser.
   T.climb = {kit: kit, state: function() {

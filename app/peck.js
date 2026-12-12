@@ -182,6 +182,7 @@
           seed: (o.peck || {}).seed || 1,
           seal: (o.peck || {}).seal || '',
           memory: (o.peck || {}).memory || {},
+          calm: T.calm,
           presented: !!o.presented,
           names: o.names || {druida: '', embrollo: ''},
           pet: pet(),

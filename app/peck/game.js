@@ -83,7 +83,7 @@
   // keeps nothing. A place never won nor lost is played the first time (gentler rations), as the server decides.
   var M0 = GO.memory || {};
   var mem = {ganado: {}, estrella: {}, dicho: {}, derrotas: Object.assign({}, M0.loss || {}), jugado: {}, record: {},
-    ajustes: {sinprisa: !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute && !GO.muted}};
+    ajustes: {sinprisa: GO.calm && GO.calm() !== null ? !!GO.calm() : !!(M0.set || {}).calm, menos: !!(M0.set || {}).less, sonido: !(M0.set || {}).mute && !GO.muted}};
   Object.keys(M0.won || {}).forEach(function(l) {
     mem.ganado[l] = 1;
     mem.jugado[l] = 1;
@@ -1288,15 +1288,24 @@
           }
           apuesta = false;
           toca(['b', k]);
-          // The young come out right after the bet.
-          setTimeout(function() {
+          // The young come out once the bet has been counted (read before, with «Sin prisa» the stamp said it was right
+          // and the druid that it was not).
+          var tras = function(n) {
             if (!juego) {
               return;
             }
-            var ok = juego.s.betok;
-            di(ok ? 'acierta' : 'falla_cuenta', true);
+            if (juego.s.bet < 0 && n < 80) {
+              setTimeout(function() {
+                tras(n + 1);
+              }, 50);
+              return;
+            }
+            di(juego.s.betok ? 'acierta' : 'falla_cuenta', true);
             Sonido.toca('nacen');
             mediodiaSigue(card, true);
+          };
+          setTimeout(function() {
+            tras(0);
           }, 120);
         };
         ap.appendChild(b);
@@ -1337,8 +1346,14 @@
         } else {
           por = WD('quedaban_uno', {c: nClaras(P[0][0], 'clara'), o: nClaras(P[0][1], 'oscura')});
         }
+        // And the young themselves, as they are drawn: the same count as the stamp and the star.
+        var Y = c.trunks.map(function(t, k) {
+          return cuenta(crias(k));
+        });
+        var salen = Y.length > 1 ? WD('salen_como_dos', {o: nClaras(Y[0][1], 'oscura'), t: Y[1][1]}) :
+          WD('salen_como', {c: nClaras(Y[0][0], 'clara'), o: nClaras(Y[0][1], 'oscura')});
         ap.parentNode.innerHTML = '<p class="oj-dice"><b>' + esc(WD(s.betok ? 'acertaste' : 'no_era')) + '</b> ' + esc(por) +
-          esc(WD('salen_como')) + '</p>';
+          esc(salen) + '</p>';
       }
     }
     var b = document.createElement('button');
@@ -1944,6 +1959,10 @@
     b.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
     b.onclick = function() {
       mem.ajustes[k] = !mem.ajustes[k];
+      if (k === 'sinprisa' && GO.calm) {
+        // «Sin prisa», once chosen, for the whole adventure.
+        GO.calm(!!mem.ajustes.sinprisa);
+      }
       b.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
       guarda();
       GO.root.classList.toggle('menos', !!mem.ajustes.menos);

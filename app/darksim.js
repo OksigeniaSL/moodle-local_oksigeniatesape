@@ -27,7 +27,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 3;
+  var V = 4;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -182,11 +182,13 @@
       first: first, ease: ease > 2 ? 2 : ease, night: cfg.night, quota: cfg.quota, spd: cfg.spd, catch: cfg.catch,
       mercy: 0
     };
-    if (first) {
+    // The first time, and after a loss: never harder than the first time (the blind player of the third whole path
+    // was asked 8 moths after losing a night of 6).
+    if (first || s.ease >= 1) {
       s.night = cfg.first[0];
-      s.quota = cfg.first[1];
-      s.spd = cfg.first[2];
-      s.catch = cfg.first[3];
+      s.quota = cfg.first[1] < cfg.quota ? cfg.first[1] : cfg.quota;
+      s.spd = cfg.first[2] < cfg.spd ? cfg.first[2] : cfg.spd;
+      s.catch = cfg.first[3] > cfg.catch ? cfg.first[3] : cfg.catch;
     }
     if (s.ease >= 1) {
       s.night += 200;
@@ -522,7 +524,8 @@
     s.rings = keep;
     var fresh = [];
     for (i = 0; i < s.reveals.length; i++) {
-      if (s.reveals[i][4] + 40 >= s.t) {
+      // Kept long enough for the longer echo of the first night (the page draws it).
+      if (s.reveals[i][4] + 70 >= s.t) {
         fresh.push(s.reveals[i]);
       }
     }
@@ -548,6 +551,14 @@
       }
     }
     s.moths = left;
+    // The dinner complete: the night ends there (the blind player of the third whole path waited for dawn with three of
+    // three, and with «Sin prisa» the night hardly moved).
+    if (s.got >= s.quota) {
+      s.over = 1;
+      s.won = 1;
+      s.ev.push(['alba', 1]);
+      return;
+    }
     if (s.moths.length < cfg.maxm && s.t >= s.nextspawn) {
       spawn(s, cfg, c);
       s.nextspawn = s.t + 8;

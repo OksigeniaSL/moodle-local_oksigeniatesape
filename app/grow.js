@@ -211,6 +211,9 @@
           seed: (o.grow || {}).seed || 1,
           seal: (o.grow || {}).seal || '',
           memory: (o.grow || {}).memory || {},
+          calm: T.calm,
+          // The child's own creature's colour, as the places draw it.
+          pet: {filter: T.climb && T.climb.look && T.climb.state && (T.climb.state() || {}).creature ? T.climb.look().filter : ''},
           bet: !!o.bet,
           cheers: !!o.cheers,
           names: o.names || {druida: '', embrollo: ''},

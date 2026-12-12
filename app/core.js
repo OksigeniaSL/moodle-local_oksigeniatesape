@@ -47,7 +47,7 @@
         keys.push(store.key(i));
       }
       keys.forEach(function(key) {
-        var who = /^tesape-(plays|scenes|seen|badge|mission|queue)-.*-(\d+)$/.exec(key || '');
+        var who = /^tesape-(plays|scenes|seen|badge|mission|queue|calm|camp)-.*-(\d+)$/.exec(key || '');
         if (!who || who[2] === String(cfg.userid) || who[1] === 'queue') {
           return;
         }
@@ -526,6 +526,27 @@
       setTimeout(T.accessRoom, ms);
     });
   }
+
+  /**
+   * «Sin prisa», once turned on or off in a game, for the whole adventure: the games and the duels read it (the blind
+   * player of the third whole path turned it on six times). Kept on the device for this student; null if never chosen.
+   *
+   * @param {boolean} [on] To keep it.
+   * @return {boolean|null}
+   */
+  T.calm = function(on) {
+    var key = 'tesape-calm-x-' + (cfg.userid || 0);
+    try {
+      if (on === true || on === false) {
+        window.localStorage.setItem(key, on ? '1' : '0');
+        return on;
+      }
+      var v = window.localStorage.getItem(key);
+      return v === null ? null : v === '1';
+    } catch (e) {
+      return null;
+    }
+  };
 
   T.moves = function() {
     return !T.adapted.still && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -1484,6 +1505,7 @@
     'paint-moss': {filter: 'hue-rotate(75deg) saturate(.9) brightness(.92)', hue: 110},
     'paint-coral': {filter: 'hue-rotate(-38deg) saturate(1.2) brightness(1.15)', hue: 355}
   };
+  T.paints = PAINTS;
 
   /** The images of the creatures with their mark drawn in, by image and mark: addresses of the device, or who waits. */
   var MARKED = {};

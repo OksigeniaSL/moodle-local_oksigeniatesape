@@ -31,7 +31,7 @@ namespace local_oksigeniatesape\local;
  */
 final class darksim {
     /** @var int The version of the rules. */
-    public const V = 3;
+    public const V = 4;
 
     /** @var string[] The three places of the night, in order. */
     public const NAMES = ['bosque', 'cueva', 'marana'];
@@ -243,11 +243,12 @@ final class darksim {
             'budget' => 0, 'first' => $first, 'ease' => $ease > 2 ? 2 : $ease, 'night' => $cfg['night'],
             'quota' => $cfg['quota'], 'spd' => $cfg['spd'], 'catch' => $cfg['catch'], 'mercy' => 0,
         ];
-        if ($first) {
+        // The first time, and after a loss: never harder than the first time.
+        if ($first || $s['ease'] >= 1) {
             $s['night'] = $cfg['first'][0];
-            $s['quota'] = $cfg['first'][1];
-            $s['spd'] = $cfg['first'][2];
-            $s['catch'] = $cfg['first'][3];
+            $s['quota'] = $cfg['first'][1] < $cfg['quota'] ? $cfg['first'][1] : $cfg['quota'];
+            $s['spd'] = $cfg['first'][2] < $cfg['spd'] ? $cfg['first'][2] : $cfg['spd'];
+            $s['catch'] = $cfg['first'][3] > $cfg['catch'] ? $cfg['first'][3] : $cfg['catch'];
         }
         if ($s['ease'] >= 1) {
             $s['night'] += 200;
@@ -630,6 +631,12 @@ final class darksim {
             }
         }
         $s['moths'] = $left;
+        // The dinner complete: the night ends there.
+        if ($s['got'] >= $s['quota']) {
+            $s['over'] = 1;
+            $s['won'] = 1;
+            return;
+        }
         if (count($s['moths']) < $cfg['maxm'] && $s['t'] >= $s['nextspawn']) {
             self::spawn($s, $cfg, $c);
             $s['nextspawn'] = $s['t'] + 8;

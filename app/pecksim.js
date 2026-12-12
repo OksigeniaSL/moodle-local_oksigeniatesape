@@ -38,7 +38,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 3;
+  var V = 4;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -308,6 +308,10 @@
         if (pick(s.g, MUTATE) === 0) {
           col = pick(s.g, 2) ? col + 1 : col - 1;
           col = col < 0 ? 0 : (col > CMAX ? CMAX : col);
+          // A shade, never across: a pale moth's young is pale, a dark one's is dark («none changed colour»).
+          if ((col < 5) !== (from < 5)) {
+            col = from;
+          }
         }
         young.push(col);
         // Who each young comes from (which parent, its colour, and the young's), for the checks.
@@ -331,18 +335,33 @@
   }
 
   /**
-   * The answer to the bet, from the parents in sight at the third noon (the young are like them). One trunk: 0 more
-   * pale than dark, 2 more dark than pale, 1 about as many (two apart or fewer). Two trunks: 0 more dark parents on the
-   * clean trunk, 2 more on the sooty one, 1 about as many (one apart or fewer).
+   * The answer to the bet: how the young are, counted on the young themselves, the ones the page draws (the blind
+   * player of the third whole path was told he was right with young that said otherwise). One trunk: 0 more pale than
+   * dark, 2 more dark than pale, 1 about as many (two apart or fewer). Two trunks: 0 more dark young on the clean trunk,
+   * 2 more on the sooty one, 1 about as many (one apart or fewer).
    */
   function kind(s) {
-    var P = s.left;
-    if (P.length > 1) {
-      var a = P[0][1], b = P[1][1];
+    var Y = young(s);
+    if (Y.length > 1) {
+      var a = Y[0][1], b = Y[1][1];
       return a > b + 1 ? 0 : (b > a + 1 ? 2 : 1);
     }
-    var pale = P[0][0], dark = P[0][1];
-    return pale > dark + 2 ? 0 : (dark > pale + 2 ? 2 : 1);
+    return Y[0][0] > Y[0][1] + 2 ? 0 : (Y[0][1] > Y[0][0] + 2 ? 2 : 1);
+  }
+
+  /** The young on each trunk now, [pale, dark]. */
+  function young(s) {
+    var Y = [], k;
+    for (k = 0; k < s.left.length; k++) {
+      Y.push([0, 0]);
+    }
+    for (k = 0; k < s.moths.length; k++) {
+      var m = s.moths[k];
+      if (m[0] < Y.length) {
+        Y[m[0]][m[1] < 5 ? 0 : 1]++;
+      }
+    }
+    return Y;
   }
 
   /** One thing done. */

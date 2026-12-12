@@ -257,3 +257,7 @@
 .tesape-molt .cm-t-parada { background: #c8ced6; }
 [data-theme="day"] .tesape-molt .cm-meta-fin, [data-theme="day"] .tesape-molt .cm-tiempo { color: #13283a; }
 [data-theme="day"] .tesape-molt .cm-consejo { color: #8a3b00; }
+
+/* On a screen squarer than the scene (1024 × 768), the veil of a card covers the bands above and below it too (the
+   blind player of the third whole path saw a light band over the card). */
+.tesape-molt .ao-entrada:not([hidden]) { box-shadow: 0 0 0 100vmax rgba(2, 5, 10, .8); }

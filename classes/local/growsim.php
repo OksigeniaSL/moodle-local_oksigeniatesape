@@ -30,7 +30,7 @@ namespace local_oksigeniatesape\local;
  */
 final class growsim {
     /** @var int The version of the rules. */
-    public const V = 4;
+    public const V = 5;
 
     /** @var int[] How many leaves each stage of the tree has room for. */
     private const BUDS = [0, 2, 4, 6, 9, 9];
@@ -90,8 +90,9 @@ final class growsim {
             'sendero' => [
                 'days' => 5, 'day' => 360, 'dusk' => 80, 'night' => 100,
                 'leaves' => 1, 'root' => 1, 'sugar' => 2, 'stage' => 1, 'spent' => 0,
-                'water' => [2, 2, 2, 2, 2], 'make' => 45, 'fast' => 20, 'acorn' => [20, 24, 28], 'bite' => 30, 'helper' => 15,
+                'water' => [2, 2, 2, 2, 2], 'make' => 45, 'fast' => 20, 'acorn' => [16, 18, 20], 'bite' => 30, 'helper' => 15,
                 'helperwait' => 5, 'cap' => 2, 'bird' => 1, 'lastleaf' => 1, 'waits' => 1, 'freeroot' => 1, 'autoleaf' => 1,
+                'gather' => 1,
                 'cloudhp' => [0, 2, 3, 5], 'nightcats' => [0, 1, 1, 1, 1],
                 'plan' => [
                     [[], [], []],
@@ -550,6 +551,15 @@ final class growsim {
                 $s['ev'][] = ['collect', $arg, $s['leaves'][$arg]['stored'], 0];
                 $s['leaves'][$arg]['stored'] = 0;
                 $s['leaves'][$arg]['full'] = 0;
+                // In Sendero a touch gathers the sugar of the whole tree.
+                for ($g = 0; !empty($cfg['gather']) && $g < 9; $g++) {
+                    if ($s['leaves'][$g] && $s['leaves'][$g]['stored'] > 0) {
+                        $s['sugar'] += $s['leaves'][$g]['stored'];
+                        $s['ev'][] = ['collect', $g, $s['leaves'][$g]['stored'], 0];
+                        $s['leaves'][$g]['stored'] = 0;
+                        $s['leaves'][$g]['full'] = 0;
+                    }
+                }
             }
         } else if ($code === 'h') {
             $cost = self::leafcost($s);

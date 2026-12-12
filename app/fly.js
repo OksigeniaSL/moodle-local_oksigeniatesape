@@ -186,6 +186,7 @@
           seed: (o.fly || {}).seed || 1,
           seal: (o.fly || {}).seal || '',
           memory: (o.fly || {}).memory || {},
+          calm: T.calm,
           cheers: !!o.cheers,
           presented: !!o.presented,
           names: o.names || {druida: '', embrollo: ''},

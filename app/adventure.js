@@ -1121,11 +1121,21 @@
                     } : function(next) {
                       next();
                     };
+                    // What it is and why it comes out of an acorn, once (nobody told the blind player of the third
+                    // whole path).
+                    var what = t('app_adventure_pet_what');
+                    var explain = what.charAt(0) === '[' ? function(next) {
+                      next();
+                    } : function(next) {
+                      say('druida-mayor', what, next);
+                    };
                     greet(function() {
-                      speak(lines.born, function() {
-                        S.tally = {text: t('app_adventure_tally_awaken'), dots: 3, knot: false};
-                        moment.layer.classList.remove('decir-arriba');
-                        go(n.next);
+                      explain(function() {
+                        speak(lines.born, function() {
+                          S.tally = {text: t('app_adventure_tally_awaken'), dots: 3, knot: false};
+                          moment.layer.classList.remove('decir-arriba');
+                          go(n.next);
+                        });
                       });
                     });
                   });
@@ -4379,6 +4389,64 @@
         var tied = 0;
         var warned = false;
         var intruder = !!base.intruder;
+        // The place's own lines of the Embrollo (the blind player of the third whole path heard the same two in all six
+        // duels), from the code of the scene: L1, B1, F1, G1, P1, T1.
+        var placeCode = String(sc.code || '').split('-')[0].toLowerCase();
+        var own = function(kind, pair) {
+          var text = placeCode ? t('app_adventure_duel_' + kind + '_' + placeCode) : '';
+          return text && text.charAt(0) !== '[' ? ['embrollo', text] : pair;
+        };
+        // «Sin prisa» in the duels too: the thread stops half way and waits, as with less movement.
+        var calm = function() {
+          return !!(T.calm && T.calm());
+        };
+        // What the Embrollo claims stays written up there while the child looks for the proof (it went by with his
+        // voice, and the first try was nearly always lost); the line being said covers it.
+        var lieCard = null;
+        var lieOf = function(c) {
+          var said = c && c.say;
+          if (said && Array.isArray(said[0])) {
+            said = said.filter(function(x) {
+              return x[0] === 'embrollo';
+            })[0] || said[0];
+          }
+          return said && said[1] ? tx(said[1]) : '';
+        };
+        var showLie = function(c) {
+          var text = lieOf(c);
+          var ui = moment.layer.querySelector('.stage-ui');
+          if (!ui) {
+            return;
+          }
+          if (!lieCard) {
+            lieCard = document.createElement('div');
+            lieCard.className = 'stage-mentira';
+            lieCard.setAttribute('role', 'note');
+            ui.appendChild(lieCard);
+          }
+          lieCard.innerHTML = '<span class="stage-who">' + esc((data.speakers || {}).embrollo || t('app_adventure_lie_who')) +
+            '</span><span class="stage-mentira-texto">' + esc(text) + '</span><span class="stage-mentira-pide">' +
+            esc(t(intruder ? 'app_adventure_lie_ask_intruder' : 'app_adventure_lie_ask')) + '</span>';
+          lieCard.hidden = !text;
+        };
+        var hideLie = function() {
+          if (lieCard) {
+            lieCard.hidden = true;
+          }
+        };
+        // Each touch answers (the blind player touched things that said nothing): a proof of another lie says which one.
+        var whyNot = function(k) {
+          var other = claims.filter(function(c) {
+            return c.proof === k;
+          })[0];
+          if (!other) {
+            return;
+          }
+          var text = page.cut[other.id] ? t('app_adventure_duel_done') : t('app_adventure_duel_other', lieOf(other));
+          if (text.charAt(0) !== '[') {
+            say('druida-mayor', text);
+          }
+        };
         var cases = how.cases || {};
         var lay = how.layers || {};
         var route = (how.thread || {}).route || [];
@@ -4778,15 +4846,19 @@
           }
           head = 0;
           var prog = {x: 0};
-          // Five pulls in six seconds; with less movement, it stops half way and waits.
-          crawl = S.tweens.add({targets: prog, x: moment.still ? 0.6 : 1, duration: moment.still ? 1 : crawlMs,
-            ease: 'Linear', onUpdate: function() {
+          var slow = calm();
+          // Five pulls in six seconds; with less movement or «Sin prisa», it stops half way and waits. In the first try it
+          // starts a moment later and goes slower (the blind player of the third whole path lost nearly every first try
+          // before he had understood the lie).
+          crawl = S.tweens.add({targets: prog, x: moment.still || slow ? 0.6 : 1,
+            duration: moment.still ? 1 : crawlMs * (slow ? 0.6 : rematch ? 1 : 1.6),
+            delay: moment.still || rematch ? 0 : 1500, ease: 'Linear', onUpdate: function() {
               var x = prog.x;
               head = total * Math.min(1, x + 0.7 * Math.sin(10 * Math.PI * x) / (10 * Math.PI));
               draw(along(head));
             }, onComplete: function() {
               crawl = null;
-              if (!moment.still && claim && state.phase === 'explore') {
+              if (!moment.still && !slow && claim && state.phase === 'explore') {
                 late();
               }
             }});
@@ -5479,7 +5551,8 @@
           }).forEach(function(k, i) {
             var z = zones[k];
             later(function() {
-              if (!S || !S.add) {
+              // The place may have gone meanwhile (to the list, or left): then nothing is drawn.
+              if (gone || !S || !S.add || !S.sys || !S.sys.displayList) {
                 return;
               }
               var ring = S.add.circle(z[0], z[1], z[2] || 60).setStrokeStyle(5, 0xffe27a, 0.95)
@@ -5517,28 +5590,44 @@
           })[0];
           state.phase = 'busy';
           gesture('laugh');
+          helped = false;
+          showLie(claim);
           if (intruder) {
             showcase(claim);
             return;
           }
+          // The proofs answer from the moment the lie is said; its thread crawls when it has been said.
+          state.phase = 'explore';
           speak(claim.say, function() {
-            state.phase = 'explore';
+            if (state.phase !== 'explore' || !claim) {
+              return;
+            }
             crawlFrom();
-            if (!sniffed && !rematch) {
+            // The creature sniffs the proofs still to show: the first time, and in the rematch for each lie (it used to
+            // go to the right one with a hand: the rematch gave the answer away).
+            if (!sniffed || rematch) {
               sniffed = true;
               sniffAll();
             }
-            if (rematch && S.pet) {
-              // In the rematch the creature leaves a trail of scent to the right proof.
-              var z = zones[claim.proof];
-              if (z) {
-                S.pet.mode = 'still';
-                stroll(S.pet, point([z[0] - 50, Math.max(z[1] + 40, 640)]), 1, function() {
-                  S.handAt(z[0], z[1], 3000);
-                });
-              }
-            }
           });
+        };
+        // In the rematch, after a wrong touch: then the right proof is shown (a help after trying, not before).
+        var helped = false;
+        var helpAfterMiss = function() {
+          if (!rematch || helped || !claim) {
+            return;
+          }
+          helped = true;
+          if (intruder) {
+            if (look) {
+              look.shine(claim.opened ? claim.proof : undefined);
+            }
+            return;
+          }
+          var z = zones[claim.proof];
+          if (z && S.handAt) {
+            S.handAt(z[0], z[1], 3000);
+          }
         };
         var late = function() {
           if (!claim) {
@@ -5560,8 +5649,9 @@
             crawlFrom();
           };
           if (rematch) {
-            // In the rematch it only laughs, and crawls again.
+            // In the rematch it only laughs, and crawls again; then the right one is shown.
             gesture('laugh');
+            helpAfterMiss();
             later(again, 900);
             return;
           }
@@ -5581,7 +5671,7 @@
           page.knots++;
           knotOn();
           proofGoal();
-          speak(lines.knot, function() {
+          speak(own('knot', lines.knot), function() {
             if (tied >= lose) {
               finish(false);
             } else {
@@ -5630,6 +5720,14 @@
                 }
                 look.tremble(being);
                 sound('wrong', 'tap');
+                var plate = (it.plates || []).filter(function(pl) {
+                  return pl.being === being;
+                })[0] || {};
+                var fam = t('app_adventure_duel_family', plate.name || being);
+                if (fam.charAt(0) !== '[') {
+                  say('druida-mayor', fam);
+                }
+                helpAfterMiss();
                 nudge();
                 return;
               }
@@ -5637,13 +5735,8 @@
               c.opened = true;
               sound('look', 'chime');
               look.lift();
-              if (rematch) {
-                later(function() {
-                  if (look) {
-                    look.shine(c.proof);
-                  }
-                }, 500);
-              }
+              // In the rematch the right lens shines only after a miss (helpAfterMiss).
+              helped = false;
               nudge();
             },
             ontouch: function(key) {
@@ -5661,6 +5754,7 @@
                 return;
               }
               state.phase = 'busy';
+              hideLie();
               page.cut[c.id] = true;
               var first = cutCount() === 1;
               var shown = look.answer();
@@ -5668,7 +5762,7 @@
                 showThreads();
                 proofGoal();
                 S.cheer(false);
-                speak(first ? lines.hit : lines.hit_again, function() {
+                speak(first ? own('hit', lines.hit) : own('hitagain', lines.hit_again), function() {
                   shown.then(function() {
                     return look ? look.close() : null;
                   }).then(function() {
@@ -5679,15 +5773,10 @@
               });
             }});
           if (rematch) {
-            // The creature looks closer: the intruder shines.
+            // The creature looks closer; the intruder shines only after a miss (the rematch gave it away).
             if (S.pet && T.cast && T.cast.act) {
               T.cast.act(S.pet, 'lupa');
             }
-            later(function() {
-              if (look) {
-                look.shine();
-              }
-            }, 700);
           }
           // The plates can be touched from the moment the showcase is in front, while the Embrollo still talks; its
           // thread starts to crawl when it has said its lie.
@@ -5712,6 +5801,7 @@
           S.last = S.time.now;
           if (k === claim.proof) {
             state.phase = 'busy';
+            hideLie();
             run.events.push({n: id, claim: claim.id, touch: k});
             page.cut[claim.id] = true;
             var first = cutCount() === 1;
@@ -5725,7 +5815,7 @@
                 shows[what](claim);
               }
               S.cheer(false);
-              speak(first ? lines.hit : lines.hit_again, function() {
+              speak(first ? own('hit', lines.hit) : own('hitagain', lines.hit_again), function() {
                 later(nextClaim, 600);
               });
             });
@@ -5738,6 +5828,8 @@
           }
           run.events.push({n: id, claim: claim.id, touch: k});
           trembled(k);
+          whyNot(k);
+          helpAfterMiss();
         };
         // The stones of the verbs as buttons of the page (CL.verbos), over their places on the roof wherever the camera
         // is: a touch is the touch of its zone; the right one glows, another trembles; quiet while the Embrollo speaks;
@@ -5763,7 +5855,8 @@
             }
           }});
           var placeVerbs = function() {
-            if (!verbs || !S.game || !S.game.canvas) {
+            // The place may be gone a moment before this tick (the blind player saw the error sixteen times).
+            if (!verbs || !S.game || !S.game.canvas || !S.cameras || !S.cameras.main || !S.cameras.main.worldView) {
               return;
             }
             var cam = S.cameras.main;
@@ -5775,7 +5868,7 @@
                 r.top - lr.top + (y - cam.worldView.y) * cam.zoom * kk, cam.zoom * kk];
             });
             verbs.activa(state.phase === 'explore');
-            if (rematch && claim) {
+            if (rematch && claim && helped) {
               verbs.brilla(claim.proof);
             }
           };
@@ -5785,6 +5878,10 @@
         var finish = function(won) {
           stopCrawl();
           clearInterval(verbTick);
+          if (lieCard) {
+            lieCard.remove();
+            lieCard = null;
+          }
           if (verbs) {
             verbs.quita();
             verbs = null;

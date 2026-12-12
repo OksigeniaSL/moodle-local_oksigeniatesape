@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.274.0 (2026-12-12)
+
+- Duels that can be understood: the Embrollo's lie stays written while the proof is looked for; the thread starts a
+  moment later and goes slower the first try, and waits with «Sin prisa»; every touch answers (a proof of another lie
+  says which one; one of the family says so); the rematch shows the answer only after a miss; each place has its own
+  lines of the Embrollo.
+- Bets that work: the question written on every page; the second bet seen on the child's own page (the right drawing
+  ringed, a stamp, whether it was right), then the druid's own first bet said apart; the first bet comes back from the
+  server after a reload; the moths' bet is counted on the young as they are drawn.
+- Difficulty in order: the bat (rules 4) is never harder after a loss and its night ends with the dinner complete, its
+  first night's echo lasts longer; the hummingbird (rules 5) starts each day of its first play with the first day's
+  strength; the path's oak (rules 5) gathers the whole tree's sugar at a touch, with cheaper acorns; the moths (rules
+  4) never change colour in their young.
+- «Sin prisa», once chosen, for the whole adventure.
+- A start and an end that can be understood: what the lanterns are and why the creature comes out of an acorn; after
+  the end, a won lantern shows lit with the Embrollo in his basket, a rematch only if wanted; the Torre's bet closes
+  with Manchester; the camp introduces itself and shows when new gems can buy a paint.
+- Smaller things: no error from the roof's stones once the place is gone; the willow's button keeps its place;
+  «Mejorar marca» well away from «Seguir»; the hero's secret line comes with what it is about; the caterpillar taken
+  to a twig too early says why; «Guardar la postal» says it was saved; no two stones called the same on the map; the
+  moths' card goal in one sentence; the creature's colour in the oak's game; a game's card darkens the bands around
+  the scene on squarer screens.
+
 ## 0.273.0 (2026-12-12)
 
 - The world changes when it is won: the garden gate opens as its knot comes undone; the knots of a lantern lit after

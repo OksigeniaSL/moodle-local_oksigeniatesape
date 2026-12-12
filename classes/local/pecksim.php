@@ -33,7 +33,7 @@ namespace local_oksigeniatesape\local;
  */
 final class pecksim {
     /** @var int The version of the rules. */
-    public const V = 3;
+    public const V = 4;
 
     /** @var string[] The places of the game. */
     public const NAMES = ['abedul', 'hollin', 'troncos'];
@@ -412,6 +412,10 @@ final class pecksim {
                 if (self::pick($s['g'], self::MUTATE) === 0) {
                     $col = self::pick($s['g'], 2) ? $col + 1 : $col - 1;
                     $col = $col < 0 ? 0 : ($col > self::CMAX ? self::CMAX : $col);
+                    // A shade, never across: a pale moth's young is pale, a dark one's is dark.
+                    if (($col < 5) !== ($from < 5)) {
+                        $col = $from;
+                    }
                 }
                 $young[] = $col;
                 $line[] = [$k % count($parents), $from, $col];
@@ -434,21 +438,35 @@ final class pecksim {
     }
 
     /**
-     * The answer to the bet, from the parents in sight at the third noon.
+     * The answer to the bet: how the young are, counted on the young themselves (the ones the page draws).
      *
      * @param array $s
      * @return int
      */
     public static function kind(array $s): int {
-        $p = $s['left'];
-        if (count($p) > 1) {
-            $a = $p[0][1];
-            $b = $p[1][1];
+        $y = self::young($s);
+        if (count($y) > 1) {
+            $a = $y[0][1];
+            $b = $y[1][1];
             return $a > $b + 1 ? 0 : ($b > $a + 1 ? 2 : 1);
         }
-        $pale = $p[0][0];
-        $dark = $p[0][1];
-        return $pale > $dark + 2 ? 0 : ($dark > $pale + 2 ? 2 : 1);
+        return $y[0][0] > $y[0][1] + 2 ? 0 : ($y[0][1] > $y[0][0] + 2 ? 2 : 1);
+    }
+
+    /**
+     * The young on each trunk now, [pale, dark].
+     *
+     * @param array $s
+     * @return array
+     */
+    private static function young(array $s): array {
+        $y = array_fill(0, count($s['left']), [0, 0]);
+        foreach ($s['moths'] as $m) {
+            if ($m[0] < count($y)) {
+                $y[$m[0]][$m[1] < 5 ? 0 : 1]++;
+            }
+        }
+        return $y;
     }
 
     /**

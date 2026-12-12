@@ -37,6 +37,8 @@
  *     embrollo: null, textos: {}, alCambiar: fn, unToque: bool});   // unToque: on a page of one drawing, a touch bets
  *   c.abre().then(function(chosen) { … });   // resolved on «Apostado» (on the druid's page, once it is all drawn)
  *   c.boton('sol');                          // the drawing, for the hand that points
+ *   c.resultado();                           // the second bet seen: the right drawing marked and the stamp; true
+ *                                            // if the child got it right
  *   c.cierra();
  *
  * And the page of each place where the Embrollo's escapes are written down, after the end (CL.cuaderno.diario, below).
@@ -84,9 +86,18 @@
   var MEDIO = {murcielago: 'murcielago', sentidos: 'murcielago', crisalida: 'crisalida', pulga: 'pulga', polilla: 'abedul'};
   var LINEA_SUYA = {'murcielago-druida': 'buho', 'sentidos-druida': 'ojo', 'crisalida-druida': 'doblada',
     'pulga-druida': 'pececillo', 'polilla-druida': 'cambia'};
-  var PREGUNTA = {pulga: 'pulga-pregunta', polilla: 'polilla-pregunta'};
+  var PREGUNTA = {pulga: 'pulga-pregunta', polilla: 'polilla-pregunta', roble: 'roble-pregunta',
+    murcielago: 'murcielago-pregunta', sentidos: 'sentidos-pregunta', crisalida: 'crisalida-pregunta'};
+  // The right answer of each page, for the second bet seen (the blind player of the third whole path never knew whether
+  // he had got it right): the drawings that must be chosen and, for the oak, the one that must not (the sun may be).
+  var BUENAS = {roble: {si: ['aire', 'gota'], no: ['terron']}, murcielago: {si: ['raton']}, sentidos: {si: ['oreja']},
+    crisalida: {si: ['sopa']}, pulga: {si: ['algas']}, polilla: {si: ['crias']}};
   var TEXTOS = {
     apostado: 'Apostado', sol: 'Sol', gota: 'Agua', aire: 'Aire', terron: 'Tierra',
+    'roble-pregunta': 'Este roble no come. ¿De dónde saca tanto peso?',
+    'murcielago-pregunta': 'Vuela como el búho. ¿De quién es pariente?',
+    'sentidos-pregunta': '¿Cómo caza polillas sin luz?', 'crisalida-pregunta': '¿Qué pasa dentro de la crisálida?',
+    acierto: '★ ¡Acertaste!', fallo: 'Era esta', fallos: 'Eran estas',
     mucho: 'Baja mucho', poco: 'Baja un poco', igual: 'Sigue igual', roble: 'El roble', embrollo: 'La apuesta del Embrollo',
     druida: 'La apuesta de la druida: un terrón enorme, con su flecha al roble',
     murcielago: 'El murciélago', buho: 'El búho', raton: 'El ratón', mariposa: 'La mariposa',
@@ -348,9 +359,17 @@
     // the question written at the top of the page (the Lago); where it does not fit on one line, it breaks after its
     // comma, not inside a part
     var pregunta = null;
-    if (centrada && PREGUNTA[centrada]) {
+    var cabeza = null;
+    var clavePregunta = SUYA[tipo] ? '' : PREGUNTA[centrada || tipo];
+    if (clavePregunta && !PAGINAS[centrada || tipo].ancho.pregunta) {
+      // Written over the page, in a band of its own (the blind player of the third whole path did not know what the oak
+      // and the bat were asking).
+      cabeza = el('p', 'cl-cabeza-pregunta', caja);
+      caja.insertBefore(cabeza, hoja);
+      cabeza.textContent = textos[clavePregunta];
+    } else if (clavePregunta) {
       pregunta = el('p', 'cl-hoja-pregunta', hoja);
-      var partes = textos[PREGUNTA[centrada]].split(/,\s+/);
+      var partes = textos[clavePregunta].split(/,\s+/);
       partes.forEach(function (t, i) {
         el('span', '', pregunta).textContent = t + (i < partes.length - 1 ? ',' : '');
         if (i < partes.length - 1) {
@@ -515,6 +534,7 @@
       var nueva = w >= h ? 'ancho' : 'alto';
       var p = PAGINAS[centrada || tipo][nueva];
       var pieAlto = SUYA[tipo] ? 24 : 128;
+      var cabezaAlto = cabeza ? 76 : 0;
       // The counter of the path and the way out stay over the notebook, at the top corners: the page starts under
       // them, so the question written at its top is never under them (on a squarer window it reached the top).
       var arriba = 0;
@@ -525,9 +545,9 @@
           arriba = Math.max(arriba, r.bottom - top0 + 6);
         }
       });
-      var k = Math.min(w * .94 / p.w, ((h - arriba) * .96) / (p.h + pieAlto));
+      var k = Math.min(w * .94 / p.w, ((h - arriba) * .96) / (p.h + pieAlto + cabezaAlto));
       caja.style.width = p.w + 'px';
-      caja.style.height = (p.h + pieAlto) + 'px';
+      caja.style.height = (p.h + pieAlto + cabezaAlto) + 'px';
       caja.style.transform = 'translate(-50%, -50%) translateY(' + (arriba / 2).toFixed(1) + 'px) scale(' +
         k.toFixed(4) + ')';
       if (nueva !== forma) {
@@ -653,6 +673,29 @@
       },
       boton: function (k) {
         return botones[k] || null;
+      },
+      resultado: function () {
+        var b = BUENAS[tipo];
+        if (!b) {
+          return null;
+        }
+        var acierto = b.si.every(function (k) {
+          return elegidos.indexOf(k) >= 0;
+        }) && !(b.no || []).some(function (k) {
+          return elegidos.indexOf(k) >= 0;
+        }) && (!UNO[tipo] || elegidos.length === 1);
+        raiz.classList.add('visto');
+        claves.forEach(function (k) {
+          botones[k].disabled = true;
+          botones[k].classList.toggle('cl-buena', b.si.indexOf(k) >= 0);
+        });
+        pie.classList.remove('listo');
+        var sello = el('div', 'cl-sello ' + (acierto ? 'cl-sello-bien' : 'cl-sello-no'), pie);
+        sello.setAttribute('role', 'status');
+        sello.textContent = acierto ? textos.acierto : b.si.length > 1 ? textos.fallos : textos.fallo;
+        // What is being said moves beside the stamp (climb.js).
+        window.dispatchEvent(new CustomEvent('cl-cuaderno'));
+        return acierto;
       },
       elegidos: function () {
         return elegidos.slice();

@@ -30,7 +30,7 @@ namespace local_oksigeniatesape\local;
  */
 final class flysim {
     /** @var int The version of the rules. */
-    public const V = 4;
+    public const V = 5;
 
     /** @var int Steps a second. */
     public const TPS = 20;
@@ -698,6 +698,10 @@ final class flysim {
             $s['y'] = ($s['perch'] - 40) * self::SUB;
             $s['vy'] = 0;
             self::spend($s, $cfg, $s['torpor'] ? $cfg['warm'] : 0);
+            // The first time, a new day starts with the strength of the first.
+            if ($s['first'] && !$s['over'] && $s['chest'] < $cfg['start'] * self::HEX) {
+                $s['chest'] = $cfg['start'] * self::HEX;
+            }
             $s['phase'] = 'dawn';
             $s['warm'] = 20;
             $s['torpor'] = 0;
