@@ -31,7 +31,7 @@ namespace local_oksigeniatesape\local;
  */
 final class darksim {
     /** @var int The version of the rules. */
-    public const V = 4;
+    public const V = 5;
 
     /** @var string[] The three places of the night, in order. */
     public const NAMES = ['bosque', 'cueva', 'marana'];
@@ -128,7 +128,7 @@ final class darksim {
             'cueva' => ['night' => 1500, 'quota' => 7, 'maxm' => 2, 'spd' => 9, 'catch' => 42, 'hearpm' => 400,
                 'hear' => 180, 'respawn' => 24, 'wool' => 0, 'moon' => 0, 'first' => [1500, 7, 9, 42]],
             'marana' => ['night' => 1500, 'quota' => 6, 'maxm' => 2, 'spd' => 9, 'catch' => 42, 'hearpm' => 0,
-                'hear' => 0, 'respawn' => 24, 'wool' => 4, 'moon' => 1, 'first' => [1500, 6, 9, 42]],
+                'hear' => 0, 'respawn' => 24, 'wool' => 4, 'moon' => 1, 'inwool' => 500, 'first' => [1500, 6, 9, 42]],
         ];
     }
 
@@ -368,7 +368,8 @@ final class darksim {
             }
             $tries++;
         }
-        $k = self::pick($s, 1000) < $cfg['hearpm'] ? 1 : 0;
+        // K: 0 a brown moth, 1 one that hears (a tiger moth), 2 one covered in wool (no echo: the nose shows it).
+        $k = self::pick($s, 1000) < $cfg['hearpm'] ? 1 : (!empty($cfg['inwool']) && self::pick($s, 1000) < $cfg['inwool'] ? 2 : 0);
         $m = ['id' => $s['nextid'], 'k' => $k, 'x' => $x * self::SUB, 'y' => $y * self::SUB, 'vx' => 0, 'vy' => 0,
             'turn' => 0, 'dive' => 0, 'alert' => 0, 'ph' => self::pick($s, 8)];
         $s['nextid']++;

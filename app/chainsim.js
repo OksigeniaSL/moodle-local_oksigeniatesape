@@ -32,7 +32,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 4;
+  var V = 5;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -46,8 +46,9 @@
   var TPS = 20;
   /** A full ring. */
   var CAP = 1000;
-  /** What a producer takes from the sun each step; without the mud's nutrients, or darkened, less. */
-  var SUN = 9, SUNLOW = 3;
+  /** What a producer takes from the sun each step; without the mud's nutrients, or darkened, nothing: a plant needs
+   *  the sun and what the mud gives back. */
+  var SUN = 9, SUNLOW = 0;
   /** What an eater takes through each arrow each step, and what the food loses to each eater. */
   var FEED = 10, EATEN = 2;
   /** What the mud takes from each arrow of remains each step. */
@@ -73,7 +74,8 @@
    * at the bottom, darkened by a bloom). Positions in pixels of the 1440 × 810 scene. links: the arrows at the start,
    * [food, eater]. miss: beings that may be missing at the end of the day and still win. g0, g1: steps between the
    * Embrollo's moves at the start and at the end of the day. flips: from which step he also turns arrows round (-1,
-   * never). doble: from which step every other cut takes two arrows at once (-1, never).
+   * never). doble: from which step every other cut takes two arrows at once (-1, never). fray: steps a cut arrow
+   * cannot be tied again if its eater has another food in the lake (0, never): a being with two foods holds a cut.
    */
   var LEVELS = {
     charca: {
@@ -87,7 +89,7 @@
       links: [['algas', 'pulga'], ['pulga', 'alevin'], ['alevin', 'garza']]
     },
     carrizal: {
-      day: 1500, miss: 1, g0: 150, g1: 75, flips: 400, doble: 900,
+      day: 1500, miss: 1, g0: 150, g1: 75, flips: 400, doble: 900, fray: 200,
       beings: [
         ['algas', 'p', 0, 300, 610, [], 'agua'],
         ['ovas', 'p', 0, 1110, 610, [], 'fondo'],
@@ -190,7 +192,7 @@
       e: [], gone: [], hung: [], links: [], warnk: -1, warnk2: -1, warnmode: '', warnuntil: 0, warnhit: 0, acts: 0,
       nextcut: 0, nextk: -1, practice: 0, scares: 0,
       bloom: 0, bloomc: 0, clearc: 0, blooms: 0, missing: 0,
-      cuts: 0, flips: 0, ties: 0, news: 0, reverses: 0, wrongs: 0, fixes: 0, goneties: 0, noticed: 0, reds: 0,
+      cuts: 0, flips: 0, ties: 0, news: 0, reverses: 0, wrongs: 0, fixes: 0, frays: 0, goneties: 0, noticed: 0, reds: 0,
       lost: [], ev: []
     };
     var i;
@@ -358,6 +360,14 @@
       s.ev.push(['ya', at]);
       return;
     }
+    var fray = LEVELS[s.level].fray | 0;
+    if (at >= 0 && s.links[at][3] === 0 && fray && s.t - s.links[at][4] < fray && s.practice !== at + 1 &&
+        otherFood(s, c, x, y)) {
+      // A cut thread is frayed for a while: it cannot be tied again yet, but the other food can.
+      s.frays++;
+      s.ev.push(['deshilachado', at]);
+      return;
+    }
     if (at >= 0) {
       if (s.links[at][3] === 2) {
         s.fixes++;
@@ -375,6 +385,17 @@
       s.news++;
       s.ev.push(['ata', s.links.length - 1, 1]);
     }
+  }
+
+  /** Whether the eater y has a food in the lake other than x. */
+  function otherFood(s, c, x, y) {
+    var f = c.beings[y].foods;
+    for (var i = 0; i < f.length; i++) {
+      if (f[i] !== x && !s.gone[f[i]]) {
+        return 1;
+      }
+    }
+    return 0;
   }
 
   /** The Embrollo: picks an arrow, warns, and cuts it or turns it round. */
@@ -395,6 +416,7 @@
             s.ev.push(['gira', both[q]]);
           } else {
             l[3] = 0;
+            l[4] = s.t;
             s.cuts++;
             s.ev.push(['corta', both[q]]);
             if (s.first && s.cuts === 1) {

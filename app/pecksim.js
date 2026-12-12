@@ -10,8 +10,9 @@
  * trunks, one clean and one sooty, and only that changes between them.
  *
  * The goal is the chicks' food: each morning the nest asks its ration, and the morning is over when it is full; the
- * four nests full feed the chicks (three after a loss). The star is the bet at the third noon: what the young of the
- * moths left will look like. The Embrollo blows soot clouds that hide a band of the trunk (a touch while he
+ * four nests full feed the chicks (three after a loss), and the bets have to be right: at the third noon, what the young
+ * of the moths left will look like (on the sooty trunk, also at the first, when the moths left are not yet like their
+ * bark: who thinks they paint themselves like the trunk loses there). The star is a game won. The Embrollo blows soot clouds that hide a band of the trunk (a touch while he
  * swells makes him sneeze it away, once a cloud); the creature smells the best hidden moth, once a morning, and the
  * bird goes for it. A touch while the bird eats waits its turn. On the third morning one moth flies to another place.
  *
@@ -38,7 +39,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 4;
+  var V = 5;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -83,15 +84,15 @@
    */
   var LEVELS = {
     abedul: {
-      trunks: [[470, 970, 1, 5]], left: 8, ration: [7, 4, 2, 2], need: 4,
+      trunks: [[470, 970, 1, 5]], left: 8, ration: [7, 4, 2, 2], need: 4, bets: [3],
       pop: [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 8]
     },
     hollin: {
-      trunks: [[470, 970, 7, 5]], left: 8, ration: [8, 8, 7, 3], need: 4,
+      trunks: [[470, 970, 7, 5]], left: 8, ration: [8, 8, 7, 3], need: 4, bets: [1, 3],
       pop: [0, 1, 1, 1, 1, 2, 2, 2, 0, 1, 2, 3, 3, 4, 7, 8]
     },
     troncos: {
-      trunks: [[190, 610, 1, 4], [830, 1250, 7, 4]], left: 5, ration: [9, 5, 2, 2], need: 4,
+      trunks: [[190, 610, 1, 4], [830, 1250, 7, 4]], left: 5, ration: [9, 5, 2, 2], need: 4, bets: [3],
       pop: [0, 1, 2, 3, 2, 5, 6, 7, 8, 6]
     }
   };
@@ -161,7 +162,8 @@
       g: {r: (c.seed | 0) & 0x7fffffff}, moths: [], busy: 0, eaten: 0, today: 0, need: cfg.need, full: 0, left: [],
       parents: [], lineage: [], held: 0, gofor: -1, goat: 0,
       misses: 0, smells: 0, smelled: -1, smellt: 0, smellok: 1, smellnext: 0, scares: 0, covered: 0, busyhits: 0,
-      hid: 0, warn: 0, wband: -1, cloud: 0, cband: -1, scared: 0, puffs: [], puffi: 0, bet: -1, betok: 0, history: [],
+      hid: 0, warn: 0, wband: -1, cloud: 0, cband: -1, scared: 0, puffs: [], puffi: 0, bet: -1, betok: 0, betmorn: 0, betn: 0, lastok: 0,
+      history: [],
       queue: [], queued: 0, flown: -1, ev: []
     };
     if (s.ease >= 1) {
@@ -325,7 +327,7 @@
     s.history.push(darkCount(s));
     if (s.morn >= MORNS) {
       s.over = 1;
-      if (s.full >= s.need) {
+      if (s.full >= s.need && s.betok) {
         s.won = 1;
         s.ev.push(['gana']);
       } else {
@@ -347,6 +349,11 @@
       return a > b + 1 ? 0 : (b > a + 1 ? 2 : 1);
     }
     return Y[0][0] > Y[0][1] + 2 ? 0 : (Y[0][1] > Y[0][0] + 2 ? 2 : 1);
+  }
+
+  /** Whether a bet is due now: a noon of the place's bets, not bet yet. */
+  function betDue(s) {
+    return s.phase === 'w' && !s.over && LEVELS[s.level].bets.indexOf(s.morn) >= 0 && s.betmorn !== s.morn ? 1 : 0;
   }
 
   /** The young on each trunk now, [pale, dark]. */
@@ -379,12 +386,15 @@
       return;
     }
     if (a[0] === 'b') {
-      // The bet, at the third noon: what the young of the moths left will look like. Its answer is counted from the
-      // parents in sight (the page shows the young after it).
-      if (s.phase === 'w' && s.morn === MORNS - 1 && s.bet < 0 && a.length > 1 && a[1] >= 0 && a[1] <= 2) {
+      // A bet, at a noon of the place's: what the young of the moths left will look like. Its answer is counted from
+      // the young themselves (the page shows them after it); betok, all of the place's bets right.
+      if (s.phase === 'w' && betDue(s) && a.length > 1 && a[1] >= 0 && a[1] <= 2) {
+        s.betmorn = s.morn;
         s.bet = a[1];
-        s.betok = a[1] === kind(s) ? 1 : 0;
-        s.ev.push(['apuesta', a[1], s.betok]);
+        s.lastok = a[1] === kind(s) ? 1 : 0;
+        s.betn += s.lastok;
+        s.betok = s.betn === cfg.bets.length ? 1 : 0;
+        s.ev.push(['apuesta', a[1], s.lastok]);
       }
       return;
     }
@@ -704,7 +714,7 @@
     return s;
   }
 
-  /** Whether a game won keeps the star: the bet of the third noon right. */
+  /** Whether a game won keeps the star: the bets right (a game is won only with them, since rules 5). */
   function star(s) {
     return s.won && s.betok ? 1 : 0;
   }
@@ -723,7 +733,7 @@
     V: V, TPS: TPS, CMAX: CMAX, SUN: SUN, MORNS: MORNS, WARN: WARN, CLOUD: CLOUD, SMELL: SMELL, ROWS: ROWS, TOP: TOP,
     FLYAT: FLYAT,
     BOTTOM: BOTTOM, LEVELS: LEVELS, idiv: idiv, rnd: rnd, course: course, start: start, step: step, waiting: waiting,
-    shows: shows, hidden: hidden, underCloud: underCloud, aliveOn: aliveOn, ration: ration, kind: kind, pack: pack,
+    shows: shows, hidden: hidden, underCloud: underCloud, aliveOn: aliveOn, ration: ration, kind: kind, betDue: betDue, pack: pack,
     unpack: unpack, replay: replay, result: result, star: star, NAMES: ['abedul', 'hollin', 'troncos'], LOGMAX: 32000
   };
 });

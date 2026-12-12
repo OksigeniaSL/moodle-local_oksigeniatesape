@@ -38,7 +38,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 2;
+  var V = 3;
   var COLS = 6;
   var ROWS = 7;
   var TPS = 10;
@@ -101,11 +101,13 @@
    * thread: steps the being hangs before the Embrollo drops it (0: never); badge: the trait is printed on each being
    * (otherwise it is seen looking closer); knot: every so many beings the Embrollo ties a column for three beings;
    * pair: in thousandths, how often the next being is of the same class; calm: beings in the sack in «sin prisa», where
-   * the thread never runs: the sack that runs out is what presses.
+   * the thread never runs: the sack that runs out is what presses; kin: once a class has its card on the shelf, two
+   * loose beings of that class do not fuse with each other: each goes to its card (who does not know the classes
+   * cannot win by stacking look-alikes).
    */
   var LEVELS = {
     sala: {classes: ['mam', 'ave', 'pez', 'ins'], tricky: ['murcielago', 'delfin', 'pinguino'], n: 56, goal: 5,
-      thread: 120, badge: 1, knot: 0, pair: 380, calm: 40},
+      thread: 120, badge: 1, knot: 0, pair: 380, calm: 40, kin: 1},
     sotano: {classes: ['mam', 'ave', 'pez', 'anf', 'rep', 'ins', 'ara', 'mol'],
       tricky: ['murcielago', 'delfin', 'pinguino', 'avestruz', 'salamandra', 'pulpo'], n: 80, goal: 10,
       thread: 60, badge: 1, knot: 4, pair: 150, calm: 76},
@@ -311,6 +313,18 @@
     return '';
   }
 
+  /** Whether the card of a class is on the shelf. */
+  function hasCard(s, cls) {
+    for (var c = 0; c < COLS; c++) {
+      for (var r = 0; r < s.grid[c].length; r++) {
+        if (s.grid[c][r].n === 'c:' + cls) {
+          return 1;
+        }
+      }
+    }
+    return 0;
+  }
+
   /** Where a piece is now, by id. */
   function find(s, id) {
     for (var c = 0; c < COLS; c++) {
@@ -349,6 +363,12 @@
         }
         var other = s.grid[nc][nr];
         var into = fuse(me.n, other.n);
+        if (into !== '' && LEVELS[s.level].kin && rank(me.n) === 0 && rank(other.n) === 0 &&
+            hasCard(s, classOf(me.n))) {
+          // Its class has a card already: each being goes to its card.
+          s.ev.push(['kin', classOf(me.n), c, r, nc, nr]);
+          into = '';
+        }
         if (into === '') {
           continue;
         }

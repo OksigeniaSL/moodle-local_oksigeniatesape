@@ -33,7 +33,7 @@
   var cfg = window.TESAPE_CONFIG;
 
   /** @var {Object} Who says each line of the game: d, the druid; e, the Embrollo (the text is app_dark_say_<key>). */
-  var SAYS = {orden: 'd', eco: 'd', caza: 'd', cerca: 'd', golpe: 'd', clarea: 'd', cena: 'd', oye: 'd', callado: 'd',
+  var SAYS = {orden: 'd', vuelagrita: 'd', mudo: 'd', enlana: 'd', eco: 'd', caza: 'd', cerca: 'd', golpe: 'd', clarea: 'd', cena: 'd', oye: 'd', callado: 'd',
     orejas: 'd', oler: 'd', lana: 'd', menos: 'd', criatura: 'd', pierde: 'd', premio_bosque: 'd', nombre: 'd',
     premio_cueva: 'd', premio_marana: 'd', dato: 'd', e_presenta: 'e', e_cueva: 'e', e_lana: 'e', e_gana: 'e'};
   var loaded = null;

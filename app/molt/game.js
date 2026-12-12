@@ -933,7 +933,15 @@
         juego.mordida[e[1]] = 1;
         var pl = hoja(s, e[1]);
         juego.fx.push({k: 'puaj', x: pl ? pl[1] : hx, y: pl ? pl[2] : hy, t: s.t, hx: hx, hy: hy});
-        di('puaj');
+        if (di('puaj')) {
+          // The first time, what it costs: days spitting. The nose is what saves them.
+          var sp = s;
+          setTimeout(function() {
+            if (juego && juego.s === sp && !sp.over) {
+              di('puajdias');
+            }
+          }, 2600);
+        }
       } else if (e[0] === 'olfato') {
         Sonido.toca('olfato', {pan: -0.6});
         juego.olio = s.t;
@@ -1149,7 +1157,7 @@
     // Where the days went: walking, eating, moulting, hanging from its silk, spitting, stopped. On a loss, the advice
     // that would have saved most.
     var paso = 1 / M.DAY, partes = [['andando', r.walk], ['comiendo', r.eat], ['mudando', r.molts * (M.MOLT + M.STILL)],
-      ['colgada', r.stings * M.DROP], ['escupiendo', r.puajs * 30]];
+      ['colgada', r.stings * M.DROP], ['escupiendo', r.puajs * M.PUAJ]];
     var usado = partes.reduce(function(a2, q) {
       return a2 + q[1];
     }, 0);

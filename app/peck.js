@@ -36,7 +36,7 @@
   /** @var {Object} Who says each line of the game: d, the druid; e, the Embrollo (the text is app_peck_say_<key>). */
   var SAYS = {e_presenta: 'e', meta: 'd', tu_pajaro: 'd', toca: 'd', truco: 'd', fallo: 'd', criatura: 'd',
     toca_criatura: 'd', aviso: 'd', humo: 'd', espanta: 'd', esquiva: 'd', llenos: 'd', e_hincha: 'd', revuela: 'd',
-    nuevo_record: 'd', recogidas: 'd', mediodia: 'd', crias: 'd', e_pintan: 'e', dificil: 'd', apuesta: 'd',
+    nuevo_record: 'd', recogidas: 'd', mediodia: 'd', crias: 'd', e_pintan: 'e', dificil: 'd', apuesta: 'd', apuesta_cuenta: 'd',
     acierta: 'd', falla_cuenta: 'd', ultima: 'd', e_hollin: 'e', hollin_regla: 'd', e_troncos: 'e',
     troncos_regla: 'd', ayuda: 'd', ayuda2: 'd', sinprisa_on: 'd', sinprisa_off: 'd', gana: 'd', pierde: 'd',
     e_gana: 'e', nadie_cambia: 'd', record: 'd', dato_abedul: 'd', dato_hollin: 'd', dato_troncos: 'd'};

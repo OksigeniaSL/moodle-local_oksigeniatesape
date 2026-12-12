@@ -30,7 +30,7 @@ namespace local_oksigeniatesape\local;
  */
 final class flysim {
     /** @var int The version of the rules. */
-    public const V = 5;
+    public const V = 6;
 
     /** @var int Steps a second. */
     public const TPS = 20;
@@ -109,7 +109,7 @@ final class flysim {
         return [
             'prado' => [
                 'days' => 3, 'speed' => 7, 'day' => 6300, 'dusk' => 1100, 'lift' => 24, 'sink' => 14, 'maxup' => 160,
-                'maxdown' => 112, 'soft' => 1, 'strong' => 2, 'night' => 200, 'awake' => 3, 'torpor' => 1,
+                'maxdown' => 112, 'soft' => 1, 'strong' => 2, 'night' => 200, 'awake' => 5, 'torpor' => 1,
                 'torporevery' => 2, 'warm' => $hex, 'chest' => 10, 'start' => 7, 'gap' => [400, 540], 'bands' => [4, 4, 2],
                 'empty' => [10, 15, 20], 'wool' => [[0, 1, 1], [1, 1, 2], [1, 2, 3]],
                 'threads' => [[0, 0, 0], [0, 0, 0], [0, 0, 0]], 'gusts' => [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
@@ -668,9 +668,13 @@ final class flysim {
      */
     private static function nightstep(array &$s, array $cfg, array $c): void {
         $s['nightt']++;
-        // On the Prado the bird falls into torpor by itself if nobody puts it to sleep soon after it perches (a child
-        // who has not found the button yet does not lose the night in three seconds); sooner is still better.
-        if (!$s['torpor'] && !empty($cfg['autotorpor']) && $s['nightt'] >= $cfg['autotorpor']) {
+        // On the Prado the bird falls into torpor by itself if nobody puts it to sleep soon after it perches, in the
+        // first play of a life and after a lost one (a child who has not found the button yet does not lose the night
+        // in three seconds); in any other play the child puts it to sleep, or the night empties it.
+        if (
+            !$s['torpor'] && !empty($cfg['autotorpor']) && ($s['first'] || $s['ease'] > 0)
+                && $s['nightt'] >= $cfg['autotorpor']
+        ) {
             $s['torpor'] = 1;
             $s['torporat'] = $s['nightt'];
             $s['ev'][] = ['torpor', 'auto'];

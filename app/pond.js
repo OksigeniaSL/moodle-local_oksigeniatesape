@@ -40,7 +40,7 @@
     pierde: 'd', e_gana: 'e', ayuda: 'd', ayuda2: 'd', sinprisa_on: 'd', sinprisa_off: 'd', meta_nadie: 'd',
     meta_uno: 'd', e_carrizal: 'e', dos: 'd', flor: 'd', oscuro: 'd', clara: 'd', e_fondo: 'e', restos: 'd',
     nutrientes: 'd', palida: 'd', cieno_hambre: 'd', dato_charca: 'd', dato_carrizal: 'd', dato_fondo: 'd',
-    record: 'd', record_rojo: 'd', dos_tijeras: 'd'};
+    record: 'd', record_rojo: 'd', dos_tijeras: 'd', deshilachado: 'd'};
   var loaded = null;
   /** @var {Object|null} The game open now: one at a time. */
   var open = null;

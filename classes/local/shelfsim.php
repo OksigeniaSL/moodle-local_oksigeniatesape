@@ -31,7 +31,7 @@ namespace local_oksigeniatesape\local;
  */
 final class shelfsim {
     /** @var int The version of the rules. */
-    public const V = 2;
+    public const V = 3;
 
     /** @var int Columns of the shelf. */
     public const COLS = 6;
@@ -89,7 +89,8 @@ final class shelfsim {
      */
     private const LEVELS = [
         'sala' => ['classes' => ['mam', 'ave', 'pez', 'ins'], 'tricky' => ['murcielago', 'delfin', 'pinguino'], 'n' => 56,
-            'goal' => 5, 'thread' => 120, 'badge' => 1, 'knot' => 0, 'pair' => 380, 'calm' => 40],
+            'goal' => 5, 'thread' => 120, 'badge' => 1, 'knot' => 0, 'pair' => 380, 'calm' => 40,
+            'kin' => 1],
         'sotano' => ['classes' => ['mam', 'ave', 'pez', 'anf', 'rep', 'ins', 'ara', 'mol'],
             'tricky' => ['murcielago', 'delfin', 'pinguino', 'avestruz', 'salamandra', 'pulpo'], 'n' => 80, 'goal' => 10,
             'thread' => 60, 'badge' => 1, 'knot' => 4, 'pair' => 150, 'calm' => 76],
@@ -277,6 +278,24 @@ final class shelfsim {
     }
 
     /**
+     * Whether the card of a class is on the shelf.
+     *
+     * @param array $s
+     * @param string $cls
+     * @return bool
+     */
+    private static function has_card(array $s, string $cls): bool {
+        foreach ($s['grid'] as $col) {
+            foreach ($col as $p) {
+                if ($p['n'] === 'c:' . $cls) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Where a piece is now, by id.
      *
      * @param array $s
@@ -340,6 +359,13 @@ final class shelfsim {
                 }
                 $other = $s['grid'][$nc][$nr];
                 $into = self::fuse($me['n'], $other['n']);
+                if (
+                    $into !== '' && !empty(self::LEVELS[$s['level']]['kin']) && self::rank($me['n']) === 0
+                        && self::rank($other['n']) === 0 && self::has_card($s, self::class_of($me['n']))
+                ) {
+                    // Its class has a card already: each being goes to its card.
+                    $into = '';
+                }
                 if ($into === '') {
                     continue;
                 }

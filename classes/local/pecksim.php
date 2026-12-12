@@ -33,7 +33,7 @@ namespace local_oksigeniatesape\local;
  */
 final class pecksim {
     /** @var int The version of the rules. */
-    public const V = 4;
+    public const V = 5;
 
     /** @var string[] The places of the game. */
     public const NAMES = ['abedul', 'hollin', 'troncos'];
@@ -105,15 +105,16 @@ final class pecksim {
     public static function levels(): array {
         return [
             'abedul' => [
-                'trunks' => [[470, 970, 1, 5]], 'left' => 8, 'ration' => [7, 4, 2, 2], 'need' => 4,
+                'trunks' => [[470, 970, 1, 5]], 'left' => 8, 'ration' => [7, 4, 2, 2], 'need' => 4, 'bets' => [3],
                 'pop' => [0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 7, 8],
             ],
             'hollin' => [
-                'trunks' => [[470, 970, 7, 5]], 'left' => 8, 'ration' => [8, 8, 7, 3], 'need' => 4,
+                'trunks' => [[470, 970, 7, 5]], 'left' => 8, 'ration' => [8, 8, 7, 3], 'need' => 4, 'bets' => [1, 3],
                 'pop' => [0, 1, 1, 1, 1, 2, 2, 2, 0, 1, 2, 3, 3, 4, 7, 8],
             ],
             'troncos' => [
                 'trunks' => [[190, 610, 1, 4], [830, 1250, 7, 4]], 'left' => 5, 'ration' => [9, 5, 2, 2], 'need' => 4,
+                'bets' => [3],
                 'pop' => [0, 1, 2, 3, 2, 5, 6, 7, 8, 6],
             ],
         ];
@@ -224,7 +225,8 @@ final class pecksim {
             'gofor' => -1, 'goat' => 0, 'misses' => 0, 'smells' => 0,
             'smelled' => -1, 'smellt' => 0, 'smellok' => 1, 'smellnext' => 0, 'scares' => 0, 'covered' => 0,
             'busyhits' => 0, 'hid' => 0, 'warn' => 0, 'wband' => -1, 'cloud' => 0, 'cband' => -1, 'scared' => 0,
-            'puffs' => [], 'puffi' => 0, 'bet' => -1, 'betok' => 0, 'history' => [], 'queue' => [], 'queued' => 0,
+            'puffs' => [], 'puffi' => 0, 'bet' => -1, 'betok' => 0, 'betmorn' => 0, 'betn' => 0,
+            'lastok' => 0, 'history' => [], 'queue' => [], 'queued' => 0,
             'flown' => -1, 'ev' => [],
         ];
         if ($s['ease'] >= 1) {
@@ -428,13 +430,24 @@ final class pecksim {
         $s['history'][] = self::dark_count($s);
         if ($s['morn'] >= self::MORNS) {
             $s['over'] = 1;
-            if ($s['full'] >= $s['need']) {
+            if ($s['full'] >= $s['need'] && $s['betok']) {
                 $s['won'] = 1;
                 $s['ev'][] = ['gana'];
             } else {
                 $s['ev'][] = ['pierde'];
             }
         }
+    }
+
+    /**
+     * Whether a bet is due now: a noon of the place's bets, not bet yet.
+     *
+     * @param array $s
+     * @return bool
+     */
+    public static function bet_due(array $s): bool {
+        return $s['phase'] === 'w' && !$s['over'] && in_array($s['morn'], self::levels()[$s['level']]['bets'], true)
+            && $s['betmorn'] !== $s['morn'];
     }
 
     /**
@@ -491,10 +504,13 @@ final class pecksim {
         }
         if ($what === 'b') {
             $valid = count($a) > 1 && $a[1] >= 0 && $a[1] <= 2;
-            if ($s['phase'] === 'w' && $s['morn'] === self::MORNS - 1 && $s['bet'] < 0 && $valid) {
+            if ($s['phase'] === 'w' && self::bet_due($s) && $valid) {
+                $s['betmorn'] = $s['morn'];
                 $s['bet'] = $a[1];
-                $s['betok'] = $a[1] === self::kind($s) ? 1 : 0;
-                $s['ev'][] = ['apuesta', $a[1], $s['betok']];
+                $s['lastok'] = $a[1] === self::kind($s) ? 1 : 0;
+                $s['betn'] += $s['lastok'];
+                $s['betok'] = $s['betn'] === count(self::levels()[$s['level']]['bets']) ? 1 : 0;
+                $s['ev'][] = ['apuesta', $a[1], $s['lastok']];
             }
             return;
         }

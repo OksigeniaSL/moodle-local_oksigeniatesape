@@ -27,7 +27,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 4;
+  var V = 5;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -83,7 +83,8 @@
    * - night: steps until dawn; quota: moths it needs before dawn; maxm: moths in the air at once; spd: px a step;
    * - catch: px from the bat's centre to the moth's to catch it; hear: per mille of moths that hear, and from how many
    *   px they hear a shout; respawn: steps until a new moth after one is caught;
-   * - first: what changes the first time (night, quota, spd, catch); wool: threads of the Embrollo.
+   * - first: what changes the first time (night, quota, spd, catch); wool: threads of the Embrollo; inwool: per mille of
+   *   moths the Embrollo has covered in wool, that give no echo: only the creature's nose shows them.
    */
   var LEVELS = {
     bosque: {
@@ -96,7 +97,7 @@
     },
     marana: {
       night: 1500, quota: 6, maxm: 2, spd: 9, catch: 42, hearpm: 0, hear: 0, respawn: 24, wool: 4, moon: 1,
-      first: [1500, 6, 9, 42]
+      inwool: 500, first: [1500, 6, 9, 42]
     }
   };
 
@@ -278,7 +279,8 @@
       }
       tries++;
     }
-    var k = pick(s, 1000) < cfg.hearpm ? 1 : 0;
+    // k: 0 a brown moth, 1 one that hears (a tiger moth), 2 one covered in wool (no echo).
+    var k = pick(s, 1000) < cfg.hearpm ? 1 : (cfg.inwool && pick(s, 1000) < cfg.inwool ? 2 : 0);
     var m = {id: s.nextid, k: k, x: x * SUB, y: y * SUB, vx: 0, vy: 0, turn: 0, dive: 0, alert: 0, ph: pick(s, 8)};
     s.nextid++;
     heading(s, m);
@@ -500,7 +502,8 @@
         m = s.moths[i];
         var mx = idiv(m.x, SUB), my = idiv(m.y, SUB);
         d = isqrt((mx - rx) * (mx - rx) + (my - ry) * (my - ry));
-        if (d > r1 && d <= r2) {
+        // One covered in wool sends no echo back.
+        if (d > r1 && d <= r2 && m.k !== 2) {
           s.reveals.push([1, m.id, mx, my, s.t + idiv(d + SOUND - 1, SOUND), d, m.k]);
           if (m.k === 1 && d <= cfg.hear && m.dive === 0 && m.alert === 0) {
             m.alert = ALERT;
@@ -522,6 +525,15 @@
       }
     }
     s.rings = keep;
+    // The nose: while it smells, the moths covered in wool are shown where they are, each step.
+    if (s.smellto >= s.t) {
+      for (i = 0; i < s.moths.length; i++) {
+        m = s.moths[i];
+        if (m.k === 2) {
+          s.reveals.push([1, m.id, idiv(m.x, SUB), idiv(m.y, SUB), s.t, 0, 2]);
+        }
+      }
+    }
     var fresh = [];
     for (i = 0; i < s.reveals.length; i++) {
       // Kept long enough for the longer echo of the first night (the page draws it).

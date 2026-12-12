@@ -547,7 +547,8 @@
     $('final').hidden = true;
     $('hud').hidden = false;
     $('nariz').hidden = nivel !== 'marana';
-    $('pasos').hidden = !opts.steps;
+    // Grita, its own button in both ways: a touch only flies (who thinks the bat sees never shouts, and sees nothing).
+    $('pasos').hidden = false;
     $('kapo').classList.toggle('apagado', false);
     pintaCena();
     var an = $('anuncio');
@@ -569,26 +570,20 @@
     } else if (nivel === 'marana' && di('e_lana')) {
       t0 = 2200;
     }
-    // The hints, one after the other: in «Sin prisa», first where to touch to fly and then the Grita button (the
-    // controls change, and nobody would know it); otherwise the order with the hand. In the wool, the
-    // nose after them, in both ways.
+    // The hints, one after the other, in both ways: where to touch to fly, then the Grita button (the druid says both
+    // the first night). In the wool, the nose after them.
     var pasos = [];
-    if (opts.steps) {
-      pasos.push(function() {
+    pasos.push(function() {
+      di('vuelagrita');
+      if (!juego.empezado || opts.steps) {
         mano(760, 340, 'aprieta', WD('toca_vuela'));
-      });
-      pasos.push(function() {
-        var g = $('grita'), p = $('pasos');
-        mano(p.offsetLeft + g.offsetLeft + g.offsetWidth / 2, p.offsetTop + g.offsetTop + g.offsetHeight / 2, 'aprieta', '');
-      });
-    } else {
-      pasos.push(function() {
-        if (!juego.empezado) {
-          di('orden');
-          mano(760, 340, 'aprieta', WD('toca'));
-        }
-      });
-    }
+      }
+    });
+    pasos.push(function() {
+      if (!juego.s.shouts) {
+        manoGrita();
+      }
+    });
     if (nivel === 'marana') {
       pasos.push(function() {
         if (di('oler', false, true)) {
@@ -623,6 +618,9 @@
       juego.empezado = true;
       juego.ultimo = performance.now();
       mano(null);
+    }
+    if (!juego.empezoEn) {
+      juego.empezoEn = performance.now();
     }
   }
 
@@ -726,11 +724,17 @@
       if (r[4] !== s.t) {
         continue;
       }
-      if (r[0] === 1) {
+      if (r[0] === 1 && r[6] === 2) {
+        // A moth covered in wool, shown by the nose (no echo, no pip): said the first time.
+        juego.sabe[r[1]] = [r[2], r[3], s.t, r[6]];
+        if (!mem.dicho.enlana) {
+          di('enlana', false, r[3] < 430);
+        }
+      } else if (r[0] === 1) {
         juego.sabe[r[1]] = [r[2], r[3], s.t, r[6]];
         juego.ecos++;
         if (oidos < 2) {
-          Sonido.toca('eco', {vol: Math.max(0.15, 0.9 - r[5] / 1300), pan: pan(r[2]), rate: r[6] ? 0.84 : 1});
+          Sonido.toca('eco', {vol: Math.max(0.15, 0.9 - r[5] / 1300), pan: pan(r[2]), rate: r[6] === 1 ? 0.84 : 1});
           oidos++;
         }
         if (!mem.dicho.eco) {
@@ -748,14 +752,11 @@
         juego.grito = s.t;
       } else if (e[0] === 'caza') {
         Sonido.toca('caza', {pan: pan(e[2])});
-        juego.fx.push({k: 'caza', x: e[2], y: e[3], t: s.t, oye: e[4]});
+        juego.fx.push({k: 'caza', x: e[2], y: e[3], t: s.t, oye: e[4] === 1, lana: e[4] === 2});
         juego.comio = s.t;
         delete juego.sabe[e[1]];
         di('caza');
         pintaCena(true);
-        if (!mem.arrastra && !juego.s.steps && !juego.bot) {
-          ensenaArrastre(1800);
-        }
       } else if (e[0] === 'cena') {
         Sonido.toca('cena');
         di('cena');
@@ -781,9 +782,6 @@
         }
         if (!mem.dicho.oye) {
           di('oye');
-          if (!mem.arrastra) {
-            ensenaArrastre(2200);
-          }
         }
       } else if (e[0] === 'olfato') {
         Sonido.toca('olfato', {pan: -0.6});
@@ -811,16 +809,10 @@
     }
   }
 
-  // Drag without letting go: the hand shows it for six seconds, with the druid the first time.
-  function ensenaArrastre(espera) {
-    setTimeout(function() {
-      if (!juego || juego.s.over || juego.s.steps || mem.arrastra) {
-        return;
-      }
-      di('callado', false, true);
-      mano(640, 420, 'arrastra', WD('arrastra'));
-      juego.manoArrastre = performance.now() + 6000;
-    }, espera);
+  // The hand on the Grita button.
+  function manoGrita() {
+    var g = $('grita'), p = $('pasos');
+    mano(p.offsetLeft + g.offsetLeft + g.offsetWidth / 2, p.offsetTop + g.offsetTop + g.offsetHeight / 2, 'aprieta', '');
   }
   function pintaCena(nueva) {
     if (!juego) {
@@ -846,6 +838,13 @@
     if (juego.manoArrastre && performance.now() > juego.manoArrastre) {
       juego.manoArrastre = 0;
       mano(null);
+    }
+    // Flying for a while and never a shout: it sees nothing. Once in a life, the druid and the hand on Grita.
+    if (!juego.bot && juego.empezoEn && !s.shouts && !s.over && !mem.dicho.mudo &&
+        performance.now() - juego.empezoEn > 6000) {
+      di('mudo');
+      manoGrita();
+      juego.manoArrastre = performance.now() + 4000;
     }
     Sonido.prisa((s.t - (s.night - 400)) / 300);
     $('noche-barra').style.setProperty('--p', Math.min(100, 100 * s.t / s.night) + '%');
@@ -1161,7 +1160,7 @@
       if (r[4] > t) {
         var hit = r[4] - Math.ceil(r[5] / D.SOUND), back = (t - hit) * D.SOUND;
         if (r[0] === 1 && back > 0 && back < r[5]) {
-          gF.lineStyle(2, r[6] ? 0xffb36b : 0x8fd3ff, 0.35 * luz);
+          gF.lineStyle(2, r[6] === 1 ? 0xffb36b : 0x8fd3ff, 0.35 * luz);
           gF.strokeCircle(r[2], r[3], back);
         }
         continue;
@@ -1178,9 +1177,10 @@
       }
       var al = luz * (1 - edad / fade);
       if (r[0] === 1) {
-        var col = r[6] ? 0xffb36b : 0x9fe3ff;
+        // Brown cool, the tiger orange, the one in wool lilac (the colour of the nose).
+        var col = r[6] === 1 ? 0xffb36b : (r[6] === 2 ? 0xc9b8ff : 0x9fe3ff);
         // Around the one that hears, how far it hears: inside, a shout makes it drop.
-        if (r[6] && ultimo[r[1]] === r[4]) {
+        if (r[6] === 1 && ultimo[r[1]] === r[4]) {
           gF.lineStyle(2, 0xffb36b, 0.5 * al);
           gF.strokeCircle(r[2], r[3], D.LEVELS[s.level].hear);
         }
@@ -1193,8 +1193,9 @@
         gF.fillCircle(r[2], r[3], 17);
         if (p < polillas.length) {
           // The moth as the echo drew it: the brown one cool, the tiger one with its orange; its own flutter.
-          polillas[p].setVisible(true).setTexture(r[6] ? 'dark.tigre' : 'dark.polilla', cuadro(ANIMP, 'vuela', tiempo + r[1] * 0.37))
-            .setPosition(r[2], r[3]).setAlpha(Math.min(1, al * 1.4)).setTint(r[6] ? 0xfff2e6 : 0xdcefff)
+          polillas[p].setVisible(true).setTexture(r[6] === 1 ? 'dark.tigre' : 'dark.polilla', cuadro(ANIMP, 'vuela', tiempo + r[1] * 0.37))
+            .setPosition(r[2], r[3]).setAlpha(Math.min(1, al * 1.4))
+            .setTint(r[6] === 1 ? 0xfff2e6 : (r[6] === 2 ? 0xe6dcff : 0xdcefff))
             .setFlipX(r[1] % 2 === 1);
           p++;
         }
@@ -1262,7 +1263,7 @@
           var ka = 1 - Math.max(0, ed - 70) / 20;
           gF.lineStyle(4, 0xd9c2ff, 0.8 * ka);
           gF.strokeCircle(ex2, ey2, 40 + Math.sin(tiempo * 8) * 4);
-          caida.setVisible(true).setTexture(mo.k ? 'dark.tigre' : 'dark.polilla', cuadro(ANIMP, 'vuela', tiempo)).setPosition(ex2, ey2)
+          caida.setVisible(true).setTexture(mo.k === 1 ? 'dark.tigre' : 'dark.polilla', cuadro(ANIMP, 'vuela', tiempo)).setPosition(ex2, ey2)
             .setAlpha(ka).setTint(0xe6d9ff).setScale(0.5);
         }
       }
@@ -1350,7 +1351,7 @@
       return;
     }
     arrastra = true;
-    toca(['g', p[0], p[1]]);
+    toca(['m', p[0], p[1]]);
   });
   on(window, 'pointermove', function(e) {
     if (arrastra && juego && !juego.s.steps) {
@@ -1394,12 +1395,7 @@
       }
     } else if (e.code === 'Space' && !e.repeat) {
       e.preventDefault();
-      if (juego.s.steps) {
-        toca(['h']);
-      } else {
-        var s = juego.s;
-        toca(['g', s.tx, s.ty]);
-      }
+      toca(['h']);
     } else if (e.code === 'KeyO' && !e.repeat) {
       toca(['o']);
     }
@@ -1458,7 +1454,6 @@
       if (k === 'sinprisa' && juego && !juego.s.over && !juego.bot && !!juego.s.steps !== !!mem.ajustes.sinprisa) {
         juego.cola.push(['s']);
         juego.empezado = true;
-        $('pasos').hidden = !mem.ajustes.sinprisa;
       }
       if (k === 'sonido' && mem.ajustes.sonido && juego && !juego.s.over) {
         Sonido.musica(juego.s.t >= juego.s.night - 300 ? 'prisa' : 'noche');

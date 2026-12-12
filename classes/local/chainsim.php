@@ -32,7 +32,7 @@ namespace local_oksigeniatesape\local;
  */
 final class chainsim {
     /** @var int The version of the rules. */
-    public const V = 4;
+    public const V = 5;
 
     /** @var string[] The levels of the game: the pond, the reed bed and the bottom. */
     public const NAMES = ['charca', 'carrizal', 'fondo'];
@@ -50,7 +50,7 @@ final class chainsim {
     private const SUN = 9;
 
     /** @var int What it takes without the mud's nutrients. */
-    private const SUNLOW = 3;
+    private const SUNLOW = 0;
 
     /** @var int What an eater takes through each arrow each step. */
     private const FEED = 10;
@@ -111,7 +111,7 @@ final class chainsim {
                 'links' => [['algas', 'pulga'], ['pulga', 'alevin'], ['alevin', 'garza']],
             ],
             'carrizal' => [
-                'day' => 1500, 'miss' => 1, 'g0' => 150, 'g1' => 75, 'flips' => 400, 'doble' => 900,
+                'day' => 1500, 'miss' => 1, 'g0' => 150, 'g1' => 75, 'flips' => 400, 'doble' => 900, 'fray' => 200,
                 'beings' => [
                     ['algas', 'p', 0, 300, 610, [], 'agua'],
                     ['ovas', 'p', 0, 1110, 610, [], 'fondo'],
@@ -252,7 +252,7 @@ final class chainsim {
             'e' => [], 'gone' => [], 'hung' => [], 'links' => [], 'warnk' => -1, 'warnk2' => -1, 'warnmode' => '',
             'warnuntil' => 0, 'warnhit' => 0, 'nextk' => -1, 'practice' => 0, 'scares' => 0,
             'acts' => 0, 'nextcut' => 0, 'bloom' => 0, 'bloomc' => 0, 'clearc' => 0, 'blooms' => 0, 'missing' => 0,
-            'cuts' => 0, 'flips' => 0, 'ties' => 0, 'news' => 0, 'reverses' => 0, 'wrongs' => 0, 'fixes' => 0,
+            'cuts' => 0, 'flips' => 0, 'ties' => 0, 'news' => 0, 'reverses' => 0, 'wrongs' => 0, 'fixes' => 0, 'frays' => 0,
             'goneties' => 0, 'noticed' => 0, 'reds' => 0, 'lost' => [], 'ev' => [],
         ];
         self::pick($s, 7);
@@ -459,6 +459,16 @@ final class chainsim {
             $s['ev'][] = ['ya', $at];
             return;
         }
+        $fray = self::levels()[$s['level']]['fray'] ?? 0;
+        if (
+            $at >= 0 && $s['links'][$at][3] === 0 && $fray && $s['t'] - $s['links'][$at][4] < $fray
+                && $s['practice'] !== $at + 1 && self::other_food($s, $c, $x, $y)
+        ) {
+            // A cut thread is frayed for a while: it cannot be tied again yet, but the other food can.
+            $s['frays']++;
+            $s['ev'][] = ['deshilachado', $at];
+            return;
+        }
         if ($at >= 0) {
             if ($s['links'][$at][3] === 2) {
                 $s['fixes']++;
@@ -476,6 +486,24 @@ final class chainsim {
             $s['news']++;
             $s['ev'][] = ['ata', count($s['links']) - 1, 1];
         }
+    }
+
+    /**
+     * Whether the eater y has a food in the lake other than x.
+     *
+     * @param array $s
+     * @param array $c
+     * @param int $x
+     * @param int $y
+     * @return bool
+     */
+    private static function other_food(array $s, array $c, int $x, int $y): bool {
+        foreach ($c['beings'][$y]['foods'] as $f) {
+            if ($f !== $x && !$s['gone'][$f]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -499,6 +527,7 @@ final class chainsim {
                         $s['ev'][] = ['gira', $w];
                     } else {
                         $s['links'][$w][3] = 0;
+                        $s['links'][$w][4] = $s['t'];
                         $s['cuts']++;
                         $s['ev'][] = ['corta', $w];
                         if ($s['first'] && $s['cuts'] === 1) {

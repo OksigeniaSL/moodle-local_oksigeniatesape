@@ -98,20 +98,46 @@ final class pecksim_test extends \advanced_testcase {
         }
     }
 
-    public function test_the_bet_is_taken_only_at_the_third_noon(): void {
+    public function test_the_bets_are_taken_only_at_their_noons_and_all_have_to_be_right(): void {
+        // The birch: one bet, at the third noon. The sooty trunk: at the first noon too.
+        foreach (['abedul' => [3], 'hollin' => [1, 3]] as $level => $noons) {
+            $c = pecksim::course($level, 5);
+            $s = pecksim::start($level, $c, []);
+            pecksim::step($s, [['b', 2]], $c);
+            $this->assertSame(-1, $s['bet'], $level);
+            $right = 0;
+            for ($m = 1; $m <= 3; $m++) {
+                pecksim::step($s, [['n']], $c);
+                while ($s['phase'] === 'm') {
+                    pecksim::step($s, [], $c);
+                }
+                $this->assertSame(in_array($m, $noons, true), pecksim::bet_due($s), $level . ' ' . $m);
+                if (pecksim::bet_due($s)) {
+                    $kind = pecksim::kind($s);
+                    pecksim::step($s, [['b', $kind]], $c);
+                    $this->assertSame(1, $s['lastok']);
+                    $right++;
+                    $this->assertFalse(pecksim::bet_due($s));
+                }
+            }
+            $this->assertSame(count($noons), $right);
+            $this->assertSame(1, $s['betok'], $level);
+        }
+        // One bet wrong is enough to lose the place, with the nests full.
         $c = pecksim::course('hollin', 5);
         $s = pecksim::start('hollin', $c, []);
-        pecksim::step($s, [['b', 2]], $c);
-        $this->assertSame(-1, $s['bet']);
-        for ($m = 0; $m < 3; $m++) {
+        for ($m = 1; $m <= 3; $m++) {
             pecksim::step($s, [['n']], $c);
             while ($s['phase'] === 'm') {
                 pecksim::step($s, [], $c);
             }
+            if (pecksim::bet_due($s)) {
+                $kind = pecksim::kind($s);
+                pecksim::step($s, [['b', $m === 1 ? ($kind + 1) % 3 : $kind]], $c);
+            }
         }
-        pecksim::step($s, [['b', 1]], $c);
-        $this->assertSame(1, $s['bet']);
-        $this->assertSame(pecksim::kind($s) === 1 ? 1 : 0, $s['betok']);
+        $this->assertSame(1, $s['betn']);
+        $this->assertSame(0, $s['betok']);
     }
 
     public function test_a_touch_while_the_bird_eats_waits_its_turn(): void {

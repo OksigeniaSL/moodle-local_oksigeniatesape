@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.275.0 (2026-12-12)
+
+- Each game asks for what it teaches: every place was measured with a player that knows the lesson against the same
+  player holding the opposite idea, and where both won alike the rules changed so that only the lesson wins.
+- «Sin parar», rules 6: on the Prado the hummingbird falls asleep by itself only in the first play and after a lost
+  one; awake, a night costs it more.
+- «Estantes revueltos», rules 3: in the big room, once a class has its card on the shelf, two loose beings of that
+  class do not join each other: each goes to its card, and the card and the druid say so.
+- «A oscuras», rules 5: a touch flies, quietly; shouting is the Call button (and the space bar), in both ways of
+  playing, with the druid and the hand showing both the first night and again if no shout comes. In the tangle half
+  the moths are covered in wool and send no echo: only the creature's nose shows them.
+- «Cinco mudas», rules 3: the milkweed place has fourteen days, as a real monarch; with wasps, a sting keeps the
+  caterpillar hanging longer and the place has a day more; a leaf of another plant costs days spitting, and the first
+  time the druid says so.
+- «Eslabón», rules 5: in the reeds a thread just cut is frayed for a while if its eater has another food, which is the
+  one to tie; at the bottom, a plant without the mud's nutrients does not grow.
+- «Ojo de pájaro», rules 5: a place is won with the nests full and the bets right; on the sooty trunk there is a bet at
+  the first noon too, when the moths left are not yet like their bark. The card, the noon and the end say so.
+- A duel's camera always zooms back: a zoom asked while another ran was dropped, and on a busy processor that could
+  leave the camera close with a proof out of sight (seen in the Bosque and the Jardín).
+
 ## 0.274.2 (2026-12-12)
 
 - A proof shown in a duel zooms from and back to the place's own view: a proof shown while the camera was still close

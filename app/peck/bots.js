@@ -50,7 +50,7 @@
         return null;
       }
       if (s.phase === 'w') {
-        if (s.morn === M.MORNS - 1 && s.bet < 0) {
+        if (M.betDue(s)) {
           return ['b', bet(s)];
         }
         return ['n'];

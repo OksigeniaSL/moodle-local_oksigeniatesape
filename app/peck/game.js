@@ -1215,7 +1215,7 @@
     if (!juego || juego.s.over) {
       return;
     }
-    var s = juego.s, c = juego.c, f = $('mediodia'), apuesta = s.morn === M.MORNS - 1 && s.bet < 0;
+    var s = juego.s, c = juego.c, f = $('mediodia'), apuesta = !!M.betDue(s), deMorn = s.morn;
     var card = document.createElement('div');
     card.className = 'ao-tarjeta oj-mediodia';
     card.innerHTML = '<h2>' + esc(WD(juego.llenos ? 'nido_lleno_hoy' : 'mediodia')) + '</h2><p class="oj-dice">' +
@@ -1294,13 +1294,13 @@
             if (!juego) {
               return;
             }
-            if (juego.s.bet < 0 && n < 80) {
+            if (juego.s.betmorn !== deMorn && n < 80) {
               setTimeout(function() {
                 tras(n + 1);
               }, 50);
               return;
             }
-            di(juego.s.betok ? 'acierta' : 'falla_cuenta', true);
+            di(juego.s.lastok ? 'acierta' : 'falla_cuenta', true);
             Sonido.toca('nacen');
             mediodiaSigue(card, true);
           };
@@ -1312,7 +1312,14 @@
       });
       pie.appendChild(ap);
       card.appendChild(pie);
-      di('apuesta', true);
+      // To win the place the bets have to be right: said the first time, and on the card every time.
+      var cuenta = document.createElement('p');
+      cuenta.className = 'oj-cuenta';
+      cuenta.textContent = WD('apuesta_cuenta_ui');
+      pie.insertBefore(cuenta, ap);
+      if (!di('apuesta_cuenta')) {
+        di('apuesta', true);
+      }
     } else {
       mediodiaSigue(card, false);
       Sonido.toca('nacen');
@@ -1459,7 +1466,11 @@
     html += '<p class="oj-record-fin">' + esc(WD('nidos_llenos_fin', {f: r.full, n: M.MORNS})) + (r.full >= M.MORNS ?
       esc(WD('en_s', segundos(r.t))) + (juego.recordNuevo ? ': <b>' + esc(WD('nuevo_record')) + '</b>' :
         (juego.recordAntes ? esc(WD('tu_record', Math.min(juego.recordAntes, segundos(r.t)))) : '')) : '') + '</p>';
-    if (!r.won) {
+    if (!r.won && r.full >= r.need) {
+      // The nests full and a bet wrong: what the young follow.
+      html += '<p class="oj-dice">' + esc(WD('pierde_apuesta')) + '</p><p class="oj-consejo">' +
+        esc(WD('consejo_apuesta')) + '</p>';
+    } else if (!r.won) {
       html += '<p class="oj-dice">' + WD(r.full === 1 ? 'lleno_manana' : 'lleno_mananas', {f: r.full, n: r.need}) + ' ' +
         (r.bet < 0 ? '' : esc(WD(r.betok ? 'apuesta_ok' : 'apuesta_ko'))) + '</p>';
       var consejo = !r.smells ? 'consejo_criatura' : (r.misses > 5 ? 'consejo_mira' : 'consejo_corteza');
@@ -1563,8 +1574,12 @@
   }
   function hud() {
     var s = juego.s;
+    // The bets made so far (each noon of the place's up to the last one bet), and whether one was wrong.
+    var hechas = s.bet < 0 ? 0 : M.LEVELS[nivel].bets.filter(function(m) {
+      return m <= s.betmorn;
+    }).length;
     var estrella = s.bet < 0 ? '<small class="oj-estrella">' + esc(WD('estrella_hud')) + '</small>' :
-      (s.betok ? '<small class="oj-estrella">' + esc(WD('apuesta_acertada')) + '</small>' : '<small>' +
+      (s.betn === hechas ? '<small class="oj-estrella">' + esc(WD('apuesta_acertada')) + '</small>' : '<small>' +
         esc(WD('apuesta_fallada')) + '</small>');
     $('nido-texto').innerHTML = esc(WD('hoy', {h: s.today, r: racionDe(nivel)})) + '<small>' +
       esc(WD('nidos_llenos', {f: s.full, n: s.need}) + (mem.record[nivel] ? WD('record_hud', mem.record[nivel]) : '')) +

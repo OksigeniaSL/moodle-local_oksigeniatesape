@@ -23,7 +23,7 @@
    * @var {Object} Who says each line of the game: d, the druid; e, the Embrollo (its text is app_shelf_say_<key>). The
    *     names of the beings that fool and of the classes and groups are in the keys.
    */
-  var SAYS = {inicioe: 'e', iniciod: 'd', mira: 'd', nofunden: 'd', trampa: 'e', auto: 'e', autonada: 'e', autoanda: 'e',
+  var SAYS = {inicioe: 'e', iniciod: 'd', mira: 'd', nofunden: 'd', aficha: 'd', trampa: 'e', auto: 'e', autonada: 'e', autoanda: 'e',
     nudo: 'e', nudoaviso: 'd', dos_vert: 'd', dos_inv: 'd', sujeta: 'd', ayuda: 'd', gana: 'd', pierdelleno: 'd',
     pierdevacio: 'd', react_toma: 'd', react_cadena: 'd', react_bienvisto: 'd', react_menudafila: 'd', libro_vert: 'd',
     libro_inv: 'd', clase_mam: 'd', clase_ave: 'd', clase_pez: 'd', clase_anf: 'd', clase_rep: 'd', clase_ins: 'd',

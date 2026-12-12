@@ -216,12 +216,14 @@
 @keyframes oj-pop { 0% { transform: scale(0) rotate(-90deg); } 60% { transform: scale(1.6) rotate(10deg); } 100% { transform: scale(1); } }
 .tesape-peck .oj-estrella-fin.sin { color: #cfe6ff; font-size: 21px; }
 .tesape-peck .oj-consejo { margin: 0; font-size: 22px; font-weight: 600; color: #ffd2a8; }
+.tesape-peck .oj-cuenta { margin: 0 0 8px; font-size: 22px; font-weight: 800; color: #ffd34a; }
 .tesape-peck .oj-dato { margin: 0; font-size: 22px; font-weight: 600; color: #cfe6ff; }
 .tesape-peck .ao-piedra .oj-ganada { color: #ffd34a; font-size: 26px; padding: 0 8px; }
 .tesape-peck .ao-piedra .oj-por-ganar { color: #ffe2a0; font-size: 24px; padding: 0 8px; opacity: .85; }
 [data-theme="day"] .tesape-peck .oj-nido b, [data-theme="day"] .tesape-peck .oj-grande, [data-theme="day"] .tesape-peck .oj-estrella-fin, [data-theme="day"] .tesape-peck .oj-tronco h3 { color: #8a4b00; }
 [data-theme="day"] .tesape-peck .oj-nido b small, [data-theme="day"] .tesape-peck .oj-sol span, [data-theme="day"] .tesape-peck .oj-meta, [data-theme="day"] .tesape-peck .oj-fila > span, [data-theme="day"] .tesape-peck .oj-foto .oj-gen > span, [data-theme="day"] .tesape-peck .oj-dato, [data-theme="day"] .tesape-peck .oj-estrella-fin.sin, [data-theme="day"] .tesape-peck .oj-corteza { color: #1f4a6b; }
 [data-theme="day"] .tesape-peck .oj-dice { color: #13283a; }
+[data-theme="day"] .tesape-peck .oj-cuenta { color: #8a4b00; }
 [data-theme="day"] .tesape-peck .oj-dice b, [data-theme="day"] .tesape-peck .oj-nido b small.oj-estrella, [data-theme="day"] .tesape-peck .oj-meta b { color: #8a4b00; }
 [data-theme="day"] .tesape-peck .oj-consejo { color: #8a3b00; }
 [data-theme="day"] .tesape-peck .oj-flecha { color: #1f4a6b; }

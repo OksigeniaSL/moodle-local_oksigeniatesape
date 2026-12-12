@@ -32,7 +32,7 @@ namespace local_oksigeniatesape\local;
  */
 final class moltsim {
     /** @var int The version of the rules. */
-    public const V = 2;
+    public const V = 3;
 
     /** @var string[] The three places of the game. */
     public const NAMES = ['algodoncillo', 'avispas', 'cambiadas'];
@@ -101,7 +101,7 @@ final class moltsim {
     private const PERCH = 44;
 
     /** @var int Steps spitting out a leaf of another plant. */
-    private const PUAJ = 30;
+    private const PUAJ = 250;
 
     /** @var int Steps the smell shows. */
     private const SMELL = 100;
@@ -131,7 +131,7 @@ final class moltsim {
     private const WGAPR = 80;
 
     /** @var int Steps the caterpillar hangs from its silk after a sting. */
-    private const DROP = 80;
+    private const DROP = 160;
 
     /** @var int A wasp that does not see the caterpillar gives up this many times faster. */
     private const LOST = 4;
@@ -150,8 +150,8 @@ final class moltsim {
      */
     public static function levels(): array {
         return [
-            'algodoncillo' => ['days' => 16, 'first' => 16, 'wasps' => 0, 'wrongpm' => 0],
-            'avispas' => ['days' => 16, 'first' => 16, 'wasps' => 1, 'wrongpm' => 0],
+            'algodoncillo' => ['days' => 14, 'first' => 14, 'wasps' => 0, 'wrongpm' => 0],
+            'avispas' => ['days' => 17, 'first' => 17, 'wasps' => 1, 'wrongpm' => 0],
             'cambiadas' => ['days' => 16, 'first' => 16, 'wasps' => 0, 'wrongpm' => 450],
         ];
     }

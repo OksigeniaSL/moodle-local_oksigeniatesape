@@ -34,7 +34,7 @@
   var cfg = window.TESAPE_CONFIG;
 
   /** @var {Object} Who says each line of the game: d, the druid; e, the Embrollo (the text is app_molt_say_<key>). */
-  var SAYS = {e_presenta: 'e', orden: 'd', come: 'd', aprieta: 'd', esconde: 'd', muda: 'd', ultima_piel: 'd', ultima: 'd',
+  var SAYS = {e_presenta: 'e', orden: 'd', puajdias: 'd', come: 'd', aprieta: 'd', esconde: 'd', muda: 'd', ultima_piel: 'd', ultima: 'd',
     llega: 'd', aqui_no: 'd', pronto: 'd', cuelga: 'd', quedan: 'd', ayuda: 'd', mas_dias: 'd', meta: 'd', record: 'd', pierde: 'd',
     e_avispas: 'e', aviso: 'd', pica: 'd', escondida: 'd', e_cambiadas: 'e', puaj: 'd', oler: 'd', no_esa: 'd',
     e_gana: 'e', apuesta: 'd', ella: 'd', acierto: 'd', premio_algodoncillo: 'd', nombre: 'd', dato: 'd',

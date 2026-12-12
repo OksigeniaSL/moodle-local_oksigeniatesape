@@ -264,6 +264,18 @@
 
     // A piece: a card with the being's drawing, its trait when the room prints it; a class card, drawn, with its name
     // and how many it gathers out of the six of its own book.
+    /** The sprite of the card of a class on the shelf, if there is one. */
+    function cardSprite(cls) {
+      var ids = Object.keys(sprites);
+      for (var i = 0; i < ids.length; i++) {
+        var sp = sprites[ids[i]];
+        if (sp && sp.getData && sp.getData('n') === 'c:' + cls) {
+          return sp;
+        }
+      }
+      return null;
+    }
+
     function pieza(n, k, cara) {
       var cont = scene.add.container(0, 0);
       var cls = claseDe(n);
@@ -748,6 +760,13 @@
             coloca(ev[4]);
           }, 400 * lento);
           wait = 450 * lento;
+        } else if (ev[0] === 'kin') {
+          // Two loose ones of a class that has its card: they do not fuse, each goes to its card. The card nods.
+          unaVez('p:aficha', 'aficha');
+          var ficha = cardSprite(ev[1]);
+          if (ficha && !mem.ajustes.menos) {
+            scene.tweens.add({targets: ficha, scale: 1.18, duration: 160, yoyo: true, repeat: 1});
+          }
         }
         later(siguiente, wait);
       }

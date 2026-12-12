@@ -158,16 +158,31 @@
   }
 
   /** The arrow that feeds the being i: from its food, from some being to the mud, from the mud to the plant. */
+  /** Whether the arrow from f to i was cut a moment ago and is frayed (it cannot be tied again yet). */
+  function frayed(s, f, i) {
+    var fray = M.LEVELS[s.level].fray | 0;
+    for (var k = 0; k < s.links.length; k++) {
+      var l = s.links[k];
+      if (l[0] === f && l[1] === i && l[3] === 0 && fray && s.t - l[4] < fray) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function tieFor(b, s, c, i) {
     var be = c.beings[i], from = -1;
     if (be.k === 'c') {
-      var fs = foods(s, c, i);
+      // A frayed thread is not tied again: another food is (with none other left, it waits).
+      var fs = foods(s, c, i).filter(function(f) {
+        return !frayed(s, f, i);
+      });
       if (!fs.length) {
         return null;
       }
       // The clumsy one takes the first food in the bubble; the others, the strongest.
       from = b.kind === 'torpe' ? c.beings[i].foods.filter(function(f) {
-        return !s.gone[f];
+        return !s.gone[f] && !frayed(s, f, i);
       })[0] : fs[0];
     } else if (be.k === 'd') {
       for (var j = c.beings.length - 1; j >= 0; j--) {

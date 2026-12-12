@@ -924,6 +924,12 @@
       } else if (k === 'ya') {
         p = medio(e[1]);
         palabra(WD('ya_atado'), p[0], p[1] - 30);
+      } else if (k === 'deshilachado') {
+        // A cut thread whose eater has another food: frayed for a while. The other food can be tied.
+        p = medio(e[1]);
+        Sonido.toca('reves', {vol: 0.6});
+        palabra(WD('deshilachado'), p[0], p[1] - 30, '#ffd27a');
+        di('deshilachado');
       } else if (k === 'reves') {
         var ra = c.beings[e[1]], rb = c.beings[e[2]];
         Sonido.toca('reves', {pan: pan((ra.x + rb.x) / 2)});

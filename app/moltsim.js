@@ -29,7 +29,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 2;
+  var V = 3;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -71,7 +71,7 @@
   /** A twig to hang the chrysalis from: how near it has to stop (px). */
   var PERCH = 44;
   /** Leaves of other plants: steps spitting one out. */
-  var PUAJ = 30;
+  var PUAJ = 250;
   /** The nose: steps the smell shows, and steps until it can smell again. */
   var SMELL = 100, SMELLGAP = 160;
   /** Days that run out with the caterpillar already on its way to a twig, full in its last skin: it may still arrive
@@ -79,7 +79,7 @@
   var GRACE = 200;
   /** Paper wasps: steps of warning before one comes, steps it stays, its speed (sub-pixels a step), how near it stings
    *  (px), steps between one and the next (and up to more), steps the caterpillar hangs from its silk after a sting. */
-  var WARN = 40, WLIFE = 140, WSPD = 150, STING = 34, WGAP = 240, WGAPR = 80, DROP = 80;
+  var WARN = 40, WLIFE = 140, WSPD = 150, STING = 34, WGAP = 240, WGAPR = 80, DROP = 160;
   /** A wasp that does not see the caterpillar gives up this many times faster. */
   var LOST = 4;
   /** A big leaf hides the caterpillar when its head is inside the leaf: an ellipse of these half-axes (px), the size of
@@ -92,8 +92,8 @@
    * - wasps: whether wasps come (and the big leaves that hide); wrongpm: per mille of new leaves from other plants.
    */
   var LEVELS = {
-    algodoncillo: {days: 16, first: 16, wasps: 0, wrongpm: 0},
-    avispas: {days: 16, first: 16, wasps: 1, wrongpm: 0},
+    algodoncillo: {days: 14, first: 14, wasps: 0, wrongpm: 0},
+    avispas: {days: 17, first: 17, wasps: 1, wrongpm: 0},
     cambiadas: {days: 16, first: 16, wasps: 0, wrongpm: 450}
   };
 
@@ -681,7 +681,7 @@
 
   return {
     V: V, TPS: TPS, SUB: SUB, DAY: DAY, LEVELS: LEVELS, SMELL: SMELL, SMELLGAP: SMELLGAP, CAP: CAP, WT: WT,
-    SPD: SPD, MOUTH: MOUTH, LEAFR: LEAFR, PERCH: PERCH, MOLT: MOLT, CHRY: CHRY, STILL: STILL, DROP: DROP, WARN: WARN,
+    SPD: SPD, MOUTH: MOUTH, LEAFR: LEAFR, PERCH: PERCH, MOLT: MOLT, CHRY: CHRY, STILL: STILL, DROP: DROP, WARN: WARN, PUAJ: PUAJ,
     MINX: MINX, MAXX: MAXX, MINY: MINY, MAXY: MAXY, STARTX: STARTX, STARTY: STARTY, COVERX: COVERX, COVERY: COVERY,
     isqrt: isqrt, idiv: idiv, hidden: hidden, incover: incover, atperch: atperch,
     course: course, start: start, step: step, waiting: waiting, pack: pack, unpack: unpack, replay: replay,

@@ -5225,9 +5225,11 @@
             // on the one before left it close for good, with a proof out of sight (a duel of the Jardín at 1024 × 768,
             // on a busy processor).
             var was = S.zoom || cam.zoom;
+            // Each zoom is forced: one asked while another runs was dropped, and a zoom back lost that way left the
+            // camera close with a proof out of sight (the duels of the Bosque and the Jardín, on a busy processor).
             if (!moment.still) {
               S.camFocus = {x: z.x, y: z.y};
-              cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
+              cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut', true);
             }
             if (S.textures.exists(spec.key)) {
               var big = S.add.image(z.x + 90, z.y - 40, spec.key).setDepth(950).setAlpha(0);
@@ -5239,7 +5241,7 @@
             }
             later(function() {
               S.camFocus = frame();
-              cam.zoomTo(was, 700, 'Sine.easeInOut');
+              cam.zoomTo(was, 700, 'Sine.easeInOut', true);
             }, 3000);
           },
           // The bat shouts: the rings of «A oscuras» go out of it. A real moth that was passing drops; the Embrollo's
@@ -5353,7 +5355,7 @@
             var was = S.zoom || cam.zoom;
             if (!moment.still) {
               S.camFocus = {x: z.x, y: z.y - 30};
-              cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
+              cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut', true);
             }
             var D = P.dragonfly;
             var d = D ? being(D, D.at, 'recien_salida', 6) : null;
@@ -5367,7 +5369,7 @@
             }
             later(function() {
               S.camFocus = frame();
-              cam.zoomTo(was, 700, 'Sine.easeInOut');
+              cam.zoomTo(was, 700, 'Sine.easeInOut', true);
             }, 3400);
           },
           // The creature's light reaches the mat of algae: with the light, they turn a brighter green and give off
@@ -5427,7 +5429,7 @@
             var was = S.zoom || cam.zoom;
             if (!moment.still) {
               S.camFocus = {x: at.x, y: at.y};
-              cam.zoomTo(was * 1.6, 700, 'Sine.easeInOut');
+              cam.zoomTo(was * 1.6, 700, 'Sine.easeInOut', true);
             }
             var froms = Q.from && Array.isArray(Q.from[0]) ? Q.from : [Q.from || [880, 690]];
             var into = point(Q.at || [650, 760]);
@@ -5470,7 +5472,7 @@
             }
             later(function() {
               S.camFocus = frame();
-              cam.zoomTo(was, 700, 'Sine.easeInOut');
+              cam.zoomTo(was, 700, 'Sine.easeInOut', true);
             }, 6800);
           },
           // The lens leaves the plank for the clear water and counts it by floors: algae in heaps, water fleas in
@@ -5539,10 +5541,10 @@
             }
             var was = S.zoom || cam.zoom;
             S.camFocus = {x: z[0], y: z[1] - 40};
-            cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
+            cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut', true);
             later(function() {
               S.camFocus = frame();
-              cam.zoomTo(was, 700, 'Sine.easeInOut');
+              cam.zoomTo(was, 700, 'Sine.easeInOut', true);
             }, 2200);
           }
         };
