@@ -26,7 +26,7 @@
     mitad: 'La mitad de lo que pesa', bebe_mitad: 'Cada día bebe la mitad de lo que pesa.',
     bebe_casi: 'Cada día bebe casi la mitad de lo que pesa.', seguir: 'Seguir', mejorar: 'Mejorar marca',
     pierde_noche: 'Se le acabó lo guardado de noche', pierde_dia: 'Se quedó sin fuerzas volando', de3dias: 'de 3 días',
-    otra: 'Otra', volver: 'Volver', detalle: 'Ver las cuentas'
+    otra: 'Otra', volver: 'Volver', detalle: 'Ver las cuentas', ya: 'Ya lo ganaste: tu marca sigue.'
   };
   var X = function (k, a) { return String(SP.textos[k] || k).replace('{$a}', a === undefined ? '' : a); };
   var NIVELES = { prado: 'prado', bosque: 'bosque', viento: 'viento' };
@@ -196,8 +196,16 @@
         + '<div class="sp-fila" data-llenas="' + llenas + '">' + fila + '</div>'
         + '<p class="sp-peso-dia">' + X('azucar_dia') + '</p><p class="sp-peso-mitad">' + X('mitad') + '</p></div>'
         + '<p class="sp-peso-dice">' + (llenas >= 12 ? X('bebe_mitad') : X('bebe_casi')) + '</p>'
+        // «Mejorar marca» apart and small, under «Seguir»: the place is won already, whatever comes after.
+        + '<div class="sp-botones"><button type="button" class="btn btn-main" data-accion="seguir"><svg aria-hidden="true"><use href="#sp-seguir"/></svg>' + X('seguir') + '</button></div>'
+        + '<button type="button" class="mg-mejorar" data-accion="otra"><svg aria-hidden="true"><use href="#sp-otra"/></svg>' + X('mejorar') + '</button></div>';
+    } else if (r.ya) {
+      // A play to better the mark, lost: the place stays won, and «Seguir» goes on from here.
+      html = '<div class="sp-velo"></div><div class="sp-tarjeta sp-fin" role="dialog" aria-labelledby="sp-fin-titulo">'
+        + '<h1 id="sp-fin-titulo">' + (r.porque === 'noche' ? X('pierde_noche') : X('pierde_dia')) + '</h1>'
+        + '<p class="mg-ya">' + X('ya') + '</p>'
         + '<div class="sp-botones"><button type="button" class="btn btn-main" data-accion="seguir"><svg aria-hidden="true"><use href="#sp-seguir"/></svg>' + X('seguir') + '</button>'
-        + '<button type="button" class="btn sp-secundario" data-accion="otra"><svg aria-hidden="true"><use href="#sp-otra"/></svg>' + X('mejorar') + '</button></div></div>';
+        + '<button type="button" class="btn sp-secundario" data-accion="otra"><svg aria-hidden="true"><use href="#sp-otra"/></svg>' + X('otra') + '</button></div></div>';
     } else {
       html = '<div class="sp-velo"></div><div class="sp-tarjeta sp-fin" role="dialog" aria-labelledby="sp-fin-titulo">'
         + '<h1 id="sp-fin-titulo">' + (r.porque === 'noche' ? X('pierde_noche') : X('pierde_dia')) + '</h1>'

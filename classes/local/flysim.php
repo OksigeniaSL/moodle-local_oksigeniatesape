@@ -30,7 +30,7 @@ namespace local_oksigeniatesape\local;
  */
 final class flysim {
     /** @var int The version of the rules. */
-    public const V = 3;
+    public const V = 4;
 
     /** @var int Steps a second. */
     public const TPS = 20;
@@ -114,7 +114,7 @@ final class flysim {
                 'empty' => [10, 15, 20], 'wool' => [[0, 1, 1], [1, 1, 2], [1, 2, 3]],
                 'threads' => [[0, 0, 0], [0, 0, 0], [0, 0, 0]], 'gusts' => [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
                 'rescue' => 1, 'ground' => 16, 'nectar' => [2, 3, 4], 'mouth' => 48, 'gust' => 10, 'hover' => [170, 80],
-                'mercy' => 1, 'gap1' => [340, 440], 'takeoff' => 60, 'brake' => 4,
+                'mercy' => 1, 'gap1' => [340, 440], 'takeoff' => 60, 'brake' => 4, 'autotorpor' => 40,
             ],
             'bosque' => [
                 'days' => 3, 'speed' => 7, 'day' => 6300, 'dusk' => 1100, 'lift' => 24, 'sink' => 14, 'maxup' => 160,
@@ -668,6 +668,13 @@ final class flysim {
      */
     private static function nightstep(array &$s, array $cfg, array $c): void {
         $s['nightt']++;
+        // On the Prado the bird falls into torpor by itself if nobody puts it to sleep soon after it perches (a child
+        // who has not found the button yet does not lose the night in three seconds); sooner is still better.
+        if (!$s['torpor'] && !empty($cfg['autotorpor']) && $s['nightt'] >= $cfg['autotorpor']) {
+            $s['torpor'] = 1;
+            $s['torporat'] = $s['nightt'];
+            $s['ev'][] = ['torpor', 'auto'];
+        }
         $before = $s['chest'];
         if ($s['torpor']) {
             if ($s['nightt'] % $cfg['torporevery'] === 0) {

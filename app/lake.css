@@ -52,6 +52,17 @@
 .la-silueta.la-silueta-ser img { border-radius: 50%; filter: brightness(0) opacity(.55);
   -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 85%);
   mask-image: linear-gradient(to bottom, #000 45%, transparent 85%); }
+/* Each shape that comes up has a ring of light on the water under it, so that a faint one (the fleas, at dusk) is seen;
+   the one whose turn it is shines brighter after two misses. */
+.la-silueta { position: absolute; }
+.la-silueta::before { content: ''; position: absolute; left: 50%; top: 58%; width: 120%; height: 56%; border-radius: 50%;
+  transform: translate(-50%, -50%); box-shadow: 0 0 0 3px rgba(255, 226, 122, .45), 0 0 26px 6px rgba(255, 226, 122, .3);
+  animation: la-anillo 1.8s ease-in-out infinite; pointer-events: none; }
+.la-silueta.la-pista::before { box-shadow: 0 0 0 5px rgba(255, 226, 122, .9), 0 0 40px 14px rgba(255, 226, 122, .6); }
+.la-silueta.la-pista img { filter: drop-shadow(0 0 10px rgba(255, 240, 180, .9)); }
+@keyframes la-anillo { 50% { opacity: .55; transform: translate(-50%, -50%) scale(1.08); } }
+[data-movimiento="menos"] .la-silueta::before { animation: none; }
+@media (prefers-reduced-motion: reduce) { .la-silueta::before { animation: none; } }
 .la-silueta:focus-visible { outline: 3px solid #ffe27a; outline-offset: 4px; border-radius: 40%; }
 .la-silueta.la-asoma { animation: la-asoma .8s ease-in-out 1; }
 .la-silueta.la-hunde { transition: opacity .4s ease, translate .4s ease; opacity: 0; translate: 0 10px; }

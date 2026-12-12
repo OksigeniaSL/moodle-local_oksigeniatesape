@@ -5,6 +5,9 @@
    @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later */
 .tesape-grow { position: absolute; inset: 0; z-index: 5; overflow: hidden; touch-action: none; user-select: none;
   -webkit-user-select: none; font-family: var(--f-text); color: var(--text); }
+/* The layer lets the pointer through to the canvas under it (the sugar, the caterpillar and the cloud are touched in
+   the engine); only its own pieces take it (.hh-escena > *). Without this, no touch on the sugar reached the game. */
+.tesape-grow { pointer-events: none; }
 .stage-layer.grow-on .stage-ui { display: none; }
 .stage-layer.grow-on .stage-world { position: absolute; }
 .stage-layer.grow-on .stage-world canvas.model-layer { visibility: hidden; }
@@ -176,6 +179,8 @@
 .tesape-grow .hh-final .btn { min-height: 100px; padding: 0 46px 0 36px; font-family: var(--f-title); font-size: 46px; gap: 16px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, .55), inset 0 -3px 0 rgba(0, 0, 0, .18); }
 .tesape-grow .hh-final .btn svg { width: 46px; height: 46px; }
+.tesape-grow .hh-final { flex-wrap: wrap; }
+.tesape-grow .hh-final .hh-fila { flex: 0 0 100%; display: flex; justify-content: center; text-align: center; }
 .tesape-grow .hh-final .hh-otra-sec { background: rgba(15, 33, 49, .92); border: 3px solid rgba(255, 226, 160, .55); color: #ffe2a0; }
 .tesape-grow .hh-final .hh-volver { min-height: 64px; padding: 0 26px 0 18px; font-family: var(--f-text); font-size: 24px; font-weight: 700;
   background: rgba(15, 33, 49, .9); border: 2px solid rgba(255, 255, 255, .25); color: #eef3f6; }
@@ -231,7 +236,7 @@
 
 /* «Volver» and «Ajustes», small, in the top corners, with drawing and word. */
 .tesape-grow .jg-esquina { position: absolute; top: 16px; min-height: 60px; padding: 0 20px 0 14px; gap: 8px; font: 600 22px var(--f-text); color: #eef3f6;
-  background: rgba(15, 33, 49, .82); border: 2px solid rgba(255, 226, 160, .45); z-index: 6; }
+  background: rgba(15, 33, 49, .82); border: 2px solid rgba(255, 226, 160, .45); z-index: 21; }
 .tesape-grow .jg-esquina svg { width: 30px; height: 30px; }
 .tesape-grow #volver { left: 18px; }
 .tesape-grow #ajustes { right: 18px; }
@@ -254,6 +259,8 @@
 /* The keys written on the buttons show only to who plays with the keyboard. */
 .tesape-grow #esperar kbd, .tesape-grow .hh-tecla { display: none; }
 .tesape-grow.con-teclado #esperar kbd, .tesape-grow.con-teclado .hh-tecla { display: block; }
+/* With a mouse there is a keyboard: the keys show from the start (E waits, 1 2 3 buy, the bar picks the most sugar). */
+@media (hover: hover) and (pointer: fine) { .tesape-grow #esperar kbd, .tesape-grow .hh-tecla { display: block; } }
 
 /* The bubble: next to what is spoken of, with the face of who speaks. Never more than eight words. */
 .tesape-grow #bocadillo { position: absolute; z-index: 8; display: flex; align-items: center; gap: 14px; max-width: 560px; padding: 10px 24px 10px 10px; border-radius: 44px;

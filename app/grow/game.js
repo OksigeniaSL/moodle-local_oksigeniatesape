@@ -111,6 +111,8 @@
   });
   /** The plays of this node so far: the k-th has its own seed. */
   var jugadas = 0;
+  /** A play won since the game opened: the node can go on from any card, whatever is played after it. */
+  var ganadoAqui = false;
   var semillaDe = function(k) {
     return ((GO.seed + k * 104729) & 0x7fffffff) || 1;
   };
@@ -382,6 +384,9 @@
     $('#volver').addEventListener('click', function() {
       if (fase !== 'tarjeta') {
         tarjeta();
+      } else if (ganadoAqui && GO.onwon) {
+        // Out of the game: once a play was won here, out goes on along the path (the win is not lost).
+        GO.onwon();
       } else if (GO.onleave) {
         GO.onleave();
       }
@@ -390,6 +395,11 @@
       var panel = $('#panel-ajustes');
       panel.hidden = !panel.hidden;
       this.setAttribute('aria-expanded', String(!panel.hidden));
+      // Closed, the keys are the game's again: a button left with the focus took the bar (it toggled a setting instead
+      // of picking sugar until the page was loaded again).
+      if (panel.hidden) {
+        this.blur();
+      }
       // Opening the settings stops the play.
       if (fase === 'jugando') {
         congela(!panel.hidden);
@@ -398,9 +408,13 @@
     Array.prototype.forEach.call(GO.root.querySelectorAll('[data-ajuste]'), function(el) {
       var k = el.getAttribute('data-ajuste');
       el.setAttribute('aria-pressed', String(!!mem.ajustes[k]));
-      el.addEventListener('click', function() {
+      el.addEventListener('click', function(e) {
         mem.ajustes[k] = !mem.ajustes[k];
         el.setAttribute('aria-pressed', String(mem.ajustes[k]));
+        // Touched with the mouse or the finger, the switch does not keep the focus (the bar would toggle it again).
+        if (e.detail) {
+          el.blur();
+        }
         guarda();
         aplicaAjustes();
       });
@@ -3158,6 +3172,27 @@
     pintaPiedras();
     preparaTarjeta();
     ponLugar(LUGAR[nivel]);
+    // Won already: the way on first, and the play again only to better the mark.
+    var sigue = $('#seguir-tarjeta');
+    var jugar = $('#jugar');
+    if (!sigue) {
+      sigue = document.createElement('button');
+      sigue.type = 'button';
+      sigue.id = 'seguir-tarjeta';
+      sigue.className = 'btn btn-main hh-jugar';
+      sigue.addEventListener('click', function() {
+        if (GO.onwon) {
+          GO.onwon();
+        }
+      });
+      jugar.parentNode.insertBefore(sigue, jugar);
+    }
+    sigue.textContent = nivel === 'sendero' ? WD('cruzar') : WD('subir');
+    sigue.hidden = !ganadoAqui;
+    jugar.classList.toggle('btn-main', !ganadoAqui);
+    jugar.classList.toggle('hh-jugar', !ganadoAqui);
+    jugar.classList.toggle('mg-mejorar', ganadoAqui);
+    jugar.lastChild.textContent = WD(ganadoAqui ? 'mejorar' : 'jugar');
   };
 
   /** A play starts: the sound is opened with the touch, the place of the level comes, and then the play. */
@@ -3397,6 +3432,7 @@
 
   var gana = function() {
     var r = cierra();
+    ganadoAqui = true;
     // What was waiting to be said is of the play, not of its end.
     colaVoz = [];
     var antes = mem.ganado[nivel];
@@ -3488,9 +3524,10 @@
         return;
       }
       // The bridge is crossed; the steps are climbed. The crest has no button here: its end is the whole way.
+      // «Mejorar marca» apart and small, under the way on: the place is won already, whatever comes after.
       fin('<button type="button" class="btn btn-main" data-hace="sube"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#hh-cruzar"/></svg>' +
-        (nivel === 'sendero' ? WD('cruzar') : WD('subir')) + '</button><button type="button" class="btn hh-otra-sec" data-hace="otra"><svg viewBox="0 0 48 48" aria-hidden="true">' +
-        '<use href="#hh-otra"/></svg>' + WD('otra') + '</button>');
+        (nivel === 'sendero' ? WD('cruzar') : WD('subir')) + '</button><div class="hh-fila"><button type="button" class="mg-mejorar" data-hace="mejorar">' +
+        '<svg viewBox="0 0 48 48" aria-hidden="true"><use href="#hh-otra"/></svg>' + WD('mejorar') + '</button></div>');
       // On the path of the adventure the slope opens with the lantern: the invitation is said when its stone is touched
       // (by the place, before the game). After the slope, the crest is the next stone.
       if (nivel !== 'sendero') {
@@ -3694,7 +3731,13 @@
     }});
     // «Otra» is ready at two seconds, and beats.
     setTimeout(function() {
-      if (fase === 'final') {
+      if (fase === 'final' && ganadoAqui) {
+        // A play to better the mark, lost: the place stays won, and the way goes on from here.
+        fin('<p class="mg-ya hh-fila">' + esc(WD('ya')) + '</p><button type="button" class="btn btn-main" data-hace="sube"><svg viewBox="0 0 48 48" ' +
+          'aria-hidden="true"><use href="#hh-cruzar"/></svg>' + (nivel === 'sendero' ? WD('cruzar') : WD('subir')) + '</button>' +
+          '<button type="button" class="btn hh-otra-sec" data-hace="otra"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#hh-otra"/></svg>' +
+          WD('otra') + '</button>');
+      } else if (fase === 'final') {
         fin('<button type="button" class="btn hh-volver" data-hace="volver"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#hh-volver"/></svg>' + WD('volver') + '</button>' +
           '<button type="button" class="btn btn-main hh-late" data-hace="otra"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#hh-otra"/></svg>' + WD('otra') + '</button>');
       }

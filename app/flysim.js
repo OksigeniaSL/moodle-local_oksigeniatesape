@@ -24,7 +24,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 3;
+  var V = 4;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -51,6 +51,7 @@
    * - lift and sink: how fast the wings change the climb (sub-pixels a step, each step), up to maxup and maxdown;
    * - soft and strong: what a step of flying costs, beating softly (going down) or hard (going up);
    * - night: steps of the night; awake and torpor: what a step of night costs, in units, out of «every» steps;
+   *   autotorpor: steps of night after which the bird falls into torpor by itself (0 or none: never);
    * - gap: the room between two flowers; bands: how likely a low, middle or high flower is (out of 10);
    * - empty: per cent of flowers already drunk, by lane; wool, threads and gusts: how many a day, by lane and day.
    */
@@ -61,7 +62,7 @@
       gap: [400, 540], bands: [4, 4, 2], empty: [10, 15, 20],
       wool: [[0, 1, 1], [1, 1, 2], [1, 2, 3]], threads: [[0, 0, 0], [0, 0, 0], [0, 0, 0]],
       gusts: [[0, 0, 0], [0, 0, 0], [0, 0, 0]], rescue: 1, ground: 16, nectar: [2, 3, 4], mouth: 48, gust: 10,
-      hover: [170, 80], mercy: 1, gap1: [340, 440], takeoff: 60, brake: 4
+      hover: [170, 80], mercy: 1, gap1: [340, 440], takeoff: 60, brake: 4, autotorpor: 40
     },
     bosque: {
       days: 3, speed: 7, day: 6300, dusk: 1100, lift: 24, sink: 14, maxup: 160, maxdown: 112,
@@ -558,6 +559,13 @@
 
   function nightstep(s, cfg, c) {
     s.nightt++;
+    // On the Prado the bird falls into torpor by itself if nobody puts it to sleep soon after it perches (a child who
+    // has not found the button yet does not lose the night in three seconds); sooner is still better.
+    if (!s.torpor && cfg.autotorpor && s.nightt >= cfg.autotorpor) {
+      s.torpor = 1;
+      s.torporat = s.nightt;
+      s.ev.push(['torpor', 'auto']);
+    }
     var before = s.chest;
     if (s.torpor) {
       if (s.nightt % cfg.torporevery === 0) {

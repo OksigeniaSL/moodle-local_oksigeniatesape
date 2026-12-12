@@ -177,6 +177,14 @@
         } catch (e) {
           traits = {};
         }
+        if (!(c.creaturestage >= 1) && c.creaturebirth) {
+          // Born here: the look and the name it is born with (the same as in every place after).
+          try {
+            traits = Object.assign(JSON.parse(c.creaturebirth) || {}, traits);
+          } catch (e) {
+            traits = traits || {};
+          }
+        }
         traits.coat = q.creature.coat || traits.coat;
         c = Object.assign({}, c, {creaturestage: q.creature.stage || c.creaturestage, creature: JSON.stringify(traits)});
       }
@@ -206,7 +214,7 @@
        * @param {string} text
        * @param {Function} [end] When it has been said.
        */
-      var say = function(who, text, end) {
+      var say = function(who, text, end, voiced) {
         if (gone) {
           return;
         }
@@ -220,7 +228,8 @@
         var name;
         var key;
         var figure = null;
-        var hash = T.lineKey(text).replace(/^voice\.line\./, '');
+        // A line with a name in it (the creature's) is heard as its line without the name.
+        var hash = T.lineKey(voiced || text).replace(/^voice\.line\./, '');
         if (who === 'hero') {
           name = o.name || t('app_adventure_you');
           key = q.heroVoice === 'role' ? heroByRole(hash) : T.heroKey(c, world.classstage, text);
@@ -522,7 +531,11 @@
             next();
             return;
           }
-          say(q.speaker.who, lines[i++], function() {
+          // A line is its text (said by who lives here) or a pair [who, text]: the Embrollo's lie before a game is a
+          // pair (said as the word «embrollo» before, by the druid).
+          var l = lines[i++];
+          var who = Array.isArray(l) ? (l[0] === 'heroe' ? 'hero' : l[0]) : q.speaker.who;
+          say(who, Array.isArray(l) ? l[1] : l, function() {
             setTimeout(one, 250);
           });
         };
@@ -1100,10 +1113,20 @@
                 S.cheer(true);
                 setTimeout(function() {
                   speak(lines.hello, function() {
-                    speak(lines.born, function() {
-                      S.tally = {text: t('app_adventure_tally_awaken'), dots: 3, knot: false};
-                      moment.layer.classList.remove('decir-arriba');
-                      go(n.next);
+                    // Its name, as soon as it is born: the same creature from here to the camp, where another can be
+                    // given (the blind player saw a name in the duel and never knew when it got it).
+                    var called = T.cast.creature(c).name;
+                    var greet = called ? function(next) {
+                      say('druida-mayor', t('app_adventure_pet_named', called), next, t('app_adventure_pet_named_voice'));
+                    } : function(next) {
+                      next();
+                    };
+                    greet(function() {
+                      speak(lines.born, function() {
+                        S.tally = {text: t('app_adventure_tally_awaken'), dots: 3, knot: false};
+                        moment.layer.classList.remove('decir-arriba');
+                        go(n.next);
+                      });
                     });
                   });
                 }, moment.still ? 0 : 2600);
@@ -2661,9 +2684,22 @@
         if (S.textures.exists('spr.colibri') && clips.vuela) {
           bird = S.add.sprite(W + 160, flower.y - 120, 'spr.colibri', 0).setScale(0.5).setDepth(flower.y + 40);
         }
+        // Why the meadow, before «look who's back»: the Embrollo ran off that way and the hummingbird knows where (the
+        // blind player of the second whole path went from the oak to a hummingbird with no reason).
+        var leadKey = 'app_climb_bridge_prado';
+        var lead = t(leadKey);
+        lead = lead && lead !== '[' + leadKey + ']' && intro.back ? ['druida-mayor', lead] : null;
         var line = function(l, next) {
           if (!l) {
             next();
+            return;
+          }
+          if (l === intro.back && lead) {
+            var first = lead;
+            lead = null;
+            line(first, function() {
+              line(l, next);
+            });
             return;
           }
           say(l[0] === 'druida-mayor' ? q.speaker.who : l[0], l[1], function() {
@@ -6486,13 +6522,15 @@
         T.cast.textures(S);
         S.beings = {};
         S.last = 0;
-        S.add.image(0, 0, 'bg').setOrigin(0).setDepth(0);
+        // The painting fills the place (1440 × 810) whatever size its pack keeps it at (the cellar's is 1376 × 768: it left a
+        // dark band on the right); its layers, the same.
+        S.add.image(0, 0, 'bg').setOrigin(0).setDepth(0).setDisplaySize(W, H);
         // The layers of the painting that the mission changes (the bridge of the stream, broken or the oak's branch).
         S.layers = {};
         S.placeLayers = function(flags) {
           layersFor(flags).forEach(function(key) {
             if (!S.layers[key] && S.textures.exists('layer:' + key)) {
-              S.layers[key] = S.add.image(0, 0, 'layer:' + key).setOrigin(0).setDepth(1);
+              S.layers[key] = S.add.image(0, 0, 'layer:' + key).setOrigin(0).setDepth(1).setDisplaySize(W, H);
             }
           });
           Object.keys(S.layers).forEach(function(key) {

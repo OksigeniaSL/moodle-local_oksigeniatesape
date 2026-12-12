@@ -80,6 +80,8 @@
    and opens into a bubble with what it lives on. The colours are the creature's trail (app/scent.svg). */
 .cl-olfato { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; z-index: 12; pointer-events: none; }
 .cl-olfato[hidden] { display: none; }
+/* A bubble that says its line again when touched: only the bubble takes the touch, not its empty box. */
+.cl-olfato.cl-olfato-toca .cl-burbuja { pointer-events: auto; cursor: pointer; }
 .cl-voluta { position: absolute; left: -32px; bottom: 0; width: 64px; height: 120px; overflow: visible;
   transform-origin: 50% 100%; transform: scaleY(0); transition: transform .45s ease-out; }
 .cl-voluta-cinta, .cl-voluta circle { fill: #fff0c2; stroke: #c9862a; stroke-width: 2.4; stroke-linejoin: round; }
@@ -181,6 +183,10 @@
 .cl-dato-dibujo img { display: block; height: 100%; max-width: 100%; object-fit: contain; }
 .cl-dato-dibujo img + img { height: 76%; }
 .cl-dato-titulo { font-size: 1.08rem; font-weight: 700; line-height: 1.25; text-align: center; }
+/* A card with no drawing: its title big, in the middle of the card. */
+.cl-dato.cl-dato-solo { justify-content: center; }
+.cl-dato.cl-dato-solo .cl-dato-dibujo { display: none; }
+.cl-dato.cl-dato-solo .cl-dato-titulo { font-family: var(--f-title); font-size: 1.45rem; line-height: 1.2; }
 .cl-hecha { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 100%; }
 .cl-hecha canvas { display: block; width: min(100%, calc((100vh - 170px) * 1.6)); height: auto; border-radius: 22px;
   box-shadow: 0 20px 50px rgba(0, 0, 0, .55); }
@@ -310,3 +316,49 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .45)); }
 .cl-hilo-fibra { fill: none; stroke: #ece4ff; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 7; opacity: .75; }
 .cl-hilo-punta { fill: none; stroke: #b9a6ff; stroke-width: 3.2; stroke-linecap: round; }
+
+/* The willow in the pot (sauce.js): the willow growing in its pot on the left, the soil weighed on the right, written
+   in pencil on the page; the year and its button at the foot. */
+.cl-sauce .cl-sauce-titulo { top: 26px; font: 700 40px/1.15 var(--f-title); color: #3b2c1a; }
+.cl-sauce .cl-sauce-lado { position: absolute; top: 96px; bottom: 28px; width: 46%; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end; }
+.cl-sauce .cl-sauce-arbol { left: 3%; }
+.cl-sauce .cl-sauce-tierra { right: 3%; }
+.cl-sauce[data-forma="alto"] .cl-sauce-lado { width: 94%; left: 3%; right: auto; }
+.cl-sauce[data-forma="alto"] .cl-sauce-arbol { top: 96px; bottom: 50%; }
+.cl-sauce[data-forma="alto"] .cl-sauce-tierra { top: 52%; bottom: 24px; }
+.cl-sauce .cl-sauce-dibujo { position: relative; flex: 1 1 auto; width: 100%; min-height: 0; }
+.cl-sauce .cl-sauce-dibujo img { position: absolute; left: 50%; bottom: 0; max-width: 100%; max-height: 100%;
+  transform: translateX(-50%); pointer-events: none; }
+/* Six drawings over each other: the one of the year shows, the others fade. */
+.cl-sauce .cl-sauce-fase { opacity: 0; transition: opacity .6s ease; }
+.cl-sauce .cl-sauce-fase.cl-sauce-ahora { opacity: 1; }
+/* One drawing only (before the six come): it grows whole from its pot's foot. */
+.cl-sauce .cl-sauce-dibujo img.cl-sauce-uno { transform: translateX(-50%) scale(var(--crece, .45)); transform-origin: 50% 100%;
+  transition: transform .7s cubic-bezier(.2, 1.3, .4, 1); }
+.cl-sauce .cl-sauce-peso { margin: 10px 0 0; display: flex; align-items: baseline; gap: 14px; color: #3b2c1a; }
+.cl-sauce .cl-sauce-peso span { font: 600 26px var(--f-text); }
+.cl-sauce .cl-sauce-peso b { font: 700 52px/1 var(--f-title); font-variant-numeric: tabular-nums; }
+.cl-sauce .cl-sauce-menos { margin: 4px 0 0; padding: 4px 16px; border-radius: 18px; font: 700 30px var(--f-title);
+  color: #7a2e00; background: rgba(245, 185, 66, .3); }
+.cl-sauce .cl-sauce-menos[hidden] { display: none; }
+.cl-sauce.cl-sauce-pesando .cl-sauce-bascula { animation: cl-sauce-pesa .9s ease-in-out; transform-origin: 50% 100%; }
+@keyframes cl-sauce-pesa { 25% { transform: translateX(-50%) rotate(-3deg); } 60% { transform: translateX(-50%) rotate(2deg); } }
+.cl-sauce.cl-sauce-brota .cl-sauce-arbol b { animation: cl-sauce-brota .5s ease; }
+@keyframes cl-sauce-brota { 40% { transform: scale(1.12); color: #2f6b1a; } }
+.cl-sauce .cl-sauce-pie { position: absolute; left: 0; right: 0; bottom: 0; height: 128px; display: flex; align-items: flex-end;
+  justify-content: center; gap: 24px; }
+.cl-sauce .cl-sauce-cuenta { margin: 0 0 26px; font: 700 28px var(--f-text); color: #fff3d2; text-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+.cl-sauce .cl-sauce-cuenta:empty { display: none; }
+.cl-sauce .cl-sauce-boton { min-height: 92px; padding: 0 56px; font-family: var(--f-title); font-size: 42px; font-weight: 700; }
+.cl-sauce .cl-sauce-boton[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cl-sauce .cl-sauce-fase, .cl-sauce .cl-sauce-uno { transition: none; }
+  .cl-sauce.cl-sauce-pesando .cl-sauce-bascula, .cl-sauce.cl-sauce-brota .cl-sauce-arbol b { animation: none; }
+}
+
+/* A place of more on the path: «Si quieres» under its name, in a small pill. */
+.cl-rotulo .cl-demas-tag { display: block; width: max-content; margin: 3px auto 0; padding: 1px 10px; border-radius: 12px;
+  font: 700 .78em var(--f-text); background: rgba(245, 185, 66, .22); box-shadow: inset 0 0 0 1.5px rgba(245, 185, 66, .6); }
+.cl-rotulo.izq .cl-demas-tag { margin-right: 0; }
+.cl-rotulo.der .cl-demas-tag { margin-left: 0; }

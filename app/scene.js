@@ -465,6 +465,10 @@
     function close() {
       closed = true;
       unliven();
+      if (listAsked) {
+        // The list asked for in a place is for that scene: the next one opens in its place again.
+        T.stage.setList(false);
+      }
       if (huddle) {
         huddle.stop();
         huddle = null;
@@ -488,6 +492,9 @@
      *
      * @return {boolean}
      */
+    /** @var {boolean} The student went from the place to the list in this scene. */
+    var listAsked = false;
+
     function walkable() {
       var at = sc && run && sc.nodes[run.node];
       return !layer.classList.contains('live') && !saving && !opts.preview && !cm && !opts.huddle &&
@@ -1402,6 +1409,66 @@
      * @param {Object} n
      * @param {Object} base The node with the claims (the duel itself, or the one the rematch is of).
      */
+    function fromPlace(claims, base, rematch, cut, knot, warn, opened) {
+      // What was done in the place before the list was asked for, with the same rules as the server: a proof cuts its
+      // lie, the proof of another only trembles, the Embrollo's own thing (or the thread arriving) ties a knot, except
+      // the first one where the duel warns and in a rematch. In a rematch, the lies cut in the duel stay cut.
+      var proofOf = {};
+      claims.forEach(function(c) {
+        proofOf[c.id] = c.proof;
+      });
+      run.events.forEach(function(e) {
+        if (!e.claim || !(e.claim in proofOf) || cut[e.claim]) {
+          return;
+        }
+        if (rematch && e.n === n0() && e.touch === proofOf[e.claim]) {
+          cut[e.claim] = true;
+          return;
+        }
+        if (e.n !== run.node) {
+          return;
+        }
+        if (opened && 'pick' in e) {
+          var c = claims.filter(function(x) {
+            return x.id === e.claim;
+          })[0];
+          if (c && e.pick === c.intruder) {
+            opened[e.claim] = true;
+          }
+          return;
+        }
+        var lie = opened ? (claims.filter(function(x) {
+          return x.id === e.claim;
+        })[0] || {}).lie : null;
+        var touch = lie && e.touch === lie ? '' : e.touch || '';
+        var late = !!e.late || (!!lie && e.touch === lie);
+        if (touch && touch === proofOf[e.claim]) {
+          cut[e.claim] = true;
+          return;
+        }
+        if (touch && touch !== base.decoy) {
+          return;
+        }
+        if (!touch && !late && e.touch !== base.decoy) {
+          return;
+        }
+        if (rematch || (data.aided && !warn())) {
+          return;
+        }
+        knot();
+      });
+    }
+
+    /**
+     * The node a rematch is of (its first duel), for the events of the place.
+     *
+     * @return {string}
+     */
+    function n0() {
+      var at = sc.nodes[run.node] || {};
+      return at.of || '';
+    }
+
     function proofList(n, base) {
       var claims = base.claims || [];
       var rematch = !!n.of;
@@ -1428,6 +1495,13 @@
         'data-claims></div><div data-out></div>');
       var box = body.querySelector('[data-claims]');
       var out = body.querySelector('[data-out]');
+      fromPlace(claims, base, rematch, cut, function() {
+        knots++;
+      }, function() {
+        var was = warned;
+        warned = true;
+        return was;
+      }, null);
       var current = function() {
         return claims.filter(function(c) {
           return !cut[c.id];
@@ -1508,6 +1582,13 @@
         'data-claims></div><div data-out></div>');
       var box = body.querySelector('[data-claims]');
       var out = body.querySelector('[data-out]');
+      fromPlace(claims, base, rematch, cut, function() {
+        knots++;
+      }, function() {
+        var was = warned;
+        warned = true;
+        return was;
+      }, opened);
       var current = function() {
         return claims.filter(function(c) {
           return !cut[c.id];
@@ -4795,7 +4876,14 @@
       var asItWas = function() {
         adventure = null;
         liven();
-        start(null);
+        // The list goes on from where the place was, with what was done there (the blind player of the second whole
+        // path lost a proof and a knot of the greenhouse, and found the list from the start); only this scene is a list.
+        listAsked = true;
+        if (run && run.events.length && sc.nodes[run.node] && sc.nodes[run.node].type !== 'ending') {
+          next();
+        } else {
+          start(null);
+        }
       };
       T.adventure.open({data: data, sc: sc, world: world, tx: tx, has: has, name: myName(), creature: creatureName(),
         onlist: asItWas,
@@ -4957,7 +5045,9 @@
           lines.push(t('app_classlantern', r.classlantern));
         }
         if (r.grew) {
-          lines.push(t('app_creaturegrew', creatureName()));
+          // Its name and the stage it reaches now (the one it had, plus one): the line has both.
+          var had = (world && world.character && world.character.creaturestage) || 1;
+          lines.push(t('app_creaturegrew', {name: creatureName(), stage: t('app_creaturestage_' + Math.min(5, had + 1))}));
         }
         if (r.cared) {
           lines.push(t('app_cared', r.cared));

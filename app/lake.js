@@ -805,7 +805,9 @@
           done();
           return;
         }
-        // The creature can be touched (and is a button) only while it waits to call.
+        // The creature can be touched (and is a button) only while it waits to call; the hand goes back to it.
+        hand.style.left = (parseFloat(pet.style.left) + 70) + 'px';
+        hand.style.top = (parseFloat(pet.style.top) + 40) + 'px';
         waiting = true;
         pet.setAttribute('role', 'button');
         pet.setAttribute('tabindex', '0');
@@ -825,6 +827,9 @@
         voice.call();
         noise('lago.llamada', 'chime');
         K.wait(quiet ? 0 : 1100).then(function() {
+          // Misses in this call: at two, the shape whose turn it is shines and the hand points at it (the blind player
+          // of the second whole path never saw the faint shape of the fleas in the dusk water, and was stuck there).
+          var missed = 0;
           // Whose turn it is, and up to two of those still to come, in places that change: a being that is back
           // already does not come up again.
           var three = [rest[0]].concat(rest.slice(1, Math.min(3, shapes.length)));
@@ -874,7 +879,20 @@
               ripple(at, 1);
               noise('lago.agua', 'tap');
               K.say(wrongs++ ? L.again || L.wrong : L.wrong || L.again);
+              missed++;
+              var right = showing.filter(function(o) {
+                return o.dataset.being === rest[0];
+              })[0];
+              if (missed >= 2 && right && !right.classList.contains('la-pista')) {
+                right.classList.add('la-pista');
+                hand.style.left = (parseFloat(right.style.left) + parseFloat(right.style.width) / 2) + 'px';
+                hand.style.top = (parseFloat(right.style.top) + parseFloat(right.style.height) / 2) + 'px';
+                if (!quiet) {
+                  box.appendChild(hand);
+                }
+              }
             };
+            s.dataset.being = id;
             box.appendChild(s);
             showing.push(s);
           });
@@ -1646,7 +1664,7 @@
       textos: words().book, alCambiar: function(l) {
         now = l.slice();
       }});
-    K.say(bets.again).then(function() {
+    K.say(K.betSecond ? K.betSecond(bets.again) : bets.again).then(function() {
       K.subtitle('', '');
     });
     return book.abre().then(function(list) {

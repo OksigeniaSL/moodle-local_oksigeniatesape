@@ -517,6 +517,9 @@ body.pl-en-campa .pl-subtitulos { top: max(18px, env(safe-area-inset-top)); bott
   calc(max(14px, env(safe-area-inset-bottom)) + 96px); overflow: auto; }
 .pl-postal-fondo { position: fixed; inset: 0; background: #0b1724 center / cover no-repeat;
   filter: brightness(.55); }
+/* While a postcard is open, the counter of the path and the way out step aside: a long one scrolled under them (the
+   valley's, and at 1024 every postcard), and its own buttons go on (body.pl-con-postal, climb.js). */
+body.pl-con-postal .pl-contador, body.pl-con-postal .pl-salida { visibility: hidden; }
 .pl-elegir { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 26px 28px; border-radius: 26px;
   background: #f3ead4; color: #2a2219; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
 .pl-elegir[hidden], .pl-hecha[hidden] { display: none; }

@@ -36,7 +36,7 @@
   /** @var {Object} Who says each line of the game: d, the druid; e, the Embrollo (the text is app_fly_say_<key>). */
   var SAYS = {orden: 'd', bebe: 'd', gasta: 'd', oler: 'd', lana: 'd', vacia: 'd', suelo: 'd', tarde: 'd', noche: 'd',
     dormir: 'd', letargo: 'd', amanece: 'd', hilo: 'd', viento: 'd', premio: 'd', premio2: 'd', pierde_dia: 'd',
-    pierde_noche: 'd', rescate: 'd', e_presenta: 'e', e_noche: 'e', e_lana: 'e', e_gana: 'e'};
+    pierde_noche: 'd', rescate: 'd', ayuda: 'd', solo: 'd', aviso: 'd', e_presenta: 'e', e_noche: 'e', e_lana: 'e', e_gana: 'e'};
   /** @var {string[]} The reactions of one or two words (app_fly_react_<key>). */
   var REACTIONS = ['toma', 'bien', 'esa', 'glup', 'rica'];
   var loaded = null;

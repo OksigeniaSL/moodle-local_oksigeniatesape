@@ -112,6 +112,8 @@
   }
   /** The days of this node so far: the k-th has its own seed, the same the server gives it. */
   var jugadas = 0;
+  /** A play won since the game opened: the node can go on from any card, whatever is played after it. */
+  var ganadoAqui = false;
   var semillaDe = function(k) {
     return ((GO.seed + k * 104729) & 0x7fffffff) || 1;
   };
@@ -346,6 +348,27 @@
       imgVerde.setAlpha(0);
     }
     $('entrada').hidden = false;
+    // Won already: «Seguir» first, and the play again only to better the mark.
+    var sigue = $('seguir-tarjeta');
+    var jugar = $('jugar');
+    if (!sigue) {
+      sigue = document.createElement('button');
+      sigue.type = 'button';
+      sigue.id = 'seguir-tarjeta';
+      sigue.className = 'btn btn-main ao-jugar';
+      sigue.textContent = WD('seguir');
+      sigue.onclick = function() {
+        if (GO.onwon) {
+          GO.onwon();
+        }
+      };
+      jugar.parentNode.insertBefore(sigue, jugar);
+    }
+    sigue.hidden = !ganadoAqui;
+    jugar.classList.toggle('btn-main', !ganadoAqui);
+    jugar.classList.toggle('ao-jugar', !ganadoAqui);
+    jugar.classList.toggle('mg-mejorar', ganadoAqui);
+    jugar.lastChild.textContent = WD(ganadoAqui ? 'mejorar' : 'jugar');
     $('final').hidden = true;
     $('hud').hidden = true;
     $('bocadillo').hidden = true;
@@ -433,6 +456,17 @@
       rotulos.push(this.add.text(0, 0, '', {fontFamily: 'Lexend, sans-serif', fontSize: '30px', fontStyle: '700',
         color: '#ffffff', stroke: '#1d1410', strokeThickness: 7}).setOrigin(0.5, 0.5).setVisible(false));
     }
+    // What a being wants is never under the Embrollo (at 1024 he covered the heron's «Quiere comer»): the bubbles over
+    // him, and the warnings over both.
+    imgEmb.setDepth(1);
+    gBub.setDepth(2);
+    txtBub.concat(imgBub).forEach(function(o) {
+      o.setDepth(2);
+    });
+    gTop.setDepth(3);
+    rotulos.forEach(function(o) {
+      o.setDepth(3);
+    });
     // The child's own creature: its branch (fur, feathers or scales) and its colour, as the places draw it.
     var mio = GO.pet || {};
     Kapo.arranca($('kapo'), U('mdl.creature.2.' + (mio.coat || 'fur')) || U('mdl.creature.2.fur'), GO.three);
@@ -967,6 +1001,7 @@
     mano(null);
     var estrella = estrellaDe(nivel, r), nueva = estrella && !mem.estrella[nivel];
     if (r.won) {
+      ganadoAqui = true;
       mem.ganado[nivel] = 1;
       if (estrella) {
         mem.estrella[nivel] = 1;
@@ -1064,9 +1099,14 @@
         cara('caracol', WD('fondo_a')) + '<b>→</b>' + cara('cieno', WD('fondo_b')) + '<b>→</b>' + cara('algas', WD('fondo_c')) +
         '</div><p class="ln-dato">' + esc(WD('dato_fondo_txt')) + '</p>';
     }
-    html += '<div class="ao-botones">';
+    html += '' + (ganadoAqui && !r.won ? '<p class="mg-ya">' + esc(WD('ya')) + '</p>' : '') + '<div class="ao-botones">';
     // Won, the node goes on (the place takes it from there); lost, another day or back to the card.
     if (r.won) {
+      // «Mejorar marca» apart and small, under «Seguir»: the place is won already, whatever comes after.
+      html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button></div>' +
+        '<div><button type="button" class="mg-mejorar" id="otra">' + esc(WD('mejorar')) + '</button>';
+    } else if (ganadoAqui) {
+      // A play to better the mark, lost: the place stays won, and «Seguir» goes on from here.
       html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button>' +
         '<button type="button" class="btn ao-secundario" id="otra">' + esc(WD('otra')) + '</button>';
     } else {
@@ -1882,6 +1922,11 @@
       juego.s.over = 1;
       juego = null;
       tarjeta();
+      return;
+    }
+    // Out of the game: once a play was won here, out goes on along the path (the win is not lost).
+    if (ganadoAqui && GO.onwon) {
+      GO.onwon();
       return;
     }
     if (GO.onleave) {

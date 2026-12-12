@@ -1056,6 +1056,13 @@ final class view {
             }
             $creature = json_encode($traits);
         }
+        // Not born yet, for the student: the look and the name it will be born with (always the same), so that the nest
+        // shows it as it will be and the druid can greet it by its name. A name given before stays.
+        $birth = '';
+        if ($private && (int) $char->creaturestage === 0) {
+            $given = array_intersect_key(json_decode((string) $char->creature, true) ?: [], ['name' => 1]);
+            $birth = json_encode($given + scenes::creature($char));
+        }
         $character = [
             'role' => $char->role,
             'nameform' => $char->nameform,
@@ -1071,6 +1078,7 @@ final class view {
             'gems' => (int) $char->gems,
             'creaturestage' => (int) $char->creaturestage,
             'creature' => $creature,
+            'creaturebirth' => $birth,
             'aura' => (string) ($worn['aura'] ?? ''),
             // The talents chosen, and the choice waiting: for the student and their teachers only.
             'talents' => $private ? talents::view($char) : [],

@@ -112,6 +112,8 @@
   }
   /** The games of this node so far: the k-th has its own seed, the same the server gives it. */
   var jugadas = 0;
+  /** A play won since the game opened: the node can go on from any card, whatever is played after it. */
+  var ganadoAqui = false;
   var semillaDe = function(k) {
     return ((GO.seed + k * 104729) & 0x7fffffff) || 1;
   };
@@ -313,6 +315,27 @@
       ul.appendChild(li);
     });
     $('entrada').hidden = false;
+    // Won already: «Seguir» first, and the play again only to better the mark.
+    var sigue = $('seguir-tarjeta');
+    var jugar = $('jugar');
+    if (!sigue) {
+      sigue = document.createElement('button');
+      sigue.type = 'button';
+      sigue.id = 'seguir-tarjeta';
+      sigue.className = 'btn btn-main ao-jugar';
+      sigue.textContent = WD('seguir');
+      sigue.onclick = function() {
+        if (GO.onwon) {
+          GO.onwon();
+        }
+      };
+      jugar.parentNode.insertBefore(sigue, jugar);
+    }
+    sigue.hidden = !ganadoAqui;
+    jugar.classList.toggle('btn-main', !ganadoAqui);
+    jugar.classList.toggle('ao-jugar', !ganadoAqui);
+    jugar.classList.toggle('mg-mejorar', ganadoAqui);
+    jugar.lastChild.textContent = WD(ganadoAqui ? 'mejorar' : 'jugar');
     $('final').hidden = true;
     $('apuesta').hidden = true;
     $('hud').hidden = true;
@@ -986,6 +1009,7 @@
     juego.pausa = false;
     $('en-pausa').hidden = true;
     if (r.won) {
+      ganadoAqui = true;
       var primera = !mem.ganado[nivel];
       var antes = mem.ganado[nivel] || 0;
       juego.record = antes && r.day < antes ? antes : 0;
@@ -1119,9 +1143,14 @@
       'px"></i><span>' + esc(WD('su_peso', w.toLocaleString(LANG))) + '</span></dd>' +
       '<dt>' + esc(WD('monarca_real')) + '</dt><dd><i class="cm-disco real" style="--d:' +
       Math.round(Math.sqrt(2000) * 1.9) + 'px"></i><span>×' + (2000).toLocaleString(LANG) + '</span></dd></dl>';
-    html += tiempo + '<div class="ao-botones">';
+    html += tiempo + '' + (ganadoAqui && !r.won ? '<p class="mg-ya">' + esc(WD('ya')) + '</p>' : '') + '<div class="ao-botones">';
     // Won, the node goes on (the place takes it from there); lost, another game or back to the card.
     if (r.won) {
+      // «Mejorar marca» apart and small, under «Seguir»: the place is won already, whatever comes after.
+      html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button></div>' +
+        '<div><button type="button" class="mg-mejorar" id="otra">' + esc(WD('mejorar')) + '</button>';
+    } else if (ganadoAqui) {
+      // A play to better the mark, lost: the place stays won, and «Seguir» goes on from here.
       html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button>' +
         '<button type="button" class="btn ao-secundario" id="otra">' + esc(WD('otra')) + '</button>';
     } else {
@@ -1805,6 +1834,11 @@
       juego = null;
       Sonido.zumbido(0, 0);
       tarjeta();
+      return;
+    }
+    // Out of the game: once a play was won here, out goes on along the path (the win is not lost).
+    if (ganadoAqui && GO.onwon) {
+      GO.onwon();
       return;
     }
     if (GO.onleave) {

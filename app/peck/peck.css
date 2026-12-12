@@ -51,6 +51,7 @@
 .tesape-peck #mano span { position: absolute; left: 50%; top: 96px; transform: translateX(-30%); white-space: nowrap;
   font: 700 30px var(--f-title); color: #fff7e0; text-shadow: 0 3px 0 #3a2a10, 0 0 12px rgba(0, 0, 0, .7); }
 .tesape-peck #mano span:empty { display: none; }
+.tesape-peck #mano.arriba span { top: auto; bottom: 64px; }
 .tesape-peck #mano.aprieta img { animation: ao-dedo 1.4s ease-in-out infinite; }
 .tesape-peck #mano.aprieta i { animation: ao-aro 1.4s ease-out infinite; }
 .tesape-peck #mano.arrastra img { animation: ao-arrastra 2s ease-in-out infinite; }

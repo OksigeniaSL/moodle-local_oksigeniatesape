@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.272.0 (2026-12-12)
+
+What a second player who went through the whole path without knowing anything found, fixed:
+- The sugar of the oak («Hoja a hoja») could not be touched: the layer of the game was over the engine and no touch on
+  the sugar, the caterpillar or the cloud reached it (the creature picked it up instead). Now they are touched, in real
+  time and in «Sin prisa». With a mouse, the keys show from the start.
+- A play won in any of the seven games stays won whatever comes after: «Mejorar marca» is small and apart under
+  «Seguir»; a try to better the mark that is lost says the place stays won and offers «Seguir»; the card of the game
+  and its corner «Volver» go on along the path once a play is won; the corner buttons are never under the cards. The
+  end card of «Junta a los parientes» speaks the language of the page.
+- The second choice of the hero (the two figures of the role) asks like the first, with «Soy yo», and never chooses
+  for the child.
+- The creature is born with the colour and the name it keeps, and the druid greets it by its name as it is born.
+- Where the child waited without knowing what to do: the bubbles of the lantern of the Claro say what each living
+  thing lives on (and again when touched); the first bet says how to press «Apostado»; the second bet says it is the
+  second, with the first on the page; the meadow says why the hummingbird is followed.
+- «Sin parar» (rules v4): on the Prado the bird falls asleep by itself two seconds into the night if nobody does it,
+  and the druid says how to put it to sleep before the first night; when the creature shares its nectar, it is seen
+  and said; the smell is recalled when the bird is low.
+- The willow in the pot, before the postcard of the Claro: five years at a touch, the willow from 2 to 77 kilos, and
+  the soil weighed at the end, 57 grams less (the real experiment, nearly 400 years old).
+
 ## 0.271.0 (2026-12-11)
 
 What a player who went through the whole path without knowing anything found hard, fixed:

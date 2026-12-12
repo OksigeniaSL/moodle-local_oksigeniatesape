@@ -86,6 +86,8 @@
     });
     /** Plays sent in this opening of the node: the k-th has its own seed, as the server derives it. */
     var enviadas = 0;
+    /** A play won since the game opened: the node can go on from any card, whatever is played after it. */
+    var ganadoAqui = false;
     var semillaDe = function(k) {
       return ((((GO.seed | 0) + k * 104729) & 0x7fffffff) || 1);
     };
@@ -925,6 +927,7 @@
         window.TESAPE_SHELF_TEST.result = r;
       }
       if (r.won) {
+        ganadoAqui = true;
         mem.derrotas.sala = 0;
         var antes2 = mem.ganado[sala];
         if (antes2 === undefined || r.used < antes2) {
@@ -948,7 +951,8 @@
     function tarjetaFinal(r) {
       var f = $('final');
       EST.final(f, {gana: r.won, sala: sala, libros: r.books, meta: r.goal, usados: r.used, marca: mem.ganado[sala],
-        nueva: r.won && mem.ganado[sala] === r.used, porque: r.why === 'empty' ? 'saco' : 'lleno', dato: EST.DATOS[sala]});
+        nueva: r.won && mem.ganado[sala] === r.used, porque: r.why === 'empty' ? 'saco' : 'lleno', dato: EST.DATOS[sala],
+        ya: ganadoAqui && !r.won});
       f.hidden = false;
       Array.prototype.forEach.call(f.querySelectorAll('[data-accion]'), function(b) {
         var accion = b.getAttribute('data-accion');
@@ -956,7 +960,7 @@
           Sonido.toca('toque');
           if (accion === 'otra') {
             empieza();
-          } else if (r.won) {
+          } else if (r.won || accion === 'seguir') {
             // «Seguir»: the room in order, the node goes on.
             if (GO.onwon) {
               GO.onwon();
@@ -982,6 +986,27 @@
       $('despues').hidden = true;
       $('entrada').hidden = false;
       $('titulo').textContent = TX('ui_titulo', 'Junta a los parientes.');
+      // Won already: «Seguir» first, and the play again only to better the mark.
+      var sigue = $('seguir-tarjeta');
+      var jugar = $('jugar');
+      if (!sigue) {
+        sigue = document.createElement('button');
+        sigue.type = 'button';
+        sigue.id = 'seguir-tarjeta';
+        sigue.className = 'btn btn-main es-jugar';
+        sigue.textContent = TX('ui_seguir', 'Seguir');
+        on(sigue, 'click', function() {
+          if (GO.onwon) {
+            GO.onwon();
+          }
+        });
+        jugar.parentNode.insertBefore(sigue, jugar);
+      }
+      sigue.hidden = !ganadoAqui;
+      jugar.classList.toggle('btn-main', !ganadoAqui);
+      jugar.classList.toggle('es-jugar', !ganadoAqui);
+      jugar.classList.toggle('mg-mejorar', ganadoAqui);
+      jugar.lastChild.textContent = ganadoAqui ? TX('ui_mejorar', 'Mejorar marca') : TX('ui_jugar', 'Jugar');
       EST.premio($('premio'));
       var abiertas = {}, marcas = {};
       E.LEVEL_ORDER.forEach(function(nombre) {
@@ -1004,6 +1029,11 @@
     on($('volver'), 'click', function() {
       if (juego || $('entrada').hidden) {
         entrada();
+        return;
+      }
+      // Out of the game: once a play was won here, out goes on along the path (the win is not lost).
+      if (ganadoAqui && GO.onwon) {
+        GO.onwon();
         return;
       }
       if (GO.onleave) {

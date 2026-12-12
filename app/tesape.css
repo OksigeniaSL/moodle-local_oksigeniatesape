@@ -15626,3 +15626,15 @@ body.adapt-still .map .asleep.waking {
   background: rgba(245, 185, 66, .18); box-shadow: inset 0 0 0 2px rgba(245, 185, 66, .55); }
 .mg-nuevo[hidden] { display: none; }
 [data-theme="day"] .mg-nuevo { background: rgba(245, 185, 66, .22); color: #4a2a00; }
+
+/* After a won play, the play again «to better the mark» stands apart and small, under «Seguir», so it is not pressed by
+   mistake; and a play to better it that is lost says the place stays won. */
+.mg-mejorar { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px;
+  margin: 12px auto 0; padding: 0 18px; border: 0; border-radius: 24px; background: none; box-shadow: none;
+  color: inherit; font: 600 19px var(--f-text, inherit); opacity: .85; text-decoration: underline;
+  text-underline-offset: 4px; cursor: pointer; }
+.mg-mejorar svg { width: 22px; height: 22px; flex: none; }
+.mg-mejorar:hover, .mg-mejorar:focus-visible { opacity: 1; }
+.mg-mejorar:focus-visible { outline: 3px solid var(--lantern, #f5b942); outline-offset: 2px; }
+.mg-ya { margin: 4px 0; font-weight: 700; font-size: 22px; color: var(--lantern-text, #ffe2a0); }
+[data-theme="day"] .mg-ya { color: #8a4b00; }

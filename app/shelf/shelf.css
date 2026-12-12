@@ -25,6 +25,8 @@
 .tesape-shelf .es-entrada { pointer-events: auto; }
 
 .tesape-shelf .jg-esquina { position: absolute; top: 20px; font-size: 18px; background: rgba(28, 18, 10, .8); color: inherit; gap: 8px; }
+/* Above the cards and their veil: the way out is always there. */
+.tesape-shelf .jg-esquina, .tesape-shelf #panel-ajustes { z-index: 8; }
 .tesape-shelf #volver { left: 20px; }
 .tesape-shelf #ajustes { right: 20px; }
 .tesape-shelf #panel-ajustes { position: absolute; right: 20px; top: 82px; display: flex; flex-direction: column; gap: 10px;

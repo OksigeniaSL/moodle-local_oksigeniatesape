@@ -28,6 +28,12 @@
   var t = T.t;
   var esc = T.esc;
   var app = document.getElementById('app');
+  // A postcard open in the page (any place's): the counter and the way out step aside (climb.css, pl-con-postal).
+  if (app && window.MutationObserver) {
+    new window.MutationObserver(function() {
+      document.body.classList.toggle('pl-con-postal', !!app.querySelector(':scope > .pl-postal'));
+    }).observe(app, {childList: true});
+  }
   document.body.classList.add('climb');
 
   /** @var {Object|null} Where the student is (get_climb): climb, speakers, chapter, scenes, lantern, hero, gems… */
@@ -237,7 +243,7 @@
   function placeSubtitles(place) {
     // Over an open notebook with «Apostado» at its foot, what is said goes beside the button (it covered it); where
     // there is no room beside it (an upright phone), up, as on the path.
-    var foot = document.querySelector('.cl-cuaderno:not([hidden]) .cl-apostado');
+    var foot = document.querySelector('.cl-cuaderno:not([hidden]) .cl-apostado, .cl-cuaderno:not([hidden]) .cl-sauce-boton');
     var fr = foot && foot.getClientRects().length ? foot.getBoundingClientRect() : null;
     var beside = !!fr && window.innerWidth - fr.right - 30 >= 220;
     place.classList.toggle('pl-junto-pie', beside);
@@ -623,10 +629,14 @@
     var K = kit(p);
     var mod = T[p.mod];
     libraryBusy = true;
+    // The last place ends on its stone with the child's name: its second bet comes before (the blind player of the second
+    // whole path found the bet, the cards and a line about a cactus after the end, and the end lost its weight).
+    var first = mod.betFirst ? mod.betAgain : mod.lantern;
+    var then = mod.betFirst ? mod.lantern : mod.betAgain;
     K.call('climb_act', {action: 'light', chapter: blockOf(p).chapter}).then(function() {
-      return mod.lantern(K);
+      return first(K);
     }).then(function() {
-      return mod.betAgain(K);
+      return then(K);
     }).then(function() {
       mod.postcard(K, function() {
         libraryBusy = false;
@@ -1636,9 +1646,24 @@
       var marco = document.createElement('div');
       marco.className = 'cl-marco';
       stage.appendChild(marco);
+      // Once a drawing is touched, if «Apostado» waits a while, she says how the bet is made (nobody said it).
+      var press = 0;
+      var pressed = false;
       var book = window.CL && window.CL.cuaderno ? window.CL.cuaderno(marco, {tipo: 'roble', dibujos: pencil, elegidos: [],
         textos: claroWords().book, alCambiar: function(list) {
           firstBet = list.slice();
+          stop();
+          clearTimeout(press);
+          if (!pressed && firstBet.length) {
+            press = setTimeout(function() {
+              pressed = true;
+              if (!T.fx.speaking()) {
+                say(['druida-mayor', t('app_climb_bet_press')]).then(function() {
+                  subtitle('', '');
+                });
+              }
+            }, 6000);
+          }
         }}) : null;
       if (!book) {
         marco.remove();
@@ -1649,11 +1674,13 @@
       };
       chain(beatOf('bet').say).then(function() {
         if (!firstBet.length) {
-          stop = nudge(beatOf('bet').again);
+          stop = nudge(beatOf('bet').again, 7000);
         }
       });
       return book.abre().then(function(list) {
         stop();
+        clearTimeout(press);
+        pressed = true;
         firstBet = (list || firstBet).slice();
         note('betstart', firstBet.map(function(k) {
           return {sol: 's', gota: 'a', aire: 'i', terron: 't'}[k] || '';
@@ -1802,18 +1829,34 @@
       return wait(1400).then(function() {
         return chain(says.say);
       }).then(function() {
-        // It smells the three, one after the other: a bubble over each, with what feeds it.
+        // It smells the three, one after the other: a bubble over each, with what feeds it, said as it comes out (the
+        // blind player of the whole path saw three drawings with no words, and touching them did nothing). Touched
+        // later, a bubble says its line again.
         return (says.sniff || []).reduce(function(p, s) {
           return p.then(function() {
             var b = window.CL && window.CL.olfato ? window.CL.olfato(box, {x: s.top[0], y: s.top[1], dibujos: s.drawings,
               ruta: pencil, texto: s.text}) : null;
+            var line = s.text ? ['druida-mayor', /[.!?]$/.test(s.text) ? s.text : s.text + '.'] : null;
             if (b) {
               b.sale();
+              if (line && b.elemento) {
+                b.elemento.classList.add('cl-olfato-toca');
+                b.elemento.onclick = function() {
+                  T.fx.sound('sniff');
+                  say(line).then(function() {
+                    subtitle('', '');
+                  });
+                };
+              }
             }
             T.fx.sound('sniff');
-            return wait(1600);
+            return line ? say(line).then(function() {
+              return wait(400);
+            }) : wait(1600);
           });
-        }, Promise.resolve());
+        }, Promise.resolve()).then(function() {
+          subtitle('', '');
+        });
       }).then(function() {
         secrets(box, oak);
         var go = document.createElement('div');
@@ -1828,6 +1871,8 @@
           beings.length = 0;
           stage.remove();
           return betAgain();
+        }).then(function() {
+          return willow();
         });
       });
     }).then(function() {
@@ -2030,6 +2075,18 @@
   }
 
   /**
+   * The second bet says it is the second, with the first on the page (the blind player of the second whole path took
+   * the same page with its old marks for a mistake).
+   *
+   * @param {Array} again The place's own line, for a page without a first bet.
+   * @return {Array} [who, text]
+   */
+  function betSecond(again) {
+    var text = t('app_climb_bet_second');
+    return text && text !== '[app_climb_bet_second]' ? ['druida-mayor', text] : again;
+  }
+
+  /**
    * The second bet: the same page, with the drawings where the child left them; then the druid turns her page
    * round and laughs: she had bet on the soil.
    *
@@ -2052,7 +2109,7 @@
       alCambiar: function(l) {
       now = l.slice();
     }});
-    say(bets.again).then(function() {
+    say(betSecond(bets.again)).then(function() {
       subtitle('', '');
     });
     return book.abre().then(function(list) {
@@ -2070,6 +2127,56 @@
         page.cierra();
         stage.remove();
       });
+    });
+  }
+
+  /**
+   * The willow in the pot (the real experiment, nearly 400 years old), after the druid's page and before the postcard:
+   * the fact the postcard tells, played in half a minute (the blind player of the second whole path read it on the
+   * postcard and never saw it). Five years at a touch each; then the soil is weighed.
+   *
+   * @return {Promise}
+   */
+  function willow() {
+    if (!window.CL || !window.CL.sauce) {
+      return Promise.resolve();
+    }
+    var stage = document.createElement('div');
+    stage.className = 'op-claro cl-apuesta cl-sauce-escena';
+    paintClearing(stage);
+    app.appendChild(stage);
+    var marco = document.createElement('div');
+    marco.className = 'cl-marco';
+    stage.appendChild(marco);
+    var words = {};
+    ['titulo', 'anio', 'cuenta', 'sauce', 'tierra', 'pesar', 'kilos', 'menos'].forEach(function(k) {
+      words[k] = t('app_claro_willow_' + k);
+    });
+    words.seguir = t('app_adventure_go_on');
+    var line = function(k) {
+      return say(['druida-mayor', t('app_claro_willow_say_' + k)]).then(function() {
+        subtitle('', '');
+      });
+    };
+    var page = window.CL.sauce(marco, {dibujos: pencil, textos: words, alPaso: function(step) {
+      T.fx.sound(step === 'pesada' ? 'chime' : step === 'empieza' || step === 'fin' ? '' : 'grow');
+      if (step === 'empieza') {
+        return line('start');
+      }
+      if (step === 'anio5') {
+        return line('years');
+      }
+      if (step === 'pesada') {
+        return line('weighed');
+      }
+      if (step === 'fin') {
+        return line('air');
+      }
+      return null;
+    }});
+    return page.abre().then(function() {
+      page.cierra();
+      stage.remove();
     });
   }
 
@@ -2533,14 +2640,49 @@
         return new Promise(function(picked) {
           // The two come in at once, side by side, each with its bounce, and the druid asks which one: nothing says
           // the one touched before is chosen.
+          // As with the four: the figure touched stands out and «Soy yo» comes under it; that, or a second touch on
+          // it, chooses. Nothing is chosen for the child (the blind player of the whole path ended as the other one).
+          var lastForm = null;
+          var choose = function(form) {
+            done = true;
+            stopWhich();
+            var me = row.querySelector('.op-soyyo');
+            if (me) {
+              me.remove();
+            }
+            picked([role, form]);
+          };
           ['m', 'f'].forEach(function(form) {
             var b = figure(row, 'op-heroe op-figura op-entra', heroKeys(role, form), 'button',
               t('app_climb_figure_' + form));
             b.dataset.form = form;
             b.onclick = function() {
-              done = true;
+              if (done) {
+                return;
+              }
+              if (lastForm === form) {
+                choose(form);
+                return;
+              }
               stopWhich();
-              picked([role, form]);
+              lastForm = form;
+              T.fx.sound('tap');
+              row.querySelectorAll('.op-figura').forEach(function(o) {
+                o.classList.toggle('op-tocado', o === b);
+              });
+              var me = row.querySelector('.op-soyyo');
+              if (me) {
+                me.remove();
+              }
+              me = document.createElement('button');
+              me.type = 'button';
+              me.className = 'btn btn-main op-soyyo';
+              me.textContent = t('app_climb_its_me');
+              me.onclick = function() {
+                choose(form);
+              };
+              me.style.left = (b.offsetLeft + b.offsetWidth / 2) + 'px';
+              row.appendChild(me);
             };
           });
           var done = false;
@@ -2548,8 +2690,9 @@
             return null;
           };
           chain(B.which.say).then(function() {
-            if (!done) {
-              stopWhich = nudge(B.which.again);
+            if (!done && !lastForm) {
+              // Sooner than elsewhere: a child who does not know there is a second choice waits.
+              stopWhich = nudge(B.which.again, 7000);
             }
           });
         });
@@ -2649,6 +2792,9 @@
           nombre: (c.names || {})[s.code] || (B(s).names || {})[s.code] || s.title,
           estado: how === 'extra' ? 'ahora' : s.quest && how === 'luego' ? 'cerrada' : how,
           lado: (c.sides || {})[s.code] || (B(s).sides || {})[s.code] || (s.quest && session(s) === 1 ? 'izq' : ''),
+          // A place of more says so under its name (the blind player of the second whole path spent an hour in them,
+          // thinking the path waited for them).
+          demas: s.quest && !s.done ? t('app_climb_extra_tag') : '',
           estadoTexto: s.done ?
           t('app_climb_done').replace(/^[\s,·]+/, '') : s === now ? t('app_climb_now').replace(/^[\s,·]+/, '') : ''});
       } else {
@@ -3612,13 +3758,16 @@
     var bag = document.createElement('div');
     bag.className = 'pl-bolsa-dia';
     bag.setAttribute('role', 'status');
-    bag.innerHTML = '<span class="pl-bolsa-gema">' + SVG.gem + '</span><b>0</b>';
+    // The bag counts up from what it had to what it has: never down (the blind player of the second whole path saw
+    // the day's 7 after a bag of 40, and thought he had lost them).
+    var total = Math.max(from, state.gems | 0);
+    var n = total - from;
+    bag.innerHTML = '<span class="pl-bolsa-gema">' + SVG.gem + '</span><b>' + n + '</b>';
     document.body.appendChild(bag);
     var shown = bag.querySelector('b');
-    var n = 0;
     return new Promise(function(done) {
       var step = function() {
-        if (n < from) {
+        if (n < total) {
           n++;
           shown.textContent = String(n);
           bag.classList.remove('pl-late');
@@ -3628,9 +3777,8 @@
           setTimeout(step, still ? 0 : 160);
           return;
         }
-        // What there is in the bag, the same as at the camp: the gems of the scenes were in it already before the
-        // lantern, so adding the day's count to them gave a number the camp did not show.
-        shown.textContent = String(state.gems);
+        // What there is in the bag, the same as at the camp.
+        shown.textContent = String(total);
         chain(says.say).then(function() {
           setTimeout(function() {
             bag.remove();
@@ -4340,7 +4488,7 @@
       },
       still: still, hand: HAND, say: say, chain: chain, nudge: nudge, wait: wait, note: note, call: call,
       subtitle: subtitle, paintingBox: paintingBox, inBox: inBox, figure: figure, pencil: pencil, counter: counter,
-      betMine: betMine, bridge: bridge,
+      betMine: betMine, betSecond: betSecond, bridge: bridge,
       gems: function() {
         return gems(p ? blockOf(p) : lib());
       },

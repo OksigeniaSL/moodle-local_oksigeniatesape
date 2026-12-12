@@ -50,6 +50,12 @@ final class structures {
             'gems' => new external_value(PARAM_INT, 'Gems'),
             'creaturestage' => new external_value(PARAM_INT, 'Stage of the creature (0 before it hatches)'),
             'creature' => new external_value(PARAM_RAW, 'Traits of the creature (JSON), empty before it hatches'),
+            'creaturebirth' => new external_value(
+                PARAM_RAW,
+                'Before it hatches, the look and the name it will be born with (JSON)',
+                VALUE_DEFAULT,
+                ''
+            ),
             'aura' => new external_value(PARAM_ALPHANUMEXT, 'Aura it wears from the market', VALUE_DEFAULT, ''),
             'talents' => new external_multiple_structure(new external_single_structure([
                 'level' => new external_value(PARAM_INT, 'The level that brought it'),

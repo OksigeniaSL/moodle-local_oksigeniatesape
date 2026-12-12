@@ -23,7 +23,7 @@
  * reeds and the bottom of the lake; and of the Torre: the birch with its moth, the soot, the two trunks and the Torre
  * folded, and the creature's five verbs for the stones of the duel on its roof (CL.verbos, verbos.js).
  *
- *   CL.camino.piedra(map, {x, y, signo, nombre, estado: 'hecha'|'ahora'|'luego'|'cerrada',
+ *   CL.camino.piedra(map, {x, y, signo, nombre, demas (the words of a place of more), estado: 'hecha'|'ahora'|'luego'|'cerrada',
  *     lado: ''|'abajo'|'izq'|'der'|'arriba'});   // '' and 'abajo', the name under the stone
  *   CL.camino.rama(map, [[x, y], …], {dibuja: true});
  *   CL.camino.lugar(map, {x, y, signo, nombre, lado, pendiente});   a place done, folded into one stone
@@ -337,6 +337,15 @@
       n.className = 'pl-marca cl-rotulo ' + op.estado;
       n.textContent = op.nombre;
       n.setAttribute('aria-hidden', 'true');
+      // a place of more (op.demas, its words): said under its name, so nobody thinks the path waits for it
+      if (op.demas) {
+        b.classList.add('cl-demas');
+        var tag = document.createElement('small');
+        tag.className = 'cl-demas-tag';
+        tag.textContent = op.demas;
+        n.appendChild(tag);
+        b.setAttribute('aria-label', b.getAttribute('aria-label') + '. ' + op.demas);
+      }
       // under the stone by default: its radius (5 % of the master's width, 96 px) and a little air; or on its left, on
       // its right or over it, where the stone is near the foot of the painting (what a short window cuts) or near another
       if (op.lado === 'izq') {

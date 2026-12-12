@@ -91,14 +91,14 @@
     algodoncillo: {titulo: 'Solo algodoncillo', dato: 'la oruga de la monarca solo come algodoncillo',
       dibujos: ['oruga-dormida']},
     libelula: {titulo: 'Años bajo el agua', dato: 'una libélula pasa uno o dos años bajo el agua antes de volar',
-      dibujos: []},
-    orquidea: {titulo: 'La polilla de Darwin', dato: 'Darwin adivinó una polilla por la forma de una flor', dibujos: []},
-    mimosa: {titulo: 'La planta que se encoge', dato: 'hay plantas que pliegan las hojas si las tocas', dibujos: []},
-    lampazo: {titulo: 'El velcro', dato: 'el velcro se inventó copiando una semilla', dibujos: []},
+      dibujos: ['libelula']},
+    orquidea: {titulo: 'La polilla de Darwin', dato: 'Darwin adivinó una polilla por la forma de una flor', dibujos: ['orquidea']},
+    mimosa: {titulo: 'La planta que se encoge', dato: 'hay plantas que pliegan las hojas si las tocas', dibujos: ['mimosa']},
+    lampazo: {titulo: 'El velcro', dato: 'el velcro se inventó copiando una semilla', dibujos: ['lampazo']},
     atrapamoscas: {titulo: 'La planta que cuenta', dato: 'la atrapamoscas cuenta: un toque no la cierra; dos, sí',
-      dibujos: []},
-    pepinillo: {titulo: 'Semillas disparadas', dato: 'hay una planta que dispara sus semillas', dibujos: []},
-    semillas: {titulo: 'Cien años dormidas', dato: 'hay semillas que esperan más de cien años para brotar', dibujos: []},
+      dibujos: ['atrapamoscas']},
+    pepinillo: {titulo: 'Semillas disparadas', dato: 'hay una planta que dispara sus semillas', dibujos: ['pepinillo']},
+    semillas: {titulo: 'Cien años dormidas', dato: 'hay semillas que esperan más de cien años para brotar', dibujos: ['semillas']},
     // The Lago's (lago-sesion.md, 2.9): the pond of «Eslabón», the second bet, the reed bed, the bottom, the duel, the
     // four secrets, the surprise and the sleeper.
     garza: {titulo: 'Mil kilos de algas', dibujos: ['pececillo-garza-algas'],
@@ -106,16 +106,16 @@
     pulgas: {titulo: 'Si faltan las pulgas', dibujos: ['pulga'], dato: 'si faltan las pulgas de agua, lo nota todo el lago'},
     carrizal: {titulo: 'El agua que se aclaró', dibujos: ['pececillo'],
       dato: 'en unos lagos del norte de Estados Unidos, al meter peces grandes, el agua se aclaró'},
-    lombrices: {titulo: 'Las que mueven la tierra', dibujos: [],
+    lombrices: {titulo: 'Las que mueven la tierra', dibujos: ['lombrices'],
       dato: 'las lombrices de una hectárea mueven unas 25 toneladas de tierra al año'},
     algas: {titulo: 'Comida hecha de luz', dibujos: ['pececillo-garza-algas'], dato: 'las algas fabrican su comida con la luz'},
-    rio: {titulo: 'El río que volvió', dibujos: [],
+    rio: {titulo: 'El río que volvió', dibujos: ['rio'],
       dato: 'un río que se dio por muerto en 1957 tiene hoy más de 115 clases de peces'},
     corazon: {titulo: 'Un corazón que se ve', dibujos: ['pulga'], dato: 'a la pulga de agua se le ve latir el corazón'},
-    zapatero: {titulo: 'Ondas en el agua', dibujos: [], dato: 'el zapatero encuentra su comida por las ondas del agua'},
-    espinoso: {titulo: 'El padre que cuida', dibujos: [], dato: 'en el pez espinoso, el padre hace el nido y cuida los huevos'},
-    arana: {titulo: 'Una casa de aire', dibujos: [], dato: 'hay una araña que vive bajo el agua, en una burbuja de aire'},
-    rana: {titulo: 'Helada y viva', dibujos: [], dato: 'hay ranas que pasan el invierno heladas y en primavera se despiertan'},
+    zapatero: {titulo: 'Ondas en el agua', dibujos: ['zapatero'], dato: 'el zapatero encuentra su comida por las ondas del agua'},
+    espinoso: {titulo: 'El padre que cuida', dibujos: ['espinoso'], dato: 'en el pez espinoso, el padre hace el nido y cuida los huevos'},
+    arana: {titulo: 'Una casa de aire', dibujos: ['arana'], dato: 'hay una araña que vive bajo el agua, en una burbuja de aire'},
+    rana: {titulo: 'Helada y viva', dibujos: ['rana'], dato: 'hay ranas que pasan el invierno heladas y en primavera se despiertan'},
     // The Torre's (torre-sesion.md, 2.9): the birch, the soot, the two trunks, the second bet, the duel, the sleeper,
     // the surprise and the four secrets. The frog's and the butterfly's are `piel` and `ojos`: `rana` and `mariposa`
     // were the Lago's and the Bosque's.
@@ -126,17 +126,17 @@
     troncos: {titulo: 'Los pájaros y las polillas', dibujos: ['polilla-vuela'],
       dato: 'un científico soltó 4.864 polillas en un bosque limpio, y los pájaros se comieron más de las oscuras'},
     cambio: {titulo: 'Nadie cambia de cuerpo', dibujos: ['abedul'], dato: 'ningún animal cambia de cuerpo porque le haga falta'},
-    piel: {titulo: 'La rana respira por la piel', dibujos: [],
+    piel: {titulo: 'La rana respira por la piel', dibujos: ['piel'],
       dato: 'la rana respira también por la piel, y por eso necesita agua'},
-    tardigrado: {titulo: 'Secos durante años', dibujos: [],
+    tardigrado: {titulo: 'Secos durante años', dibujos: ['tardigrado'],
       dato: 'hay animales diminutos que aguantan secos años, y con agua se despiertan'},
-    piedras: {titulo: 'Plantas que parecen piedras', dibujos: [],
+    piedras: {titulo: 'Plantas que parecen piedras', dibujos: ['piedras'],
       dato: 'hay plantas que parecen piedras para que nadie se las coma'},
-    tarros: {titulo: 'Los dos tarros', dibujos: [],
+    tarros: {titulo: 'Los dos tarros', dibujos: ['tarros'],
       dato: 'en 1668, un científico tapó un tarro con una gasa y no salieron gusanos'},
-    cactus: {titulo: 'Agua para cuando no llueve', dibujos: [], dato: 'hay plantas que guardan agua dentro para cuando no llueve'},
-    picos: {titulo: 'Un pico para cada comida', dibujos: [], dato: 'cada pájaro tiene el pico para su comida'},
-    ojos: {titulo: 'Ojos pintados', dibujos: [], dato: 'hay mariposas que asustan a los pájaros con ojos pintados en las alas'}
+    cactus: {titulo: 'Agua para cuando no llueve', dibujos: ['cactus'], dato: 'hay plantas que guardan agua dentro para cuando no llueve'},
+    picos: {titulo: 'Un pico para cada comida', dibujos: ['picos'], dato: 'cada pájaro tiene el pico para su comida'},
+    ojos: {titulo: 'Ojos pintados', dibujos: ['ojos'], dato: 'hay mariposas que asustan a los pájaros con ojos pintados en las alas'}
   };
   // Each place: its words, its experiment's two drawings, and its photo (where the valley is cut, its lantern's light,
   // and what the creature does: sniff the acorn or look closer at a beetle).
@@ -701,18 +701,30 @@
         b.className = 'cl-dato';
         var dib = document.createElement('span');
         dib.className = 'cl-dato-dibujo';
+        // a card with no drawing yet is a card of words, its title big in the middle (never an empty box over it)
+        var solo = function () {
+          if (!dib.querySelector('img')) {
+            b.classList.add('cl-dato-solo');
+          }
+        };
         d.dibujos.forEach(function (f) {
+          var u = CL.src ? CL.src(ruta, f) : ruta + f + '.webp';
+          if (!u) {
+            return;
+          }
           var i = document.createElement('img');
           // a drawing still on its way (the hummingbird) leaves the card with its words only, never a broken picture
           i.onerror = function () {
             if (i.parentNode) {
               i.parentNode.removeChild(i);
             }
+            solo();
           };
-          i.src = CL.src ? CL.src(ruta, f) : ruta + f + '.webp';
+          i.src = u;
           i.alt = '';
           dib.appendChild(i);
         });
+        solo();
         var t = document.createElement('span');
         t.className = 'cl-dato-titulo';
         t.textContent = d.titulo;

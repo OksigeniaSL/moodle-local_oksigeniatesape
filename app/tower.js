@@ -1285,6 +1285,11 @@
       }
       return chalkUp ? chalkUp.shut(stage, quiet || skip) : null;
     }).then(function() {
+      if (!seen) {
+        // The first time the end ends on the stone: the postcard comes right behind. The roof with what answers for
+        // whoever comes is for the visits after.
+        return null;
+      }
       T.fx.ambient('day', 'torre-azotea');
       answers(K, box, pet, wool);
       var go = document.createElement('div');
@@ -1901,8 +1906,13 @@
    */
   function betAgain(K) {
     var bets = data(K).bets || {};
-    var made = scene(K, 'cl-apuesta to-apuesta-otra', painting(K, 'roof'));
-    K.say(bets.again);
+    // The question was «if the trunk turns black», and the birch of the game is white: here the trunk is seen black
+    // with soot, and she says so before the bet (the blind player of the second whole path never saw it black).
+    var soot = T.artUrl(['scene.ojo.hollin']);
+    var made = scene(K, 'cl-apuesta to-apuesta-otra', ['scene.ojo.hollin'].concat(painting(K, 'roof')));
+    var again = K.betSecond ? K.betSecond(bets.again) : bets.again;
+    var said = t('app_torre_bet_soot');
+    K.chain(soot && said && said.charAt(0) !== '[' ? [['druida-mayor', said], again] : [again]);
     return bet(K, made.stage, firstBet.slice(), null).then(function(list) {
       K.note('torbetend', list[0] || 'none');
       var CL = window.CL || {};
@@ -2126,7 +2136,7 @@
       });
   }
 
-  T.tower = {arrive: arrive, passage: passage, lantern: lantern, betAgain: betAgain, postcard: postcard,
+  T.tower = {arrive: arrive, passage: passage, lantern: lantern, betAgain: betAgain, betFirst: true, postcard: postcard,
     /** The first bet, for the tests (and a page opened again in the middle of the session). */
     bet: function(list) {
       if (list) {

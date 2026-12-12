@@ -118,6 +118,8 @@
   }
   /** The games of this node so far: the k-th has its own seed, the same the server gives it. */
   var jugadas = 0;
+  /** A play won since the game opened: the node can go on from any card, whatever is played after it. */
+  var ganadoAqui = false;
   var semillaDe = function(k) {
     return ((GO.seed + k * 104729) & 0x7fffffff) || 1;
   };
@@ -428,6 +430,8 @@
     m.style.left = x + 'px';
     m.style.top = y + 'px';
     m.classList.toggle('aprieta', modo === 'aprieta');
+    // Low on the scene, the words go over the hand: under it they fell on the druid's bubble (at 1024 too).
+    m.classList.toggle('arriba', y > H - 260);
     var sp = m.querySelector('span'), w = sp.offsetWidth, dx = 0;
     if (w) {
       var izq = x - w * 0.3;
@@ -504,6 +508,27 @@
     $('meta-tarjeta').innerHTML = metaTexto(nivel);
     $('portada').innerHTML = '<img src="' + esc(U('ui.peck.portada')) + '" alt="" width="200" height="160">';
     $('entrada').hidden = false;
+    // Won already: «Seguir» first, and the play again only to better the mark.
+    var sigue = $('seguir-tarjeta');
+    var jugar = $('jugar');
+    if (!sigue) {
+      sigue = document.createElement('button');
+      sigue.type = 'button';
+      sigue.id = 'seguir-tarjeta';
+      sigue.className = 'btn btn-main ao-jugar';
+      sigue.textContent = WD('seguir');
+      sigue.onclick = function() {
+        if (GO.onwon) {
+          GO.onwon();
+        }
+      };
+      jugar.parentNode.insertBefore(sigue, jugar);
+    }
+    sigue.hidden = !ganadoAqui;
+    jugar.classList.toggle('btn-main', !ganadoAqui);
+    jugar.classList.toggle('ao-jugar', !ganadoAqui);
+    jugar.classList.toggle('mg-mejorar', ganadoAqui);
+    jugar.lastChild.textContent = WD(ganadoAqui ? 'mejorar' : 'jugar');
     $('final').hidden = true;
     $('mediodia').hidden = true;
     $('hud').hidden = true;
@@ -1241,11 +1266,13 @@
       pie.innerHTML = '<p class="oj-dice">' + esc(WD(c.trunks.length > 1 ? 'apuesta_dos' : 'apuesta_uno')) + '</p>';
       var ap = document.createElement('div');
       ap.className = 'oj-apuesta';
-      var igual = function(d) {
-        return esc(WD('igual')) + '<small>' + esc(WD(d)) + '</small>';
+      var igual = function(k, d) {
+        return esc(WD(k)) + '<small>' + esc(WD(d)) + '</small>';
       };
-      var opciones = c.trunks.length > 1 ? [esc(WD('mas_limpio')), igual('dif_1'), esc(WD('mas_tiznado'))] :
-        [esc(WD('mas_claras')), igual('dif_2'), esc(WD('mas_oscuras'))];
+      // With one trunk, each option says what it compares (the blind player of the second whole path read «about the
+      // same» as «the same as their parents»).
+      var opciones = c.trunks.length > 1 ? [esc(WD('mas_limpio')), igual('igual', 'dif_1'), esc(WD('mas_tiznado'))] :
+        [esc(WD('mas_claras')), igual('igual_uno', 'dif_2'), esc(WD('mas_oscuras'))];
       // The dots say the young's colours; with two trunks the question is where, and the words say it.
       var puntos = c.trunks.length > 1 ? [[], [], []] : [[1, 1, 1], [1, 7, 1], [7, 7, 7]];
       opciones.forEach(function(txt, k) {
@@ -1356,6 +1383,7 @@
       mem.record[nivel] = sec;
     }
     if (r.won) {
+      ganadoAqui = true;
       mem.ganado[nivel] = 1;
       if (estrella) {
         mem.estrella[nivel] = 1;
@@ -1433,9 +1461,14 @@
         '<div class="oj-tronco"><h3>' + esc(WD('el_tiznado')) + '</h3>' + foto(1) + '</div></div>' +
         '<p class="oj-dato">' + esc(WD('troncos_dato')) + '</p>';
     }
-    html += '<div class="ao-botones">';
+    html += '' + (ganadoAqui && !r.won ? '<p class="mg-ya">' + esc(WD('ya')) + '</p>' : '') + '<div class="ao-botones">';
     // Won, the node goes on (the place takes it from there); lost, another game or back to the card.
     if (r.won) {
+      // «Mejorar marca» apart and small, under «Seguir»: the place is won already, whatever comes after.
+      html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button></div>' +
+        '<div><button type="button" class="mg-mejorar" id="otra">' + esc(WD('mejorar')) + '</button>';
+    } else if (ganadoAqui) {
+      // A play to better the mark, lost: the place stays won, and «Seguir» goes on from here.
       html += '<button type="button" class="btn btn-main" id="seguir">' + esc(WD('seguir')) + '</button>' +
         '<button type="button" class="btn ao-secundario" id="otra">' + esc(WD('otra')) + '</button>';
     } else {
@@ -1861,6 +1894,11 @@
       juego.s.over = 1;
       juego = null;
       tarjeta();
+      return;
+    }
+    // Out of the game: once a play was won here, out goes on along the path (the win is not lost).
+    if (ganadoAqui && GO.onwon) {
+      GO.onwon();
       return;
     }
     if (GO.onleave) {

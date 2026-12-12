@@ -93,6 +93,8 @@
   }
   /** The plays of this node so far: the k-th has its own seed, the same the server gives it. */
   var jugadas = 0;
+  /** A play won since the game opened: the node can go on from any card, whatever is played after it. */
+  var ganadoAqui = false;
   var semillaDe = function(k) {
     return ((GO.seed + k * 104729) & 0x7fffffff) || 1;
   };
@@ -122,7 +124,9 @@
     '<div class="sp-entrada" id="entrada"><div class="sp-velo"></div><div class="sp-tarjeta"><div class="sp-premio"><img src="' +
     esc(U('ui.fly.premio-provisional')) + '" alt=""></div><h1>' + esc(WD('tarjeta')) + '</h1><ul class="sp-piedras" id="piedras" ' +
     'aria-label="' + esc(WD('nivel')) + '"></ul><button type="button" class="btn btn-main sp-jugar" id="jugar"><svg ' +
-    'aria-hidden="true"><use href="#sp-jugar"/></svg>' + esc(WD('jugar')) + '</button></div></div>' +
+    'aria-hidden="true"><use href="#sp-jugar"/></svg>' + esc(WD('jugar')) + '</button><button type="button" class="btn btn-main ' +
+    'sp-jugar" id="seguir-tarjeta" hidden><svg aria-hidden="true"><use href="#sp-seguir"/></svg>' + esc(WD('seguir')) +
+    '</button></div></div>' +
     '<div class="sp-entrada" id="final" hidden></div><pre id="medidas" hidden></pre></div></div>';
   // The pictures the styles name, from the art packs.
   [['--fly-portrait-druida', 'portrait.druida-mayor'], ['--fly-cara-embrollo', 'ui.fly.cara-embrollo'],
@@ -309,6 +313,18 @@
     $('final').hidden = true;
     $('hud').hidden = true;
     $('bocadillo').classList.remove('abajo');
+    // No hand over the card (it was pressing on the sky when the play was left before the first touch).
+    if (juego) {
+      juego.manoApretar = false;
+    }
+    mano(null);
+    // Won already: «Seguir» first, and the play again only to better the mark.
+    $('seguir-tarjeta').hidden = !ganadoAqui;
+    var jugar = $('jugar');
+    jugar.classList.toggle('btn-main', !ganadoAqui);
+    jugar.classList.toggle('sp-jugar', !ganadoAqui);
+    jugar.classList.toggle('mg-mejorar', ganadoAqui);
+    jugar.lastChild.textContent = WD(ganadoAqui ? 'mejorar' : 'jugar');
   }
 
   // ---------- Phaser: one scene, one Graphics redrawn each frame ----------
@@ -558,6 +574,7 @@
     var r = F.result(s);
     SP.resultado = r;
     if (s.won) {
+      ganadoAqui = true;
       mem.derrotas[nivel] = 0;
       var antes = mem.ganado[nivel];
       if (!antes || r.chest > antes.sobra) {
@@ -587,7 +604,8 @@
         di(mem.dicho.premio ? 'premio2' : 'premio', true);
       }, 300);
     } else {
-      UI.final(f, {gana: false, porque: juego.s.why === 'night' ? 'noche' : 'dia', dia: dias, bebido: r.drunk});
+      UI.final(f, {gana: false, porque: juego.s.why === 'night' ? 'noche' : 'dia', dia: dias, bebido: r.drunk,
+        ya: ganadoAqui});
     }
     f.hidden = false;
     $('hud').hidden = true;
@@ -677,7 +695,7 @@
       juego.log.push([s.t, code]);
       acts.push([code]);
     }
-    var antes = {phase: s.phase, chest: s.chest, t: s.t};
+    var antes = {phase: s.phase, chest: s.chest, t: s.t, gift: s.gift};
     F.step(s, acts, juego.c);
     if (s.steps && antes.t === s.t && !acts.length) {
       // The slow way and nothing touched: the world waits (juego.pasos counts touches, not steps).
@@ -692,6 +710,18 @@
   // ---------- What the events of a step set off: sounds, juice and lines ----------
   function eventos(s, antes) {
     var cfg = F.LEVELS[s.level];
+    // The creature that keeps the bird going (after plays lost in a row) is seen doing it: its sugar flies to the
+    // chest, and the first time she says so (the blind player won with more of the creature's sugar than of his own
+    // and never knew).
+    var rescued = s.ev.some(function(e) {
+      return e[0] === 'rescue';
+    });
+    if (s.gift > (antes.gift || 0) && !rescued && performance.now() > (juego.regaloHasta || 0)) {
+      juego.regaloHasta = performance.now() + 1800;
+      flota('+', 300, 150, '#e7c8ff');
+      Sonido.toca('rescate');
+      di('ayuda');
+    }
     s.ev.forEach(function(e) {
       var it = typeof e[1] === 'number' && s.items[e[1]] ? s.items[e[1]] : null;
       switch (e[0]) {
@@ -765,7 +795,16 @@
           }
           break;
         case 'torpor':
-          di('letargo');
+          // Asleep by itself (the Prado, when nobody pressed in time): she says so once, then its heart as always.
+          if (e[1] === 'auto' && di('solo')) {
+            setTimeout(function() {
+              if (juego && juego.s.phase === 'night') {
+                di('letargo');
+              }
+            }, 2600);
+          } else {
+            di('letargo');
+          }
           mano(null);
           break;
         case 'dawn':
@@ -799,6 +838,14 @@
       if (dusk && !juego.tardeDicho) {
         juego.tardeDicho = true;
         di('tarde');
+        // Before the first night of a life, how to put it to sleep (the blind players lost nights looking for it).
+        if (!mem.dicho.aviso) {
+          setTimeout(function() {
+            if (juego && juego.s.phase === 'day') {
+              di('aviso');
+            }
+          }, 2600);
+        }
       }
       // The nose is shown when the first flower that is no good comes into sight.
       if (!mem.dicho.oler && s.sniffwait === 0) {
@@ -811,6 +858,17 @@
         if (malas.length && di('oler')) {
           mano(270, 690, true);
           juego.manoHasta = performance.now() + 3500;
+        }
+      }
+      // And again, twice a play at most, when the bird is low and the nose is ready: it is the creature's help, and
+      // a child forgets it after the first time.
+      if (mem.dicho.oler && s.sniffwait === 0 && s.chest <= 3 * F.HEX && (juego.olerOtra || 0) < 2 &&
+          performance.now() > (juego.olerHasta || 0) && !juego.manoApretar) {
+        juego.olerOtra = (juego.olerOtra || 0) + 1;
+        juego.olerHasta = performance.now() + 15000;
+        if (di('oler', true)) {
+          mano(270, 690, true);
+          juego.manoHasta = performance.now() + 3000;
         }
       }
       if (cfg.gusts[s.day][s.lane] && !mem.dicho.viento) {
@@ -1322,6 +1380,11 @@
     };
   });
   $('jugar').onclick = empieza;
+  $('seguir-tarjeta').onclick = function() {
+    if (GO.onwon) {
+      GO.onwon();
+    }
+  };
   $('volver').onclick = function() {
     // In a play, back to the card (the play is not sent); on the card, out of the game.
     if (juego && !juego.s.over && $('entrada').hidden) {
@@ -1331,6 +1394,11 @@
       Sonido.musica(null);
       juego = null;
       tarjeta();
+      return;
+    }
+    // Out of the game: once a play was won here, out goes on along the path (the win is not lost).
+    if (ganadoAqui && GO.onwon) {
+      GO.onwon();
       return;
     }
     if (GO.onleave) {

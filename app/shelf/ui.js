@@ -223,24 +223,29 @@
   // The end card. Won: the count (the books, the beings used, and the mark: with how few the room was ever ordered,
   // «Nueva» when it is this time's), the datum of the room drawn and said, Seguir and Mejorar marca. Lost: what
   // happened, how far it got, Otra and Volver.
-  // r = { gana, sala, libros, meta, usados, marca, nueva, porque: 'lleno' | 'saco', dato }
+  // r = { gana, sala, libros, meta, usados, marca, nueva, porque: 'lleno' | 'saco', dato, ya (won before, in this opening) }
   EST.final = function (root, r) {
     var h = '<div class="es-velo"></div><div class="es-tarjeta es-fin' + (r.gana ? '' : ' es-fin-pierde') + '" role="dialog" aria-labelledby="es-fin-titulo">';
     if (r.gana) {
-      h += '<h1 id="es-fin-titulo">¡Sala ordenada!</h1>'
+      h += '<h1 id="es-fin-titulo">' + esc(EST.t('ordenada', '¡Sala ordenada!')) + '</h1>'
         + '<ul class="es-cuenta"><li><b>' + icono('es-libro') + esc(EST.t('nde', '{a} de {b}').replace('{a}', r.libros).replace('{b}', r.meta)) + '</b><span>' + esc(EST.t('libros', 'Libros')) + '</span></li>'
         + '<li><b>' + r.usados + '</b><span>' + esc(EST.t('usados', 'Seres que usaste')) + '</span></li>'
         + '<li class="es-marca-fin">' + (r.nueva ? '<span class="es-nueva">' + esc(EST.t('nueva', 'Nueva')) + '</span>' : '') + '<b>' + r.marca + '</b><span>' + esc(EST.t('marca', 'Tu mejor marca')) + '</span></li></ul>'
         + (DIBUJO[r.sala] ? DIBUJO[r.sala]() : '')
         + '<p class="es-dato-dice">' + esc(r.dato || EST.DATOS[r.sala] || '') + '</p>'
-        + '<div class="es-botones"><button type="button" class="btn btn-main" data-accion="seguir">' + icono('es-seguir') + 'Seguir</button>'
-        + '<button type="button" class="btn es-secundario" data-accion="otra">' + icono('es-otra') + 'Mejorar marca</button></div>';
+        // «Mejorar marca» apart and small, under «Seguir»: the room is won already, whatever comes after.
+        + '<div class="es-botones"><button type="button" class="btn btn-main" data-accion="seguir">' + icono('es-seguir') + esc(EST.t('seguir', 'Seguir')) + '</button></div>'
+        + '<button type="button" class="mg-mejorar" data-accion="otra">' + icono('es-otra') + esc(EST.t('mejorar', 'Mejorar marca')) + '</button>';
     } else {
       h += '<h1 id="es-fin-titulo">' + esc(r.porque === 'saco' ? EST.t('finsaco', 'Se acabó el saco') : EST.t('finlleno', 'El estante se llenó')) + '</h1>'
         + '<ul class="es-cuenta"><li><b>' + icono('es-libro') + esc(EST.t('nde', '{a} de {b}').replace('{a}', r.libros).replace('{b}', r.meta)) + '</b><span>' + esc(EST.t('libros', 'Libros')) + '</span></li>'
         + '<li><b>' + r.usados + '</b><span>' + esc(EST.t('usados', 'Seres que usaste')) + '</span></li></ul>'
-        + '<div class="es-botones"><button type="button" class="btn btn-main" data-accion="otra">' + icono('es-otra') + 'Otra</button>'
-        + '<button type="button" class="btn es-secundario" data-accion="volver">' + icono('es-volver') + 'Volver</button></div>';
+        // A play to better the mark, lost: the room stays won, and «Seguir» goes on from here.
+        + (r.ya ? '<p class="mg-ya">' + esc(EST.t('ya', 'Ya lo ganaste: tu marca sigue.')) + '</p>'
+          + '<div class="es-botones"><button type="button" class="btn btn-main" data-accion="seguir">' + icono('es-seguir') + esc(EST.t('seguir', 'Seguir')) + '</button>'
+          + '<button type="button" class="btn es-secundario" data-accion="otra">' + icono('es-otra') + esc(EST.t('otra', 'Otra')) + '</button></div>'
+          : '<div class="es-botones"><button type="button" class="btn btn-main" data-accion="otra">' + icono('es-otra') + esc(EST.t('otra', 'Otra')) + '</button>'
+          + '<button type="button" class="btn es-secundario" data-accion="volver">' + icono('es-volver') + esc(EST.t('volver', 'Volver')) + '</button></div>');
     }
     root.innerHTML = h + '</div>';
     root.hidden = false;

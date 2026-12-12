@@ -807,7 +807,7 @@
       textos: words().book, alCambiar: function(l) {
         now = l.slice();
       }});
-    K.say(bets.again).then(function() {
+    K.say(K.betSecond ? K.betSecond(bets.again) : bets.again).then(function() {
       K.subtitle('', '');
     });
     return book.abre().then(function(list) {
