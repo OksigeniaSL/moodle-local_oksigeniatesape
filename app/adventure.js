@@ -5221,7 +5221,10 @@
             }
             var z = point(spec.at);
             var cam = S.cameras.main;
-            var was = cam.zoom;
+            // From and back to the zoom of the place, not the one of now: a proof shown while the camera was still close
+            // on the one before left it close for good, with a proof out of sight (a duel of the Jardín at 1024 × 768,
+            // on a busy processor).
+            var was = S.zoom || cam.zoom;
             if (!moment.still) {
               S.camFocus = {x: z.x, y: z.y};
               cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
@@ -5347,7 +5350,7 @@
             }
             var z = point(spec.at);
             var cam = S.cameras.main;
-            var was = cam.zoom;
+            var was = S.zoom || cam.zoom;
             if (!moment.still) {
               S.camFocus = {x: z.x, y: z.y - 30};
               cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
@@ -5421,7 +5424,7 @@
             var Q = P.pool || {};
             var at = point(Q.cam || Q.at || [650, 740]);
             var cam = S.cameras.main;
-            var was = cam.zoom;
+            var was = S.zoom || cam.zoom;
             if (!moment.still) {
               S.camFocus = {x: at.x, y: at.y};
               cam.zoomTo(was * 1.6, 700, 'Sine.easeInOut');
@@ -5534,7 +5537,7 @@
             if (!z || moment.still) {
               return;
             }
-            var was = cam.zoom;
+            var was = S.zoom || cam.zoom;
             S.camFocus = {x: z[0], y: z[1] - 40};
             cam.zoomTo(was * 1.8, 700, 'Sine.easeInOut');
             later(function() {

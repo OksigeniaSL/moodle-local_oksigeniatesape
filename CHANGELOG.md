@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.274.2 (2026-12-12)
+
+- A proof shown in a duel zooms from and back to the place's own view: a proof shown while the camera was still close
+  on the one before could leave it close for good, with the last proof out of sight (seen in the Jardín at 1024 × 768
+  on a busy processor).
+
 ## 0.274.1 (2026-12-12)
 
 - A place's lantern whose end was cut (the page reloaded, the browser closed) plays its end again on the way back: its
