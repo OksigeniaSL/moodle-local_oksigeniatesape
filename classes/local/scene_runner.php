@@ -1247,7 +1247,8 @@ final class scene_runner {
             if ($touch === '' && empty($event['late'])) {
                 $this->fail('neither a touch nor the thread arriving in ' . $node);
             }
-            if ($of !== null || ($this->aided && !$warned)) {
+            // The first one is a warning for everyone (the place says why); in the rematch it only laughs.
+            if ($of !== null || !$warned) {
                 $warned = true;
                 continue;
             }

@@ -537,8 +537,10 @@ body.pl-con-postal .pl-contador, body.pl-con-postal .pl-salida { visibility: hid
   box-shadow: 0 20px 50px rgba(0, 0, 0, .55); }
 .pl-acciones { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 .pl-acciones .btn { min-height: 56px; font-size: 1.1rem; }
-.pl-otra, .pl-cerrar { background: rgba(var(--night-rgb), .9); color: var(--text); border: 1px solid var(--line); }
-[data-theme="day"] .pl-otra, [data-theme="day"] .pl-cerrar { background: rgba(255, 255, 255, .95); color: #16304a; }
+.pl-otra, .pl-cerrar, .tesape a.pl-salir-dia, .tesape a.pl-salir-dia:hover {
+  background: rgba(var(--night-rgb), .9); color: var(--text); border: 1px solid var(--line); text-decoration: none; }
+[data-theme="day"] .pl-otra, [data-theme="day"] .pl-cerrar, [data-theme="day"] a.pl-salir-dia, [data-theme="day"] a.pl-salir-dia:hover {
+  background: rgba(255, 255, 255, .95); color: #16304a; }
 @media (max-width: 700px) {
   .pl-rejilla { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
   .pl-elegir { padding: 18px 14px 20px; }
@@ -587,6 +589,9 @@ body.pl-con-postal .pl-contador, body.pl-con-postal .pl-salida { visibility: hid
 .pl-fin-botones { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .pl-fin-botones .btn { min-height: 60px; font-size: 1.1rem; display: inline-flex; align-items: center; gap: 8px; }
 .pl-fin-botones .btn svg, .pl-fin-botones .btn .icon { width: 24px; height: 24px; }
+/* The way out on the postcard that ends the day: like the corner one, which the postcard covers. */
+.pl-acciones .pl-salir-dia { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.pl-acciones .pl-salir-dia svg, .pl-acciones .pl-salir-dia .icon { width: 24px; height: 24px; flex: none; }
 [data-theme="day"] .pl-fin-dia { background: rgba(255, 255, 255, .96); }
 [data-theme="day"] .pl-fin-dia p { color: #16304a; }
 

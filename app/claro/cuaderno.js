@@ -34,7 +34,7 @@
  *     'sentidos-druida'|'crisalida'|'crisalida-druida'|'pulga'|'pulga-druida'|'polilla'|
  *     'polilla-druida',
  *     dibujos: folder or function(name), elegidos: [],
- *     embrollo: null, textos: {}, alCambiar: fn});
+ *     embrollo: null, textos: {}, alCambiar: fn, unToque: bool});   // unToque: on a page of one drawing, a touch bets
  *   c.abre().then(function(chosen) { … });   // resolved on «Apostado» (on the druid's page, once it is all drawn)
  *   c.boton('sol');                          // the drawing, for the hand that points
  *   c.cierra();
@@ -495,6 +495,14 @@
       apostado.disabled = !elegidos.length;
       if (op.alCambiar) {
         op.alCambiar(elegidos.slice());
+      }
+      // The second bet with one touch (op.unToque): on a page of one drawing, the one touched is the bet, at once.
+      if (op.unToque && UNO[tipo] && elegidos.length) {
+        apostado.disabled = true;
+        setTimeout(function () {
+          apostado.disabled = false;
+          apostado.onclick();
+        }, menos() ? 0 : 450);
       }
     }
 

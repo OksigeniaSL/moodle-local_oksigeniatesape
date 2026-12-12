@@ -71,6 +71,8 @@ final class intruder_test extends \advanced_testcase {
     public function test_how_it_moves_or_the_thread_arriving_ties_knots_and_the_rematch_cannot_be_lost(): void {
         $r = (new scene_runner(self::scene()))->run([
             ['n' => 'duelo', 'claim' => 'aves', 'pick' => 'murcielago'],
+            // The first one is only a warning that says why; the next two tie the knots.
+            ['n' => 'duelo', 'claim' => 'aves', 'touch' => 'alas'],
             ['n' => 'duelo', 'claim' => 'aves', 'touch' => 'alas'],
             ['n' => 'duelo', 'claim' => 'aves', 'late' => 1],
             // The rematch: what is left, and a wrong bubble only makes him laugh.

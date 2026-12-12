@@ -370,22 +370,8 @@
     return opened.then(function() {
       return K.chain(P.say);
     }).then(function() {
-      var c = document.createElement('div');
-      c.className = 'adventure-choices adventure-seguir cl-seguir fo-paso-botones';
-      c.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_bosque_path')) + '</button>' +
-        '<button type="button" class="btn pl-otra">' + esc(t('app_bosque_again')) + '</button>';
-      made.stage.appendChild(c);
-      c.querySelector('.btn-main').focus();
-      return new Promise(function(done) {
-        c.querySelector('.btn-main').onclick = function() {
-          c.remove();
-          done(false);
-        };
-        c.querySelector('.pl-otra').onclick = function() {
-          c.remove();
-          done(true);
-        };
-      });
+      // The way on goes by itself after the game's «Seguir»; «Otra», a moment, for who wants another game.
+      return K.onward(made.stage, 'fo-paso-botones', t('app_bosque_again'));
     }).then(function(again) {
       if (again) {
         made.stage.remove();
@@ -692,7 +678,7 @@
     if ((K.state.flags || []).indexOf('bosque.nudos') >= 0) {
       ['layer.bosque-claro.nudo.2', 'layer.bosque-claro.nudo.1'].forEach(function(key) {
         if (T.artUrl([key])) {
-          K.inBox(box, key, [0, 0, 1440, 810]);
+          K.inBox(box, key, [0, 0, 1440, 810], 'cl-nudo');
         }
       });
     }
@@ -703,6 +689,8 @@
     nose3d(K, box, pet);
     void light.offsetWidth;
     light.classList.add('cl-encendida');
+    // Its knots come undone and fall, once it lights (the blind player of the second whole path saw them stay).
+    K.untie(box);
     T.fx.sound('lantern');
     T.fx.sound('fanfare.lantern');
     T.fx.confetti();
@@ -1213,7 +1201,7 @@
     marco.className = 'cl-marco';
     stage.appendChild(marco);
     var now = firstBet.slice();
-    var book = window.CL.cuaderno(marco, {tipo: 'sentidos', dibujos: K.pencil, elegidos: firstBet.slice(),
+    var book = window.CL.cuaderno(marco, {tipo: 'sentidos', dibujos: K.pencil, elegidos: firstBet.slice(), unToque: true,
       textos: words().book, alCambiar: function(l) {
         now = l.slice();
       }});
@@ -1282,6 +1270,9 @@
       esc(t('app_climb_postcard_other')) + '</button><button type="button" class="btn btn-soft pl-cerrar">' +
       esc(t('app_climb_postcard_done')) + '</button></div></section>';
     K.app.appendChild(main);
+    if (K.ends) {
+      K.ends(main);
+    }
     var choose = main.querySelector('.pl-elegir');
     var made = main.querySelector('.pl-hecha');
     var canvas = made.querySelector('canvas');

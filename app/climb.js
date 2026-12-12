@@ -663,8 +663,8 @@
     scene.className = 'pl-escena pl-desliza';
     var map = document.createElement('div');
     map.className = 'pl-mapa';
-    map.innerHTML = '<img class="pl-fondo" src="' + esc(T.artUrl(['scene.valle']) || '') + '" alt="' +
-      esc(t('app_climb_valley')) + '" draggable="false">';
+    map.innerHTML = '<img class="pl-fondo" src="' + esc(T.artUrl([valleyAwake() ? 'scene.valle.despierto.noche' : 'scene.valle']) ||
+      '') + '" alt="' + esc(t('app_climb_valley')) + '" draggable="false">';
     scene.appendChild(map);
     app.appendChild(scene);
     var v = state.climb.valley || {};
@@ -689,6 +689,91 @@
   }
 
   /**
+   * The knots of a lantern lit after a duel lost come undone: a moment after the light, they slip and fall out of the
+   * painting, with a sound (they stayed on, as if nothing had been won).
+   *
+   * @param {HTMLElement} box
+   */
+  function untie(box) {
+    var knots = box.querySelectorAll('.cl-nudo');
+    if (!knots.length) {
+      return;
+    }
+    setTimeout(function() {
+      Array.prototype.forEach.call(knots, function(k, i) {
+        setTimeout(function() {
+          k.classList.add('cl-cae');
+          T.fx.sound(i ? 'tap' : 'chime');
+        }, still ? 0 : i * 350);
+      });
+    }, still ? 0 : 1400);
+  }
+
+  /** @var {boolean} The postcard open now carries the end of the day (its way out and its way on). */
+  var dayInPostcard = false;
+
+  /**
+   * The end of the day on the postcard itself: next to «Guardar la postal», the way out to the area of the student and
+   * the way on, «Seguir en …», instead of «Seguir» and then a card with both (two in a row, counted in the round).
+   *
+   * @param {HTMLElement} main The postcard.
+   * @param {string} [stay] The words of the way on.
+   */
+  function postcardEnds(main, stay) {
+    var close = main.querySelector('.pl-acciones .pl-cerrar');
+    if (!close || !((state.climb.next || {}).close || claro())) {
+      return;
+    }
+    var home = /\/my\/?$/.test(cfg.courseurl);
+    var exit = document.createElement('a');
+    exit.className = 'btn pl-salir-dia';
+    exit.href = cfg.courseurl;
+    exit.innerHTML = T.icon('exit') + '<span>' + esc(t(home ? 'app_exit_my' : 'app_exit')) + '</span>';
+    close.parentNode.insertBefore(exit, close);
+    close.textContent = stay || t('app_climb_stay');
+    dayInPostcard = true;
+  }
+
+  /**
+   * After a game won in a place, its way on (the gate open, the path, the stairs) goes by itself: no «go on» right after
+   * the game's own «Seguir» (the round counted them two in a row). For three seconds a small «Otra» stays, for who wants
+   * to play the game again first.
+   *
+   * @param {HTMLElement} stage
+   * @param {string} cls The class of the place's buttons.
+   * @param {string} again The words of «Otra».
+   * @return {Promise} With true if «Otra» was touched.
+   */
+  function onward(stage, cls, again) {
+    var c = document.createElement('div');
+    c.className = 'adventure-choices adventure-seguir cl-seguir cl-sigue-solo ' + cls;
+    c.innerHTML = '<button type="button" class="btn pl-otra">' + esc(again) + '</button>';
+    stage.appendChild(c);
+    return new Promise(function(done) {
+      var timer = setTimeout(function() {
+        c.remove();
+        done(false);
+      }, still ? 1500 : 3200);
+      c.querySelector('.pl-otra').onclick = function() {
+        clearTimeout(timer);
+        c.remove();
+        done(true);
+      };
+    });
+  }
+
+  /**
+   * Whether the valley is awake: the end was seen (the Embrollo in the basket), and the painting of the valley awake at
+   * night is there. Then the map is that one, with the tower clean (the blind player of the second whole path came back
+   * from the end to a tower still wrapped in wool).
+   *
+   * @return {boolean}
+   */
+  function valleyAwake() {
+    return (state.marks || []).indexOf('torfinale') >= 0 && !!T.artUrl(['scene.valle.despierto.noche']);
+  }
+
+  /**
    * The painted layer of a lantern lit, on its box; it may come in slowly.
    *
    * @param {HTMLElement} map
@@ -698,8 +783,10 @@
    */
   function layer(map, i, fade) {
     var box = ((state.climb.valley || {}).lit || [])[i];
-    var url = T.artUrl(['scene.valle.luz-' + (i + 1)]);
-    if (!box || !url) {
+    // After the end, the valley awake: its lights are whole paintings over it (the same size), not boxes.
+    var whole = valleyAwake() ? T.artUrl(['scene.valle.despierto.luz-' + (i + 1)]) : '';
+    var url = whole || T.artUrl(['scene.valle.luz-' + (i + 1)]);
+    if (!url || (!box && !whole)) {
       return null;
     }
     var m = master();
@@ -707,10 +794,10 @@
     img.className = 'pl-capa';
     img.alt = '';
     img.src = url;
-    img.style.left = (box[0] / m[0] * 100) + '%';
-    img.style.top = (box[1] / m[1] * 100) + '%';
-    img.style.width = ((box[2] - box[0]) / m[0] * 100) + '%';
-    img.style.height = ((box[3] - box[1]) / m[1] * 100) + '%';
+    img.style.left = whole ? '0' : (box[0] / m[0] * 100) + '%';
+    img.style.top = whole ? '0' : (box[1] / m[1] * 100) + '%';
+    img.style.width = whole ? '100%' : ((box[2] - box[0]) / m[0] * 100) + '%';
+    img.style.height = whole ? '100%' : ((box[3] - box[1]) / m[1] * 100) + '%';
     if (fade && !still) {
       img.style.opacity = '0';
       img.style.transition = 'opacity 2.4s ease';
@@ -1814,14 +1901,15 @@
       }
       var light = inBox(box, 'layer.claro-orilla.luz', [0, 0, 1440, 810], 'cl-luz');
       if (flags.indexOf('duelo.nudos') >= 0) {
-        inBox(box, 'layer.claro-orilla.nudo.1', [0, 0, 1440, 810]);
-        inBox(box, 'layer.claro-orilla.nudo.2', [0, 0, 1440, 810]);
+        inBox(box, 'layer.claro-orilla.nudo.1', [0, 0, 1440, 810], 'cl-nudo');
+        inBox(box, 'layer.claro-orilla.nudo.2', [0, 0, 1440, 810], 'cl-nudo');
       }
       var beings = (says.sniff || []).map(function(s) {
         return s.art ? inBox(box, s.art, [s.place[0] - 60, s.place[1] - 120, 120, 120], 'cl-ser') : null;
       });
       void light.offsetWidth;
       light.classList.add('cl-encendida');
+      untie(box);
       T.fx.sound('lantern');
       T.fx.sound('fanfare.lantern');
       T.fx.confetti();
@@ -2360,6 +2448,7 @@
       esc(t('app_climb_postcard_other')) + '</button><button type="button" class="btn btn-soft pl-cerrar">' +
       esc(t('app_climb_postcard_done')) + '</button></div></section>';
     app.appendChild(main);
+    postcardEnds(main);
     var choose = main.querySelector('.pl-elegir');
     var made = main.querySelector('.pl-hecha');
     var canvas = made.querySelector('canvas');
@@ -4199,6 +4288,9 @@
       esc(t('app_climb_postcard_other')) + '</button><button type="button" class="btn btn-soft pl-cerrar">' +
       esc(t('app_climb_postcard_done')) + '</button></div></section>';
     app.appendChild(main);
+    if (claro()) {
+      postcardEnds(main);
+    }
     var choose = main.querySelector('.pl-elegir');
     var made = main.querySelector('.pl-hecha');
     Object.keys(surprises).forEach(function(id) {
@@ -4455,6 +4547,12 @@
       return;
     }
     close = close || [];
+    if (dayInPostcard) {
+      // The postcard offered the way out and the way on already: only the druid's goodbye.
+      dayInPostcard = false;
+      chain(close);
+      return;
+    }
     var home = /\/my\/?$/.test(cfg.courseurl);
     var card = document.createElement('div');
     card.className = 'pl-fin-dia';
@@ -4488,7 +4586,10 @@
       },
       still: still, hand: HAND, say: say, chain: chain, nudge: nudge, wait: wait, note: note, call: call,
       subtitle: subtitle, paintingBox: paintingBox, inBox: inBox, figure: figure, pencil: pencil, counter: counter,
-      betMine: betMine, betSecond: betSecond, bridge: bridge,
+      betMine: betMine, betSecond: betSecond, bridge: bridge, untie: untie, onward: onward,
+      ends: function(main) {
+        postcardEnds(main, p && p.stay ? t(p.stay) : '');
+      },
       gems: function() {
         return gems(p ? blockOf(p) : lib());
       },

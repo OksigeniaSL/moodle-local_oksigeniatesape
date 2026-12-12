@@ -163,9 +163,11 @@ final class peck_test extends \advanced_testcase {
         $r = (new scene_runner($scene))->run($events);
         $this->assertSame('gana', $r['ending']);
         $this->assertSame(['ok' => 5, 'total' => 5, 'first' => 5], $r['objectives']['SV-07']);
-        // Two threads arriving lose the first duel; the rematch keeps what was cut and cannot be lost.
+        // The first thread arriving is a warning; two more lose the first duel; the rematch keeps what was cut and cannot
+        // be lost.
         $events = [['n' => 'duelo', 'claim' => 'rana', 'touch' => 'look'], ['n' => 'duelo', 'claim' => 'garza', 'late' => 1],
-            ['n' => 'duelo', 'claim' => 'garza', 'late' => 1], ['n' => 'revancha', 'claim' => 'abeja', 'late' => 1]];
+            ['n' => 'duelo', 'claim' => 'garza', 'late' => 1], ['n' => 'duelo', 'claim' => 'garza', 'late' => 1],
+            ['n' => 'revancha', 'claim' => 'abeja', 'late' => 1]];
         foreach (array_slice($claims, 1) as $claim) {
             $events[] = ['n' => 'revancha', 'claim' => $claim['id'], 'touch' => $claim['proof']];
         }

@@ -411,9 +411,15 @@ final class scene_runner_test extends \advanced_testcase {
             $won['duels']['duelo']
         );
         $this->assertSame([], $won['inline']);
-        // The sack and a thread that gets there: two knots, lost; the rematch plays what is left and cannot be lost.
+        // The first wrong touch is only a warning that says why, for everyone: the duel is still won without knots.
+        $warned = (new scene_runner($scene))->run([$ev('maceta', 'saco'), $ev('maceta', 'maceta'), $ev('verde', 'musgo'),
+            $ev('orilla', 'estaca')]);
+        $this->assertSame('gana', $warned['ending']);
+        $this->assertSame(0, $warned['duels']['duelo']['knots']);
+        // After the warning, a thread that gets there and the sack again: two knots, lost; the rematch plays what is
+        // left and cannot be lost.
         $lost = (new scene_runner($scene))->run([$ev('verde', 'musgo'), $ev('maceta', 'saco'), $ev('orilla', '', 1),
-            $re('maceta', '', 1), $re('maceta', 'maceta'), $re('orilla', 'estaca')]);
+            $ev('maceta', 'saco'), $re('maceta', '', 1), $re('maceta', 'maceta'), $re('orilla', 'estaca')]);
         $this->assertSame('gana', $lost['ending']);
         $this->assertFalse($lost['duels']['duelo']['won']);
         // Lost, the knots stay on the lantern: the part told gives its flag on the way.

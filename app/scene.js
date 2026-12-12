@@ -1409,6 +1409,19 @@
      * @param {Object} n
      * @param {Object} base The node with the claims (the duel itself, or the one the rematch is of).
      */
+    /**
+     * Why the first wrong answer of a duel is wrong (the Embrollo's own thing, his lie, the thread arriving), said
+     * before any knot is tied; else the duel's own «again».
+     *
+     * @param {string} cause decoy, lie or late.
+     * @param {Array} fallback
+     * @return {Array} [who, text]
+     */
+    function whyLine(cause, fallback) {
+      var why = t('app_adventure_duel_why_' + cause);
+      return why && why.charAt(0) !== '[' ? ['druida-mayor', why] : fallback;
+    }
+
     function fromPlace(claims, base, rematch, cut, knot, warn, opened) {
       // What was done in the place before the list was asked for, with the same rules as the server: a proof cuts its
       // lie, the proof of another only trembles, the Embrollo's own thing (or the thread arriving) ties a knot, except
@@ -1452,7 +1465,7 @@
         if (!touch && !late && e.touch !== base.decoy) {
           return;
         }
-        if (rematch || (data.aided && !warn())) {
+        if (rematch || !warn()) {
           return;
         }
         knot();
@@ -1539,9 +1552,9 @@
         } else if (proof !== base.decoy) {
           // The proof of another lie: it trembles, and the lie is still there.
           said = lines.again;
-        } else if (rematch || (data.aided && !warned)) {
+        } else if (rematch || !warned) {
           warned = warned || !rematch;
-          said = lines.again;
+          said = rematch ? lines.again : whyLine('decoy', lines.again);
         } else {
           knots++;
           said = lines.knot;
@@ -1639,9 +1652,9 @@
             if (b.dataset.touch === c.proof) {
               cut[c.id] = true;
               said = lines.hit;
-            } else if (rematch || (data.aided && !warned)) {
+            } else if (rematch || !warned) {
               warned = warned || !rematch;
-              said = lines.again;
+              said = rematch ? lines.again : whyLine('lie', lines.again);
             } else {
               knots++;
               said = lines.knot;

@@ -549,7 +549,7 @@
     if (flags.indexOf('biblioteca.nudos') >= 0) {
       ['layer.biblioteca.nudo.2', 'layer.biblioteca.nudo.1'].forEach(function(key) {
         if (T.artUrl([key])) {
-          K.inBox(box, key, [0, 0, 1440, 810]);
+          K.inBox(box, key, [0, 0, 1440, 810], 'cl-nudo');
         }
       });
     }
@@ -569,6 +569,8 @@
     pet.style.filter = K.pet().filter;
     void light.offsetWidth;
     light.classList.add('cl-encendida');
+    // Its knots come undone and fall, once it lights (the blind player of the second whole path saw them stay).
+    K.untie(box);
     T.fx.sound('lantern');
     T.fx.sound('fanfare.lantern');
     T.fx.confetti();
@@ -803,7 +805,7 @@
     marco.className = 'cl-marco';
     stage.appendChild(marco);
     var now = firstBet.slice();
-    var book = window.CL.cuaderno(marco, {tipo: 'murcielago', dibujos: K.pencil, elegidos: firstBet.slice(),
+    var book = window.CL.cuaderno(marco, {tipo: 'murcielago', dibujos: K.pencil, elegidos: firstBet.slice(), unToque: true,
       textos: words().book, alCambiar: function(l) {
         now = l.slice();
       }});
@@ -872,6 +874,9 @@
       esc(t('app_climb_postcard_other')) + '</button><button type="button" class="btn btn-soft pl-cerrar">' +
       esc(t('app_climb_postcard_done')) + '</button></div></section>';
     K.app.appendChild(main);
+    if (K.ends) {
+      K.ends(main);
+    }
     var choose = main.querySelector('.pl-elegir');
     var made = main.querySelector('.pl-hecha');
     var canvas = made.querySelector('canvas');

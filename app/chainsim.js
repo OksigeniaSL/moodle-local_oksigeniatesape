@@ -32,7 +32,7 @@
   'use strict';
 
   /** The version of the rules: it changes when a rule or a number does. */
-  var V = 3;
+  var V = 4;
 
   function idiv(a, b) {
     return (a - a % b) / b;
@@ -77,7 +77,7 @@
    */
   var LEVELS = {
     charca: {
-      day: 1000, miss: 0, g0: 170, g1: 100, flips: 300, doble: 450,
+      day: 1000, miss: 0, g0: 170, g1: 100, flips: 300, doble: 450, calm: 7,
       beings: [
         ['algas', 'p', 0, 430, 600, [], 'agua'],
         ['pulga', 'c', 1, 690, 480, ['algas'], ''],
@@ -222,6 +222,9 @@
     var g = cfg.g0 - idiv((cfg.g0 - cfg.g1) * Math.min(t, cfg.day), cfg.day);
     if (s.ease) {
       g = idiv(g * 7, 5);
+    } else if (s.first && cfg.calm) {
+      // The first time at the place of the path, the Embrollo goes slower (calm, in fifths).
+      g = idiv(g * cfg.calm, 5);
     }
     return g;
   }

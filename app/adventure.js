@@ -5457,6 +5457,42 @@
             }
           }
         };
+        // The creature sniffs what can be touched here: a ring of light on each thing of the place that answers (the
+        // proofs and the Embrollo's own), one after another, without telling which one (the blind player of the second
+        // whole path did not know what could be touched). Not on the roof of the Torre: its stones are buttons.
+        var sniffed = false;
+        var sniffAll = function() {
+          if (intruder || P.stones || !S || !S.add) {
+            return;
+          }
+          if (S.pet && T.cast && T.cast.act) {
+            T.cast.act(S.pet, 'sniff');
+          }
+          // Only the proofs still to show: never the Embrollo's own thing, nor what was already shown.
+          var open = claims.filter(function(c) {
+            return !page.cut[c.id];
+          }).map(function(c) {
+            return c.proof;
+          });
+          Object.keys(zones).filter(function(k) {
+            return k !== decoy && open.indexOf(k) >= 0;
+          }).forEach(function(k, i) {
+            var z = zones[k];
+            later(function() {
+              if (!S || !S.add) {
+                return;
+              }
+              var ring = S.add.circle(z[0], z[1], z[2] || 60).setStrokeStyle(5, 0xffe27a, 0.95)
+                .setFillStyle(0xffe27a, 0.1).setDepth(2000);
+              S.sparks.explode(moment.still ? 2 : 6, z[0], z[1]);
+              S.tweens.add({targets: ring, alpha: 0, scale: moment.still ? 1 : 1.25, delay: moment.still ? 1200 : 1400,
+                duration: moment.still ? 1 : 900, onComplete: function() {
+                  ring.destroy();
+                }});
+            }, moment.still ? 0 : i * 260);
+          });
+          sound('sniff', 'tap');
+        };
         var nextClaim = function() {
           if (cutCount() >= claims.length) {
             finish(true);
@@ -5488,6 +5524,10 @@
           speak(claim.say, function() {
             state.phase = 'explore';
             crawlFrom();
+            if (!sniffed && !rematch) {
+              sniffed = true;
+              sniffAll();
+            }
             if (rematch && S.pet) {
               // In the rematch the creature leaves a trail of scent to the right proof.
               var z = zones[claim.proof];
@@ -5505,9 +5545,9 @@
             return;
           }
           run.events.push({n: id, claim: claim.id, touch: '', late: 1});
-          tie();
+          tie('late');
         };
-        var tie = function() {
+        var tie = function(cause) {
           stopCrawl();
           drop();
           state.phase = 'busy';
@@ -5519,11 +5559,22 @@
             state.phase = 'explore';
             crawlFrom();
           };
-          if (rematch || (data.aided && !warned)) {
-            // In the rematch it only laughs, and crawls again; with the aids, the first one is only a warning.
-            warned = warned || !rematch;
+          if (rematch) {
+            // In the rematch it only laughs, and crawls again.
             gesture('laugh');
             later(again, 900);
+            return;
+          }
+          if (!warned) {
+            // The first one is a warning, for everyone, and it says why (the blind player of the second whole path got
+            // a knot for a thing he did not know was the Embrollo's); then the creature sniffs what can be touched.
+            warned = true;
+            gesture('laugh');
+            var why = t('app_adventure_duel_why_' + (cause || 'decoy'));
+            say('druida-mayor', why.charAt(0) === '[' ? '' : why, function() {
+              sniffAll();
+              later(again, 300);
+            });
             return;
           }
           tied++;
@@ -5606,7 +5657,7 @@
               look.hold(true);
               if (key !== c.proof) {
                 // How it moves: the Embrollo's own lie ties a knot.
-                tie();
+                tie('lie');
                 return;
               }
               state.phase = 'busy';
@@ -5682,7 +5733,7 @@
           }
           if (k === decoy) {
             run.events.push({n: id, claim: claim.id, touch: k});
-            tie();
+            tie('decoy');
             return;
           }
           run.events.push({n: id, claim: claim.id, touch: k});

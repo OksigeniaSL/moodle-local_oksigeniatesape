@@ -305,8 +305,9 @@
       marco.className = 'cl-marco';
       stage.appendChild(marco);
       var now = chosen.slice();
+      // The second time (an answer kept), a touch bets.
       var book = CL.cuaderno(marco, {tipo: 'polilla', dibujos: K.pencil, elegidos: chosen.slice(), textos: words().book,
-        alCambiar: function(list) {
+        unToque: again === null, alCambiar: function(list) {
           now = list.slice();
         }});
       var stop = again && !chosen.length ? K.nudge(again) : function() {
@@ -564,22 +565,8 @@
     }).then(function() {
       return K.chain(P.say);
     }).then(function() {
-      var c = document.createElement('div');
-      c.className = 'adventure-choices adventure-seguir cl-seguir to-paso-botones';
-      c.innerHTML = '<button type="button" class="btn btn-main">' + esc(t('app_torre_up')) + '</button>' +
-        '<button type="button" class="btn pl-otra">' + esc(t('app_torre_again')) + '</button>';
-      made.stage.appendChild(c);
-      c.querySelector('.btn-main').focus();
-      return new Promise(function(done) {
-        c.querySelector('.btn-main').onclick = function() {
-          c.remove();
-          done(false);
-        };
-        c.querySelector('.pl-otra').onclick = function() {
-          c.remove();
-          done(true);
-        };
-      });
+      // The way on goes by itself after the game's «Seguir»; «Otra», a moment, for who wants another game.
+      return K.onward(made.stage, 'to-paso-botones', t('app_torre_again'));
     }).then(function(again) {
       if (again) {
         made.stage.remove();
@@ -1980,6 +1967,9 @@
       ' class="btn pl-otra">' + esc(t('app_climb_postcard_other')) + '</button><button type="button" class="btn ' +
       'btn-soft pl-cerrar">' + esc(t('app_climb_postcard_done')) + '</button></div></section>';
     K.app.appendChild(main);
+    if (K.ends) {
+      K.ends(main);
+    }
     var choose = main.querySelector('.pl-elegir');
     var made = main.querySelector('.pl-hecha');
     var canvas = made.querySelector('canvas');

@@ -32,7 +32,7 @@ namespace local_oksigeniatesape\local;
  */
 final class chainsim {
     /** @var int The version of the rules. */
-    public const V = 3;
+    public const V = 4;
 
     /** @var string[] The levels of the game: the pond, the reed bed and the bottom. */
     public const NAMES = ['charca', 'carrizal', 'fondo'];
@@ -101,7 +101,7 @@ final class chainsim {
     public static function levels(): array {
         return [
             'charca' => [
-                'day' => 1000, 'miss' => 0, 'g0' => 170, 'g1' => 100, 'flips' => 300, 'doble' => 450,
+                'day' => 1000, 'miss' => 0, 'g0' => 170, 'g1' => 100, 'flips' => 300, 'doble' => 450, 'calm' => 7,
                 'beings' => [
                     ['algas', 'p', 0, 430, 600, [], 'agua'],
                     ['pulga', 'c', 1, 690, 480, ['algas'], ''],
@@ -293,6 +293,9 @@ final class chainsim {
         $g = $cfg['g0'] - intdiv(($cfg['g0'] - $cfg['g1']) * min($t, $cfg['day']), $cfg['day']);
         if ($s['ease']) {
             $g = intdiv($g * 7, 5);
+        } else if ($s['first'] && !empty($cfg['calm'])) {
+            // The first time at the place of the path, the Embrollo goes slower (calm, in fifths).
+            $g = intdiv($g * $cfg['calm'], 5);
         }
         return $g;
     }

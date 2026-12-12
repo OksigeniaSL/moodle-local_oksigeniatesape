@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.273.0 (2026-12-12)
+
+- The world changes when it is won: the garden gate opens as its knot comes undone; the knots of a lantern lit after
+  a duel lost slip and fall; after the end the map is the valley awake, the tower clean, with its lights.
+- Duels on foot without guessing: the first wrong touch is a warning for everyone and says why (the Embrollo's own
+  thing, his lie, his thread arriving), the same in the list and on the server; the creature sniffs every thing of the
+  place that answers, a ring of light on each.
+- A shorter cycle in each place: after a game won, its way on goes by itself (a small «Otra» stays a moment); the
+  postcard carries the end of the day (the way out and the way on); the second bet takes one touch on a page of one
+  drawing.
+- «Eslabón» rules 4: the first time at the Lake of the path the Embrollo goes slower.
+
 ## 0.272.0 (2026-12-12)
 
 What a second player who went through the whole path without knowing anything found, fixed:
