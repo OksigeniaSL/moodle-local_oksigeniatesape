@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.276.1 (2026-12-14)
+
+- The magnifier of a sample shows the pond as it is: few water fleas, because the fish eat them. It showed them grown
+  as in a jar after a day, against the proof that says the pond has almost none.
+- Water fleas a little smaller and fewer at most in the drop, so that the drop can still be seen after the challenge.
+- One team, one proof, one outing and one question are said in the singular.
+
 ## 0.276.0 (2026-12-14)
 
 - A new kind of mission: a case the class investigates in teams over several sessions, led by the teacher, with the

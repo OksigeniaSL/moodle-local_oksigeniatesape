@@ -151,6 +151,18 @@
     return T.artUrl(keys);
   }
 
+  /**
+   * A text with a number in it, in the singular when it is one (its key ending in 1).
+   *
+   * @param {string} key
+   * @param {number} n
+   * @param {*} [a] What the text takes, if not the number itself.
+   * @return {string}
+   */
+  function tn(key, n, a) {
+    return t(n === 1 ? key + '1' : key, a === undefined ? n : a);
+  }
+
   // ---------- voices: the people of the valley, and the student in the voice they chose ----------
 
   var voiceNow = null;
@@ -235,7 +247,7 @@
     if (!S.team || !S.class.outings) {
       return '';
     }
-    var out = '<span class="case-outings" title="' + esc(t('case_outings_left', S.team.left)) + '">';
+    var out = '<span class="case-outings" title="' + esc(tn('case_outings_left', S.team.left)) + '">';
     for (var i = 0; i < S.class.outings; i++) {
       out += '<i class="' + (i < S.team.left ? 'on' : '') + '"></i>';
     }
@@ -261,7 +273,7 @@
     if (view.name === 'talk') {
       var w = C().speakers[view.who] || {};
       var done = S.team.done.talk[view.who];
-      return done && done.left > 0 ? t('case_say_ask', {name: w.name, n: done.left}) : t('case_say_visit', w.name);
+      return done && done.left > 0 ? tn('case_say_ask', done.left, {name: w.name, n: done.left}) : t('case_say_visit', w.name);
     }
     if (view.name === 'map') {
       return t('case_say_map_' + view.task);
@@ -276,7 +288,7 @@
       return t('case_say_try');
     }
     if (m === 'investigate') {
-      return S.team.left > 0 ? t('case_say_investigate', S.team.left) : t('case_say_nooutings');
+      return S.team.left > 0 ? tn('case_say_investigate', S.team.left) : t('case_say_nooutings');
     }
     return t('case_say_board');
   }
@@ -686,7 +698,7 @@
   }
 
   /** @var {Object} How big each being is drawn on a drop of 420 px, and how fast it moves (not to scale: all can be seen). */
-  var BEING = {algae: [22, 0.6], dead: [20, 0.2], bacteria: [16, 0.3], daphnia: [60, 1.6], cyclops: [58, 1.2],
+  var BEING = {algae: [22, 0.6], dead: [20, 0.2], bacteria: [16, 0.3], daphnia: [52, 1.6], cyclops: [52, 1.2],
     rotifer: [44, 0.5], spirogyra: [46, 0.15], vorticella: [44, 0.1], paramecium: [34, 0.9], diatom: [22, 0.25]};
 
   /**
@@ -798,7 +810,7 @@
         g.ellipse(q[0], q[1], 7, 4, 0, 0, 6.283);
         g.fill();
       });
-      many('daphnia', Math.min(14, Math.round(s.fleas / 3)), function(q) {
+      many('daphnia', Math.min(10, Math.round(s.fleas / 3)), function(q) {
         g.fillStyle = '#e9d9a8';
         g.strokeStyle = '#2d2a24';
         g.beginPath();
@@ -850,7 +862,8 @@
       esc(t(view.hour === 'dawn' ? 'case_lupa_dawn' : 'case_lupa_day')) + '</p><button class="btn btn-soft" data-close>' +
       esc(t('case_close')) + '</button></div>', function(box) {
       animateDrop(box.querySelector('canvas'), function() {
-        return {algae: s[0], fleas: s[1], dead: s[2], oxygen: s[4], night: view.hour === 'dawn',
+        // In the pond itself the fish eat the water fleas: they stay as the drop came, not as they grow in a jar.
+        return {algae: s[0], fleas: drop.daphnia, dead: s[2], oxygen: s[4], night: view.hour === 'dawn',
           place: sample.place === 'pool' ? 'pool' : 'pond'};
       });
     });

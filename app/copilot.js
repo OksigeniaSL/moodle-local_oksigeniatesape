@@ -15,6 +15,17 @@
   var app = document.getElementById('app');
   var esc = T.esc;
   var t = T.t;
+
+  /**
+   * A text with a number in it, in the singular when it is one (its key ending in 1).
+   *
+   * @param {string} key
+   * @param {number} n
+   * @return {string}
+   */
+  function tn(key, n) {
+    return t(n === 1 ? key + '1' : key, n);
+  }
   var L = null;
   var editing = null;
   var picked = null;
@@ -115,7 +126,7 @@
         '</button>' : '') + '</div></section>';
     var next = '<section class="cp-next"><h3>' + esc(t('case_cp_nexttime')) + '</h3>' + (s.next ? '<p>' + esc(s.next) + '</p>' : '') +
       (s.homework ? '<p>' + esc(s.homework) + '</p>' : '') + '<div class="cp-sessions">' + sessions + '</div></section>';
-    var teams = L.teams.length ? teamCards(phase) : '<section class="cp-noteams"><p>' + esc(t('case_cp_noteams', L.loose.length)) +
+    var teams = L.teams.length ? teamCards(phase) : '<section class="cp-noteams"><p>' + esc(tn('case_cp_noteams', L.loose.length)) +
       '</p><button class="btn btn-main" data-propose>' + esc(t('case_cp_make')) + '</button></section>';
     app.innerHTML = '<div class="case-app">' + head + '<main class="case-main cp">' + timeline +
       '<div class="cp-grid"><div class="cp-side">' + now + next + '</div><div class="cp-teams">' + teams + '</div></div></main></div>';
@@ -123,7 +134,7 @@
   }
 
   function teamCards(phase) {
-    var out = '<div class="cp-teamhead"><h3>' + esc(t('case_cp_teams', L.teams.length)) + '</h3><button class="btn btn-soft" data-edit>' +
+    var out = '<div class="cp-teamhead"><h3>' + esc(tn('case_cp_teams', L.teams.length)) + '</h3><button class="btn btn-soft" data-edit>' +
       esc(t('case_cp_edit')) + '</button></div>';
     if (L.loose.length) {
       out += '<p class="case-warn">' + esc(t('case_cp_loose', L.loose.map(function(u) {
@@ -145,7 +156,7 @@
         }
         out += '</div>';
       }
-      out += '<p>' + esc(t('case_cp_cards', team.cards)) + '</p><div class="cp-susp">' + Object.keys(L.suspicions).map(function(sk) {
+      out += '<p>' + esc(tn('case_cp_cards', team.cards)) + '</p><div class="cp-susp">' + Object.keys(L.suspicions).map(function(sk) {
         var b = team.by[sk] || {found: 0};
         return '<span class="' + (b.found ? '' : 'none') + '">' + esc(L.suspicions[sk]) + ' <b>' + b.found + '</b></span>';
       }).join('') + '</div>';
