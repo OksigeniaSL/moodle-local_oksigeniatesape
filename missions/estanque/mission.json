@@ -1,0 +1,1168 @@
+{
+ "code": "estanque",
+ "kind": "case",
+ "version": 3,
+ "format": 1,
+ "title": "El estanque sin ranas",
+ "licence": "free",
+ "rights": "CC-BY-SA-4.0 OR GPL-3.0-or-later",
+ "publisher": "Oksigenia SL",
+ "publisher_id": "oksigenia",
+ "edition": 1,
+ "lang": "es",
+ "languages": [
+  "es"
+ ],
+ "ages": "8–11",
+ "skins": {
+  "valley": "El valle"
+ },
+ "variants": {
+  "gen": "General"
+ },
+ "objectives": {
+  "EST-1": "Explicar el estanque como una red de seres vivos",
+  "EST-2": "Relacionar las algas con el oxígeno del agua, de día y de noche",
+  "EST-3": "Explicar cómo llega el abono al agua y qué provoca",
+  "EST-4": "Distinguir un depredador de siempre de una especie que llega de fuera",
+  "EST-5": "Investigar con pruebas: lo visto, lo oído, lo medido y lo probado"
+ },
+ "chapters": [],
+ "case": {
+  "speakers": {
+   "andres": {
+    "name": "Andrés",
+    "what": "el guarda del valle"
+   },
+   "pilar": {
+    "name": "Pilar",
+    "what": "la de la huerta de arriba"
+   },
+   "julio": {
+    "name": "Julio",
+    "what": "pesca en el estanque"
+   },
+   "rosa": {
+    "name": "Rosa",
+    "what": "la vecina que lleva sesenta años mirando el estanque"
+   }
+  },
+  "letter": [
+   "Hola, clase:",
+   "Soy Andrés, el guarda del valle. Este año no se oye ni una rana en el estanque, y no han salido renacuajos.",
+   "Antes de la primavera necesito saber por qué y qué hago. ¿Me ayudan?",
+   "Les dejo mi cuaderno y mi maqueta.",
+   "Andrés"
+  ],
+  "letterby": "andres",
+  "roles": {
+   "water": {
+    "name": "Analista del agua",
+    "short": "Analista",
+    "tool": "La botella, la lupa y el laboratorio",
+    "hero": "sage",
+    "power": {
+     "code": "sample",
+     "name": "Una muestra más",
+     "what": "Una muestra que no gasta salida, una vez en el caso."
+    }
+   },
+   "chain": {
+    "name": "Quien sigue la cadena",
+    "short": "Cadena",
+    "tool": "La red de quién come a quién",
+    "hero": "healer",
+    "power": {
+     "code": "ask",
+     "name": "Pregunta al guarda",
+     "what": "Una pregunta de verdad al docente, que contesta como Andrés."
+    }
+   },
+   "talk": {
+    "name": "Quien entrevista",
+    "short": "Entrevistas",
+    "tool": "La libreta",
+    "hero": "protector",
+    "power": {
+     "code": "visit",
+     "name": "Otra visita",
+     "what": "Volver a un testigo el mismo día."
+    }
+   },
+   "map": {
+    "name": "Quien hace el mapa",
+    "short": "Mapa",
+    "tool": "El mapa del valle",
+    "hero": "scout",
+    "power": {
+     "code": "cliff",
+     "name": "Subir al risco",
+     "what": "Ver el valle entero desde arriba, una vez."
+    }
+   },
+   "voice": {
+    "name": "Portavoz",
+    "short": "Portavoz",
+    "tool": "El cuaderno del equipo",
+    "hero": ""
+   }
+  },
+  "suspicions": {
+   "heron": "La garza",
+   "cold": "El frío",
+   "fish": "Los peces",
+   "fertilizer": "El abono"
+  },
+  "kinds": {
+   "measured": "medido",
+   "seen": "lo vio",
+   "heard": "se lo contaron",
+   "tested": "probado",
+   "read": "leído"
+  },
+  "canvas": [
+   1440,
+   810
+  ],
+  "places": {
+   "garden": {
+    "name": "La huerta de Pilar",
+    "x": 281,
+    "y": 244,
+    "roles": [
+     "talk",
+     "map"
+    ]
+   },
+   "stream": {
+    "name": "El arroyo",
+    "x": 548,
+    "y": 375,
+    "roles": [
+     "map"
+    ]
+   },
+   "pond": {
+    "name": "El estanque",
+    "x": 712,
+    "y": 548,
+    "roles": [
+     "water",
+     "chain",
+     "map"
+    ]
+   },
+   "pool": {
+    "name": "La charca pequeña",
+    "x": 1162,
+    "y": 619,
+    "roles": [
+     "water"
+    ]
+   },
+   "hut": {
+    "name": "La caseta del guarda",
+    "x": 1148,
+    "y": 234,
+    "roles": [
+     "talk",
+     "water",
+     "chain",
+     "map"
+    ]
+   },
+   "rosa": {
+    "name": "La casa de Rosa",
+    "x": 197,
+    "y": 647,
+    "roles": [
+     "talk"
+    ]
+   },
+   "shore": {
+    "name": "La orilla de Julio",
+    "x": 717,
+    "y": 717,
+    "roles": [
+     "talk"
+    ]
+   },
+   "cliff": {
+    "name": "El risco",
+    "x": 891,
+    "y": 61,
+    "roles": [
+     "map"
+    ]
+   }
+  },
+  "outings": 6,
+  "cards": {
+   "w-green": {
+    "text": "El agua del estanque está verde: el disco deja de verse a 20 cm. El año pasado, a 1 m.",
+    "kind": "measured",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "w-dawn": {
+    "text": "Al amanecer, en el estanque casi no hay oxígeno.",
+    "kind": "measured",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "w-evening": {
+    "text": "Por la tarde, en el estanque hay mucho oxígeno.",
+    "kind": "measured",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "w-nitrate-in": {
+    "text": "Hay mucho abono en el agua donde entra el arroyo.",
+    "kind": "measured",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "w-nitrate-far": {
+    "text": "En la orilla de enfrente hay poco abono en el agua.",
+    "kind": "measured",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "w-tadpoles": {
+    "text": "En el estanque, casi ningún renacuajo en la orilla.",
+    "kind": "seen",
+    "role": "water",
+    "leans": {
+     "fish": 1,
+     "fertilizer": 1
+    }
+   },
+   "w-pool": {
+    "text": "En la charca pequeña, sin peces, el agua es clara y hay renacuajos.",
+    "kind": "seen",
+    "role": "water",
+    "leans": {
+     "fish": 1
+    }
+   },
+   "lab-night": {
+    "text": "De noche, la gota del estanque se queda sin oxígeno.",
+    "kind": "tested",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "lab-pool-night": {
+    "text": "De noche, la gota de la charca gasta oxígeno, pero no se queda sin él.",
+    "kind": "tested",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "lab-nutrient": {
+    "text": "Con una pizca de abono, las algas de la gota crecen mucho más.",
+    "kind": "tested",
+    "role": "water",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "lab-daphnia": {
+    "text": "Con pulgas de agua, las algas de la gota bajan: se las comen.",
+    "kind": "tested",
+    "role": "water",
+    "leans": {}
+   },
+   "lab-fewdaphnia": {
+    "text": "En la gota del estanque casi no hay pulgas de agua; en la de la charca, muchas.",
+    "kind": "seen",
+    "role": "water",
+    "leans": {
+     "fish": 1,
+     "fertilizer": 1
+    }
+   },
+   "c-before": {
+    "text": "Con la garza y sin peces, las ranas siguen como siempre.",
+    "kind": "tested",
+    "role": "chain",
+    "leans": {
+     "heron": -1
+    }
+   },
+   "c-fish": {
+    "text": "Con peces de colores, en un año apenas quedan renacuajos.",
+    "kind": "tested",
+    "role": "chain",
+    "leans": {
+     "fish": 1
+    }
+   },
+   "c-noheron": {
+    "text": "Sin garza y con peces, ni una rana: los peces crecen sin nadie que se los coma.",
+    "kind": "tested",
+    "role": "chain",
+    "leans": {
+     "heron": -1,
+     "fish": 1
+    }
+   },
+   "c-none": {
+    "text": "Sin garza y sin peces, las ranas siguen.",
+    "kind": "tested",
+    "role": "chain",
+    "leans": {
+     "heron": -1
+    }
+   },
+   "c-winter": {
+    "text": "Ficha del guarda: las ranas de este estanque pasan el invierno enterradas en el barro del fondo.",
+    "kind": "read",
+    "role": "chain",
+    "leans": {
+     "cold": -1
+    }
+   },
+   "t-pilar-fert": {
+    "text": "Pilar: «Este año he echado el doble de abono, que quería unos tomates bien grandes».",
+    "kind": "seen",
+    "role": "talk",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "t-pilar-water": {
+    "text": "Pilar: «El agua que sobra al regar se va por la cuneta al arroyo».",
+    "kind": "seen",
+    "role": "talk",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "t-julio-fish": {
+    "text": "Julio: «Este verano he pescado peces de colores aquí. Antes no había ni uno».",
+    "kind": "seen",
+    "role": "talk",
+    "leans": {
+     "fish": 1
+    }
+   },
+   "t-julio-heron": {
+    "text": "Julio: «La garza se lleva algún pez de colores, ¡la muy lista!».",
+    "kind": "seen",
+    "role": "talk",
+    "leans": {
+     "heron": -1
+    }
+   },
+   "t-julio-pool": {
+    "text": "Julio: «En la charca pequeña hay renacuajos a montones; aquí, ni uno».",
+    "kind": "seen",
+    "role": "talk",
+    "leans": {
+     "fish": 1
+    }
+   },
+   "t-rosa-heron": {
+    "text": "Rosa: «La garza viene todos los inviernos desde que yo era niña, y siempre hubo ranas».",
+    "kind": "seen",
+    "role": "talk",
+    "leans": {
+     "heron": -1
+    }
+   },
+   "t-rosa-aquarium": {
+    "text": "Rosa: «Dicen que una familia que se mudó vació su acuario en algún sitio».",
+    "kind": "heard",
+    "role": "talk",
+    "leans": {
+     "fish": 1
+    }
+   },
+   "t-rosa-cold": {
+    "text": "Rosa: «Un vecino del pueblo de al lado dice que es por el frío».",
+    "kind": "heard",
+    "role": "talk",
+    "leans": {
+     "cold": 1
+    }
+   },
+   "t-andres-since": {
+    "text": "Andrés: «El año pasado había ranas. Este año, desde marzo, ninguna».",
+    "kind": "seen",
+    "role": "talk",
+    "leans": {}
+   },
+   "m-stream": {
+    "text": "El arroyo baja desde la huerta y entra en el estanque por los juncos secos.",
+    "kind": "seen",
+    "role": "map",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "m-notebook": {
+    "text": "Cuaderno del guarda: este invierno hizo frío, como otros años, y el estanque no se heló ni un día.",
+    "kind": "read",
+    "role": "map",
+    "leans": {
+     "cold": -1
+    }
+   },
+   "m-samples": {
+    "text": "En el mapa, el abono del agua es mayor cuanto más cerca del arroyo.",
+    "kind": "measured",
+    "role": "map",
+    "leans": {
+     "fertilizer": 1
+    }
+   },
+   "m-cliff": {
+    "text": "Desde el risco: la huerta está más alta que el estanque, y todo el valle baja hacia él.",
+    "kind": "seen",
+    "role": "map",
+    "leans": {
+     "fertilizer": 1
+    }
+   }
+  },
+  "water": {
+   "points": {
+    "inlet": {
+     "name": "Donde entra el arroyo",
+     "place": "pond",
+     "x": 553,
+     "y": 436,
+     "sx": 400,
+     "sy": 200
+    },
+    "middle": {
+     "name": "El centro",
+     "place": "pond",
+     "x": 712,
+     "y": 548,
+     "sx": 760,
+     "sy": 380
+    },
+    "far": {
+     "name": "Enfrente",
+     "place": "pond",
+     "x": 923,
+     "y": 609,
+     "sx": 1150,
+     "sy": 520
+    },
+    "pool": {
+     "name": "La charca pequeña",
+     "place": "pool",
+     "x": 1162,
+     "y": 619
+    }
+   },
+   "hours": {
+    "dawn": "Al amanecer",
+    "noon": "A mediodía",
+    "evening": "Por la tarde"
+   },
+   "samples": {
+    "inlet.dawn": {
+     "secchi": 20,
+     "temp": 11,
+     "oxygen": 1,
+     "fertilizer": 3,
+     "card": "w-dawn",
+     "says": "Al amanecer casi no hay oxígeno.",
+     "drop": "pond"
+    },
+    "inlet.noon": {
+     "secchi": 20,
+     "temp": 17,
+     "oxygen": 7,
+     "fertilizer": 3,
+     "card": "w-nitrate-in",
+     "says": "Aquí la tira se pone muy oscura: mucho abono.",
+     "drop": "pond"
+    },
+    "inlet.evening": {
+     "secchi": 20,
+     "temp": 19,
+     "oxygen": 10,
+     "fertilizer": 3,
+     "card": "w-tadpoles",
+     "says": "Miro la orilla y no veo renacuajos.",
+     "drop": "pond"
+    },
+    "middle.dawn": {
+     "secchi": 20,
+     "temp": 11,
+     "oxygen": 2,
+     "fertilizer": 2,
+     "card": "w-dawn",
+     "says": "Al amanecer casi no hay oxígeno.",
+     "drop": "pond"
+    },
+    "middle.noon": {
+     "secchi": 20,
+     "temp": 17,
+     "oxygen": 8,
+     "fertilizer": 2,
+     "card": "w-green",
+     "says": "El disco deja de verse enseguida: 20 centímetros.",
+     "drop": "pond"
+    },
+    "middle.evening": {
+     "secchi": 20,
+     "temp": 19,
+     "oxygen": 10,
+     "fertilizer": 2,
+     "card": "w-evening",
+     "says": "Por la tarde, el agua va llena de oxígeno.",
+     "drop": "pond"
+    },
+    "far.dawn": {
+     "secchi": 25,
+     "temp": 11,
+     "oxygen": 4,
+     "fertilizer": 1,
+     "card": "w-nitrate-far",
+     "says": "Aquí la tira apenas cambia: poco abono.",
+     "drop": "pond"
+    },
+    "far.noon": {
+     "secchi": 25,
+     "temp": 17,
+     "oxygen": 7,
+     "fertilizer": 1,
+     "card": "w-nitrate-far",
+     "says": "Aquí la tira apenas cambia: poco abono.",
+     "drop": "pond"
+    },
+    "far.evening": {
+     "secchi": 25,
+     "temp": 19,
+     "oxygen": 8,
+     "fertilizer": 1,
+     "card": "w-nitrate-far",
+     "says": "Aquí la tira apenas cambia: poco abono.",
+     "drop": "pond"
+    },
+    "pool.dawn": {
+     "secchi": 90,
+     "temp": 10,
+     "oxygen": 6,
+     "fertilizer": 0,
+     "card": "w-pool",
+     "says": "Aquí el agua es clara, ¡y hay renacuajos!",
+     "drop": "pool"
+    },
+    "pool.noon": {
+     "secchi": 90,
+     "temp": 16,
+     "oxygen": 8,
+     "fertilizer": 0,
+     "card": "w-pool",
+     "says": "Aquí el agua es clara, ¡y hay renacuajos!",
+     "drop": "pool"
+    },
+    "pool.evening": {
+     "secchi": 90,
+     "temp": 18,
+     "oxygen": 8,
+     "fertilizer": 0,
+     "card": "w-pool",
+     "says": "Aquí el agua es clara, ¡y hay renacuajos!",
+     "drop": "pool"
+    }
+   }
+  },
+  "lab": {
+   "drops": {
+    "pond": {
+     "name": "Gota del estanque",
+     "algae": 600,
+     "daphnia": 2,
+     "dead": 300,
+     "nutrient": 40,
+     "oxygen": 50
+    },
+    "pool": {
+     "name": "Gota de la charca",
+     "algae": 150,
+     "daphnia": 12,
+     "dead": 40,
+     "nutrient": 40,
+     "oxygen": 60
+    }
+   },
+   "experiments": {
+    "pond.night": "lab-night",
+    "pool.night": "lab-pool-night",
+    "pond.nutrient": "lab-nutrient",
+    "pool.nutrient": "lab-nutrient",
+    "pond.daphnia": "lab-daphnia",
+    "pool.daphnia": "lab-daphnia",
+    "both.compare": "lab-fewdaphnia"
+   },
+   "album": {
+    "algae": {
+     "name": "Alga verde",
+     "about": "Una sola célula que nada con dos pelos. Con luz, fabrica oxígeno."
+    },
+    "dead": {
+     "name": "Alga muerta",
+     "about": "Las bacterias la deshacen, y para eso gastan oxígeno."
+    },
+    "bacteria": {
+     "name": "Bacterias",
+     "about": "Deshacen lo que muere. Respiran, y gastan el oxígeno del agua."
+    },
+    "bubble": {
+     "name": "Burbuja de oxígeno",
+     "about": "La sueltan las algas cuando les da la luz."
+    },
+    "daphnia": {
+     "name": "Pulga de agua",
+     "about": "No es una pulga: es un crustáceo, como las gambas. Filtra el agua y se come las algas."
+    },
+    "spirogyra": {
+     "name": "Espirogira",
+     "about": "Un alga en hilo, con su verde enrollado en espiral."
+    },
+    "paramecium": {
+     "name": "Paramecio",
+     "about": "Una sola célula cubierta de pelillos con los que nada. Come bacterias."
+    },
+    "rotifer": {
+     "name": "Rotífero",
+     "about": "Es un animal, aunque no llega a medio milímetro. Su corona de pelillos le lleva la comida a la boca."
+    },
+    "cyclops": {
+     "name": "Cíclope",
+     "about": "Un crustáceo diminuto con un solo ojo. Las hembras llevan los huevos en dos saquitos."
+    },
+    "vorticella": {
+     "name": "Vorticela",
+     "about": "Vive pegada a algo con un tallo que se enrolla como un muelle si la tocan."
+    },
+    "diatom": {
+     "name": "Diatomea",
+     "about": "Un alga dentro de una cajita de sílice, lo mismo de lo que está hecho el vidrio."
+    }
+   },
+   "residents": {
+    "pond": {
+     "spirogyra": 2,
+     "paramecium": 2,
+     "diatom": 1
+    },
+    "pool": {
+     "cyclops": 1,
+     "rotifer": 2,
+     "vorticella": 1,
+     "paramecium": 1,
+     "diatom": 2,
+     "spirogyra": 1
+    }
+   },
+   "challenges": {
+    "night": {
+     "name": "Que la gota del estanque tenga oxígeno toda la noche",
+     "drop": "pond",
+     "need": 15,
+     "say": "Los renacuajos necesitan que el oxígeno no baje de la raya en toda la noche."
+    }
+   }
+  },
+  "chain": {
+   "beings": {
+    "frog": {
+     "name": "Rana",
+     "eats": "Insectos",
+     "eatenby": "La garza",
+     "card": "c-winter",
+     "about": "Pone sus huevos en el agua en primavera. Pasa el invierno enterrada en el barro del fondo del estanque."
+    },
+    "tadpole": {
+     "name": "Renacuajo",
+     "eats": "Algas",
+     "eatenby": "Peces y garza",
+     "about": "Respira con branquias, como un pez: necesita agua con oxígeno. Con unos meses, se hace rana."
+    },
+    "heron": {
+     "name": "Garza",
+     "eats": "Peces, ranas e insectos grandes",
+     "eatenby": "Nadie, aquí",
+     "about": "Viene al valle cada invierno desde siempre. Come lo que más abunda."
+    },
+    "fish": {
+     "name": "Pez de colores",
+     "eats": "Huevos de rana, renacuajos y pulgas de agua",
+     "eatenby": "La garza",
+     "outsider": true,
+     "about": "No es de aquí: viene de los acuarios. Los renacuajos no saben esconderse de él."
+    },
+    "daphnia": {
+     "name": "Pulga de agua",
+     "eats": "Algas",
+     "eatenby": "Peces y renacuajos grandes",
+     "about": "Es más pequeña que una lenteja. Se come las algas del agua."
+    },
+    "algae": {
+     "name": "Algas",
+     "eats": "Nada: fabrican su alimento con la luz",
+     "eatenby": "Renacuajos y pulgas de agua",
+     "about": "De día dan oxígeno al agua. De noche, como todos, lo gastan."
+    },
+    "insects": {
+     "name": "Insectos",
+     "eats": "Plantas y restos",
+     "eatenby": "Las ranas",
+     "about": "Mosquitos, libélulas y escarabajos de agua."
+    }
+   },
+   "tests": {
+    "heron1.fish0": {
+     "card": "c-before",
+     "series": {
+      "frog": [
+       8,
+       8,
+       8,
+       8
+      ],
+      "tadpole": [
+       9,
+       9,
+       9,
+       9
+      ],
+      "fish": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    },
+    "heron1.fish1": {
+     "card": "c-fish",
+     "series": {
+      "frog": [
+       8,
+       6,
+       3,
+       1
+      ],
+      "tadpole": [
+       9,
+       4,
+       1,
+       0
+      ],
+      "fish": [
+       2,
+       4,
+       5,
+       6
+      ]
+     }
+    },
+    "heron0.fish1": {
+     "card": "c-noheron",
+     "series": {
+      "frog": [
+       8,
+       5,
+       1,
+       0
+      ],
+      "tadpole": [
+       9,
+       3,
+       0,
+       0
+      ],
+      "fish": [
+       2,
+       5,
+       8,
+       10
+      ]
+     }
+    },
+    "heron0.fish0": {
+     "card": "c-none",
+     "series": {
+      "frog": [
+       8,
+       9,
+       9,
+       9
+      ],
+      "tadpole": [
+       9,
+       9,
+       9,
+       9
+      ],
+      "fish": [
+       0,
+       0,
+       0,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "talk": {
+   "pilar": {
+    "place": "garden",
+    "asks": [
+     {
+      "q": "¿Qué cultivas?",
+      "a": "Tomates, papas y calabacines. Este año, los tomates más grandes del valle.",
+      "card": ""
+     },
+     {
+      "q": "¿Has cambiado algo este año?",
+      "a": "Este año he echado el doble de abono, que quería unos tomates bien grandes. ¡Y mira qué bonitos!",
+      "card": "t-pilar-fert"
+     },
+     {
+      "q": "¿Adónde va el agua cuando riegas?",
+      "a": "Lo que sobra se va por la cuneta al arroyo, como siempre.",
+      "card": "t-pilar-water"
+     },
+     {
+      "q": "¿Has visto la garza?",
+      "a": "Alguna vez, de paso. A mis tomates no les hace nada.",
+      "card": ""
+     },
+     {
+      "q": "¿Oías las ranas desde aquí?",
+      "a": "Antes, todas las noches. Este año, nada de nada.",
+      "card": ""
+     }
+    ]
+   },
+   "julio": {
+    "place": "shore",
+    "asks": [
+     {
+      "q": "¿Qué pescas aquí?",
+      "a": "Este verano he pescado peces de colores. Antes no había ni uno.",
+      "card": "t-julio-fish"
+     },
+     {
+      "q": "¿Viene la garza?",
+      "a": "Sí, y se lleva algún pez de colores, ¡la muy lista!",
+      "card": "t-julio-heron"
+     },
+     {
+      "q": "¿Cómo está el agua?",
+      "a": "Verde como una lechuga. Antes se veían las piedras del fondo.",
+      "card": ""
+     },
+     {
+      "q": "¿Desde cuándo vienes?",
+      "a": "Desde que me jubilé, hace diez años. Antes venía con mi nieta.",
+      "card": ""
+     },
+     {
+      "q": "¿Has visto renacuajos?",
+      "a": "En la charca pequeña hay renacuajos a montones. Aquí, ni uno.",
+      "card": "t-julio-pool"
+     }
+    ]
+   },
+   "rosa": {
+    "place": "rosa",
+    "asks": [
+     {
+      "q": "¿Viene la garza al estanque?",
+      "a": "La garza viene todos los inviernos desde que yo era niña, y siempre hubo ranas.",
+      "card": "t-rosa-heron"
+     },
+     {
+      "q": "¿Desde cuándo no se oyen ranas?",
+      "a": "Desde esta primavera. El año pasado no me dejaban dormir, ¡qué coro!",
+      "card": ""
+     },
+     {
+      "q": "¿Ha pasado algo raro este año?",
+      "a": "Dicen que una familia que se mudó vació su acuario en algún sitio. Yo no lo vi.",
+      "card": "t-rosa-aquarium"
+     },
+     {
+      "q": "¿Hizo más frío este invierno?",
+      "a": "Un vecino del pueblo de al lado dice que es por el frío. Yo no noté nada raro.",
+      "card": "t-rosa-cold"
+     },
+     {
+      "q": "¿Quién viene al estanque?",
+      "a": "Julio, a pescar. Mi nieto, a tirar piedras… ¡y que no se entere su madre!",
+      "card": ""
+     }
+    ]
+   },
+   "andres": {
+    "place": "hut",
+    "asks": [
+     {
+      "q": "¿Desde cuándo no hay ranas?",
+      "a": "El año pasado había ranas. Este año, desde marzo, ninguna.",
+      "card": "t-andres-since"
+     },
+     {
+      "q": "¿Qué apuntas en tu cuaderno?",
+      "a": "El tiempo de cada día. Si quieren verlo, que venga quien hace el mapa.",
+      "card": ""
+     },
+     {
+      "q": "¿Qué hay en la caseta?",
+      "a": "Mi laboratorio. Quien analiza el agua puede traer una gota y mirarla al microscopio.",
+      "card": ""
+     },
+     {
+      "q": "¿Quién come a quién en el estanque?",
+      "a": "Eso lo tengo en mis fichas. Que venga quien sigue la cadena.",
+      "card": ""
+     },
+     {
+      "q": "¿Qué crees tú que pasa?",
+      "a": "Si lo supiera, no les habría escrito. Necesito pruebas, no ideas.",
+      "card": ""
+     }
+    ]
+   }
+  },
+  "map": {
+   "stream": {
+    "path": [
+     [
+      490,
+      326
+     ],
+     [
+      520,
+      346
+     ],
+     [
+      548,
+      375
+     ],
+     [
+      553,
+      408
+     ],
+     [
+      553,
+      436
+     ]
+    ],
+    "card": "m-stream",
+    "tolerance": 45,
+    "ends": 70
+   },
+   "notebook": {
+    "place": "hut",
+    "card": "m-notebook"
+   },
+   "samples": {
+    "card": "m-samples",
+    "needs": 2
+   },
+   "cliff": {
+    "place": "cliff",
+    "card": "m-cliff"
+   }
+  },
+  "try": {
+   "water": {
+    "point": "tap",
+    "name": "Agua del grifo de la caseta",
+    "secchi": 100,
+    "temp": 16,
+    "oxygen": 8,
+    "fertilizer": 0,
+    "says": "Agua del grifo: clarísima y sin abono. En la sesión 2, las muestras del estanque irán al cuaderno."
+   },
+   "chain": {
+    "being": "frog"
+   },
+   "talk": {
+    "who": "andres",
+    "q": "¿Qué quieres que averigüemos?",
+    "a": "Por qué no hay ranas este año. Pregunten a quien sepa algo del estanque, y apunten si lo vio o se lo contaron."
+   },
+   "map": {
+    "says": "Con el dedo se marca por dónde va el agua. En la sesión 2, el arroyo de verdad."
+   }
+  },
+  "sessions": [
+   {
+    "n": 1,
+    "name": "El encargo",
+    "next": "Para la próxima: mirar los botes y apuntar lo que se ve (día 2 o 3).",
+    "homework": "Para casa: que pregunten «¿Dónde se oían ranas cuando ustedes eran pequeños?».",
+    "phases": [
+     {
+      "id": "letter",
+      "name": "La carta de Andrés",
+      "minutes": 8,
+      "students": "board",
+      "board": "letter",
+      "tips": [
+       "Pon la carta en la pizarra: Andrés la lee con su voz.",
+       "Después, «Así sonaba» y «Así suena»: que escuchen la diferencia."
+      ]
+     },
+     {
+      "id": "teams",
+      "name": "Equipos y papeles",
+      "minutes": 10,
+      "students": "teams",
+      "board": "teams",
+      "tips": [
+       "Revisa el reparto que propone el juego, y cámbialo si hace falta.",
+       "Cada uno elige su papel en su aparato. Si en un equipo faltan papeles, alguien lleva dos."
+      ]
+     },
+     {
+      "id": "try",
+      "name": "Probar los instrumentos",
+      "minutes": 10,
+      "students": "try",
+      "board": "teams",
+      "tips": [
+       "Cada papel prueba su instrumento una vez. Hoy no gasta salidas ni guarda pruebas."
+      ]
+     },
+     {
+      "id": "jars",
+      "name": "Los botes",
+      "minutes": 15,
+      "students": "board",
+      "board": "jars",
+      "tips": [
+       "Dos botes iguales, con la misma agua, en la misma ventana.",
+       "En el bote 2, una pizca de abono: la echas tú.",
+       "Ponles nombre y fecha, y haz la foto del día 0."
+      ]
+     },
+     {
+      "id": "closing",
+      "name": "Cierre",
+      "minutes": 7,
+      "students": "board",
+      "board": "question",
+      "question": "¿Qué cuatro cosas podrían haber dejado el estanque sin ranas?",
+      "tips": [
+       "Apunta lo que digan, sin corregir: lo comprobarán ellos."
+      ]
+     }
+    ]
+   },
+   {
+    "n": 2,
+    "name": "Primer día de investigación",
+    "next": "Para la próxima: la maqueta del guarda.",
+    "phases": [
+     {
+      "id": "start",
+      "name": "Empezar",
+      "minutes": 5,
+      "students": "board",
+      "board": "today",
+      "say": "Hoy cada equipo tiene seis salidas. Una salida es una muestra, una entrevista, un recorrido o una prueba. Decidan juntos en qué las gastan.",
+      "tips": [
+       "Recuerda que el equipo decide junto en qué gasta las salidas."
+      ]
+     },
+     {
+      "id": "investigate",
+      "name": "Investigar",
+      "minutes": 35,
+      "students": "investigate",
+      "board": "valley",
+      "outings": 6,
+      "tips": [
+       "Pasa por los equipos: pregunta qué han averiguado y qué les falta.",
+       "Si un equipo no sabe por dónde empezar: «¿Quién podría saber algo del estanque?»"
+      ]
+     },
+     {
+      "id": "closing",
+      "name": "Cierre",
+      "minutes": 10,
+      "students": "notebook",
+      "board": "suspicions",
+      "question": "Cada equipo: una sospecha y la prueba que tiene.",
+      "tips": [
+       "Que hable el portavoz, o uno del equipo.",
+       "No digas quién tiene razón: lo dirá el estanque."
+      ]
+     }
+    ]
+   }
+  ],
+  "ideas": [
+   {
+    "id": "dawn-against",
+    "card": "w-dawn",
+    "column": "fertilizer",
+    "side": "against",
+    "say": "Han puesto «al amanecer, casi sin oxígeno» en contra del abono. Pregúntales: «¿Qué hacen las algas de noche?»"
+   },
+   {
+    "id": "green-against",
+    "card": "w-green",
+    "column": "fertilizer",
+    "side": "against",
+    "say": "Han puesto el agua verde en contra del abono. Pregúntales: «¿Por qué estará tan verde el agua?»"
+   },
+   {
+    "id": "heron-for",
+    "card": "t-rosa-heron",
+    "column": "heron",
+    "side": "for",
+    "say": "Usan lo que dice Rosa de la garza a favor de la garza. Pregúntales: «Si la garza viene desde siempre, ¿por qué las ranas faltan este año?»"
+   },
+   {
+    "id": "noheron-for",
+    "card": "c-noheron",
+    "column": "heron",
+    "side": "for",
+    "say": "Han puesto «sin garza, ni una rana» a favor de la garza. Pregúntales: «¿Qué pasó con los peces cuando quitaron la garza?»"
+   },
+   {
+    "id": "cold-heard",
+    "card": "t-rosa-cold",
+    "column": "cold",
+    "side": "for",
+    "only": true,
+    "say": "Su única prueba del frío es algo que a Rosa le contaron. Pregúntales: «¿Cómo podríamos saber si hizo más frío?»"
+   },
+   {
+    "id": "fish-against",
+    "card": "t-julio-fish",
+    "column": "fish",
+    "side": "against",
+    "say": "Han puesto los peces de colores de Julio en contra de los peces. Pregúntales: «¿Qué comen los peces de colores?»"
+   }
+  ]
+ }
+}

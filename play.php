@@ -42,4 +42,8 @@ $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/oksigeniatesape/play.php', ['id' => $id]));
 // A mission that brings its own path (the climb to the tower) is played on it, not on the map.
 $app = \local_oksigeniatesape\local\climb::mission($id) ? 'climb' : 'game';
+// A case is investigated in teams, phase by phase as the teacher leads it.
+if (\local_oksigeniatesape\local\cases::mission($id)) {
+    $app = 'case';
+}
 \local_oksigeniatesape\local\page::output($app, $course, [], $id);

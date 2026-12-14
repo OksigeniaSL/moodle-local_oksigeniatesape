@@ -1001,5 +1001,99 @@
         <INDEX NAME="component" UNIQUE="false" FIELDS="component"/>
       </INDEXES>
     </TABLE>
+    <TABLE NAME="local_oksigeniatesape_cteam" COMMENT="A team of a case: two to five students who investigate together">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="The game: the course, or a game more in it"/>
+        <FIELD NAME="name" TYPE="char" LENGTH="60" NOTNULL="true" SEQUENCE="false" COMMENT="The name the team chose"/>
+        <FIELD NAME="sortorder" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="note" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What they still need to know, in their words"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="courseid" UNIQUE="false" FIELDS="courseid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_oksigeniatesape_cmember" COMMENT="A student in a team of a case, with the instruments they carry">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="teamid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="The game, again: one team a game"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="roles" TYPE="char" LENGTH="60" NOTNULL="false" SEQUENCE="false" COMMENT="The instruments they carry, separated by commas"/>
+        <FIELD NAME="form" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Which of the two children of the drawings of their role: m or f"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="teamid" TYPE="foreign" FIELDS="teamid" REFTABLE="local_oksigeniatesape_cteam" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="courseid-userid" UNIQUE="true" FIELDS="courseid, userid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_oksigeniatesape_cevent" COMMENT="What a team of a case did: an outing, a try of an instrument, a power">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="teamid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Who did it"/>
+        <FIELD NAME="session" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="The session of the case"/>
+        <FIELD NAME="kind" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="water, lab, chain, talk, map, try, power, challenge"/>
+        <FIELD NAME="ref" TYPE="char" LENGTH="80" NOTNULL="true" SEQUENCE="false" COMMENT="What exactly: a sample, a witness, a test"/>
+        <FIELD NAME="outing" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="1 if it spent an outing of the team"/>
+        <FIELD NAME="card" TYPE="char" LENGTH="40" NOTNULL="false" SEQUENCE="false" COMMENT="The proof it brought, if any"/>
+        <FIELD NAME="data" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What else it needs (JSON)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="teamid" TYPE="foreign" FIELDS="teamid" REFTABLE="local_oksigeniatesape_cteam" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_oksigeniatesape_ccard" COMMENT="A proof in the notebook of a team of a case, and where they put it">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="teamid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="card" TYPE="char" LENGTH="40" NOTNULL="true" SEQUENCE="false" COMMENT="The proof, by its key in the case"/>
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Who found it"/>
+        <FIELD NAME="places" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Where it is in the notebook: suspicion:for or suspicion:against, separated by commas"/>
+        <FIELD NAME="movedby" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Who moved it last"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="teamid" TYPE="foreign" FIELDS="teamid" REFTABLE="local_oksigeniatesape_cteam" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="teamid-card" UNIQUE="true" FIELDS="teamid, card"/>
+        <INDEX NAME="userid" UNIQUE="false" FIELDS="userid"/>
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_oksigeniatesape_cclass" COMMENT="Where a class is in its case: the session and its phase, which the teacher moves">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="The game"/>
+        <FIELD NAME="session" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="1" SEQUENCE="false"/>
+        <FIELD NAME="phase" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="The phase of the session, by its key"/>
+        <FIELD NAME="phasestart" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the phase began"/>
+        <FIELD NAME="jarsat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false" COMMENT="When the class set up the jars"/>
+        <FIELD NAME="data" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="What else the class keeps (JSON): reminders sent"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="courseid" UNIQUE="true" FIELDS="courseid"/>
+      </INDEXES>
+    </TABLE>
   </TABLES>
 </XMLDB>

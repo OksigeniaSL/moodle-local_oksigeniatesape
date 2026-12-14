@@ -284,6 +284,27 @@ $functions = [
         'ajax' => true,
         'capabilities' => 'local/oksigeniatesape:play',
     ],
+    'local_oksigeniatesape_case_get' => [
+        'classname' => 'local_oksigeniatesape\\external\\case_get',
+        'description' => 'The case of a game as a student may know it, their team and where the class is.',
+        'type' => 'read',
+        'ajax' => true,
+        'capabilities' => 'local/oksigeniatesape:play',
+    ],
+    'local_oksigeniatesape_case_act' => [
+        'classname' => 'local_oksigeniatesape\\external\\case_act',
+        'description' => 'A student does something in the case: an outing, a question, a test, a proof in the notebook.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'local/oksigeniatesape:play',
+    ],
+    'local_oksigeniatesape_case_teach' => [
+        'classname' => 'local_oksigeniatesape\\external\\case_teach',
+        'description' => 'The teacher leads the case: the teams, the phases, the class live.',
+        'type' => 'write',
+        'ajax' => true,
+        'capabilities' => 'local/oksigeniatesape:award',
+    ],
     'local_oksigeniatesape_climb_act' => [
         'classname' => 'local_oksigeniatesape\\external\\climb_act',
         'description' => 'The current student chooses their hero, lights a lantern or names their creature on the climb.',

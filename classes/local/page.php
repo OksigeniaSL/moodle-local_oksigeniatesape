@@ -39,10 +39,17 @@ final class page {
         'teach' => ['fx', 'scene', 'workshop', 'author', 'teach'],
         'board' => ['fx', 'critters', 'scene', 'stage', 'puppet', 'sheet', 'model3d', 'cast', 'sceneworld', 'battleworld', 'exercises',
             'board'],
+        // A case: the tablet of a student, the panel that leads it and the board of the class.
+        'case' => ['labsim', 'case'],
+        'copilot' => ['copilot'],
+        'caseboard' => ['caseboard'],
     ];
 
+    /** @var string[] The apps of a case, which speak the language of their mission and bring their own sheet. */
+    private const CASE_APPS = ['case', 'copilot', 'caseboard'];
+
     /** @var string[] Prefixes of the language strings the client uses. */
-    private const PREFIXES = ['app_', 'teach_', 'board_', 'event_', 'role_', 'roledesc_', 'lineage_'];
+    private const PREFIXES = ['app_', 'teach_', 'board_', 'event_', 'role_', 'roledesc_', 'lineage_', 'case_'];
 
     /**
      * Prints the page.
@@ -62,7 +69,8 @@ final class page {
         $mission = missions::get($game);
         // The page of a climb speaks the language of its mission, where the site has it: a course in Spanish plays in
         // Spanish even with the account in English, and its words do not mix with those of the mission.
-        $own = $app === 'climb' && $mission ? clean_param((string) ($mission->data['lang'] ?? ''), PARAM_LANG) : '';
+        $own = ($app === 'climb' || in_array($app, self::CASE_APPS, true)) && $mission ?
+            clean_param((string) ($mission->data['lang'] ?? ''), PARAM_LANG) : '';
         if ($own !== '') {
             $lang = $own;
         }
@@ -120,7 +128,7 @@ final class page {
         foreach (self::SCRIPTS[$app] ?? [$app] as $js) {
             $scripts .= '<script src="' . $base . $js . '.js?v=' . $version . '"></script>' . "\n";
         }
-        $access = $app === 'board' ? '' : self::access();
+        $access = $app === 'board' || $app === 'caseboard' ? '' : self::access();
         // The climb brings its own pieces over the colours of the game.
         $styles = $app === 'climb' ? '<link rel="stylesheet" href="' . $base . 'climb.css?v=' . $version . '">' . "\n" .
             '<link rel="stylesheet" href="' . $base . 'claro/claro.css?v=' . $version . '">' . "\n" .
@@ -130,6 +138,9 @@ final class page {
             '<link rel="stylesheet" href="' . $base . 'garden.css?v=' . $version . '">' . "\n" .
             '<link rel="stylesheet" href="' . $base . 'lake.css?v=' . $version . '">' . "\n" .
             '<link rel="stylesheet" href="' . $base . 'tower.css?v=' . $version . '">' . "\n" : '';
+        if (in_array($app, self::CASE_APPS, true)) {
+            $styles .= '<link rel="stylesheet" href="' . $base . 'case.css?v=' . $version . '">' . "\n";
+        }
         // «Sugerencias», the common piece of the tools, where the page carries its button: its sheet goes before the
         // colours of the game, which dress it; its texts and its script, as files, at the end.
         $proposal = ['css' => '', 'js' => ''];

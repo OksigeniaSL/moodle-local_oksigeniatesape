@@ -100,6 +100,8 @@ class provider implements
             }
             $collection->add_database_table(self::T . $table, $described, "privacy:metadata:$table");
         }
+        // A case: the teams, what each student did and the notebooks.
+        \local_oksigeniatesape\privacy\cases::metadata($collection);
         // The picture of a photo of the classroom is a file of the course.
         $collection->add_subsystem_link('core_files', [], 'privacy:metadata:core_files');
         // The plan for the next class goes to the AI of the site with counts and the content of the mission only; the
@@ -228,6 +230,7 @@ class provider implements
               WHERE p.decidedby = :userid',
             ['level' => CONTEXT_COURSE, 'userid' => $userid]
         );
+        \local_oksigeniatesape\privacy\cases::contexts($contextlist, $userid);
         return $contextlist;
     }
 
@@ -310,6 +313,7 @@ class provider implements
             'SELECT decidedby FROM {' . self::T . 'pact} WHERE courseid ' . $in . ' AND decidedby > 0',
             $params
         );
+        \local_oksigeniatesape\privacy\cases::users($userlist, $in, $params);
     }
 
     /**
@@ -330,6 +334,7 @@ class provider implements
                 foreach (games::keys((int) $context->instanceid) as $key) {
                     self::$game = $key;
                     self::export_teacher($context, (int) $userid, $key);
+                    \local_oksigeniatesape\privacy\cases::export($context, (int) $userid, $key, self::path('case'));
                 }
                 self::$game = 0;
             }
@@ -825,6 +830,7 @@ class provider implements
         } else if ($context->contextlevel == CONTEXT_COURSE) {
             foreach (games::keys((int) $context->instanceid) as $key) {
                 self::delete_in_course($key, null);
+                \local_oksigeniatesape\privacy\cases::delete_all($key);
             }
         } else if ($context->contextlevel == CONTEXT_SYSTEM) {
             get_file_storage()->delete_area_files($context->id, 'local_oksigeniatesape', proposals::AREA);
@@ -898,6 +904,7 @@ class provider implements
     private static function delete_users_in_game(int $courseid, array $userids): void {
         global $DB;
         [$insql, $params] = $DB->get_in_or_equal($userids);
+        \local_oksigeniatesape\privacy\cases::delete_users($courseid, $userids);
         $charids = $DB->get_fieldset_select(self::T . 'char', 'id', "userid $insql", $params);
         if ($charids) {
             self::delete_in_course($courseid, array_map('intval', $charids));

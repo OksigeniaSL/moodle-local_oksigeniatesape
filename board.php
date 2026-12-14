@@ -37,4 +37,8 @@ $caps = [];
 foreach (['award', 'approvepowers', 'runclassscreen', 'manageregion'] as $cap) {
     $caps[$cap] = has_capability('local/oksigeniatesape:' . $cap, $context);
 }
+if (\local_oksigeniatesape\local\cases::mission($id)) {
+    \local_oksigeniatesape\local\page::output('caseboard', $course, ['caps' => $caps], $id);
+    die();
+}
 \local_oksigeniatesape\local\page::output('board', $course, ['caps' => $caps, 'games' => \local_oksigeniatesape\local\games::menu((int) $course->id)], $id);

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.276.0 (2026-12-14)
+
+- A new kind of mission: a case the class investigates in teams over several sessions, led by the teacher, with the
+  game inside. The first is «El estanque sin ranas» (sessions 1 and 2): a pond with no frogs this year, a valley to
+  walk, and four instruments shared in each team (water, food chain, interviews, map).
+- Teams of two to five: the game proposes them from the class list and the teacher changes them by touch. Each team
+  carries the four instruments; a fifth member is the voice of the team, and with fewer someone carries two.
+- Outings are scarce and counted on the server: six a day for the whole team. Each sample, interview, walk or test
+  spends one, and every proof comes from the tables of the mission, never from the tablet.
+- The lab: a drop of the pond and one of the small pool under the microscope, hour by hour, with the same whole-number
+  model in the browser and on the server. Its challenge, to keep the drop's oxygen up all night, is won only by
+  taking out the dead algae, adding no fertilizer and a few water fleas. Touching a being of the drop says its name
+  and one true thing about it.
+- The notebook of the team: each proof is put for or against a suspicion, shared live by the whole team.
+- The teacher's copilot: the session in phases with their minutes, what to do and say in each, the teams live (who
+  is still, which suspicion nobody has looked into, which idea shows) with a question to ask and never the answer.
+- The board: the letter of the guard read in his voice, how the pond sounded last spring and how it sounds now, the
+  teams, the jars, and the closing question with each team's proofs.
+- Voices: the four people of the valley speak, and each student chooses one of two voices for what they ask and see.
+- Privacy: the teams, what each student did and the proofs of the notebook are exported and deleted; a student who
+  leaves takes their name out, and the team keeps what it found.
+
 ## 0.275.0 (2026-12-12)
 
 - Each game asks for what it teaches: every place was measured with a player that knows the lesson against the same

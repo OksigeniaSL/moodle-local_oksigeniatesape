@@ -1,0 +1,1359 @@
+/*
+ * Tesapé: a case, on the tablet of a student, on the panel of the teacher and on the board. Over the colours of the game
+ * (tesape.css), in day and in night.
+ *
+ * @copyright  2026 Oksigenia SL <dev@oksigenia.cc>
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+.case-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--night);
+  color: var(--text);
+}
+
+.case-top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 10px clamp(12px, 2vw, 24px);
+  background: var(--night-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.case-say {
+  flex: 1 1 320px;
+  font-size: clamp(18px, 2.1vw, 24px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.case-team {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.case-teamname {
+  font-weight: 700;
+  color: var(--lantern-text);
+}
+
+.case-outings {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.case-outings i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--text-soft);
+}
+
+.case-outings i.on {
+  background: var(--leaf);
+  border-color: var(--leaf);
+}
+
+.case-nb b {
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: 10px;
+  background: var(--lantern);
+  color: var(--on-lantern);
+}
+
+.case-main {
+  flex: 1;
+  padding: clamp(10px, 2vw, 24px);
+}
+
+.case-empty {
+  color: var(--text-soft);
+  text-align: center;
+  padding: 24px;
+}
+
+.case-dot {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  flex: none;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, .8);
+}
+
+.case-dot.small {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+/* The board, when the class looks at it together. */
+.case-board {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 70vh;
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.case-board-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: .35;
+}
+
+.case-board-box {
+  position: relative;
+  text-align: center;
+  padding: 28px 36px;
+  border-radius: var(--r);
+  background: rgba(var(--night-rgb), .82);
+}
+
+.case-board-big {
+  font-family: var(--f-title);
+  font-size: clamp(30px, 5vw, 54px);
+}
+
+.case-board-what,
+.case-board-team {
+  font-size: 20px;
+  color: var(--text-soft);
+  margin-top: 8px;
+}
+
+/* The teams: who carries which instrument. */
+.case-teams {
+  display: grid;
+  gap: 18px;
+}
+
+.case-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 18px;
+}
+
+.case-name input {
+  flex: 1 1 260px;
+  font: inherit;
+  font-size: 22px;
+  padding: 10px 14px;
+  border-radius: var(--r-s);
+  border: 2px solid var(--line);
+  background: var(--night-2);
+  color: var(--text);
+}
+
+.case-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+}
+
+.case-role {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+  text-align: left;
+  padding: 16px;
+  border-radius: var(--r);
+  border: 2px solid var(--line);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  min-height: var(--tap);
+}
+
+.case-role b {
+  font-size: 18px;
+}
+
+.case-role span {
+  color: var(--text-soft);
+}
+
+.case-role em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+.case-role i {
+  font-style: normal;
+  color: var(--lantern-text);
+}
+
+.case-role.mine {
+  border-color: var(--lantern);
+  box-shadow: 0 0 0 3px rgba(var(--lantern-rgb), .35);
+}
+
+.case-role[disabled] {
+  cursor: default;
+}
+
+.case-powers ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.case-powers li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* The voice a student chooses for what they say. */
+.case-voices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: var(--r);
+  background: rgba(var(--hi), .06);
+}
+
+.case-voices.inline {
+  display: inline-flex;
+  margin: 0 0 0 12px;
+  padding: 0;
+  background: none;
+  vertical-align: middle;
+}
+
+.case-voices.inline .btn {
+  padding: .3em 1em;
+}
+
+.case-voices h3,
+.case-voices p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* The answer of a witness: touched, it is heard again. */
+button.case-bubble {
+  border: 0;
+  text-align: left;
+  font: inherit;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+/* The valley, with its places. */
+.case-valley-wrap {
+  display: grid;
+  place-items: center;
+}
+
+.case-valley {
+  position: relative;
+  width: min(100%, calc((100dvh - 170px) * 16 / 9));
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--mist);
+}
+
+.case-valley img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.case-noart {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #cfe0b0, #9fbf7a);
+}
+
+.case-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  border: 2px solid rgba(255, 255, 255, .9);
+  background: rgba(20, 30, 40, .62);
+  color: #fff;
+  font: inherit;
+  font-size: clamp(12px, 1.2vw, 15px);
+  cursor: pointer;
+  min-height: var(--tap);
+}
+
+.case-pin.mine {
+  background: rgba(var(--lantern-rgb), .95);
+  color: var(--on-lantern);
+  border-color: #fff;
+  box-shadow: 0 0 0 4px rgba(var(--lantern-rgb), .4);
+  animation: case-call 2.4s ease-in-out infinite;
+}
+
+@keyframes case-call {
+  50% {
+    box-shadow: 0 0 0 9px rgba(var(--lantern-rgb), .15);
+  }
+}
+
+.case-pin-dots {
+  display: flex;
+  gap: 2px;
+}
+
+.case-pin-name {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.case-help,
+.case-hint {
+  color: var(--text-soft);
+  text-align: center;
+  margin-top: 10px;
+}
+
+.case-link {
+  background: none;
+  border: 0;
+  color: var(--lantern-text);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.case-trybar {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.case-trybar .btn,
+.case-sheet-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A sheet from below, for a place, a card of the guard or the magnifier. */
+.case-sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  background: rgba(0, 0, 0, .35);
+}
+
+.case-sheet-in {
+  width: min(100%, 720px);
+  max-height: 88vh;
+  overflow: auto;
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  border-radius: var(--r) var(--r) 0 0;
+  background: var(--night-2);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+
+.case-sheet-act small {
+  margin-left: auto;
+  opacity: .8;
+}
+
+/* An instrument: the place or the drop on one side, what is chosen and what came on the other. */
+.case-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.case-panel {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+}
+
+.case-panel h3 {
+  margin: 0;
+}
+
+.case-wide {
+  width: 100%;
+}
+
+.case-back {
+  justify-self: start;
+}
+
+.case-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.case-close {
+  position: relative;
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--mist);
+}
+
+.case-close img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+
+.case-site {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 3px solid #fff;
+  background: rgba(61, 111, 142, .7);
+  cursor: pointer;
+}
+
+.case-site span {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(20, 30, 40, .75);
+  color: #fff;
+  white-space: nowrap;
+  font-size: 14px;
+}
+
+.case-site.on {
+  background: var(--lantern);
+  box-shadow: 0 0 0 6px rgba(var(--lantern-rgb), .35);
+}
+
+.case-sample {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r-s);
+  background: rgba(var(--hi), .06);
+}
+
+/* The drawing of a thing of the case: beside a reading, in a button, or big on the card of an instrument. */
+.case-ico {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex: none;
+}
+
+.case-ico.big {
+  width: 104px;
+  height: 64px;
+  object-position: left center;
+}
+
+.case-sample > div > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn > .case-ico {
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.case-sample > div {
+  display: grid;
+  grid-template-columns: 9em 1fr auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.case-bar {
+  height: 16px;
+  border-radius: 8px;
+  background: rgba(var(--hi), .15);
+  overflow: hidden;
+}
+
+.case-bar i {
+  display: block;
+  height: 100%;
+  background: var(--sky);
+}
+
+.case-strip {
+  height: 16px;
+  width: 56px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+}
+
+.case-says,
+.case-bubble {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--parchment);
+  color: var(--ink);
+  font-size: 17px;
+}
+
+/* The drop under the microscope. */
+.case-scope {
+  display: grid;
+  place-items: center;
+}
+
+.case-drop {
+  width: min(100%, 420px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.case-drop.big {
+  width: min(100%, 520px);
+}
+
+.case-lupa,
+.case-two {
+  justify-items: center;
+  text-align: center;
+}
+
+.case-two > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.case-two figure {
+  margin: 0;
+}
+
+.case-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.case-tabs button {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--r-s);
+  border: 2px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.case-tabs button.on {
+  border-color: var(--lantern);
+  background: rgba(var(--lantern-rgb), .18);
+}
+
+.case-stepper {
+  display: grid;
+  grid-template-columns: 1fr auto 2em auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.case-stepper b {
+  text-align: center;
+  font-size: 20px;
+}
+
+.case-warn {
+  color: var(--ember-text);
+  font-weight: 600;
+}
+
+.case-won {
+  color: var(--leaf-text);
+  font-weight: 700;
+}
+
+.case-graph {
+  width: 100%;
+  height: auto;
+  background: rgba(var(--hi), .05);
+  border-radius: var(--r-s);
+}
+
+.case-graph text {
+  fill: var(--text-soft);
+  font-size: 12px;
+}
+
+.case-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+.case-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 4px;
+  margin-right: 5px;
+  vertical-align: middle;
+  background: var(--c, currentColor);
+}
+
+.case-legend .o {
+  --c: #3d6f8e;
+}
+
+.case-legend .a {
+  --c: #6f9a4a;
+}
+
+.case-legend .b {
+  --c: #9aa58a;
+}
+
+.case-legend .n {
+  --c: #c0532f;
+}
+
+/* The chain. */
+.case-chain {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: var(--r);
+  background: rgba(var(--hi), .05);
+}
+
+.case-net {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--text-soft);
+}
+
+.case-net line {
+  stroke: currentColor;
+  stroke-width: .6;
+}
+
+.case-net line.out {
+  stroke: var(--ember);
+  stroke-dasharray: 2 1.5;
+}
+
+.case-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: var(--night-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: var(--tap);
+}
+
+.case-node.out {
+  border: 2px dashed var(--ember);
+}
+
+.case-chain .case-hint {
+  position: absolute;
+  bottom: 6px;
+  left: 0;
+  right: 0;
+  font-size: 14px;
+}
+
+.case-yesno {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.case-ficha dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+
+.case-ficha dt {
+  font-weight: 700;
+}
+
+.case-ficha dd {
+  margin: 0;
+}
+
+/* The witnesses. */
+.case-witness {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.case-witness img {
+  width: min(100%, 340px);
+  height: auto;
+}
+
+.case-face {
+  display: grid;
+  place-items: center;
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  background: var(--parchment-2);
+  color: var(--ink);
+  font-family: var(--f-title);
+  font-size: 72px;
+}
+
+.case-witness h3,
+.case-witness p {
+  margin: 0;
+}
+
+.case-q {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: var(--r-s);
+  border: 2px solid var(--line);
+  background: var(--night-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  min-height: var(--tap);
+}
+
+.case-q.asked {
+  opacity: .75;
+}
+
+.case-q span {
+  color: var(--text-soft);
+}
+
+.case-q[disabled]:not(.asked) {
+  opacity: .45;
+  cursor: default;
+}
+
+/* The map. */
+.case-trace canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.case-mark {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 3px solid #fff;
+}
+
+.case-guardbook {
+  padding: 22px;
+  border-radius: var(--r);
+  background: var(--parchment);
+  color: var(--ink);
+}
+
+.case-guardbook table {
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.case-guardbook td {
+  padding: 6px 18px 6px 0;
+  border-bottom: 1px dashed var(--ink-soft);
+}
+
+/* The notebook of the team. */
+.case-notebook {
+  display: grid;
+  gap: 16px;
+}
+
+.case-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.case-cols section {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 10px;
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+}
+
+.case-cols h3 {
+  margin: 0;
+  text-align: center;
+}
+
+.case-zone {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  min-height: 110px;
+  padding: 8px;
+  border-radius: var(--r-s);
+  border: 2px dashed var(--line);
+  cursor: pointer;
+}
+
+.case-zone small {
+  color: var(--text-soft);
+}
+
+.case-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 8px;
+  align-items: start;
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  background: var(--parchment);
+  color: var(--ink);
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.case-card .case-tag {
+  grid-column: 2;
+  justify-self: end;
+  padding: 1px 8px;
+  border-radius: 8px;
+  background: var(--parchment-2);
+  font-size: 12px;
+}
+
+.case-card.picked {
+  outline: 4px solid var(--lantern);
+}
+
+.case-tray {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r);
+  border: 2px solid var(--line);
+}
+
+.case-tray h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.case-missing {
+  display: grid;
+  gap: 6px;
+}
+
+.case-missing textarea {
+  min-height: 70px;
+  font: inherit;
+  padding: 10px;
+  border-radius: var(--r-s);
+  border: 2px solid var(--line);
+  background: var(--night-2);
+  color: var(--text);
+}
+
+@media (max-width: 900px) {
+  .case-split {
+    grid-template-columns: 1fr;
+  }
+
+  .case-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The copilot of the teacher. */
+.cp {
+  display: grid;
+  gap: 18px;
+}
+
+.cp-time {
+  position: relative;
+  display: flex;
+  gap: 4px;
+}
+
+.cp-seg {
+  min-width: 0;
+  padding: 10px 8px;
+  border-radius: var(--r-s);
+  border: 2px solid var(--line);
+  background: var(--night-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.cp-seg.past {
+  opacity: .6;
+}
+
+.cp-seg.on {
+  border-color: var(--lantern);
+  background: rgba(var(--lantern-rgb), .2);
+  font-weight: 700;
+}
+
+.cp-needle {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 3px;
+  background: var(--ember);
+  pointer-events: none;
+}
+
+.cp-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.cp-side {
+  display: grid;
+  gap: 14px;
+}
+
+.cp-now,
+.cp-next,
+.cp-noteams,
+.cp-card {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 16px;
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+}
+
+.cp-now {
+  border: 2px solid var(--leaf);
+}
+
+.cp-now h3,
+.cp-next h3,
+.cp-card h4 {
+  margin: 0;
+}
+
+.cp-now ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.cp-move,
+.cp-sessions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cp-teamhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.cp-teamhead h3 {
+  margin: 0;
+}
+
+.cp-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.cp-card.flag {
+  border: 2px solid var(--lantern-deep);
+}
+
+.cp-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.cp-members li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.cp-card p {
+  margin: 0;
+}
+
+.cp-susp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.cp-susp span {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: rgba(var(--leaf-rgb), .2);
+}
+
+.cp-susp span.none {
+  background: rgba(var(--hi), .06);
+  color: var(--text-soft);
+}
+
+.cp-flag,
+.cp-idea {
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  background: rgba(var(--lantern-rgb), .16);
+  color: var(--lantern-text);
+  font-size: 14px;
+}
+
+.cp-note {
+  color: var(--text-soft);
+  font-size: 14px;
+}
+
+.cp-edit {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.cp-eteam {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--r);
+  border: 2px dashed var(--line);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+  cursor: pointer;
+}
+
+.cp-eteam.loose {
+  border-color: var(--ember);
+}
+
+.cp-eteam input {
+  font: inherit;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: var(--r-s);
+  border: 2px solid var(--line);
+  background: var(--night-2);
+  color: var(--text);
+}
+
+.cp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 40px;
+}
+
+.cp-chip {
+  padding: 8px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--line);
+  background: var(--night-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cp-chip.on {
+  border-color: var(--lantern);
+  background: rgba(var(--lantern-rgb), .25);
+}
+
+/* The board of the class. */
+.cb {
+  padding: clamp(16px, 3vw, 48px);
+  gap: 24px;
+  font-size: clamp(18px, 1.8vw, 28px);
+}
+
+.cb-title {
+  font-family: var(--f-title);
+  font-size: clamp(32px, 4vw, 60px);
+  margin: 0;
+  text-align: center;
+}
+
+.cb-letter {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 32px;
+  align-items: center;
+}
+
+.cb-paper {
+  padding: clamp(20px, 3vw, 48px);
+  border-radius: 6px;
+  background: var(--parchment);
+  color: var(--ink);
+  font-size: clamp(22px, 2.4vw, 36px);
+  box-shadow: var(--shadow);
+  transform: rotate(-1deg);
+}
+
+.cb-paper p {
+  margin: 0 0 .6em;
+}
+
+.cb-paper .hello {
+  font-weight: 700;
+}
+
+.cb-paper .sign {
+  text-align: right;
+  font-family: var(--f-title);
+}
+
+.cb-paper .cb-read {
+  transform: rotate(1deg);
+  font-size: clamp(16px, 1.4vw, 22px);
+}
+
+.cb-sounds {
+  display: grid;
+  gap: 24px;
+}
+
+.cb-sound {
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+
+.cb-sound img,
+.cb-pond {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--r);
+}
+
+.cb-pond.before {
+  background: linear-gradient(160deg, #a9d3df, #6fa7b8);
+}
+
+.cb-pond.now {
+  background: linear-gradient(160deg, #b6c47c, #7d8f3c);
+}
+
+.cb-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.cb-teams section,
+.cb-susp section {
+  padding: 16px;
+  border-radius: var(--r);
+  background: linear-gradient(180deg, var(--card-a), var(--card-b));
+}
+
+.cb-teams h2,
+.cb-susp h2 {
+  margin: 0 0 8px;
+}
+
+.cb-teams ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cb-steps,
+.cb-say {
+  max-width: none;
+  font-size: clamp(24px, 2.6vw, 40px);
+}
+
+.cb-question {
+  display: grid;
+  place-items: center;
+  min-height: 80vh;
+  text-align: center;
+  font-family: var(--f-title);
+  font-size: clamp(36px, 5vw, 76px);
+}
+
+.cb-valley {
+  position: relative;
+  display: grid;
+  gap: 12px;
+}
+
+.cb-valley img {
+  width: 100%;
+  border-radius: var(--r);
+}
+
+.cb-teamsbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  justify-content: center;
+}
+
+.cb-teamsbar > span {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.cb-susp {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cb-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(14px, 1.3vw, 20px);
+}
+
+.cb-for i,
+.cb-against i {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin: 0 2px;
+  border-radius: 50%;
+}
+
+.cb-for i {
+  background: var(--leaf);
+}
+
+.cb-against i {
+  background: var(--ember);
+}
+
+.cb-key {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--text-soft);
+}
+
+@media (max-width: 1000px) {
+  .cp-grid,
+  .cb-letter,
+  .cb-susp {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The lab: its table behind, the drop and the panels over it. */
+.case-lab {
+  padding: 14px;
+  border-radius: var(--r);
+  background: var(--lab, none) center / cover no-repeat, var(--mist);
+}
+
+.case-lab .case-panel {
+  background: rgba(var(--night-rgb), .88);
+}
+
+.cb-paper.drawn {
+  background-color: transparent;
+  background-size: 100% 100%;
+  box-shadow: none;
+  padding: clamp(40px, 6vw, 90px) clamp(36px, 5vw, 80px);
+}

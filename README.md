@@ -29,6 +29,11 @@ is today:
   and endings that can be made better by playing again; what a student does in one scene changes later ones. The
   server plays each scene again with what the student did and decides the ending, so the result does not depend on
   the browser. When the class lights a lantern, the Embrollo leaves a letter in that place.
+- **A case the class investigates in teams**, over several sessions led by the teacher: *El estanque sin ranas*
+  (sessions 1 and 2, in Spanish). A pond has no frogs this year; teams of two to five share four instruments (water,
+  food chain, interviews, map), spend six outings a day, keep their proofs in a shared notebook, test a drop of water
+  under the microscope and answer with their proofs. The teacher has a copilot with each phase, its minutes and what to
+  ask; the board shows the letter, the sounds, the teams and the closing question.
 - **The game client**: the first time is a story that ends with the student's character; then the map of the
   mission, their team (with its commitments for the chapter), classroom challenges, the book, the diary and their
   character sheet with their creature. Each day the creature asks for **the page of the day**, a quick review question
@@ -177,6 +182,6 @@ GNU GPL v3 or later. © 2026 Oksigenia. The fonts Lexend and Cherry Swash, in `a
 License 1.1 (listed in `thirdpartylibs.xml`).
 
 The sample missions, in `missions/` (`livingthings`, the living things; `subida`, the climb to the tower, and
-`subidaen`, the same in English), are under two licences, to choose from: CC BY-SA 4.0 or GNU GPL v3 or later
+`subidaen`, the same in English; `estanque`, the pond with no frogs), are under two licences, to choose from: CC BY-SA 4.0 or GNU GPL v3 or later
 ([their licence](missions/livingthings/LICENSE.md)). The art of the valley comes in its own package, with its own
 licence: free to use with Tesapé.

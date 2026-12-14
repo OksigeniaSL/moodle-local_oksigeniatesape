@@ -1255,5 +1255,15 @@ function xmldb_local_oksigeniatesape_upgrade($oldversion) {
         upgrade_plugin_savepoint(true, 2026120500, 'local', 'oksigeniatesape');
     }
 
+    if ($oldversion < 2026121500) {
+        // A case: teams that investigate together, what they do, their notebook and where the class is.
+        foreach (['cteam', 'cmember', 'cevent', 'ccard', 'cclass'] as $name) {
+            if (!$dbman->table_exists('local_oksigeniatesape_' . $name)) {
+                $dbman->install_one_table_from_xmldb_file(__DIR__ . '/install.xml', 'local_oksigeniatesape_' . $name);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026121500, 'local', 'oksigeniatesape');
+    }
+
     return true;
 }

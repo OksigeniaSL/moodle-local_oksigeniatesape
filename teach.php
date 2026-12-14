@@ -46,4 +46,11 @@ $proposal = \local_oksigeniatesape\local\proposals::button(
     get_string('teach_title', 'local_oksigeniatesape'),
     'btn btn-soft icon-btn'
 );
+// A case is led from its own panel; the usual one stays a link away, for everything else of the game.
+if (\local_oksigeniatesape\local\cases::mission($id) && !optional_param('classic', 0, PARAM_BOOL)) {
+    \local_oksigeniatesape\local\page::output('copilot', $course, ['caps' => $caps, 'proposal' => $proposal,
+        'classic' => (new moodle_url('/local/oksigeniatesape/teach.php', ['id' => $id, 'classic' => 1]))->out(false),
+        'board' => (new moodle_url('/local/oksigeniatesape/board.php', ['id' => $id]))->out(false)], $id);
+    die();
+}
 \local_oksigeniatesape\local\page::output('teach', $course, ['caps' => $caps, 'games' => $games, 'proposal' => $proposal], $id);
